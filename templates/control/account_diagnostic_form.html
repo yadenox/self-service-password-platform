@@ -1,0 +1,20 @@
+{% firstof realm_label request.console_realm as diagnosis_realm %}
+<section class="panel account-diagnostic-panel" id="account-diagnostics" aria-labelledby="account-diagnostics-heading">
+    <div class="account-diagnostic-heading">
+        <h2 id="account-diagnostics-heading">{% if result %}检查其他账号{% else %}账号诊断{% endif %}</h2>
+        {% if diagnosis_realm %}<span class="tag">目录域 {{ diagnosis_realm }}</span>{% endif %}
+    </div>
+    {% if not result %}
+    <p class="account-diagnostic-guidance">检查当前目录域内的单个账号。此检查只读取目录属性，密码和写权限需另行验证。</p>
+    {% endif %}
+    <form class="account-diagnostic-form" method="post" action="{% url 'console_account_diagnostics' %}">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ account_form.username.id_for_label }}">员工账号</label>
+            {{ account_form.username }}
+        </div>
+        <button type="submit">诊断账号</button>
+        {% if account_form.username.errors %}<div class="account-diagnostic-form-errors">{{ account_form.username.errors }}</div>{% endif %}
+        {% if account_form.non_field_errors %}<div class="account-diagnostic-form-errors">{{ account_form.non_field_errors }}</div>{% endif %}
+    </form>
+</section>

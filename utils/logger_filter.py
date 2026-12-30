@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 from functools import wraps
-from traceback import format_exc
+
+from utils.log_sanitizer import LogSanitizer
 
 
 def decorator_request_logger(logger):
@@ -9,17 +8,15 @@ def decorator_request_logger(logger):
         @wraps(func)
         def wrapper(request, *args, **kwargs):
             try:
-                rsp = func(request, *args, **kwargs)
-                logger.info(
-                    f'Request Arguments: {args} {kwargs}')
-                # logger.info(
-                #     f'Request: {request.META["REMOTE_ADDR"]} {request.method} "{request.META["PATH_INFO"]}'
-                #     f'{request.META["QUERY_STRING"]} {request.META["SERVER_PROTOCOL"]}" {rsp.status_code} {rsp.content}')
-                logger.info(rsp)
-                return rsp
-            except Exception as e:
-                logger.error(format_exc())
-                raise e
+                response = func(request, *args, **kwargs)
+            except Exception as error:
+                logger.error("%s failed: %s", func.__name__, LogSanitizer.get_safe_error_message(error))
+                raise
+
+            status = getattr(response, "status_code", None)
+            if type(status) is int and 100 <= status <= 599:
+                logger.info("%s returned status=%d", func.__name__, status)
+            return response
 
         return wrapper
 
@@ -30,12 +27,12 @@ def decorator_default_logger(logger):
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            logger.info(f'{args}, {kwargs}')
+            logger.info("Calling %s", func.__name__)
             try:
                 return func(*args, **kwargs)
-            except Exception as e:
-                logger.error(format_exc())
-                raise e
+            except Exception as error:
+                logger.error("%s failed: %s", func.__name__, LogSanitizer.get_safe_error_message(error))
+                raise
 
         return wrapper
 

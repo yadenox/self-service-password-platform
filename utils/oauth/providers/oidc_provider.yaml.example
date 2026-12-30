@@ -1,0 +1,7 @@
+oauth_providers:
+  oidc:
+    issuer: ''  # 使用身份提供方公布的完整 HTTPS 发行者地址，例如 https://id.example.com/organization。
+    client_id: ''  # 在身份提供方登记的应用标识。
+    console_login: false  # 开启后仍需目录管理员授权和管理台多因素验证。
+    allowed_email_domains: []  # 至少填写一个受信邮箱域，例如 [example.com]，不带 @。
+    token_endpoint_auth_method: client_secret_basic  # 也可按服务端要求填写 client_secret_post。

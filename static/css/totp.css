@@ -1,0 +1,147 @@
+.totp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+}
+
+.totp-manager .totp-header h2 {
+    margin: 0;
+}
+
+.totp-manager .totp-state {
+    margin: 0;
+    padding: 0.2rem 0.65rem;
+    border-radius: 6px;
+    color: var(--portal-muted);
+    background: var(--portal-tint);
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.totp-manager[data-state="revoke"] .totp-state {
+    color: #166047;
+    background: #e2f4eb;
+}
+
+.totp-manager[data-state="confirm"] .totp-state {
+    color: #795012;
+    background: #fff1d6;
+}
+
+.totp-body {
+    margin-top: 0.85rem;
+}
+
+.totp-body p {
+    color: var(--portal-muted);
+    font-size: 0.9rem;
+}
+
+.totp-body > p:first-child {
+    margin-top: 0;
+}
+
+.totp-manager .totp-form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 26rem;
+}
+
+.totp-manager .totp-form input:not([type="hidden"]),
+.totp-manager .totp-form button {
+    margin: 0;
+}
+
+.totp-manager .totp-form button {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.totp-alternative {
+    min-width: 0;
+}
+
+.totp-alternative summary {
+    display: list-item;
+    width: fit-content;
+    padding-block: 0.55rem;
+    color: var(--portal-accent);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.totp-bound-action {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--portal-border);
+}
+
+.totp-bound-action[open] {
+    padding-bottom: 0.8rem;
+}
+
+.totp-support-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.totp-setup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-block: 0.5rem;
+}
+
+.totp-qr {
+    max-width: 100%;
+    padding: 0.35rem;
+    border: 1px solid var(--portal-border);
+    border-radius: 6px;
+    background: #fff;
+}
+
+.totp-qr img {
+    display: block;
+    width: 176px;
+    max-width: 100%;
+    height: auto;
+}
+
+.totp-setup-info {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.totp-setup-info h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.totp-setup-info p {
+    margin: 0.5rem 0 0.65rem;
+}
+
+.totp-setup-info input {
+    max-width: 26rem;
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+.totp-setup-info .totp-uri {
+    margin-bottom: 0.8rem;
+}
+
+.totp-expiry {
+    margin-bottom: 0.65rem;
+}
+
+@media (max-width: 420px) {
+    .totp-qr {
+        margin-inline: auto;
+    }
+}

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 日志系统工厂 - 集中管理日志配置和创建
 """
@@ -42,16 +42,18 @@ class LoggerFactory:
             
             # 应用日志配置
             logging.config.dictConfig(config_data)
+            # 处理器写入失败时，logging 的调试输出可能包含原始消息和参数。
+            logging.raiseExceptions = False
             
             # 修复 Windows 控制台编码问题
             cls._fix_console_encoding()
             
             cls._initialized = True
             
-        except yaml.YAMLError as e:
-            raise yaml.YAMLError(f"日志配置YAML解析失败: {e}")
-        except Exception as e:
-            raise Exception(f"日志系统初始化失败: {e}")
+        except yaml.YAMLError:
+            raise yaml.YAMLError("日志 YAML 配置解析失败") from None
+        except Exception:
+            raise ValueError("日志配置初始化失败") from None
 
     @staticmethod
     def _replace_env_vars(obj: Any, env_vars: Dict[str, str]) -> Any:
@@ -105,8 +107,9 @@ class LoggerFactory:
         修复 Windows 控制台编码问题
         为所有 StreamHandler 设置 UTF-8 编码，避免特殊字符（如 ✓）输出错误
         """
+        if os.name != 'nt':
+            return
         import sys
-        import io
         
         # 获取根日志记录器
         root_logger = logging.getLogger()
@@ -118,13 +121,8 @@ class LoggerFactory:
                 if handler.stream in (sys.stdout, sys.stderr):
                     try:
                         # 重新配置流为 UTF-8 编码，错误时替换为 '?'
-                        handler.stream = io.TextIOWrapper(
-                            handler.stream.buffer,
-                            encoding='utf-8',
-                            errors='replace',
-                            line_buffering=True
-                        )
-                    except (AttributeError, ValueError):
+                        handler.stream.reconfigure(encoding='utf-8', errors='replace')
+                    except (AttributeError, OSError, ValueError):
                         # 如果流不支持 buffer 属性或其他错误，跳过
                         pass
 

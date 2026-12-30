@@ -1,0 +1,5 @@
+sms:
+  aliyun:
+    region_id: cn-hangzhou  # 例如 cn-hangzhou，按服务地域填写。
+    sign_name: ''  # 填写审核通过的短信签名。
+    template_code: ''  # 验证码模板代码，例如 SMS_123456789。

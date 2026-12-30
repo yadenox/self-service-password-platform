@@ -62,46 +62,46 @@ class ErrorCode(Enum):
 # 错误码对应的用户友好消息
 ERROR_MESSAGES: Dict[str, str] = {
     # 表单验证
-    ErrorCode.FORM_VALIDATION_ERROR.value: "表单验证失败，请检查输入内容",
+    ErrorCode.FORM_VALIDATION_ERROR.value: "请核对填写的信息后再试。",
     ErrorCode.FORM_PASSWORDS_MISMATCH.value: "两次输入的密码不一致",
-    ErrorCode.FORM_USERNAME_EMPTY.value: "用户名不能为空",
+    ErrorCode.FORM_USERNAME_EMPTY.value: "请输入企业账号。",
     
     # 认证相关
     ErrorCode.AUTH_INVALID_CREDENTIALS.value: "账号或密码不正确，请重新输入",
-    ErrorCode.AUTH_ACCOUNT_LOCKED.value: "账号已被锁定，请使用OAuth扫码解锁或联系管理员",
-    ErrorCode.AUTH_ACCOUNT_DISABLED.value: "此账号已被禁用，请联系HR确认账号状态",
-    ErrorCode.AUTH_ACCOUNT_NOT_FOUND.value: "账号不存在，请确认账号是否正确",
-    ErrorCode.AUTH_PASSWORD_EXPIRED.value: "密码已过期，请使用OAuth方式重置密码",
-    ErrorCode.AUTH_ACCOUNT_EXPIRED.value: "账号已过期，请联系管理员",
+    ErrorCode.AUTH_ACCOUNT_LOCKED.value: "账号已锁定，请解锁账号或联系 IT 服务台。",
+    ErrorCode.AUTH_ACCOUNT_DISABLED.value: "账号已禁用，请联系 IT 服务台。",
+    ErrorCode.AUTH_ACCOUNT_NOT_FOUND.value: "未能确认企业账号，请核对后重试。",
+    ErrorCode.AUTH_PASSWORD_EXPIRED.value: "密码已过期，请验证身份后重置密码。",
+    ErrorCode.AUTH_ACCOUNT_EXPIRED.value: "账号已过期，请联系 IT 服务台。",
     
     # LDAP操作
-    ErrorCode.LDAP_CONNECTION_ERROR.value: "无法连接到AD服务器，请稍后重试或联系管理员",
-    ErrorCode.LDAP_SEARCH_ERROR.value: "LDAP查询失败，请稍后重试",
-    ErrorCode.LDAP_MODIFY_ERROR.value: "LDAP修改操作失败，请稍后重试",
-    ErrorCode.LDAP_TIMEOUT_ERROR.value: "AD服务器响应超时，请稍后重试",
+    ErrorCode.LDAP_CONNECTION_ERROR.value: "暂时无法连接账号服务，请稍后重试或联系 IT 服务台。",
+    ErrorCode.LDAP_SEARCH_ERROR.value: "暂时无法查询账号，请稍后重试。",
+    ErrorCode.LDAP_MODIFY_ERROR.value: "此次操作未完成，请稍后重试。",
+    ErrorCode.LDAP_TIMEOUT_ERROR.value: "账号服务响应超时，请稍后重试。",
     
     # OAuth
-    ErrorCode.OAUTH_INVALID_CODE.value: "授权码无效或已过期，请重新认证",
-    ErrorCode.OAUTH_GET_USER_FAILED.value: "获取用户信息失败，请重新认证",
-    ErrorCode.OAUTH_USER_INACTIVE.value: "用户未激活或已离职，请联系HR",
-    ErrorCode.OAUTH_NO_IDENTIFIER.value: "无法从用户信息中提取账号标识，请联系管理员完善个人信息",
-    ErrorCode.OAUTH_ERROR.value: "OAuth认证过程出现错误，请重新尝试",
+    ErrorCode.OAUTH_INVALID_CODE.value: "本次验证已失效，请重新开始。",
+    ErrorCode.OAUTH_GET_USER_FAILED.value: "暂时无法获取账号信息，请重新验证身份。",
+    ErrorCode.OAUTH_USER_INACTIVE.value: "无法确认员工身份，请联系 IT 服务台。",
+    ErrorCode.OAUTH_NO_IDENTIFIER.value: "无法确认企业账号，请联系 IT 服务台。",
+    ErrorCode.OAUTH_ERROR.value: "未能验证身份，请重试。",
     
     # 会话
-    ErrorCode.SESSION_EXPIRED.value: "会话已过期，请重新认证",
-    ErrorCode.SESSION_INVALID.value: "会话无效，请重新认证",
+    ErrorCode.SESSION_EXPIRED.value: "登录已过期，请重新登录。",
+    ErrorCode.SESSION_INVALID.value: "登录已失效，请重新登录。",
     
     # 密码验证
     ErrorCode.VALIDATION_PASSWORD_TOO_SHORT.value: "密码长度不足，请使用更长的密码",
     ErrorCode.VALIDATION_PASSWORD_TOO_LONG.value: "密码长度超出限制",
     ErrorCode.VALIDATION_PASSWORD_WEAK.value: "密码强度不足，请使用更复杂的密码",
     ErrorCode.VALIDATION_PASSWORD_FORBIDDEN.value: "密码包含禁用内容，请重新设置",
-    ErrorCode.VALIDATION_USERNAME_FORMAT.value: "用户名格式不正确",
+    ErrorCode.VALIDATION_USERNAME_FORMAT.value: "请核对企业账号的格式。",
     
     # 通用
-    ErrorCode.INTERNAL_ERROR.value: "系统内部错误，请联系管理员",
-    ErrorCode.METHOD_NOT_ALLOWED.value: "不支持的请求方法",
-    ErrorCode.UNKNOWN_ERROR.value: "未知错误，请联系管理员",
+    ErrorCode.INTERNAL_ERROR.value: "暂时无法完成操作，请联系 IT 服务台。",
+    ErrorCode.METHOD_NOT_ALLOWED.value: "请返回操作页面后重试。",
+    ErrorCode.UNKNOWN_ERROR.value: "暂时无法完成操作，请联系 IT 服务台。",
 }
 
 
@@ -125,7 +125,7 @@ def get_error_message(error_code: str, default: Optional[str] = None) -> str:
     
     return ERROR_MESSAGES.get(
         error_code,
-        default or f"操作失败（错误码：{error_code}）"
+        default or "暂时无法完成操作，请稍后重试。"
     )
 
 

@@ -146,90 +146,9 @@ class BaseSMSProvider(ABC):
             默认去除空格和短横线，子类可以根据提供商要求重写
         """
         return mobile.replace(' ', '').replace('-', '').strip()
-    
-    def _log_send_success(
-        self, 
-        mobile: str, 
-        code: str = None,
-        message_id: str = None,
-        provider_msg_id: str = None,
-        extra_info: Optional[Dict[str, Any]] = None
-    ):
-        """
-        记录发送成功日志
-        
-        Args:
-            mobile: 手机号
-            code: 验证码（可选，用于关联日志）
-            message_id: 消息ID（可选，兼容旧接口）
-            provider_msg_id: 提供商消息ID（可选）
-            extra_info: 额外信息（可选），如模板ID、通道号等
-        """
-        masked_mobile = f"{mobile[:3]}****{mobile[-4:]}"
-        masked_code = f"{code[:2]}**{code[-2:]}" if code else "N/A"
-        msg_id = provider_msg_id or message_id or "N/A"
-        
-        log_msg = (
-            f"[{self.provider_name}] 验证码发送成功 | "
-            f"手机号: {masked_mobile} | "
-            f"验证码: {masked_code} | "
-            f"消息ID: {msg_id}"
-        )
-        
-        if extra_info:
-            extra_str = ", ".join([f"{k}={v}" for k, v in extra_info.items()])
-            log_msg += f" | 额外信息: {extra_str}"
-        
-        self.logger.info(log_msg)
-    
-    def _log_send_failure(
-        self, 
-        mobile: str, 
-        error: str = None,
-        code: str = None,
-        error_code: str = None,
-        error_message: str = None,
-        extra_info: Optional[Dict[str, Any]] = None
-    ):
-        """
-        记录发送失败日志
-        
-        Args:
-            mobile: 手机号
-            error: 错误描述（可选，兼容旧接口）
-            code: 验证码（可选，用于关联日志）
-            error_code: 错误码（可选）
-            error_message: 错误消息（可选）
-            extra_info: 额外错误信息（可选）
-        """
-        masked_mobile = f"{mobile[:3]}****{mobile[-4:]}"
-        masked_code = f"{code[:2]}**{code[-2:]}" if code else "N/A"
-        
-        # 构建错误信息
-        if error:
-            error_info = error
-        elif error_code and error_message:
-            error_info = f"[{error_code}] {error_message}"
-        elif error_message:
-            error_info = error_message
-        elif error_code:
-            error_info = f"错误码: {error_code}"
-        else:
-            error_info = "未知错误"
-        
-        log_msg = (
-            f"[{self.provider_name}] 验证码发送失败 | "
-            f"手机号: {masked_mobile} | "
-            f"验证码: {masked_code} | "
-            f"错误: {error_info}"
-        )
-        
-        if extra_info:
-            # 过滤敏感信息
-            safe_info = {k: v for k, v in extra_info.items() 
-                        if k.lower() not in ['password', 'secret', 'key', 'token']}
-            if safe_info:
-                extra_str = ", ".join([f"{k}={v}" for k, v in safe_info.items()])
-                log_msg += f" | 额外信息: {extra_str}"
-        
-        self.logger.error(log_msg)
+
+    def _log_send_success(self):
+        self.logger.info("[%s] 验证码发送成功", self.provider_name)
+
+    def _log_send_failure(self):
+        self.logger.warning("[%s] 验证码发送失败", self.provider_name)

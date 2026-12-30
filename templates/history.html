@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block paneltitle %}我的操作记录{% endblock %}
+{% block middleblock %}
+{% if history_error %}
+<p class="form-result" role="alert">{{ history_error }}</p>
+{% elif not history_available %}
+<p class="section-note">暂不提供操作记录。</p>
+{% elif entries %}
+<div class="table-scroll">
+<table class="service-table">
+    <thead>
+        <tr>
+            <th scope="col">时间</th>
+            <th scope="col">操作</th>
+            <th scope="col">结果</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td><time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:'Y-m-d H:i' }}</time></td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="section-note">暂无本账号的操作记录。</p>
+{% endif %}
+{% endblock %}

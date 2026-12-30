@@ -1,0 +1,67 @@
+{% extends "control/notices_base.html" %}
+{% load tz %}
+
+{% block title %}通知定时任务{% endblock %}
+
+{% block notice_content %}
+<section class="panel stack" aria-labelledby="notice-schedule-heading">
+    <h2 id="notice-schedule-heading">定时任务</h2>
+    {% if job.unavailable %}
+    <p>暂时无法读取当前任务状态。</p>
+    {% else %}
+    {% if not job.enabled %}<p>Web 配置未为当前目录域启用内置调度。</p>{% endif %}
+    <dl>
+        {% if job.enabled %}<dt>调度时间</dt><dd>{{ job.time }} {{ job.timezone }}</dd>{% endif %}
+        <dt>最近内置调度（UTC）</dt><dd>{{ job.last_run_at|utc|date:"Y-m-d H:i:s"|default:"—" }} {{ job.source }} {{ job.last_status }}{% if job.sent %}，已发送 {{ job.sent }}{% endif %}</dd>
+        {% if job.enabled %}<dt>按 Web 配置计算的下次调度（UTC）</dt><dd>{{ job.next_run_at|utc|date:"Y-m-d H:i:s"|default:"—" }}</dd>{% endif %}
+    </dl>
+    {% endif %}
+</section>
+
+<section class="panel stack" aria-labelledby="notice-runtime-heading">
+    <h2 id="notice-runtime-heading">运行版本</h2>
+    <p>已发布版本 {% if job.published_version is None %}待确认{% else %}{{ job.published_version|default:"启动 YAML" }}{% endif %}</p>
+    <div class="table-wrap" role="region" aria-label="通知进程运行版本" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">进程</th><th scope="col">加载版本</th><th scope="col">版本状态</th><th scope="col">最近上报（UTC）</th><th scope="col">本域最近任务（UTC）</th></tr></thead>
+            <tbody>
+                {% for title, row in job.runtime_rows %}
+                <tr>
+                    <th scope="row">{{ title }}{% if row.source %} · {{ row.source }}{% endif %}</th>
+                    <td>{% if row.version is None %}—{% else %}{{ row.version|default:"启动 YAML" }}{% endif %}</td>
+                    <td>{{ row.state }}</td>
+                    <td>{{ row.observed_at|utc|date:"Y-m-d H:i:s"|default:"—" }}</td>
+                    <td>
+                        {{ row.attempt.last_status|default:"—" }}{% if row.attempt.sent %}，已发送 {{ row.attempt.sent }}{% endif %}
+                        {% if row.attempt.last_run_at %}
+                        <br>{{ row.attempt.last_run_at|utc|date:"Y-m-d H:i:s" }}
+                        {% if row.attempt.version is not None %} · 版本 {{ row.attempt.version|default:"启动 YAML" }}{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel stack" aria-labelledby="notice-runs-heading">
+    <h2 id="notice-runs-heading">运行记录</h2>
+    <div class="table-wrap" role="region" aria-label="通知任务运行记录" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">开始（UTC）</th><th scope="col">结束（UTC）</th><th scope="col">通知</th><th scope="col">模式</th><th scope="col">任务状态</th><th scope="col">已受理</th><th scope="col">已送达</th><th scope="col">失败</th><th scope="col">未知</th><th scope="col">跳过</th></tr></thead>
+            <tbody>
+                {% for row in entries %}
+                <tr>
+                    <td>{{ row.started_at|utc|date:"Y-m-d H:i:s" }}</td><td>{{ row.finished_at|utc|date:"Y-m-d H:i:s"|default:"—" }}</td>
+                    <td>{{ row.kind }}</td><td>{{ row.mode }}</td><td>{{ row.status }}</td><td>{{ row.accepted }}</td><td>{{ row.sent }}</td><td>{{ row.failed }}</td><td>{{ row.unknown }}</td><td>{{ row.skipped }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10">当前目录域暂无运行记录。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "control/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'control/base.html' %}
+{% block title %}目录授权{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>目录授权</h1>
+    <p>为 AD 或 LDAP 用户和组分配控制台角色。组授权适用于组的直接成员。</p>
+    <a href="{% url 'console_roles' %}">返回权限管理</a>
+</header>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+{% if confirmation %}
+<section class="panel form-panel" aria-labelledby="directory-confirm-title">
+    <h2 id="directory-confirm-title">{% if confirmation.action == 'revoke' %}确认撤回授权{% elif confirmation.action == 'activation' %}确认签发激活码{% else %}确认目录授权{% endif %}</h2>
+    <dl>
+        <dt>目录域</dt><dd>{{ realm_name }}</dd>
+        <dt>{{ subject_label }}</dt><dd>{{ confirmation.subject.name }}</dd>
+        {% if confirmation.subject.dn %}<dt>目录组 DN</dt><dd>{{ confirmation.subject.dn }}</dd>{% endif %}
+        {% if role_label %}<dt>角色</dt><dd>{{ role_label }}{% if confirmation.role == 'system' %}（全站）{% endif %}</dd>{% endif %}
+    </dl>
+    <form method="post" action="{% url 'console_directory_roles' %}" class="row-actions">
+        {% csrf_token %}
+        <input type="hidden" name="confirmation" value="{{ confirmation.token }}">
+        <button type="submit" name="action" value="confirm">{% if confirmation.action == 'revoke' %}撤回授权{% elif confirmation.action == 'activation' %}签发激活码{% else %}授予角色{% endif %}</button>
+        <button type="submit" name="action" value="cancel" class="quiet">取消</button>
+    </form>
+</section>
+{% endif %}
+
+{% if grant_form %}
+<section class="panel form-panel" aria-labelledby="directory-grant-title">
+    <h2 id="directory-grant-title">授予角色</h2>
+    <p>输入准确的登录名或组名。组名重复时请使用完整 DN。</p>
+    <form method="post" action="{% url 'console_directory_roles' %}" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="grant_lookup">
+        <div class="form-grid">
+            {% for field in grant_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        </div>
+        <button type="submit">查找授权对象</button>
+    </form>
+</section>
+<section class="panel form-panel" aria-labelledby="directory-activation-title">
+    <h2 id="directory-activation-title">签发首次登录激活码</h2>
+    <p>为已有有效授权的目录用户签发。组内每位管理员分别领取自己的激活码。</p>
+    <form method="post" action="{% url 'console_directory_roles' %}" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="activation_lookup">
+        <div class="form-grid">
+            {% for field in activation_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        </div>
+        <button type="submit">查找目录用户</button>
+    </form>
+</section>
+
+<h2>已授予的目录角色</h2>
+<div class="table-wrap" role="region" aria-label="目录授权列表" tabindex="0">
+    <table>
+        <thead><tr><th scope="col">目录域</th><th scope="col">授权对象</th><th scope="col">角色</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+            {% for grant in page %}
+            <tr>
+                <td>{{ grant.realm }}</td>
+                <td>{{ grant.name }} <small>（{{ grant.subject_label }}）</small>{% if grant.dn %}<br><small>{{ grant.dn }}</small>{% endif %}</td>
+                <td>{{ grant.role_label }}{% if grant.role == 'system' %}（全站）{% endif %}</td>
+                <td>
+                    <form method="post" action="{% url 'console_directory_roles' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="revoke_lookup">
+                        <input type="hidden" name="realm" value="{{ grant.realm }}">
+                        <input type="hidden" name="grant_id" value="{{ grant.pk }}">
+                        <button type="submit" class="quiet">撤回</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="4">暂无目录授权。</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'control/pagination.html' %}
+{% endif %}
+{% endblock %}

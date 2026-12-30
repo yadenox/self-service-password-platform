@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block page_class %}service-dashboard{% endblock %}
+{% block paneltitle %}安全中心{% endblock %}
+{% block headercss %}
+{% if totp_enabled %}<link rel="stylesheet" href="{% static 'css/totp.css' %}?v=2">{% endif %}
+{% endblock %}
+{% block middleblock %}
+<div data-employee-center>
+    {% include 'employee_session_expired.html' with reauthorize_url=employee_links.security.reauthorize_url %}
+    {% if totp_enabled %}
+    {% include 'service_totp.html' %}
+    {% endif %}
+    {% if personal_recovery_codes_enabled or passkeys_enabled or contacts_enabled %}
+    <section class="dashboard-section center-private" aria-labelledby="recovery-settings-heading">
+        <h2 id="recovery-settings-heading">其他验证方式</h2>
+        <div class="employee-list">
+            {% if personal_recovery_codes_enabled %}
+            <a class="employee-text-row" href="{% url 'personal_recovery_codes' %}">备用恢复码</a>
+            {% endif %}
+            {% if passkeys_enabled %}
+            <a class="employee-text-row" href="{% url 'passkeys' %}">通行密钥</a>
+            {% endif %}
+            {% if contacts_enabled %}
+            <a class="employee-text-row" href="{% url 'personal_recovery_contacts' %}">备用联系方式</a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+    {% if not totp_enabled and not personal_recovery_codes_enabled and not passkeys_enabled and not contacts_enabled %}
+    <p class="section-note">暂时没有可设置的验证方式。</p>
+    {% endif %}
+    {% if totp_enabled %}
+    <form class="center-credentials" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="username" value="{{ username }}">
+        <input type="hidden" name="code" value="{{ code }}">
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+{% block footerjs %}
+{% if totp_enabled %}
+<script src="{% static 'js/service-center.js' %}?v=10" defer></script>
+{% endif %}
+{% endblock %}

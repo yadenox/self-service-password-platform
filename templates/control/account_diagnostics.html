@@ -1,0 +1,31 @@
+{% extends 'control/base.html' %}
+{% load static %}
+{% block title %}账号诊断{% endblock %}
+{% block stylesheet %}<link rel="stylesheet" href="{% static 'css/account-diagnostics.css' %}">{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>账号诊断</h1>
+</header>
+
+{% if error %}<p class="account-diagnostic-error" role="alert">{{ error }}</p>{% endif %}
+
+{% if result %}
+<section class="panel account-diagnostic-result" aria-labelledby="account-diagnostic-result-heading">
+    <h2 id="account-diagnostic-result-heading">诊断结果</h2>
+    <p class="account-diagnostic-summary{% if result.eligible is True %} is-positive{% endif %}" role="status">{{ result.summary }}</p>
+    {% if result.rows %}
+    <dl class="account-diagnostic-rows">
+        {% for row in result.rows %}
+        <div>
+            <dt>{{ row.label }}</dt>
+            <dd><span class="tag{% if row.status == 'ok' %} positive{% elif row.status == 'warning' %} caution{% endif %}">{{ row.value }}</span></dd>
+        </div>
+        {% endfor %}
+    </dl>
+    {% endif %}
+    <p class="account-diagnostic-guidance">此结果来自目录属性，密码和写权限需另行验证。</p>
+</section>
+{% endif %}
+
+{% include 'control/account_diagnostic_form.html' %}
+{% endblock %}

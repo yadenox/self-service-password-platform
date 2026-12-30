@@ -1,0 +1,95 @@
+<section class="dashboard-section center-private totp-manager" id="totp" aria-labelledby="totp-heading"
+         data-url="{% url 'factor_totp_status' %}">
+    <header class="totp-header">
+        <h2 id="totp-heading">验证器</h2>
+        <span class="totp-state" role="status">正在查询状态…</span>
+    </header>
+    <p class="form-result totp-result" role="status" tabindex="-1" hidden></p>
+    <button class="service-button secondary totp-refresh" type="button" hidden>重新查询</button>
+    <noscript><p class="section-note">请启用 JavaScript 后管理验证器。</p></noscript>
+
+    <div class="totp-body" data-totp-view="start" hidden>
+        <p>绑定后，可用验证器生成的动态码验证身份。</p>
+        <form class="totp-form" data-totp-action="start" method="post" action="{% url 'factor_totp_start' %}">
+            <div class="totp-start-password">
+                <label for="totp-password">当前密码</label>
+                <input type="password" id="totp-password" name="password" autocomplete="current-password" required>
+            </div>
+            <details class="totp-alternative totp-admin-code">
+                <summary>使用管理员发放的恢复码</summary>
+                <label for="totp-recovery">管理员恢复码</label>
+                <input type="password" id="totp-recovery" name="recovery_code" autocomplete="off" disabled required>
+            </details>
+            <button class="service-button primary" type="submit">生成设置密钥</button>
+        </form>
+    </div>
+
+    <div class="totp-body" data-totp-view="confirm" hidden>
+        <div class="totp-provisioning" hidden>
+            <div class="totp-setup">
+                <div class="totp-qr" hidden>
+                    <img alt="用于添加账号的验证器二维码" width="176" height="176">
+                </div>
+                <div class="totp-setup-info">
+                    <h3 tabindex="-1">添加到验证器</h3>
+                    <p><span class="totp-scan-instruction" hidden>用验证器扫描二维码。</span>可在本机打开验证器，也可手动添加密钥，类型选择「基于时间」。</p>
+                    <a class="service-button secondary totp-uri" hidden>在验证器中打开</a>
+                    <label class="form-label" for="totp-secret">设置密钥</label>
+                    <input class="form-input" type="text" id="totp-secret" readonly spellcheck="false" autocomplete="off">
+                </div>
+            </div>
+            <p class="totp-expiry">请在密钥过期前完成绑定，关闭页面后无法再次查看密钥。</p>
+        </div>
+        <p class="totp-pending" hidden>如果已添加密钥，请输入验证器中的当前动态码。如果尚未添加，请等待本次设置过期后重新生成密钥。</p>
+        <form class="totp-form" data-totp-action="confirm" method="post" action="{% url 'factor_totp_confirm' %}">
+            <div>
+                <label for="totp-confirm-code">验证器动态码</label>
+                <input type="text" id="totp-confirm-code" name="totp_code" required inputmode="numeric" autocomplete="one-time-code">
+            </div>
+            <button class="service-button primary" type="submit">完成绑定</button>
+        </form>
+    </div>
+
+    <div class="totp-body" data-totp-view="revoke" hidden>
+        <p>可使用验证器生成动态码。更换设备时，解绑后再绑定新设备。</p>
+        <details class="totp-alternative totp-bound-action">
+            <summary>解绑验证器</summary>
+            <form class="totp-form" data-totp-action="revoke" method="post" action="{% url 'factor_totp_revoke' %}">
+                <div>
+                    <label for="totp-revoke-password">当前密码</label>
+                    <input type="password" id="totp-revoke-password" name="password" required autocomplete="current-password">
+                </div>
+                <div>
+                    <label for="totp-revoke-code">验证器动态码</label>
+                    <input type="text" id="totp-revoke-code" name="totp_code" required inputmode="numeric" autocomplete="one-time-code">
+                </div>
+                <button class="service-button secondary" type="submit">确认解绑</button>
+            </form>
+        </details>
+        <details class="totp-alternative totp-bound-action">
+            <summary>无法使用验证器？</summary>
+            <div class="totp-recovery-option" hidden>
+                <p>可用当前密码和一枚已保存的备用恢复码解绑。该恢复码使用后失效。</p>
+                <form class="totp-form" data-totp-action="recover" method="post" action="{% url 'factor_totp_revoke' %}">
+                    <div>
+                        <label for="totp-lost-password">当前密码</label>
+                        <input type="password" id="totp-lost-password" name="password" required autocomplete="current-password">
+                    </div>
+                    <div>
+                        <label for="totp-personal-code">备用恢复码</label>
+                        <input type="password" id="totp-personal-code" name="recovery_code" required autocomplete="off">
+                    </div>
+                    <button class="service-button secondary" type="submit">使用恢复码解绑</button>
+                </form>
+            </div>
+            <p class="totp-recovery-unavailable">账号没有可用的备用恢复码。</p>
+            <p class="totp-admin-help">若手头没有恢复码，请联系 {{ brand.support.name|default:'IT 服务台' }}核验身份。请勿向他人提供密码、验证码或备用恢复码。</p>
+            {% if brand.support.email or brand.support.phone %}
+            <div class="totp-support-links">
+                {% if brand.support.email %}<a href="mailto:{{ brand.support.email }}">给技术支持发邮件</a>{% endif %}
+                {% if brand.support.phone %}<span>支持电话 {{ brand.support.phone }}</span>{% endif %}
+            </div>
+            {% endif %}
+        </details>
+    </div>
+</section>

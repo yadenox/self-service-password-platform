@@ -1,0 +1,8 @@
+{% load static %}
+{% if action %}
+<a class="home-task employee-row" href="{{ action.url }}"{% if action.reauthorize_url %} data-reauthorize-url="{{ action.reauthorize_url }}"{% endif %}>
+    <svg class="employee-row-icon" aria-hidden="true"><use href="{% static 'img/employee-icons.svg' %}?v=2#{{ icon }}"></use></svg>
+    <span class="employee-row-content"><strong>{{ action.label }}</strong><span>{{ action.description }}</span></span>
+    <svg class="employee-row-arrow" aria-hidden="true"><use href="{% static 'img/employee-icons.svg' %}?v=2#chevron"></use></svg>
+</a>
+{% endif %}

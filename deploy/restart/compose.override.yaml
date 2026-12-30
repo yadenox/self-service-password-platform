@@ -1,0 +1,11 @@
+services:
+  password-self-service:
+    environment:
+      SSPP_RESTART_SOCKET: /run/sspp-restart/control.sock
+    volumes:
+      - type: bind
+        source: /run/sspp-restart
+        target: /run/sspp-restart
+        read_only: true
+        bind:
+          create_host_path: false

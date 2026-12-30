@@ -1,0 +1,9 @@
+{% extends 'control/base.html' %}
+{% block title %}需要重新验证身份{% endblock %}
+{% block content %}
+<section class="panel console-sign-in console-form-layout" aria-labelledby="console-mfa-heading">
+    <header class="page-heading"><h1 id="console-mfa-heading">需要重新验证身份</h1></header>
+    <p>完成身份验证后，请返回原页面重新提交操作。</p>
+    <div class="console-form-actions"><a class="button" href="{% url 'console_mfa_reauth' %}">重新验证</a></div>
+</section>
+{% endblock %}

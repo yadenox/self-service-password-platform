@@ -2,22 +2,36 @@
 """
 密码管理视图
 """
-import json
-import urllib.parse as url_encode
+from urllib.parse import urlencode, urlsplit
+from django.conf import settings
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
+from apps.password_manager.identity_scope import authorization_in_directory_scope
+from apps.password_manager.metrics import observe_authentication
+from apps.password_manager.navigation import employee_links
+from apps.password_manager.oauth_entry import (
+    OFFICE_PROVIDERS, build_callback_uri, callback_entry, office_client_providers, visible_login_providers,
+)
+from apps.password_manager.service import employee_operation_context, employee_realm_options
 from utils.config import get_config
+from utils.config.realms import REALM_SESSION_KEY, current_realm, directory_login_enabled, enabled_providers, realm_names, use_realm
+from utils.config.recovery import recovery_policy
 from utils.oauth import get_oauth_factory
+from utils.oauth.login import public_authorization_config
 from utils.logger_factory import get_logger
 from utils.audit_logger import get_audit_logger
 from utils.format_username import format2username, get_user_is_active, get_user_identifier
 from utils.password_validator import get_password_validator
 from apps.password_manager.response_handler import ResponseBuilder, SessionManager
+from utils.config.sms_provider_contracts import is_legacy_sms_provider, sms_provider_extension
 from utils.sms import SMSFactory, SMSCodeManager, MobileResolver
 from utils.sms.errors import SMSException
 from utils.ldap.factory import LDAPFactory
 from utils.ldap.errors import LDAPException, LDAPErrorCode
+from .directory_policy import OPERATION_UNSUPPORTED, UNSUPPORTED_MESSAGE, operation_supported
 
 # 获取日志对象
 logger = get_logger(__name__)
@@ -26,10 +40,16 @@ audit_logger = get_audit_logger()
 # 获取配置
 config = get_config()
 oauth_factory = get_oauth_factory()
-provider = oauth_factory.get_current_provider()
-password_validator = get_password_validator()
 
 msg_template = 'messages.html'
+
+
+class _CurrentProvider:
+    def __getattr__(self, name):
+        return getattr(oauth_factory.get_current_provider(), name)
+
+
+provider = _CurrentProvider()
 
 
 @require_GET
@@ -49,11 +69,15 @@ def healthz(request: HttpRequest) -> JsonResponse:
 
 
 def _get_home_url(request: HttpRequest) -> str:
-    """从请求获取主页URL"""
-    home_url = config.get('oauth.home_url', 'localhost')
-    # 提取域名问题
-    home_domain = home_url.split('//')[-1].split('/')[0]
-    return f"{request.scheme}://{home_domain}"
+    """获取 OAuth 回调使用的配置来源。"""
+    public_origin = getattr(settings, 'PUBLIC_ORIGIN', None)
+    if public_origin:
+        return public_origin
+    configured = config.get('oauth.home_url', 'localhost')
+    if '://' not in configured:
+        configured = f"{request.scheme}://{configured}"
+    parsed = urlsplit(configured)
+    return f"{parsed.scheme}://{parsed.netloc}"
 
 
 def _get_session_id(request: HttpRequest) -> str:
@@ -76,31 +100,83 @@ def _is_mobile_client(request: HttpRequest) -> bool:
     return any(keyword in user_agent for keyword in mobile_keywords)
 
 
-def index(request: HttpRequest) -> HttpResponse:
-    """
-    首页 - 用户自行修改密码
-    
-    支持直接输入用户名、旧密码、新密码进行修改
-    支持可配置的自动跳转行为
-    """
-    # GET: 渲染页面
-    # 检查是否需要自动跳转到OAuth认证
-    landing_page = config.get('app.landing_page', 'index')
-    auto_redirect_mobile = config.get('app.auto_redirect_in_mobile', True)
-    
-    # 如果配置为直接跳转到auth页面
-    if landing_page == 'auth':
-        logger.debug("配置为自动跳转到OAuth认证页面")
-        return redirect('/auth')
-    
-    # 如果是移动端且配置为自动跳转
-    if auto_redirect_mobile and _is_mobile_client(request):
-        logger.debug("检测到移动端访问，自动跳转到OAuth认证页面")
-        return redirect('/auth')
-    
-    # 否则显示手动输入页面
+def _home_auth_redirect(request):
+    office_providers = office_client_providers(request.META.get('HTTP_USER_AGENT', ''))
+    if office_providers and config.get('app.auto_redirect_in_office_clients', True):
+        if len(office_providers) != 1:
+            return None
+        office_provider = office_providers.pop()
+        requested_realms = request.GET.getlist('realm')
+        if requested_realms and requested_realms != [current_realm()]:
+            return None
+        realms = realm_names()
+        candidates = []
+        for name in requested_realms or realms:
+            with use_realm(name):
+                if office_provider in enabled_providers():
+                    candidates.append(name)
+        if len(candidates) != 1:
+            return None
+        params = {'next': 'serviceCenter'}
+        if requested_realms or len(realms) > 1:
+            params['realm'] = candidates[0]
+        return _oauth_redirect(f'auth_{office_provider}', params)
+
+    if not visible_login_providers(request, enabled_providers()):
+        return None
+    use_oauth = config.get('app.landing_page', 'index') == 'auth'
+    redirect_mobile = config.get('app.auto_redirect_in_mobile', False) and _is_mobile_client(request)
+    if not (use_oauth or redirect_mobile):
+        return None
+    params = {'next': 'serviceCenter'}
+    if request.GET.getlist('realm') == [current_realm()]:
+        params['realm'] = current_realm()
+    return _oauth_redirect('auth', params)
+
+
+def _home_authorization(request):
+    if not hasattr(request, 'session'):
+        return None
+    saved_realm = request.session.get(REALM_SESSION_KEY)
+    if saved_realm and saved_realm != current_realm():
+        # 首页浏览另一个目录的入口时，原有会话仍由其登录目录验证。
+        with use_realm(saved_realm):
+            return SessionManager.get_authorization(request)
+    return SessionManager.get_authorization(request)
+
+
+@require_GET
+@never_cache
+def home(request: HttpRequest) -> HttpResponse:
+    authorization = _home_authorization(request)
+    if not authorization:
+        destination = _home_auth_redirect(request)
+        if destination is not None:
+            return destination
+    auth_options = employee_realm_options(request)
+    authenticated = SessionManager.can_operate(authorization, 'query')
+    return render(request, 'home.html', {
+        'global_title': config.get('app.title', '账号自助服务'),
+        'auth_options': auth_options,
+        'default_realm': current_realm(),
+        'enable_directory_login': directory_login_enabled(),
+        'has_external_providers': any(option['providers'] for option in auth_options),
+        'authenticated': authenticated,
+        'employee_links': employee_links(config, authorization if authenticated else None),
+    })
+
+
+@never_cache
+def index(request: HttpRequest, *, manual: bool = False) -> HttpResponse:
+    """显示使用当前密码修改密码的表单。"""
+    authorization = _home_authorization(request)
+    if not manual and not authorization:
+        destination = _home_auth_redirect(request)
+        if destination is not None:
+            return destination
+
     # 获取密码规则配置
-    policy = password_validator.policy
+    policy = get_password_validator().policy
     password_rules = {
         'min_length': policy.min_length,
         'max_length': policy.max_length,
@@ -109,550 +185,424 @@ def index(request: HttpRequest) -> HttpResponse:
         'require_digits': policy.require_digits,
         'require_special_chars': policy.require_special_chars,
     }
-    
+    current_authorization = authorization if SessionManager.can_operate(authorization, 'query') else None
+    username = ''
+    if current_authorization and current_authorization['provider'] != 'recovery':
+        username = current_authorization['username']
+
     context = {
-        'global_title': config.get('app.title', 'Self-Service'),
-        'scan_app': provider.provider_name,
+        'global_title': config.get('app.title', '账号自助服务'),
         'home_url': _get_home_url(request),
         'password_rules': password_rules,
+        'realm_options': employee_realm_options(request, operation='change'),
+        'change_unavailable': not operation_supported('change'),
+        'multiple_directory_realms': len(realm_names()) > 1,
+        'selected_realm': current_realm(),
+        'employee_links': employee_links(config, current_authorization),
+        'employee_change_username': username,
     }
     return render(request, 'index.html', context)
 
 
-def auth(request: HttpRequest) -> HttpResponse:
-    """
-    OAuth授权入口
-    
-    支持两种模式：
-    1. GET 渲染授权页面（自动跳转到OAuth提供商）
-    2. GET 处理OAuth回调（code参数）
-    """
-    session_id = _get_session_id(request)
-    
-    if request.method == 'GET':
-        code = request.GET.get('code')
-        username = request.GET.get('username')
-        
-        # 检查是否已有有效的会话认证
-        if username and code and SessionManager.verify_auth_code(request, username, code):
-            logger.debug(f"[{session_id}] 使用现有会话认证: {username}")
-            context = {
-                'global_title': config.get('app.title', 'Self-Service'),
-                'username': username,
-                'code': code,
-                'enable_sms_verification': config.get('sms.enabled', False),
-            }
-            return render(request, 'reset_password.html', context)
-        
-        # 否则渲染授权页面
+OAUTH_CALLBACKS = ('resetPassword', 'unlockAccount')
+OAUTH_DESTINATIONS = (*OAUTH_CALLBACKS, 'serviceCenter', 'security', 'history')
+OAUTH_CALLBACK_PARAMS = ('code', 'state', 'error', 'error_description', 'entry', 'iss')
+OAUTH_MESSAGES = {
+    OPERATION_UNSUPPORTED: UNSUPPORTED_MESSAGE,
+    'INVALID_STATE': '本次验证已失效，请重新验证身份。',
+    'INVALID_CODE': '未能完成身份验证，请重新开始。',
+    'OAUTH_FAILED': '未能验证身份，请重试。',
+    'EMPLOYEE_INACTIVE': '无法确认员工身份，请联系 IT 服务台。',
+    'INVALID_IDENTITY': '无法确认企业账号，请联系 IT 服务台。',
+    'ACCOUNT_NOT_FOUND': '未能匹配企业账号，请联系 IT 服务台。',
+    'OAUTH_ERROR': '暂时无法验证身份，请稍后重试。',
+    'SESSION_EXPIRED': '本次验证已过期，请重新验证身份。',
+}
+
+
+@require_GET
+@never_cache
+def auth(request: HttpRequest, *, route_provider=None) -> HttpResponse:
+    """发起 OAuth，关联回调来源、当前浏览器和表单目的地。"""
+    callbacks = {reverse(name): name for name in OAUTH_CALLBACKS}
+    callback_path = config.get('oauth.redirect_url_prefix', '/resetPassword')
+    if callback_path not in callbacks:
+        return _oauth_failure('OAUTH_ERROR')
+
+    default_destination = 'serviceCenter' if route_provider in OFFICE_PROVIDERS.values() else callbacks[callback_path]
+    destination = request.GET.get('next', default_destination)
+    if destination not in OAUTH_DESTINATIONS or len(request.GET.getlist('next')) > 1:
+        return _oauth_failure('INVALID_STATE')
+
+    operation = {'resetPassword': 'reset', 'unlockAccount': 'unlock'}.get(destination)
+    providers = enabled_providers()
+    requested_realms = request.GET.getlist('realm')
+    requested_providers = request.GET.getlist('provider')
+    realm = current_realm()
+    if requested_realms and requested_realms != [realm]:
+        return _oauth_failure('INVALID_STATE')
+    if route_provider is not None:
+        if requested_providers or route_provider not in providers:
+            return _oauth_failure('INVALID_STATE')
+        requested_providers = [route_provider]
+    if requested_providers and (len(requested_providers) != 1 or requested_providers[0] not in providers):
+        return _oauth_failure('INVALID_STATE')
+
+    supported = operation is None or operation_supported(operation)
+    names = realm_names()
+    realms = [realm] if requested_realms else names
+    # Keep single-provider launch URLs and explicit workbench links backwards compatible.
+    if not requested_providers and (len(realms) > 1 or len(providers) > 1) and (providers or not supported):
+        options = employee_realm_options(request, destination, names=realms, operation=operation)
+        if any(option['providers'] for option in options):
+            return render(request, 'auth.html', {
+                'global_title': config.get('app.title', '账号自助服务'),
+                'auth_options': options,
+                'multiple_realms': len(realms) > 1,
+            })
+        providers = []
+    if not supported:
+        return _oauth_redirect('messages', {'result': OPERATION_UNSUPPORTED})
+
+    if not providers:
+        if operation and recovery_policy(operation) and ('next' in request.GET or not directory_login_enabled()):
+            return _recovery_redirect(operation, realm)
+        params = {'realm': realm}
+        if destination in ('security', 'history'):
+            params['next'] = destination
+        return _oauth_redirect('login', params)
+
+    provider_type = requested_providers[0] if requested_providers else oauth_factory.default_provider_type()
+    return _start_oauth(request, provider_type, callback_path, destination)
+
+
+def _start_oauth(request, provider_type, callback_path, destination, *, continuation=None):
+    realm = current_realm()
+    names = realm_names()
+    home_url = _get_home_url(request)
+    entry = callback_entry(realm, provider_type, len(names), len(enabled_providers()))
+    redirect_uri = build_callback_uri(home_url, callback_path, entry)
+    try:
+        login = oauth_factory.login_for(provider_type)
+        if login is None:
+            return _oauth_failure('OAUTH_ERROR', provider_type)
+        selected = _oauth_provider(provider_type)
+        exchange = login.prepare(selected) if login.prepare else {}
+        pending = {'context': exchange, 'application': login.application(config, provider_type)}
+        if continuation:
+            pending['continuation'] = continuation
+        previous_realm = request.session.get(REALM_SESSION_KEY, names[0])
+        if previous_realm != realm:
+            request.session.cycle_key()
+        state = SessionManager.begin_oauth(request, provider_type, redirect_uri, destination, exchange=pending)
+        request.session[REALM_SESSION_KEY] = realm
+        oauth_config = public_authorization_config(
+            login.authorize(selected, home_url, redirect_uri, state, exchange),
+            provider=provider_type, label=login.label, redirect_uri=redirect_uri, state=state,
+        )
+    except Exception:
+        return _oauth_failure('OAUTH_ERROR', provider_type)
+
+    if continuation and oauth_config.get('authorization_url') and oauth_config.get('frontend') != 'ding_sdk':
+        response = redirect(oauth_config['authorization_url'])
+        response['Referrer-Policy'] = 'no-referrer'
+        return response
+    return render(request, 'auth.html', {
+        'global_title': config.get('app.title', '账号自助服务'),
+        'oauth_config': oauth_config,
+    })
+
+
+def _oauth_provider(provider_type: str):
+    if provider_type in OFFICE_PROVIDERS.values() and provider_type == oauth_factory.default_provider_type():
+        return provider
+    return oauth_factory.create_provider(provider_type)
+
+
+def _oauth_redirect(destination: str, params=None) -> HttpResponse:
+    url = reverse(destination)
+    if params:
+        url = f"{url}?{urlencode(params)}"
+    response = redirect(url)
+    response['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
+def _recovery_redirect(operation, realm):
+    if operation == 'unlock':
+        params = {'operation': 'unlock'}
+        if len(realm_names()) > 1:
+            params['realm'] = realm
+        return _oauth_redirect('recover', params)
+    return _oauth_redirect('forgot_password', {'realm': realm})
+
+
+def _oauth_failure(reason: str, provider_type: str = '') -> HttpResponse:
+    audit_logger.log_oauth_failure(provider_type, reason)
+    response = _oauth_redirect('messages', {'result': reason})
+    response.sspp_metric_outcome = ('failure', reason)
+    return response
+
+
+@observe_authentication
+def _oauth_callback(request: HttpRequest) -> HttpResponse:
+    provider_type = ''
+    try:
+        states = request.GET.getlist('state')
+        entries = request.GET.getlist('entry')
+        issuers = request.GET.getlist('iss')
+        if len(states) != 1 or len(entries) > 1 or len(issuers) > 1:
+            return _oauth_failure('INVALID_STATE')
+
         home_url = _get_home_url(request)
-        redirect_url_prefix = config.get('oauth.redirect_url_prefix', '/resetPassword')
-        # 不要对完整URL编码，只保留原始URL
-        # 飞书要求 redirect_uri 与后台配置完全匹配
-        redirect_url = f"{home_url}{redirect_url_prefix}"
-        
-        # 获取OAuth配置
-        oauth_config = provider.get_auth_config(home_url, redirect_url)
-        
-        context = {
-            'global_title': config.get('app.title', 'Self-Service'),
-            'provider_type': provider.provider_type,
-            'provider_name': provider.provider_name,
-            'oauth_config': oauth_config,
-            'oauth_config_json': json.dumps(oauth_config, ensure_ascii=False),
-        }
-        logger.debug(f"[{session_id}] 渲染{provider.provider_name}授权页面")
-        return render(request, 'auth.html', context)
-    
-    else:
-        logger.error(f"[{session_id}] auth端点不支持的请求方法: {request.method}")
-        context = ResponseBuilder.error("不支持的请求方法")
-        return render(request, msg_template, context)
+        if request.build_absolute_uri(request.path) != f"{home_url}{request.path}":
+            return _oauth_failure('INVALID_STATE')
 
+        redirect_uri = build_callback_uri(home_url, request.path, entries[0] if entries else None)
+        pending = SessionManager.consume_oauth_state(request, states[0], redirect_uri)
+        if not pending:
+            return _oauth_failure('INVALID_STATE')
+        provider_type = pending['provider']
+        login = oauth_factory.login_for(provider_type)
+        if login is None:
+            return _oauth_failure('INVALID_STATE', provider_type)
+        exchange = pending.get('exchange') or {}
+        continuation = exchange.get('continuation') if 'application' in exchange else None
+        if 'application' in exchange:
+            if exchange['application'] != login.application(config, provider_type):
+                return _oauth_failure('INVALID_STATE', provider_type)
+            exchange = exchange['context']
+        if login.accepts_exchange and not login.accepts_exchange(exchange):
+            return _oauth_failure('INVALID_STATE', provider_type)
 
-def reset_password(request: HttpRequest) -> HttpResponse:
-    """
-    重置密码 - OAuth流程
-    
-    GET: OAuth回调处理 + 展示重置密码表单
-    POST 逻辑已迁移至 api_reset_password
-    """
-    session_id = _get_session_id(request)
-    home_url = _get_home_url(request)
-    
-    if request.method == 'GET':
-        code = request.GET.get('code')
-        username = request.GET.get('username')
-        
-        # 如果已有有效认证，直接显示表单
-        if username and code and SessionManager.verify_auth_code(request, username, code):
-            logger.debug(f"[{session_id}] 显示重置密码表单: {username}")
-            context = {
-                'global_title': config.get('app.title', 'Self-Service'),
-                'username': username,
-                'code': code,
-                'enable_sms_verification': config.get('sms.enabled', False),
-            }
-            return render(request, 'reset_password.html', context)
-        
-        # 否则处理OAuth回调
-        if not code:
-            logger.error(f"[{session_id}] 未能获取授权码")
-            audit_logger.log_oauth_failure(provider.provider_type, 'no_code', session_id)
-            context = ResponseBuilder.error(
-                message="错误，授权码无效或已过期，请重新认证授权",
-                error_code="INVALID_CODE",
-                button_click="window.location.href='/auth'",
-                button_display="重新认证授权"
-            )
-            return render(request, msg_template, context)
-        
-        try:
-            user_info = {}
-            # 通过OAuth获取用户信息
-            logger.debug(f"[{session_id}] 通过OAuth获取用户信息")
-            status, user_id, user_info = provider.get_user_detail(code, home_url)
-            
-            if not status:
-                logger.warning(f"[{session_id}] OAuth获取用户信息失败")
-                audit_logger.log_oauth_failure(
-                    provider.provider_type,
-                    f"get_user_detail failed: {user_info}",
-                    session_id
-                )
-                # user_id 此时是错误消息字符串，需要构建正确的上下文
-                error_msg = user_id if isinstance(user_id, str) else str(user_id)
-                context = ResponseBuilder.error(
-                    message=error_msg,
-                    error_code="OAUTH_FAILED",
-                    button_click="window.location.href='/auth'",
-                    button_display="重新认证授权"
-                )
-                return render(request, msg_template, context)
-            
-            # 检查用户是否激活
-            is_active_status, _ = get_user_is_active(user_info)
-            if not is_active_status:
-                logger.warning(f"[{session_id}] 用户未激活或已离职")
-                context = ResponseBuilder.error(
-                    message=f"用户未激活或已离职，用户信息：{user_info}",
-                    button_click=f"window.location.href='{home_url}'",
-                    button_display="返回主页"
-                )
-                return render(request, msg_template, context)
-            
-            # 提取用户标识（使用可配置的字段映射）
-            identifier_status, identifier = get_user_identifier(user_info, provider.provider_type)
-            if not identifier_status:
-                logger.warning(f"[{session_id}] 无法提取用户标识: {identifier}")
-                context = ResponseBuilder.error(
-                    message=identifier,
-                    button_click="window.location.href='/auth'",
-                    button_display="重新认证授权"
-                )
-                return render(request, msg_template, context)
-            
-            # 格式化用户名
-            fmt_status, username = format2username(identifier)
-            if not fmt_status:
-                logger.warning(f"[{session_id}] 用户名格式化失败: {username}")
-                context = ResponseBuilder.error(
-                    message=str(username),
-                    button_click="window.location.href='/auth'",
-                    button_display="重新认证授权"
-                )
-                return render(request, msg_template, context)
-            
-            # 验证用户在 LDAP/AD 中是否存在（关键安全检查）
+        codes = request.GET.getlist('code')
+        if len(codes) != 1 or not codes[0]:
+            return _oauth_failure('INVALID_CODE', provider_type)
+        if 'error' in request.GET or 'error_description' in request.GET:
+            return _oauth_failure('OAUTH_FAILED', provider_type)
+        if not SessionManager.reserve_upstream_code(provider_type, codes[0]):
+            return _oauth_failure('INVALID_CODE', provider_type)
+
+        selected = _oauth_provider(provider_type)
+        success, oauth_id, user_info = login.exchange(
+            selected, codes[0], redirect_uri, exchange, issuers[0] if issuers else None,
+        )
+        if not success or not isinstance(oauth_id, str) or not oauth_id or not isinstance(user_info, dict):
+            return _oauth_failure('OAUTH_FAILED', provider_type)
+        if not get_user_is_active(user_info, provider_type):
+            return _oauth_failure('EMPLOYEE_INACTIVE', provider_type)
+
+        success, identifier = get_user_identifier(user_info, provider_type, oauth_id=oauth_id, exchange=exchange)
+        if not success:
+            return _oauth_failure('INVALID_IDENTITY', provider_type)
+        success, username = login.map_username(identifier, exchange) if login.map_username else format2username(identifier)
+        if not success:
+            return _oauth_failure('INVALID_IDENTITY', provider_type)
+
+        with LDAPFactory.create_adapter() as adapter:
+            if '@' in identifier:
+                identity = adapter.resolve_identity(username, mail=identifier)
+            else:
+                identity = adapter.resolve_identity(username)
+
+        if continuation and identity['stable_id'] != continuation['stable_id']:
+            return _oauth_failure('INVALID_IDENTITY', provider_type)
+        SessionManager.bind_oauth_identity(
+            request, identity['username'], identity['stable_id'], oauth_id, user_info, provider=provider_type,
+            continuation=continuation,
+        )
+        if config.get('office_links.enabled', False) is True and provider_type in ('wework', 'ding', 'feishu'):
             try:
-                ldap_adapter = LDAPFactory.create_adapter()
-                # 尝试获取用户信息以验证存在性
-                # get_user_dn 返回 (success, user_dn) 元组
-                success, user_dn = ldap_adapter.get_user_dn(username)
-                if not success or not user_dn:
-                    logger.warning(f"[{session_id}] 用户在LDAP/AD中不存在: {username}")
-                    audit_logger.log_security_event(
-                        event_type='ldap_user_not_found',
-                        details=f'OAuth认证成功但用户在LDAP/AD中不存在: {username}',
-                        session_id=session_id
-                    )
-                    context = ResponseBuilder.error(
-                        message=f"账号 [{username}] 在系统中不存在，请联系管理员确认账号状态",
-                        error_code="ACCOUNT_NOT_FOUND",
-                        button_click="window.location.href='/auth'",
-                        button_display="重新认证授权"
-                    )
-                    return render(request, msg_template, context)
-                logger.debug(f"[{session_id}] 用户在LDAP/AD中存在: {username}, DN={user_dn}")
-            except LDAPException as e:
-                if e.code == LDAPErrorCode.ACCOUNT_NOT_FOUND:
-                    logger.warning(f"[{session_id}] 用户在LDAP/AD中不存在: {username}")
-                    audit_logger.log_security_event(
-                        event_type='ldap_user_not_found',
-                        details=f'OAuth认证成功但用户在LDAP/AD中不存在: {username}',
-                        session_id=session_id
-                    )
-                    context = ResponseBuilder.error(
-                        message=f"账号 [{username}] 在系统中不存在，请联系管理员确认账号状态",
-                        error_code="ACCOUNT_NOT_FOUND",
-                        button_click="window.location.href='/auth'",
-                        button_display="重新认证授权"
-                    )
-                    return render(request, msg_template, context)
-                else:
-                    logger.error(f"[{session_id}] LDAP查询失败: {e.get_log_message()}")
-                    context = ResponseBuilder.error(
-                        message=f"系统验证失败，请稍后重试",
-                        error_code=str(e.code),
-                        button_click="window.location.href='/auth'",
-                        button_display="重新认证授权"
-                    )
-                    return render(request, msg_template, context)
-            
-            # 提取OAuth用户ID（用于身份绑定）
-            oauth_id = user_info.get('userid') or user_info.get('UserId') or user_info.get('user_id', '')
-            
-            # 绑定OAuth认证身份（新的安全方式）
-            SessionManager.bind_oauth_identity(
-                request, 
-                username=username, 
-                code=code, 
-                oauth_id=oauth_id,
-                user_info=user_info
-            )
-            # 存储OAuth用户信息（用于SMS手机号解析，保持向后兼容）
-            SessionManager.store_oauth_user_info(request, username, user_info)
-            
-            logger.info(f"[{session_id}] OAuth认证成功: {username} (oauth_id={oauth_id})")
-            audit_logger.log_oauth_success(
-                provider.provider_type,
-                user_id,
-                user_info,
-                session_id
-            )
-            
-            context = {
-                'global_title': config.get('app.title', 'Self-Service'),
-                'username': username,
-                'code': code,
-                'enable_sms_verification': config.get('sms.enabled', False),
-            }
-            return render(request, 'reset_password.html', context)
-            
-        except Exception as e:
-            logger.exception(f"[{session_id}] OAuth处理异常: {str(e)}")
-            audit_logger.log_exception(e, "OAuth get_user_detail", session_id)
-            context = ResponseBuilder.error(
-                message=f"处理失败: {str(e)}",
-                error_code="OAUTH_ERROR",
-                button_click=f"window.location.href='{home_url}'",
-                button_display="返回主页"
-            )
-            return render(request, msg_template, context)
-    
-    else:
-        logger.error(f"[{session_id}] 不支持的请求方法: {request.method}")
-        context = ResponseBuilder.error("不支持的请求方法")
-        return render(request, msg_template, context)
+                from apps.control.office_links import record_oauth_office_link
+
+                record_oauth_office_link(
+                    pending['realm'], identity['stable_id'], provider_type, selected, oauth_id, user_info, identifier,
+                )
+            except Exception:
+                logger.warning('授权成功后的可信办公账号关联暂不可用')
+        audit_logger.log_oauth_success(provider_type, identity['username'], {})
+        response = _oauth_redirect(pending['destination'])
+        response.sspp_metric_outcome = ('success', '')
+        return response
+    except LDAPException as error:
+        reason = 'ACCOUNT_NOT_FOUND' if error.code == LDAPErrorCode.ACCOUNT_NOT_FOUND else 'OAUTH_ERROR'
+        return _oauth_failure(reason, provider_type)
+    except Exception:
+        return _oauth_failure('OAUTH_ERROR', provider_type)
 
 
-def unlock_account(request: HttpRequest) -> HttpResponse:
-    """
-    解锁账号 - OAuth流程
-    
-    GET: 展示解锁确认表单
-    POST 逻辑已迁移至 api_unlock_account
-    """
-    session_id = _get_session_id(request)
-    home_url = _get_home_url(request)
-    
-    if request.method == 'GET':
-        code = request.GET.get('code')
-        username = request.GET.get('username')
-        
-        if not (code and username and SessionManager.verify_auth_code(request, username, code)):
-            logger.warning(f"[{session_id}] 解锁账号：会话验证失败")
-            context = ResponseBuilder.error(
-                message="会话已过期，请重新认证",
-                error_code="SESSION_EXPIRED",
-                button_click="window.location.href='/auth'",
-                button_display="重新认证授权"
-            )
-            return render(request, msg_template, context)
-        
-        logger.debug(f"[{session_id}] 显示解锁账号表单: {username}")
-        context = {
-            'global_title': config.get('app.title', 'Self-Service'),
-            'username': username,
-            'code': code,
-            'enable_sms_verification': config.get('sms.enabled', False),
-        }
-        return render(request, 'unlock.html', context)
-    
-    else:
-        logger.error(f"[{session_id}] 不支持的请求方法: {request.method}")
-        context = ResponseBuilder.error("不支持的请求方法")
-        return render(request, msg_template, context)
+def _render_authorized_form(request: HttpRequest, template: str) -> HttpResponse:
+    if any(param in request.GET for param in OAUTH_CALLBACK_PARAMS):
+        return _oauth_callback(request)
 
-
-def messages(request: HttpRequest) -> HttpResponse:
-    """
-    消息页面 - 显示操作结果
-    """
-    msg = request.GET.get('msg', '')
-    button_click = request.GET.get('button_click', "window.location.href='/'")
-    button_display = request.GET.get('button_display', '返回首页')
-    
+    operation = 'reset' if template == 'reset_password.html' else 'unlock'
+    if not operation_supported(operation):
+        return _oauth_redirect('messages', {'result': OPERATION_UNSUPPORTED})
+    grant = SessionManager.get_authorization(request)
+    if not SessionManager.can_operate(grant, operation):
+        if grant and 'write_scope' in grant:
+            callback_path = config.get('oauth.redirect_url_prefix', '/resetPassword')
+            if callback_path not in {reverse(name) for name in OAUTH_CALLBACKS}:
+                return _oauth_failure('OAUTH_ERROR')
+            destination = 'resetPassword' if operation == 'reset' else 'unlockAccount'
+            return _start_oauth(request, grant['provider'], callback_path, destination, continuation={
+                'stable_id': grant['stable_id'], 'expires_at': grant['expires_at'], 'operation': operation,
+            })
+        if grant and grant['provider'] == 'directory' and recovery_policy(operation):
+            return _recovery_redirect(operation, grant['realm'])
+        return _oauth_redirect('messages', {'result': 'SESSION_EXPIRED'})
+    recovery = grant['provider'] == 'recovery'
     context = {
-        'global_title': config.get('app.title', 'Self-Service'),
-        'msg': msg,
-        'button_click': button_click,
-        'button_display': button_display
+        'global_title': config.get('app.title', '账号自助服务'),
+        'username': grant['username'],
+        'code': grant['code'],
+        'independent_recovery': recovery,
+        'enable_sms_verification': not recovery and config.get('sms.enabled', False),
+        **employee_operation_context(operation, request=None if recovery else request, username=grant['username'], grant=grant),
     }
+    if recovery:
+        context.update(needs_email_factor=False, needs_totp_factor=False, verified_factors=[])
+    return render(request, template, context)
+
+
+@require_GET
+@never_cache
+def reset_password(request: HttpRequest) -> HttpResponse:
+    return _render_authorized_form(request, 'reset_password.html')
+
+
+@require_GET
+@never_cache
+def unlock_account(request: HttpRequest) -> HttpResponse:
+    return _render_authorized_form(request, 'unlock.html')
+
+
+@require_GET
+@never_cache
+def messages(request: HttpRequest) -> HttpResponse:
+    """显示操作结果和站内导航。"""
+    result = request.GET.get('result')
+    if result in OAUTH_MESSAGES:
+        unsupported = result == OPERATION_UNSUPPORTED
+        context = {
+            'msg': OAUTH_MESSAGES[result],
+            'msg_type': 'error',
+            'error_code': result,
+            'button_url': reverse('serviceCenter') if unsupported else f"{reverse('auth')}?next=serviceCenter",
+            'button_display': '返回服务中心' if unsupported else '重新验证身份',
+        }
+    else:
+        context = {
+            'msg': request.GET.get('msg', ''),
+            'button_url': reverse('index'),
+            'button_display': '返回首页',
+        }
+    context['global_title'] = config.get('app.title', '账号自助服务')
     return render(request, msg_template, context)
 
 
+def _get_sms_authorization(request):
+    username = request.POST.get('username', '').strip()
+    code = request.POST.get('code', '').strip()
+    if not username or not code:
+        return None
+    authorization = SessionManager.get_authorization(request)
+    if not SessionManager.can_operate(authorization, 'oauth_factors'):
+        return None
+    if (not SessionManager.verify_auth_code(request, username, code)
+            or not authorization_in_directory_scope(username, authorization['stable_id'])):
+        return None
+    return username, authorization['stable_id'], code, authorization['expires_at']
+
+
 def send_sms_code(request: HttpRequest) -> HttpResponse:
-    """
-    发送短信验证码 API
-    
-    请求方式：POST
-    请求参数：
-        - username: 用户名（必需）
-        - code: OAuth授权码（可选，OAuth流程需要）
-    
-    返回：JSON格式
-        - success: 是否成功
-        - message: 提示消息
-        - mobile: 手机号（脱敏）
-        - wait_seconds: 需要等待的秒数（限流时）
-    """
-    session_id = _get_session_id(request)
-    
+    """Send a challenge for the authenticated employee's current authorization."""
     if request.method != 'POST':
         return ResponseBuilder.json_error("不支持的请求方法")
-    
+    if not config.get('sms.enabled', False):
+        return ResponseBuilder.json_error("短信验证未启用", error_code="SMS_DISABLED")
+
+    username = None
     try:
-        # 获取参数
-        username = request.POST.get('username', '').strip()
-        oauth_code = request.POST.get('code', '').strip()
-        
-        if not username:
-            logger.warning(f"[{session_id}] 发送验证码缺少用户名")
-            return ResponseBuilder.json_error("缺少用户名参数")
-        
-        # 格式化用户名
-        fmt_status, formatted_username = format2username(username)
-        if not fmt_status:
-            logger.warning(f"[{session_id}] 用户名格式化失败: {username}")
-            return ResponseBuilder.json_error(f"用户名格式不正确: {formatted_username}")
-        
-        username = formatted_username
-        logger.info(f"[{session_id}] 请求发送验证码: {username}")
-        
-        # 如果提供了 OAuth code，验证认证状态
-        if oauth_code:
-            if not SessionManager.verify_auth_code(request, username, oauth_code):
-                logger.warning(f"[{session_id}] OAuth 认证已失效: {username}")
-                return ResponseBuilder.json_error(
-                    message="认证已过期，请重新授权",
-                    error_code="AUTH_EXPIRED"
-                )
-        
-        # 初始化SMS组件
-        mobile_resolver = MobileResolver()
+        authorization = _get_sms_authorization(request)
+        if authorization is None:
+            return ResponseBuilder.json_error("本次验证已过期，请重新验证身份。", error_code="AUTH_EXPIRED")
+
+        username, stable_id, code, expires_at = authorization
+        if SessionManager.verify_sms_verification(request, username):
+            return ResponseBuilder.json_error("已完成短信验证", error_code="SMS_ALREADY_VERIFIED")
+        provider_name = config.get('sms.provider', 'mock')
+        legacy_dev_provider = (getattr(settings, 'SMS_LEGACY_DEV_PROVIDERS', False)
+                               and is_legacy_sms_provider(provider_name))
+        if not legacy_dev_provider and sms_provider_extension(provider_name, 'verification') is None:
+            return ResponseBuilder.json_error('短信验证渠道暂不可用', error_code='SMS_SEND_FAILED')
         code_manager = SMSCodeManager()
-        
-        # 获取OAuth用户信息（如果在OAuth流程中）
-        oauth_user_info = None
-        if oauth_code:
-            # 从会话中获取OAuth用户信息
-            oauth_user_info = SessionManager.get_oauth_user_info(request, username)
-        
-        # 解析手机号
-        try:
-            success, mobile, source = mobile_resolver.resolve_mobile(username, oauth_user_info)
-            logger.info(f"[{session_id}] 手机号解析成功: {username}, source={source}")
-        except SMSException as e:
-            logger.warning(f"[{session_id}] 手机号解析失败: {e.get_log_message()}")
-            audit_logger.log_security_event(
-                event_type='sms_mobile_resolve_failed',
-                details=f'username={username}, error={e.get_user_message()}',
-                session_id=session_id
-            )
-            return ResponseBuilder.json_error(e.get_user_message())
-        
-        # 检查发送限流
-        is_limited, wait_seconds = code_manager.is_send_rate_limited(mobile)
-        if is_limited:
-            logger.warning(f"[{session_id}] 发送频率受限: {mobile[:3]}****{mobile[-4:]}, 等待{wait_seconds}秒")
-            audit_logger.log_rate_limit_hit(
-                identifier=username,
-                limiter_type='sms_send',
-                wait_seconds=wait_seconds,
-                session_id=session_id
-            )
+        oauth_user_info = SessionManager.get_oauth_user_info(request, username)
+        mobile = MobileResolver().resolve_mobile(username, stable_id, oauth_user_info)
+        wait_seconds = code_manager.reserve_send(mobile)
+        if wait_seconds:
+            audit_logger.log_security_event('sms_send_failed', 'SMS_RATE_LIMITED', username=username)
             return ResponseBuilder.json_error(
                 message=f"发送过于频繁，请{wait_seconds}秒后再试",
-                data={'wait_seconds': wait_seconds}
+                error_code="SMS_RATE_LIMITED",
+                data={'wait_seconds': wait_seconds},
             )
-        
-        # 检查每日发送次数限制
-        is_daily_limited, daily_count = code_manager.is_daily_limit_reached(mobile)
-        if is_daily_limited:
-            logger.warning(f"[{session_id}] 达到每日发送上限: {mobile[:3]}****{mobile[-4:]}, 次数={daily_count}")
-            audit_logger.log_rate_limit_hit(
-                identifier=username,
-                limiter_type='sms_daily_limit',
-                wait_seconds=0,
-                session_id=session_id
-            )
-            return ResponseBuilder.json_error("今日发送次数已达上限，请明天再试")
-        
-        # 生成验证码
+
+        challenge_key = code_manager.start_challenge(username, stable_id, code, expires_at)
         verification_code = code_manager.generate_code()
-        
-        # 获取SMS提供商并发送
-        try:
-            sms_provider = SMSFactory.get_current_provider()
-            send_success, send_message = sms_provider.send_verification_code(
-                mobile=mobile,
-                code=verification_code
-            )
-            
-            if not send_success:
-                logger.error(f"[{session_id}] 短信发送失败: {send_message}")
-                audit_logger.log_security_event(
-                    event_type='sms_send_failed',
-                    details=f'username={username}, mobile={mobile[:3]}****{mobile[-4:]}, error={send_message}',
-                    session_id=session_id
-                )
-                return ResponseBuilder.json_error(f"验证码发送失败: {send_message}")
-            
-            # 发送成功，存储验证码和记录发送行为
-            code_manager.store_code(mobile, verification_code, username)
-            code_manager.record_send(mobile)
-            
-            # 存储完整手机号到会话（用于后续验证码验证）
-            SessionManager.store_sms_mobile(request, username, mobile)
-            
-            logger.info(f"[{session_id}] 验证码发送成功: {username}, mobile={mobile[:3]}****{mobile[-4:]}")
-            audit_logger.log_security_event(
-                event_type='sms_send_success',
-                details=f'username={username}, mobile={mobile[:3]}****{mobile[-4:]}, provider={config.get("sms.provider")}',
-                session_id=session_id
-            )
-            
-            # 返回成功响应
-            return ResponseBuilder.json_success(
-                message="验证码已发送，请查收短信",
-                data={
-                    'mobile': f"{mobile[:3]}****{mobile[-4:]}",
-                    'expire_seconds': config.get('sms.code.expire_seconds', 300)
-                }
-            )
-            
-        except SMSException as e:
-            logger.error(f"[{session_id}] SMS异常: {e.get_log_message()}")
-            audit_logger.log_exception(e, f"send_sms_code username={username}", session_id)
-            return ResponseBuilder.json_error(e.get_user_message())
-        
-    except Exception as e:
-        logger.exception(f"[{session_id}] 发送验证码异常: {str(e)}")
-        audit_logger.log_exception(e, "send_sms_code", session_id)
+        sms_provider = SMSFactory.get_current_provider(capability=None if legacy_dev_provider else 'verification')
+        sent, _ = sms_provider.send_verification_code(mobile=mobile, code=verification_code)
+        if not sent:
+            audit_logger.log_security_event('sms_send_failed', 'SMS_SEND_FAILED', username=username)
+            return ResponseBuilder.json_error("短信发送失败，请稍后重试", error_code="SMS_SEND_FAILED")
+
+        expire_seconds = code_manager.record_delivery(challenge_key, mobile, verification_code, expires_at)
+        audit_logger.log_security_event('sms_send_success', '', username=username)
+        return ResponseBuilder.json_success(
+            message="验证码已发送，请查收短信",
+            data={
+                'mobile': f"{mobile[:3]}****{mobile[-4:]}",
+                'expire_seconds': expire_seconds,
+                'wait_seconds': code_manager.send_interval,
+                'code_length': code_manager.code_length,
+                'code_type': code_manager.code_type,
+            },
+        )
+    except SMSException as error:
+        audit_logger.log_security_event('sms_send_failed', error.error_code.value, username=username)
+        return ResponseBuilder.json_error(error.get_user_message(), error_code=error.error_code.value)
+    except Exception:
+        logger.error("短信发送遇到系统错误")
         return ResponseBuilder.json_error("系统错误，请稍后重试")
 
 
 def verify_sms_code(request: HttpRequest) -> HttpResponse:
-    """
-    验证短信验证码 API
-    
-    请求方式：POST
-    请求参数：
-        - username: 用户名（必需）
-        - mobile: 手机号（必需）
-        - sms_code: 短信验证码（必需）
-    
-    返回：JSON格式
-        - success: 是否成功
-        - message: 提示消息
-        - username: 关联的用户名
-    """
-    session_id = _get_session_id(request)
-    
+    """Consume the challenge so the same authorization can complete verification."""
     if request.method != 'POST':
         return ResponseBuilder.json_error("不支持的请求方法")
-    
+    if not config.get('sms.enabled', False):
+        return ResponseBuilder.json_error("短信验证未启用", error_code="SMS_DISABLED")
+
+    username = None
     try:
-        # 获取参数
-        username = request.POST.get('username', '').strip()
-        mobile = request.POST.get('mobile', '').strip()
+        authorization = _get_sms_authorization(request)
+        if authorization is None:
+            return ResponseBuilder.json_error("本次验证已过期，请重新验证身份。", error_code="AUTH_EXPIRED")
+
         sms_code = request.POST.get('sms_code', '').strip()
-        
-        # 添加详细日志记录请求参数
-        logger.debug(f"[{session_id}] SMS验证请求参数: username={username}, mobile={mobile}, sms_code={sms_code}")
-        logger.debug(f"[{session_id}] 所有POST参数: {dict(request.POST)}")
-        
-        if not all([username, mobile, sms_code]):
-            logger.warning(f"[{session_id}] 验证码验证缺少必需参数")
-            return ResponseBuilder.json_error("缺少必需参数")
-        
-        # 格式化用户名
-        fmt_status, formatted_username = format2username(username)
-        if not fmt_status:
-            return ResponseBuilder.json_error(f"用户名格式不正确: {formatted_username}")
-        
-        username = formatted_username
-        logger.info(f"[{session_id}] 请求验证验证码: {username}")
-        
-        # 如果传入的是脱敏手机号（包含****），从会话获取完整手机号
-        if '****' in mobile:
-            stored_mobile = SessionManager.get_sms_mobile(request, username)
-            if stored_mobile:
-                logger.debug(f"[{session_id}] 使用会话中存储的完整手机号进行验证")
-                mobile = stored_mobile
-            else:
-                logger.warning(f"[{session_id}] 无法获取完整手机号: username={username}")
-                return ResponseBuilder.json_error("会话已过期，请重新获取验证码")
-        
-        # 初始化验证码管理器
-        code_manager = SMSCodeManager()
-        
-        # 验证验证码
-        try:
-            verify_success, verify_message, stored_username = code_manager.verify_code(
-                mobile, sms_code
-            )
-            
-            # 验证成功
-            logger.info(f"[{session_id}] 验证码验证成功: {username}, mobile={mobile[:3]}****{mobile[-4:]}")
-            audit_logger.log_security_event(
-                event_type='sms_verify_success',
-                details=f'username={username}, mobile={mobile[:3]}****{mobile[-4:]}',
-                session_id=session_id
-            )
-            
-            # 建立验证会话（用于后续的密码重置）
-            SessionManager.store_sms_verification(request, username, mobile)
-            
-            return ResponseBuilder.json_success(
-                message="验证成功",
-                data={
-                    'username': username,
-                    'verified': True
-                }
-            )
-            
-        except SMSException as e:
-            logger.warning(f"[{session_id}] 验证码验证失败: {e.get_log_message()}")
-            audit_logger.log_security_event(
-                event_type='sms_verify_failed',
-                details=f'username={username}, mobile={mobile[:3]}****{mobile[-4:]}, error={e.error_code.value}',
-                session_id=session_id
-            )
-            return ResponseBuilder.json_error(e.get_user_message())
-        
-    except Exception as e:
-        logger.exception(f"[{session_id}] 验证验证码异常: {str(e)}")
-        audit_logger.log_exception(e, "verify_sms_code", session_id)
+        if not sms_code:
+            return ResponseBuilder.json_error("请输入短信验证码")
+
+        username, stable_id, code, expires_at = authorization
+        mobile = SMSCodeManager().verify_code(username, stable_id, code, expires_at, sms_code)
+        if not SessionManager.store_sms_verification(request, username, mobile, code):
+            return ResponseBuilder.json_error("本次验证已过期，请重新验证身份。", error_code="AUTH_EXPIRED")
+
+        audit_logger.log_security_event('sms_verify_success', '', username=username)
+        return ResponseBuilder.json_success("验证成功", {'username': username, 'verified': True})
+    except SMSException as error:
+        audit_logger.log_security_event('sms_verify_failed', error.error_code.value, username=username)
+        return ResponseBuilder.json_error(error.get_user_message(), error_code=error.error_code.value)
+    except Exception:
+        logger.error("短信验证遇到系统错误")
         return ResponseBuilder.json_error("系统错误，请稍后重试")

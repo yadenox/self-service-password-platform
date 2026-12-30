@@ -34,6 +34,7 @@ class LDAPErrorCode:
     OPERATION_NOT_SUPPORTED = 3006      # 操作不支持
     TIMEOUT = 3007                      # 超时
     SSL_ERROR = 3008                    # SSL错误
+    WRITE_RESULT_UNKNOWN = 3009         # 无法确认目录写入结果
     
     # ========== 数据错误 (4xxx) ==========
     INVALID_DN = 4001                   # 无效的DN
@@ -60,12 +61,12 @@ class LDAPErrorCode:
         ACCOUNT_NOT_FOUND: "账号不存在",
         
         # 密码策略
-        PASSWORD_POLICY_VIOLATION: "密码不符合策略要求",
+        PASSWORD_POLICY_VIOLATION: "新密码不符合公司安全要求，请重新设置。",
         PASSWORD_TOO_SHORT: "密码过短",
         PASSWORD_TOO_LONG: "密码过长",
-        PASSWORD_TOO_WEAK: "密码过弱",
-        PASSWORD_IN_HISTORY: "密码不能与历史密码相同",
-        PASSWORD_SAME_AS_OLD: "新密码不能与旧密码相同",
+        PASSWORD_TOO_WEAK: "新密码过于简单，请换一个密码。",
+        PASSWORD_IN_HISTORY: "请使用近期未用过的密码。",
+        PASSWORD_SAME_AS_OLD: "新密码不能与当前密码相同。",
         
         # 操作错误
         CONNECTION_FAILED: "LDAP连接失败",
@@ -76,6 +77,7 @@ class LDAPErrorCode:
         OPERATION_NOT_SUPPORTED: "操作不支持",
         TIMEOUT: "操作超时",
         SSL_ERROR: "SSL连接错误",
+        WRITE_RESULT_UNKNOWN: "无法确认目录写入结果，请先核实账号状态",
         
         # 数据错误
         INVALID_DN: "无效的DN",

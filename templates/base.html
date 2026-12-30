@@ -3,58 +3,64 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Cache-Control" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <title>{{ global_title }}</title>
-    <link rel="stylesheet" href="{% static 'layui/css/layui.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% firstof brand.name global_title '密码自助服务' %}</title>
+    {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon }}">
+    {% else %}<link rel="icon" type="image/svg+xml" href="{% static 'img/employee-mark.svg' %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=11">
+    <link rel="stylesheet" href="{% static 'css/employee-navigation.css' %}?v=4">
     {% block headercss %}{% endblock %}
     {% block headerjs %}{% endblock %}
 </head>
-<body class="layui-bg-gray">
-<!--[if lt IE 9]>
-  <script src="{% static 'js/html5.min.js' %}"></script>
-  <script src="{% static 'js/respond.min.js' %}"></script>
-<![endif]-->
-<div class="layui-container">
-    <div class="layui-row">
-        <div class="layui-hide-xs layui-col-md1">
-            <div class="grid"></div>
-        </div>
-        <div class="layui-col-xs12 layui-col-md10">
-            <div class="grid">
-                <div class="middle-header">
-                    <h1>{{ global_title }}</h1>
-                </div>
-                <div class="layui-panel">
-                    <div class="layui-row">
-                        {% block upmiddleheader %}{% endblock %}
-                    </div>
-                    <fieldset class="layui-elem-field  layui-field-title" style="margin-top: 20px;">
-                        <legend>
-                            {% block paneltitle %}{% endblock %}
-                        </legend>
-                    </fieldset>
-                    {% block middleblock %}{% endblock %}
-                </div>
-            </div>
-            <div class="grid">
-                {% block middleblockfoot %}
-                {% endblock %}
-            </div>
-        </div>
-        <div class="layui-hide-xs layui-col-md1">
-            <div class="grid"></div>
-        </div>
+<body class="employee-site"{% if brand_css %} style="{{ brand_css }}"{% endif %}>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="service-header">
+    <div class="header-inner">
+        <a class="brand-link" href="{% url 'index' %}">
+            <img src="{% if brand.logo %}{{ brand.logo }}{% else %}{% static 'img/employee-mark.svg' %}{% endif %}"
+                 width="38" height="38" alt="">
+            <span>{% firstof brand.name global_title '密码自助服务' %}</span>
+        </a>
+        <nav class="header-nav" aria-label="站点帮助与会话">
+            {% url 'help_page' as help_url %}
+            <a href="{{ help_url|default:'/help' }}"{% if request.resolver_match.url_name == 'help_page' %} aria-current="page"{% endif %}>帮助</a>
+            {% if employee_authenticated or authenticated %}
+                {% include 'employee_account_menu.html' %}
+                {% url 'serviceCenter' as center_url %}
+                <a class="header-action" data-employee-sign-in href="{% firstof employee_links.center_reauthorize_url center_url %}" hidden>登录</a>
+            {% elif request.resolver_match.url_name != 'login' %}
+                {% url 'login' as login_url %}
+                <a class="header-action" href="{{ login_url|default:'/login' }}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>登录</a>
+            {% endif %}
+        </nav>
     </div>
+    {% if employee_navigation %}
+    <nav class="employee-navigation" aria-label="员工服务">
+        <ul>
+            {% for item in employee_navigation %}
+            <li{% if item.reauthorize_url %} data-employee-authorized{% endif %}><a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}{% if item.reauthorize_url %} data-reauthorize-url="{{ item.reauthorize_url }}"{% endif %}>{{ item.label }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+</header>
+<div class="service-page {% block page_class %}{% endblock %}">
+    <main class="service-card" id="main" tabindex="-1">
+        {% block upmiddleheader %}{% endblock %}
+        {% block page_heading %}<h1>{% block paneltitle %}{% endblock %}</h1>{% endblock %}
+        {% block middleblock %}{% endblock %}
+    </main>
+    {% block middleblockfoot %}{% endblock %}
 </div>
-<script src="{% static 'layui/layui.js' %}" charset="utf-8"></script>
-<script src="{% static 'js/app.js' %}" charset="utf-8"></script>
+{% if brand.footer.copyright %}
+<footer class="portal-footer">{{ brand.footer.copyright }}</footer>
+{% endif %}
+{% include 'global_loading.html' %}
+<script defer src="{% static 'js/ui-components.js' %}?v=1"></script>
+<script defer src="{% static 'js/app.js' %}?v=13"></script>
 {% block footercss %}{% endblock %}
 {% block footerjs %}{% endblock %}
 </body>

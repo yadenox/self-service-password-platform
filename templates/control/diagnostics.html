@@ -1,0 +1,25 @@
+{% extends 'control/base.html' %}
+{% load static %}
+{% block title %}配置诊断{% endblock %}
+{% block stylesheet %}<link rel="stylesheet" href="{% static 'css/account-diagnostics.css' %}">{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>配置诊断</h1>
+    <p>当前目录域的运行配置摘要。部署与证书检查可通过 <code>python manage.py doctor</code> 执行。</p>
+</header>
+{% include 'control/config_mode_notice.html' %}
+<section class="panel diagnostics-panel" aria-label="部署配置摘要">
+    <dl>
+        {% for name, value in rows %}
+        <div>
+            <dt>{{ name }}</dt>
+            <dd>{% if value is True %}<span class="tag positive">已启用</span>{% elif value is False %}<span class="tag caution">待核对</span>{% else %}{{ value }}{% endif %}</dd>
+        </div>
+        {% endfor %}
+    </dl>
+</section>
+{% include 'control/directory_channel_binding.html' with scope_label=realm_label %}
+{% if account_form %}
+{% include 'control/account_diagnostic_form.html' %}
+{% endif %}
+{% endblock %}

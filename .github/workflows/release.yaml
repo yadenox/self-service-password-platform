@@ -1,0 +1,277 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.validate.outputs.version }}
+      registry: ${{ steps.validate.outputs.registry }}
+      previous_version: ${{ steps.previous.outputs.version }}
+    steps:
+      - id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" != tag ||
+                ! "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ||
+                ${#version} -gt 48 ]]; then
+            echo 'Release tags must use vX.Y.Z.' >&2
+            exit 1
+          fi
+          repository="${GITHUB_REPOSITORY,,}"
+          [[ "$repository" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]]
+          printf 'version=%s\nregistry=ghcr.io/%s\n' "$version" "$repository" >> "$GITHUB_OUTPUT"
+
+      - name: Select the previously published release
+        id: previous
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ steps.validate.outputs.version }}
+          BASELINE_OVERRIDE: ${{ vars.SSPP_PREVIOUS_RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          tags="$RUNNER_TEMP/sspp-published-tags"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' > "$tags"
+          previous="$(python3 - "$RELEASE_VERSION" "$BASELINE_OVERRIDE" "$tags" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          current, override, tags_path = sys.argv[1:]
+          pattern = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+          def version(tag):
+              return tuple(map(int, tag[1:].split(".")))
+
+          older = [tag for tag in Path(tags_path).read_text().splitlines()
+                   if len(tag) <= 48 and pattern.fullmatch(tag) and version(tag) < version(current)]
+          if override and override not in older:
+              sys.exit("SSPP_PREVIOUS_RELEASE_TAG must be an older published stable tag from this repository.")
+          print(override or max(older, key=version, default=""))
+          PY
+          )"
+          printf 'version=%s\n' "$previous" >> "$GITHUB_OUTPUT"
+          if [[ -n "$previous" ]]; then
+            printf 'Upgrade baseline: %s\n' "$previous"
+          else
+            printf 'No earlier vX.Y.Z release. Testing the first installation.\n'
+          fi
+
+  test:
+    needs: version
+    uses: ./.github/workflows/test.yaml
+
+  packages:
+    needs: [version, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      PREVIOUS_VERSION: ${{ needs.version.outputs.previous_version }}
+      IMAGE_REGISTRY: ${{ needs.version.outputs.registry }}
+      BUILD_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_VERSION^{commit}")"
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+      - name: Publish platform images and package Linux artifacts
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          platform="linux/$BUILD_ARCH"
+          payload="$RUNNER_TEMP/sspp-release"
+          deps="$RUNNER_TEMP/sspp-deps"
+          mkdir -p "$payload"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null || true' EXIT
+
+          docker buildx create --name sspp-release --driver docker-container --use
+          for component in app proxy; do
+            repository="$IMAGE_REGISTRY/$component"
+            docker buildx build --platform "$platform" --target "$component" \
+              --tag "$repository:$RELEASE_VERSION-$BUILD_ARCH" --provenance=false --sbom=false \
+              --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+              --metadata-file "$RUNNER_TEMP/$component.json" --push .
+            digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/$component.json")"
+            printf '%s\n' "$repository@$digest" > "$payload/$component-image"
+            docker pull --platform "$platform" "$repository@$digest"
+            test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' \
+              "$repository@$digest")" = "$(git rev-parse HEAD)"
+          done
+
+          app="$(cat "$payload/app-image")"
+          proxy="$(cat "$payload/proxy-image")"
+          docker run --rm -i --network none --read-only --tmpfs /tmp --cap-drop ALL \
+            "$app" python - < tests/lab/check_app_image.py
+          bash deploy/linux/fetch-docker.sh --arch "$BUILD_ARCH" --output "$deps"
+          for flavor in online offline; do
+            args=()
+            if [[ "$flavor" == offline ]]; then args=(--offline --dependency-dir "$deps"); fi
+            bash deploy/linux/build-release.sh --version "$RELEASE_VERSION" --arch "$BUILD_ARCH" \
+              --app-image "$app" --proxy-image "$proxy" --output "$payload" "${args[@]}"
+          done
+          python3 -B tests/lab/check_release_package.py "$payload"/sspp-*.tar.gz
+          (cd "$payload" && sha256sum --check --strict SHA256SUMS)
+          for component in app proxy; do
+            reference="$(cat "$payload/$component-image")"
+            image_id="$(docker image inspect --format '{{.Id}}' "$reference")"
+            docker image rm -- "sspp-offline/$component:$RELEASE_VERSION-$BUILD_ARCH-${image_id#sha256:}"
+          done
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Download and verify the previously published archive
+        if: ${{ env.PREVIOUS_VERSION != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/sspp-previous"
+          mkdir -p "$directory"
+          archive="sspp-$PREVIOUS_VERSION-linux-$BUILD_ARCH-offline.tar.gz"
+          gh release download "$PREVIOUS_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$archive" --pattern SHA256SUMS --dir "$directory"
+          (
+            cd "$directory"
+            awk -v asset="$archive" '$2 == asset {print; count++} END {if (count != 1) exit 1}' \
+              SHA256SUMS > archive.sha256
+            sha256sum --check --strict archive.sha256
+            test "$(tar -xOf "$archive" ./VERSION)" = "$PREVIOUS_VERSION"
+          )
+
+      - name: Verify install, backup, upgrade and rollback in an isolated fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          slapd_prefix=$(mktemp -d "$RUNNER_TEMP/sspp-slapd.XXXXXX")
+          trap 'rm -rf -- "$slapd_prefix"' EXIT
+          sudo apt-get update
+          (
+            cd "$slapd_prefix"
+            apt-get download slapd libldap2 libltdl7
+            for package in ./*.deb; do dpkg-deb -x "$package" .; done
+          )
+          candidate="$RUNNER_TEMP/sspp-release/sspp-$RELEASE_VERSION-linux-$BUILD_ARCH-offline.tar.gz"
+          archives=("$candidate")
+          if [[ -n "$PREVIOUS_VERSION" ]]; then
+            archives=("$RUNNER_TEMP/sspp-previous/sspp-$PREVIOUS_VERSION-linux-$BUILD_ARCH-offline.tar.gz" "$candidate")
+          fi
+          sudo "$(command -v python)" -B -m tests.lab.linux_package "${archives[@]}" \
+            --slapd-prefix "$slapd_prefix"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/sspp-release/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [version, packages]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      IMAGE_REGISTRY: ${{ needs.version.outputs.registry }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/sspp-downloads
+          pattern: linux-*
+      - name: Create multi-platform image indexes and verify Linux packages
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          downloads="$RUNNER_TEMP/sspp-downloads"
+          payload="$RUNNER_TEMP/sspp-assets"
+          mkdir -p "$payload"
+          for arch in amd64 arm64; do
+            source="$downloads/linux-$arch"
+            (cd "$source" && sha256sum --check --strict SHA256SUMS)
+            for suffix in "" -offline; do
+              asset="sspp-$RELEASE_VERSION-linux-$arch$suffix.tar.gz"
+              cp -- "$source/$asset" "$payload/$asset"
+            done
+          done
+
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null || true' EXIT
+          for component in app proxy; do
+            repository="$IMAGE_REGISTRY/$component"
+            images=()
+            for arch in amd64 arm64; do
+              ref="$(cat "$downloads/linux-$arch/$component-image")"
+              [[ "$ref" == "$repository@"* && "${ref##*@}" =~ ^sha256:[a-f0-9]{64}$ ]]
+              images+=("$ref")
+            done
+            docker buildx imagetools create --tag "$repository:$RELEASE_VERSION" \
+              --metadata-file "$RUNNER_TEMP/$component.json" "${images[@]}"
+            digest="$(jq -er '."containerimage.descriptor".digest | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/$component.json")"
+            docker buildx imagetools inspect --raw "$repository@$digest" |
+              jq -e '[.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"]'
+            printf '%s\n' "$repository@$digest" > "$RUNNER_TEMP/$component-image"
+          done
+
+          (cd "$payload" && sha256sum -- sspp-*.tar.gz > SHA256SUMS)
+          test "$(wc -l < "$payload/SHA256SUMS")" -eq 4
+          (cd "$payload" && sha256sum --check --strict SHA256SUMS)
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/sspp-assets"
+          assets=()
+          for arch in amd64 arm64; do
+            assets+=("sspp-$RELEASE_VERSION-linux-$arch.tar.gz" "sspp-$RELEASE_VERSION-linux-$arch-offline.tar.gz")
+          done
+          assets+=(SHA256SUMS)
+          gh release create "$RELEASE_VERSION" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft
+          gh release edit "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --draft=false

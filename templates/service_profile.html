@@ -1,0 +1,22 @@
+<section class="employee-profile center-private" aria-labelledby="my-account-heading">
+    <div class="employee-profile-identity">
+        <div class="employee-identity-details">
+            <h1 id="my-account-heading"{% if employee_display.show_display_name != False %} data-directory-display-name{% endif %}>{% firstof employee_display.account username %}</h1>
+            <p class="dashboard-account-name" data-directory-account hidden>{% firstof employee_display.account username %}</p>
+            {% if employee_display.organization %}
+            <p class="employee-organization">{{ employee_display.organization_label }} <strong>{{ employee_display.organization }}</strong></p>
+            {% endif %}
+            {% if employee_provider and employee_display.show_login_method != False %}
+            <p class="employee-method">
+                {% if provider == 'recovery' %}已验证身份{% else %}已通过{{ employee_provider }}登录{% endif %}
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% if can_operate.query %}
+    <div class="employee-profile-directory">
+        {% include 'service_status.html' with profile_status=True %}
+        <p class="employee-health-notice" hidden>请联系 IT 服务台恢复账号访问。</p>
+    </div>
+    {% endif %}
+</section>

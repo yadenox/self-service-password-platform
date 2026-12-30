@@ -1,0 +1,11 @@
+{% load static %}
+{% if link %}
+<a class="service-task employee-row{% if link.reauthorize_url %} center-private{% endif %}" href="{{ link.url }}"{% if operation %} data-employee-task="{{ operation }}"{% endif %}>
+    <svg class="employee-row-icon" aria-hidden="true"><use href="{% static 'img/employee-icons.svg' %}?v=2#{{ icon }}"></use></svg>
+    <span class="employee-row-content">
+        <strong>{{ link.label }}{% if operation %} <span class="employee-task-recommended" hidden>建议操作</span>{% endif %}</strong>
+        <span>{% firstof description link.description %}</span>
+    </span>
+    <svg class="employee-row-arrow" aria-hidden="true"><use href="{% static 'img/employee-icons.svg' %}?v=2#chevron"></use></svg>
+</a>
+{% endif %}

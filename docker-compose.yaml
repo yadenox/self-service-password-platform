@@ -1,56 +1,94 @@
----
-x-common: &common
-  build:
-    context: .
-    dockerfile: Dockerfile
-  image: django-app:latest
-  env_file: 
-    - ${ENV_FILE:-.env}
-  environment:
-    - "PATH=/opt/project:${PATH}"
-
-x-logging: &logging
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
   logging:
     driver: json-file
     options:
       max-size: "30m"
       max-file: "10"
-      compress: "true"
+
+x-app-runtime: &app-runtime
+    <<: *runtime
+    build:
+      context: .
+      target: app
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim-bookworm}
+    env_file:
+      - ${ENV_FILE:-.env}
+    environment:
+      APP_CONFIG_FILE: /run/sspp/config.yaml
+      SSPP_DEPLOYMENT_KIND: compose
+      APP_REPLICAS: ${APP_REPLICAS:-1}
+      DJANGO_PORT: ${DJANGO_PORT:-9000}
+      ENABLE_HTTPS: ${ENABLE_HTTPS:-true}
+      HOME_URL: ${HOME_URL:?Set HOME_URL to the public origin}
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - type: bind
+        source: ${SSPP_CONFIG_FILE:-./conf/config.yaml}
+        target: /run/sspp/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SSPP_LDAP_CA_DIR:-./run/ldap/certs}
+        target: /run/sspp/ldap-ca
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: control-data
+        target: /var/lib/sspp
 
 services:
   password-self-service:
-    <<: [*common, *logging]
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://password-self-service:${DJANGO_PORT}/healthz || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    container_name: password-self-service
-    hostname: password-self-service
-    volumes:
-      - ./:/opt/project
-     # 走容器内部网络，可不需要暴露端口到宿主机
-     # 如果需要在宿主机访问，可以取消下面的注释，并确保不要使用0.0.0.0
-#    ports:
-#      - 127.0.0.1:9000:${DJANGO_PORT}     #
+    <<: *app-runtime
+    stop_grace_period: ${GRACEFUL_TIMEOUT:-30}s
+    scale: ${APP_REPLICAS:-1}
 
-  password-self-openresty:
-    image: openresty/openresty:1.25.3.1-0-jammy
-    container_name: password-self-openresty
-    hostname: password-self-openresty
-    restart: unless-stopped
-    volumes:
-      - ./run/nginx/nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf:ro
-      - ./run/nginx/conf.d:/opt/project/run/nginx/conf.d:ro
-      - ./run/nginx/certs:/opt/project/run/nginx/certs:ro
-      - ./log/nginx:/opt/project/log/nginx
-      - ./static:/opt/project/static
-      - ./media:/opt/project/media
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
-    ports:
-      - ${HOST_IP}:80:${NGINX_HTTP_PORT}
-      - ${HOST_IP}:443:${NGINX_HTTPS_PORT}
+  expiry-scheduler:
+    <<: *app-runtime
+    profiles: [expiry]
+    command: [python, manage.py, schedule_expiry, --source, compose]
+    stop_grace_period: ${GRACEFUL_TIMEOUT:-30}s
+    healthcheck: {disable: true}
     depends_on:
       password-self-service:
         condition: service_healthy
+
+  password-self-openresty:
+    <<: *runtime
+    build:
+      context: .
+      target: proxy
+      args:
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.30.7}
+    environment:
+      HOME_URL: ${HOME_URL:?Set HOME_URL to the public origin}
+      ENABLE_HTTPS: ${ENABLE_HTTPS:-true}
+      DJANGO_PORT: ${DJANGO_PORT:-9000}
+      NGINX_HTTP_PORT: ${NGINX_HTTP_PORT:-8001}
+      NGINX_HTTPS_PORT: ${NGINX_HTTPS_PORT:-8443}
+      CERT_FILE_NAME: ${CERT_FILE_NAME:-server.crt}
+      KEY_FILE_NAME: ${KEY_FILE_NAME:-server.key}
+    volumes:
+      - type: bind
+        source: ${SSPP_TLS_DIR:-./run/nginx/certs}
+        target: /run/sspp/tls
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "${HOST_IP:-127.0.0.1}:${HOST_HTTP_PORT:-80}:${NGINX_HTTP_PORT:-8001}"
+      - "${HOST_IP:-127.0.0.1}:${HOST_HTTPS_PORT:-443}:${NGINX_HTTPS_PORT:-8443}"
+    depends_on:
+      password-self-service:
+        condition: service_healthy
+
+volumes:
+  control-data:

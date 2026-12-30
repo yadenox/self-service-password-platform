@@ -1,0 +1,3 @@
+{% if link %}
+<a href="{{ link.url }}"{% if link.reauthorize_url %} data-reauthorize-url="{{ link.reauthorize_url }}"{% endif %}>{{ link.label }}</a>
+{% endif %}

@@ -1,0 +1,97 @@
+.account-diagnostic-panel {
+    margin-top: 1rem;
+    scroll-margin-top: 1rem;
+}
+
+.account-diagnostic-panel:target {
+    border-color: var(--brand-accent-ink);
+}
+
+.account-diagnostic-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    margin-bottom: 0.7rem;
+}
+
+.account-diagnostic-heading h2 {
+    margin: 0;
+}
+
+.account-diagnostic-heading .tag,
+.account-diagnostic-rows .tag {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.account-diagnostic-guidance {
+    color: var(--brand-muted);
+    font-size: 0.9rem;
+}
+
+.account-diagnostic-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem;
+    max-width: 33rem;
+    margin-top: 1rem;
+}
+
+.account-diagnostic-form input,
+.account-diagnostic-form button {
+    min-height: 44px;
+}
+
+.account-diagnostic-form-errors {
+    grid-column: 1 / -1;
+}
+
+.account-diagnostic-error {
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.account-diagnostic-result .account-diagnostic-summary {
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border: 1px solid #e8d7af;
+    border-radius: 8px;
+    background: #fff7e6;
+    color: #714606;
+}
+
+.account-diagnostic-result .account-diagnostic-summary.is-positive {
+    border-color: #c9e7d2;
+    background: #edf8f0;
+    color: #185c40;
+}
+
+.account-diagnostic-rows {
+    margin: 1rem 0;
+}
+
+.account-diagnostic-rows div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--brand-border);
+}
+
+.account-diagnostic-rows dt,
+.account-diagnostic-rows dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 29rem) {
+    .account-diagnostic-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.55rem;
+    }
+}

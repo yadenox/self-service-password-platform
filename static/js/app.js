@@ -1,471 +1,647 @@
-/**
- * AD 自助密码服务平台 - 公共 JS 模块
- * 基于 Layui 封装，提供统一的 AJAX 请求、消息提示、SMS 验证等功能
- * 兼容移动端显示
- *
- * @version 2.0
- * @requires layui
- */
-layui.define(['jquery', 'layer', 'form'], function(exports) {
-    var $ = layui.jquery;
-    var layer = layui.layer;
-    var form = layui.form;
-    
-    // 配置 Layui 模板界定符，避免与 Django 模板冲突
-    layui.laytpl.config({
-        open: '<%',
-        close: '%>'
-    });
-    
-    /**
-     * 设备检测工具
-     */
-    var DeviceUtil = {
-        /**
-         * 判断是否为移动设备
-         * @returns {boolean}
-         */
-        isMobile: function() {
-            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-                || window.innerWidth < 768;
-        },
-        
-        /**
-         * 获取弹层适配宽度
-         * @param {string} defaultWidth - 默认宽度（PC端）
-         * @returns {string}
-         */
-        getLayerWidth: function(defaultWidth) {
-            return this.isMobile() ? '90%' : defaultWidth;
+(() => {
+    'use strict';
+
+    const formSelector = '#changePasswordForm, #resetPasswordForm, #unlockAccountForm';
+    const credentialNames = ['username', 'code', 'csrfmiddlewaretoken'];
+    const millisecondsPerDay = 24 * 60 * 60 * 1000;
+    const expiryWarningDays = 7;
+    const endedCodes = new Set([
+        'AUTH_EXPIRED', 'UNAUTHORIZED', 'SESSION_EXPIRED', 'DIRECTORY_IDENTITY_CHANGED',
+    ]);
+    const approvalLabels = new Map([
+        ['pending', '审批中。通过后可继续操作。'],
+        ['approved', '审批已通过。'],
+        ['denied', '审批未通过。'],
+        ['revoked', '审批已撤销。'],
+        ['expired', '审批已过期。'],
+        ['consumed', '审批已使用。'],
+    ]);
+
+    function onReady(init) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init, {once: true});
+        } else {
+            init();
         }
-    };
-    
-    /**
-     * 应用核心模块
-     */
-    var App = {
-        // CSRF Token
-        csrfToken: null,
-        
-        // 默认请求超时时间（毫秒）
-        requestTimeout: 30000,
-        
-        /**
-         * 初始化应用
-         */
-        init: function() {
-            this.csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
-            // 如果页面上没有 CSRF token，尝试从 cookie 获取
-            if (!this.csrfToken) {
-                this.csrfToken = this.getCookie('csrftoken');
+    }
+
+    async function request(url, data = null, method = 'GET', message = null) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        const finish = (message || method === 'POST') && window.SSPPLoading?.begin(message || '正在提交…');
+        let status = 0;
+        try {
+            if (!url) return {response: null, status};
+            const target = new URL(url, window.location.href);
+            if (target.origin !== window.location.origin || target.username || target.password) {
+                return {response: null, status};
             }
-        },
-        
-        /**
-         * 获取 Cookie 值
-         * @param {string} name - Cookie 名称
-         * @returns {string|null} Cookie 值
-         */
-        getCookie: function(name) {
-            var cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                var cookies = document.cookie.split(';');
-                for (var i = 0; i < cookies.length; i++) {
-                    var cookie = $.trim(cookies[i]);
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
+
+            const options = {
+                method,
+                credentials: 'same-origin',
+                redirect: 'error',
+                cache: 'no-store',
+                headers: {'Accept': 'application/json'},
+                signal: controller.signal,
+            };
+            if (method === 'GET') {
+                if (data) {
+                    for (const [name, value] of data) target.searchParams.set(name, value);
                 }
+            } else {
+                options.body = data;
             }
-            return cookieValue;
-        },
-        
-        /**
-         * AJAX 请求封装
-         * @param {string} url - 请求 URL
-         * @param {object} data - 请求数据
-         * @param {object} options - 额外选项
-         * @returns {Promise} jQuery Promise
-         */
-        request: function(url, data, options) {
-            var self = this;
-            var defaults = {
-                type: 'POST',
-                dataType: 'json',
-                timeout: this.requestTimeout,
-                headers: { 'X-CSRFToken': this.csrfToken }
-            };
-            $.extend(defaults, options || {});
-            defaults.url = url;
-            defaults.data = data;
-            
-            // 返回带错误处理的 Promise
-            return $.ajax(defaults).fail(function(xhr, status, error) {
-                // 统一处理网络错误
-                if (status === 'timeout') {
-                    self.showError('请求超时，请稍后重试');
-                } else if (status === 'parsererror') {
-                    self.showError('服务器响应格式错误');
-                } else if (xhr.status === 0) {
-                    self.showError('网络连接失败，请检查网络');
-                } else if (xhr.status === 403) {
-                    self.showError('会话已过期，请刷新页面重试');
-                } else if (xhr.status === 500) {
-                    self.showError('服务器内部错误，请稍后重试');
-                }
-            });
-        },
-        
-        /**
-         * 显示错误提示（兼容移动端）
-         * 使用 layer.alert() 显示错误，方便用户复制或截图
-         * @param {string} message - 错误消息
-         * @param {string} errorCode - 错误码（可选）
-         */
-        showError: function(message, errorCode) {
-            var displayMsg = message;
-            if (errorCode) {
-                displayMsg += '<br><small style="color:#999;">错误码: ' + errorCode + '</small>';
+
+            const result = await fetch(target, options);
+            status = result.status;
+            const response = await result.json();
+            if (!response || typeof response !== 'object' || (!result.ok && response.success === true)) {
+                return {response: null, status};
             }
-            layer.alert(displayMsg, {
-                title: '错误',
-                icon: 2,
-                btn: ['确定'],
-                area: DeviceUtil.getLayerWidth('400px')
-            });
-        },
-        
-        /**
-         * 显示成功提示
-         * @param {string} message - 成功消息
-         * @param {function} callback - 回调函数（可选）
-         */
-        showSuccess: function(message, callback) {
-            layer.msg(message, {
-                icon: 1,
-                time: 2000,
-                maxWidth: DeviceUtil.isMobile() ? 260 : 380
-            }, callback);
-        },
-        
-        /**
-         * 显示警告提示
-         * @param {string} message - 警告消息
-         */
-        showWarning: function(message) {
-            layer.msg(message, {
-                icon: 0,
-                time: 3000,
-                shade: [0.1, '#000'],
-                shadeClose: true,
-                maxWidth: DeviceUtil.isMobile() ? 260 : 380
-            });
-        },
-        
-        /**
-         * 显示信息提示
-         * @param {string} message - 信息消息
-         */
-        showInfo: function(message) {
-            layer.msg(message, {
-                icon: 3,
-                time: 2500,
-                maxWidth: DeviceUtil.isMobile() ? 260 : 380
-            });
-        },
-        
-        /**
-         * 显示加载中
-         * @param {string} message - 加载提示消息（可选）
-         * @returns {number} layer 索引，用于关闭
-         */
-        showLoading: function(message) {
-            return layer.load(1, {
-                shade: [0.3, '#000']
-            });
-        },
-        
-        /**
-         * 关闭加载
-         * @param {number} index - layer 索引
-         */
-        hideLoading: function(index) {
-            if (index !== undefined && index !== null) {
-                layer.close(index);
-            }
-        },
-        
-        /**
-         * 确认弹层（兼容移动端）
-         * @param {string} message - 确认消息
-         * @param {function} yesCallback - 确认回调
-         * @param {function} cancelCallback - 取消回调（可选）
-         * @param {object} options - 额外选项（可选）
-         */
-        confirm: function(message, yesCallback, cancelCallback, options) {
-            var defaults = {
-                type: 0,
-                content: message,
-                btn: ['确定', '取消'],
-                area: DeviceUtil.getLayerWidth('400px'),
-                yes: yesCallback,
-                btn2: cancelCallback,
-                closeBtn: 0,
-                anim: DeviceUtil.isMobile() ? 0 : 4
-            };
-            if (options) {
-                $.extend(defaults, options);
-            }
-            layer.open(defaults);
-        },
-        
-        /**
-         * 弹出输入框（兼容移动端）
-         * @param {object} options - 配置选项
-         * @returns {number} layer 索引
-         */
-        prompt: function(options) {
-            var defaults = {
-                formType: 0,
-                title: '请输入',
-                area: DeviceUtil.getLayerWidth('400px')
-            };
-            $.extend(defaults, options);
-            return layer.prompt(defaults, options.yes);
-        },
-        
-        /**
-         * 关闭指定 layer
-         * @param {number} index - layer 索引
-         */
-        close: function(index) {
-            layer.close(index);
-        },
-        
-        /**
-         * 关闭所有 layer
-         */
-        closeAll: function() {
-            layer.closeAll();
+            return {response, status};
+        } catch {
+            return {response: null, status};
+        } finally {
+            clearTimeout(timer);
+            if (finish) finish();
         }
-    };
-    
-    /**
-     * SMS 短信验证工具类
-     */
-    var SMSUtil = {
-        // 倒计时定时器
-        timer: null,
-        
-        /**
-         * 发送验证码
-         * @param {string} username - 用户名
-         * @param {string} code - OAuth code
-         * @param {element|string} btnElement - 按钮元素
-         * @param {function} callback - 回调函数 callback(error, response)
-         */
-        sendCode: function(username, code, btnElement, callback) {
-            var $btn = $(btnElement);
-            var originalText = $btn.text();
-            
-            // 禁用按钮，显示发送中
-            $btn.prop('disabled', true).text('发送中...');
-            
-            App.request('/api/sms/send', {
-                username: username,
-                code: code
-            }).done(function(res) {
-                if (res.success) {
-                    App.showSuccess(res.message);
-                    // 更新手机号显示
-                    if (res.data && res.data.mobile) {
-                        $('#sms_mobile').val(res.data.mobile);
-                        $('#sms_mobile_display').text(res.data.mobile);
-                        $('#sms-tip').show();
-                    }
-                    // 开始倒计时
-                    var waitSeconds = (res.data && res.data.wait_seconds) || 60;
-                    SMSUtil.countdown(waitSeconds, btnElement, originalText);
-                    if (callback) callback(null, res);
-                } else {
-                    App.showError(res.message, res.error_code);
-                    $btn.prop('disabled', false).text(originalText);
-                    // 如果有等待时间，开始倒计时
-                    if (res.data && res.data.wait_seconds) {
-                        SMSUtil.countdown(res.data.wait_seconds, btnElement, originalText);
-                    }
-                    if (callback) callback(res);
-                }
-            }).fail(function(xhr) {
-                App.showError('网络错误，请重试');
-                $btn.prop('disabled', false).text(originalText);
-                if (callback) callback({ message: '网络错误' });
-            });
-        },
-        
-        /**
-         * 倒计时
-         * @param {number} seconds - 倒计时秒数
-         * @param {element|string} btnElement - 按钮元素
-         * @param {string} originalText - 原始按钮文本
-         */
-        countdown: function(seconds, btnElement, originalText) {
-            var $btn = $(btnElement);
-            $btn.prop('disabled', true);
-            
-            // 清除之前的定时器
-            if (SMSUtil.timer) {
-                clearInterval(SMSUtil.timer);
+    }
+
+    function credentials(form) {
+        const data = new URLSearchParams();
+        for (const name of credentialNames) {
+            const field = form.elements.namedItem(name);
+            if (field && !field.disabled) data.set(name, field.value);
+        }
+        return data;
+    }
+
+    function showResult(element, message, success) {
+        element.textContent = message;
+        element.classList.toggle('result-success', success);
+        element.hidden = false;
+        element.focus();
+    }
+
+    async function showPasswordRules(element) {
+        if (!element) return;
+        const {response} = await request(element.dataset.url);
+        if (!response || !response.success || !response.data) return;
+
+        const policy = response.data;
+        if (policy.length_hint && Array.isArray(policy.requirements)) {
+            const components = policy.requirements.map(requirement => requirement.replace(/^包含/, ''));
+            const requirements = components.length ? '，并包含' + components.join('、') : '';
+            element.textContent = policy.length_hint + requirements + '。';
+        }
+    }
+
+    function expiryDate(data) {
+        if (data.password_expiry_known !== true || typeof data.password_expires_at !== 'string') return null;
+        const date = new Date(data.password_expires_at);
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatExpiry(date, useCalendarDate = false) {
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric', month: useCalendarDate ? 'long' : '2-digit', day: useCalendarDate ? 'numeric' : '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false,
+        });
+    }
+
+    function expiryText(data) {
+        const date = expiryDate(data);
+        if (date) return formatExpiry(date) + (data.password_expired === true ? '（已过期）' : '');
+        if (data.password_expired === true) return '已过期';
+        if (data.password_expiry_known === true && data.password_expired === false && data.password_expires_at == null) {
+            return '无固定到期时间';
+        }
+        return '暂不可用';
+    }
+
+    function renderProfileStatus(element, data) {
+        const status = element.querySelector('.lock-state');
+        const date = expiryDate(data);
+        const remaining = date ? date.getTime() - Date.now() : null;
+        const days = remaining === null ? null : Math.ceil(remaining / millisecondsPerDay);
+        const passwordExpired = data.password_expired === true || (remaining !== null && remaining <= 0);
+        const dueSoon = !passwordExpired && days !== null && days <= expiryWarningDays;
+        const problems = [
+            [data.disabled, '已禁用'],
+            [data.account_expired, '账号已过期'],
+            [data.locked, '已锁定'],
+        ];
+        const confirmed = problems.filter(([value]) => value === true).map(([, label]) => label);
+        if (passwordExpired) confirmed.push('密码已过期');
+        if (confirmed.length) {
+            status.textContent = confirmed.join(' · ');
+            status.dataset.tone = 'danger';
+        } else if (data.lock_status_supported === false && data.disabled === false && data.account_expired === false) {
+            status.textContent = '目录未提供锁定状态';
+            status.dataset.tone = 'muted';
+        } else if (problems.every(([value]) => value === false)) {
+            status.textContent = '正常';
+            status.dataset.tone = 'good';
+        } else {
+            status.textContent = '暂不可用';
+            status.dataset.tone = 'muted';
+        }
+
+        const expiry = element.querySelector('.expiry-state');
+        const expiryLabel = element.querySelector('.expiry-label');
+        const caption = element.querySelector('.expiry-caption');
+        if (date) {
+            expiryLabel.textContent = '密码有效期至';
+            expiry.textContent = formatExpiry(date, true);
+            if (passwordExpired) {
+                caption.textContent = '已过期';
+                caption.dataset.tone = 'danger';
+            } else {
+                caption.textContent = (dueSoon ? '即将到期 · ' : '') + '剩余 ' + days + ' 天';
+                caption.dataset.tone = dueSoon ? 'warning' : 'muted';
             }
-            
-            SMSUtil.timer = setInterval(function() {
-                seconds--;
-                $btn.text(seconds + '秒后重发');
-                
-                if (seconds <= 0) {
-                    clearInterval(SMSUtil.timer);
-                    SMSUtil.timer = null;
-                    $btn.prop('disabled', false);
-                    $btn.text(originalText || '获取验证码');
-                }
-            }, 1000);
-        },
-        
-        /**
-         * 验证验证码格式（前端校验）
-         * @param {string} smsCode - 短信验证码
-         * @returns {object} {valid: boolean, message: string}
-         */
-        validateCodeFormat: function(smsCode) {
-            if (!smsCode) {
-                return { valid: false, message: '请输入短信验证码' };
+            caption.hidden = false;
+        } else {
+            expiry.textContent = expiryText(data);
+            expiry.dataset.tone = data.password_expired === true ? 'danger' : 'muted';
+            caption.hidden = true;
+        }
+
+        const center = element.closest('[data-employee-center]');
+        const needsSupport = data.disabled === true || data.account_expired === true;
+        center.querySelector('.employee-health-notice').hidden = !needsSupport;
+        const canUnlock = data.locked === true && data.unlock_supported !== false;
+        const suggested = canUnlock ? 'unlock' : passwordExpired ? 'reset' : dueSoon ? 'change' : '';
+        for (const card of center.querySelectorAll('[data-employee-task]')) {
+            const recommended = !needsSupport && card.dataset.employeeTask === suggested;
+            card.classList.toggle('employee-task-suggested', recommended);
+            card.querySelector('.employee-task-recommended').hidden = !recommended;
+        }
+    }
+
+    function renderDirectoryLabels(owner, data) {
+        if (!owner) return;
+        const account = owner.querySelector('[data-directory-account]');
+        if (account && typeof data.account_display === 'string' && data.account_display.trim()) {
+            account.textContent = data.account_display;
+            const menuAccount = document.querySelector('[data-employee-menu-account]');
+            if (menuAccount) menuAccount.textContent = data.account_display;
+        }
+        const heading = owner.querySelector('#my-account-heading');
+        if (heading && account) {
+            const name = heading.hasAttribute('data-directory-display-name') && typeof data.display_name === 'string'
+                ? data.display_name.trim() : '';
+            heading.textContent = name || account.textContent;
+            account.hidden = !name || name === account.textContent;
+        }
+    }
+
+    function operationMessage(response, operation) {
+        const data = response.data || {};
+        if (response.error_code === 'WRITE_RESULT_UNKNOWN') {
+            return '暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。';
+        }
+        if (response.success && operation === 'reset') {
+            if (data.unlock_status === 'unlocked') return '密码已重置，账号已解锁。';
+            if (data.unlock_status === 'not_locked') return '密码已重置，账号未锁定。';
+            if (data.unlock_status === 'failed' || data.unlock_failed) {
+                return '密码已重置，账号解锁失败。请重新验证身份后解锁账号，或联系管理员。';
             }
-            if (!/^\d{6}$/.test(smsCode)) {
-                return { valid: false, message: '验证码必须是6位数字' };
+            if (data.unlock_status === 'unknown') {
+                return '密码已重置，暂时无法确认解锁结果。请向管理员核实账号状态。';
             }
-            return { valid: true, message: '' };
-        },
-        
-        /**
-         * 验证验证码
-         * @param {string} username - 用户名
-         * @param {string} mobile - 手机号
-         * @param {string} smsCode - 短信验证码
-         * @param {function} callback - 回调函数 callback(success, response)
-         */
-        verifyCode: function(username, mobile, smsCode, callback) {
-            // 前端格式校验
-            var validation = SMSUtil.validateCodeFormat(smsCode);
-            if (!validation.valid) {
-                App.showWarning(validation.message);
-                callback(false, { message: validation.message });
+            if (data.unlock_status === 'approval_required') {
+                return '密码已重置。如需解锁账号，请在员工服务中心申请审批。';
+            }
+            if (data.unlock_status === 'recovery_required') {
+                return '密码已重置。如需解锁，请单独验证身份后解锁。';
+            }
+        }
+        if (response.success && operation === 'unlock' && data.unlock_status === 'not_locked') {
+            return '账号未锁定，可以继续使用原密码。';
+        }
+        return response.message || (response.success ? '操作成功。' : '操作失败。');
+    }
+
+    function authorizationEnded(response) {
+        return Boolean(response && endedCodes.has(response.error_code));
+    }
+
+    function reauthorizeLinks() {
+        for (const link of document.querySelectorAll('a[data-reauthorize-url]')) {
+            link.href = link.dataset.reauthorizeUrl;
+        }
+    }
+
+    function expireAccountMenu() {
+        const menu = document.querySelector('[data-employee-account-menu]');
+        const signIn = document.querySelector('[data-employee-sign-in]');
+        const menuHadFocus = menu && menu.contains(document.activeElement);
+        if (menu) {
+            menu.open = false;
+            menu.hidden = true;
+        }
+        if (signIn) {
+            signIn.hidden = false;
+            if (menuHadFocus) signIn.focus();
+        }
+    }
+
+    async function loadAccountStatus(element, onExpired, isClosed) {
+        if (!element) return;
+        const {response, status} = await request(element.dataset.url);
+        if (isClosed()) return;
+        if (authorizationEnded(response)) {
+            onExpired();
+            return;
+        }
+
+        const data = (status < 400 && response && response.success && response.data) || {};
+        if (element.classList.contains('profile-status')) {
+            renderProfileStatus(element, data);
+            renderDirectoryLabels(element.closest('.employee-profile'), data);
+        } else {
+            let lock = '暂不可用';
+            if (data.lock_status_supported === false) lock = '目录未提供锁定状态';
+            if (data.locked === true) lock = '已锁定';
+            if (data.locked === false) lock = '未锁定';
+            element.querySelector('.lock-state').textContent = lock;
+            element.querySelector('.expiry-state').textContent = expiryText(data);
+            renderDirectoryLabels(document.querySelector('[data-grant-identity]'), data);
+        }
+        const replica = element.nextElementSibling;
+        if (replica && replica.matches('.status-replica')) replica.hidden = data.directory_read_only !== true;
+    }
+
+    function initApproval(panel, form, onExpired, isClosed) {
+        const apply = panel.querySelector('.approval-request');
+        const refresh = panel.querySelector('.approval-refresh');
+        const statusText = panel.querySelector('.approval-status');
+        const id = panel.querySelector('[name="approval_id"]');
+        let version = 0;
+
+        async function load(method, loadingMessage) {
+            if (isClosed()) return;
+            const currentVersion = ++version;
+            apply.disabled = true;
+            refresh.disabled = true;
+            id.value = '';
+            const input = method === 'POST' ? credentials(form) : new URLSearchParams();
+            input.set('operation', panel.dataset.operation);
+            const {response} = await request(panel.dataset.url, input, method, loadingMessage);
+            if (isClosed() || currentVersion !== version) return;
+            if (authorizationEnded(response)) {
+                onExpired();
                 return;
             }
-            
-            App.request('/api/sms/verify', {
-                username: username,
-                mobile: mobile,
-                sms_code: smsCode
-            }).done(function(res) {
-                if (res.success) {
-                    App.showSuccess('验证成功');
-                } else {
-                    App.showError(res.message, res.error_code);
+
+            refresh.disabled = false;
+            apply.disabled = false;
+            if (!response || !response.success || !response.data) {
+                statusText.textContent = (response && response.message) || '暂时无法确认审批进度，请刷新查询。';
+                if (method === 'POST') apply.hidden = true;
+                return;
+            }
+
+            const approval = response.data.approval;
+            const state = approval && approval.status;
+            const active = state === 'pending' || state === 'approved';
+            let message = approvalLabels.get(state) || '请先申请审批。';
+            if (active && approval.expires_at) {
+                const expires = new Date(approval.expires_at);
+                if (!Number.isNaN(expires.getTime())) {
+                    message += '有效至 ' + expires.toLocaleString('zh-CN', {
+                        month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+                    }) + '。';
                 }
-                callback(res.success, res);
-            }).fail(function() {
-                App.showError('网络错误，请重试');
-                callback(false, { message: '网络错误' });
+            }
+
+            statusText.textContent = message;
+            apply.hidden = active;
+            if (state === 'approved') id.value = approval.id;
+        }
+
+        apply.addEventListener('click', () => load('POST', '正在申请审批…'));
+        refresh.addEventListener('click', () => load('GET', '正在查询审批进度…'));
+        load('GET');
+        return () => load('GET');
+    }
+
+    function initFactor(element, form, isClosed, isBusy, setBusy, onExpired) {
+        const input = element.querySelector('input');
+        const send = element.querySelector('.factor-send');
+        const status = element.querySelector('.factor-status');
+        const inputGroup = element.querySelector('.factor-input');
+        const label = send ? send.textContent : '';
+        let timer;
+
+        function showStatus(message) {
+            status.textContent = message;
+            status.hidden = false;
+        }
+
+        const factor = {
+            name: element.dataset.factor,
+            sent: !send,
+            verified: false,
+            verify() {
+                const fields = credentials(form);
+                fields.set(input.name, input.value);
+                return request(element.dataset.verifyUrl, fields, 'POST', '正在验证身份…');
+            },
+            complete() {
+                factor.verified = true;
+                clearTimeout(timer);
+                input.value = '';
+                input.required = false;
+                inputGroup.hidden = true;
+                showStatus('验证已通过。');
+            },
+            reset() {
+                clearTimeout(timer);
+                factor.sent = !send;
+                factor.verified = false;
+                input.value = '';
+                input.required = true;
+                inputGroup.hidden = false;
+                if (send) {
+                    send.disabled = false;
+                    send.textContent = label;
+                }
+                status.hidden = true;
+            },
+            close() {
+                clearTimeout(timer);
+                input.value = '';
+                if (send) send.disabled = true;
+            },
+        };
+
+        function countdown(seconds) {
+            const nextSend = Date.now() + seconds * 1000;
+            clearTimeout(timer);
+            function update() {
+                const remaining = Math.max(0, Math.ceil((nextSend - Date.now()) / 1000));
+                send.textContent = remaining ? remaining + ' 秒后重发' : label;
+                send.disabled = remaining > 0;
+                if (remaining) timer = setTimeout(update, 1000);
+            }
+            update();
+        }
+
+        if (send) {
+            send.addEventListener('click', async () => {
+                if (isClosed() || isBusy()) return;
+                setBusy(true);
+                send.disabled = true;
+                send.textContent = '正在发送…';
+                const {response} = await request(send.dataset.url, credentials(form), 'POST', '正在发送验证码…');
+                if (isClosed()) return;
+                setBusy(false);
+                if (authorizationEnded(response)) {
+                    onExpired();
+                    return;
+                }
+
+                const data = (response && response.data) || {};
+                if (response && response.success) {
+                    factor.sent = true;
+                    input.value = '';
+                    if (data.code_type === 'numeric') input.inputMode = 'numeric';
+                    if (Number.isInteger(data.code_length) && data.code_length > 0) input.maxLength = data.code_length;
+                    const target = data.mobile || data.email;
+                    showStatus(target ? '验证码已发送至 ' + target + '。' : '验证码已发送。');
+                    input.focus();
+                } else if (response && ['SMS_ALREADY_VERIFIED', 'EMAIL_ALREADY_VERIFIED'].includes(response.error_code)) {
+                    factor.complete();
+                    return;
+                } else {
+                    showStatus((response && response.message) || '暂时无法确认验证码是否发出。');
+                }
+                countdown(data.wait_seconds || (response && response.success ? 60 : 0));
             });
-        },
-        
-        /**
-         * 停止倒计时
-         */
-        stopCountdown: function() {
-            if (SMSUtil.timer) {
-                clearInterval(SMSUtil.timer);
-                SMSUtil.timer = null;
+        }
+
+        if (element.dataset.verified === 'true') factor.complete();
+        return factor;
+    }
+
+    function initForm(form) {
+        const operation = form.dataset.employeeOperation;
+        const accountStatus = document.querySelector('.account-status');
+        const submit = form.querySelector('button[type="submit"]');
+        const result = form.querySelector('.form-result');
+        const reauthorize = form.querySelector('.reauthorize-link');
+        const identity = document.querySelector('[data-grant-identity]');
+        const approval = form.querySelector('.approval-panel');
+        const newPassword = form.elements.namedItem('new_password');
+        const confirm = form.elements.namedItem('confirm_password');
+        const old = form.elements.namedItem('old_password');
+        let busy = false;
+        let ended = false;
+        let writing = false;
+
+        const isClosed = () => ended;
+        const isBusy = () => busy;
+
+        function setBusy(value) {
+            busy = value;
+            submit.disabled = value || ended;
+            form.setAttribute('aria-busy', String(value));
+        }
+
+        function finish(message, success, canReauthorize, retained = false) {
+            ended = true;
+            setBusy(false);
+            for (const factor of factors) factor.close();
+            for (const input of form.querySelectorAll('input[type="password"], input[name="code"], input[name="approval_id"], input[type="hidden"][name="username"]')) {
+                input.value = '';
+            }
+            for (const group of form.querySelectorAll('.form-field, .verification-group, .approval-panel')) {
+                group.hidden = true;
+            }
+            if (accountStatus) {
+                accountStatus.hidden = true;
+                const replica = accountStatus.nextElementSibling;
+                if (replica && replica.matches('.status-replica')) replica.hidden = true;
+            }
+            if (identity) identity.hidden = true;
+            submit.hidden = true;
+            if (reauthorize) reauthorize.hidden = !canReauthorize;
+            if (!retained) {
+                reauthorizeLinks();
+            }
+            showResult(result, message, success);
+        }
+
+        function expire() {
+            // Once submitted, the write result takes precedence over parallel status reads.
+            if (!ended && !writing) {
+                expireAccountMenu();
+                finish('认证已失效，请重新验证身份。', false, true);
             }
         }
-    };
-    
-    /**
-     * 密码工具类
-     */
-    var PasswordUtil = {
-        /**
-         * 从后端获取密码规则
-         * @param {function} callback - 回调函数 callback(rules)
-         */
-        getRules: function(callback) {
-            App.request('/api/config/password-rules', {}, { type: 'GET' })
-                .done(function(res) {
-                    if (res.success && res.data) {
-                        callback(res.data);
-                    } else {
-                        // 使用默认规则
-                        callback({
-                            pattern: '^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,30}$',
-                            message: '密码必须8到30位，必须包含大写字母、小写字母、数字与特殊字符，且不能出现空格！',
-                            min_length: 8,
-                            max_length: 30
-                        });
+
+        const factors = Array.from(form.querySelectorAll('.factor-challenge'), element =>
+            initFactor(element, form, isClosed, isBusy, setBusy, expire)
+        );
+        const refreshApproval = approval ? initApproval(approval, form, expire, isClosed) : null;
+
+        async function submitWrite() {
+            const fields = new URLSearchParams(new FormData(form));
+            for (const input of form.querySelectorAll('.factor-challenge input[name]')) fields.delete(input.name);
+            writing = true;
+            const prompt = {unlock: '正在解锁账号…', reset: '正在重置密码…', change: '正在修改密码…'};
+            const {response} = await request(form.action, fields, 'POST', prompt[operation]);
+            writing = false;
+            setBusy(false);
+            if (!response || typeof response.success !== 'boolean') {
+                finish('暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。', false, false);
+                return;
+            }
+
+            const message = operationMessage(response, operation);
+            const data = response.data || {};
+            const retained = operation === 'unlock' && response.success && data.identity_retained === true;
+            const authorizationUsed = authorizationEnded(response) || data.authorization_consumed || response.success;
+            if (authorizationUsed && !retained) expireAccountMenu();
+            if (response.error_code === 'WRITE_RESULT_UNKNOWN' || data.unlock_status === 'unknown') {
+                finish(message, response.success, false);
+            } else if (authorizationUsed) {
+                finish(message, response.success, !response.success, retained);
+            } else {
+                if (response.error_code === 'APPROVAL_REQUIRED' && refreshApproval) refreshApproval();
+                if (response.error_code === 'SMS_NOT_VERIFIED' || response.error_code === 'FACTORS_NOT_VERIFIED') {
+                    for (const factor of factors) {
+                        if ((factor.name === 'sms') === (response.error_code === 'SMS_NOT_VERIFIED')) factor.reset();
                     }
-                })
-                .fail(function() {
-                    // 使用默认规则
-                    callback({
-                        pattern: '^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,30}$',
-                        message: '密码必须8到30位，必须包含大写字母、小写字母、数字与特殊字符，且不能出现空格！',
-                        min_length: 8,
-                        max_length: 30
-                    });
-                });
-        },
-        
-        /**
-         * 设置表单密码验证规则
-         * @param {object} rules - 密码规则对象
-         */
-        setVerifyRules: function(rules) {
-            form.verify({
-                pass: [
-                    new RegExp(rules.pattern),
-                    rules.message
-                ],
-                repass: function(value) {
-                    var newPass = $('input[name="new_password"]').val();
-                    if (!newPass) {
-                        newPass = $('#new_password').val();
-                    }
-                    if (value !== newPass) {
-                        return '两次密码输入不一致';
-                    }
-                },
-                newpass: function(value) {
-                    var oldPass = $('input[name="old_password"]').val();
-                    var newPass = $('input[name="new_password"]').val();
-                    if (!newPass) {
-                        newPass = $('#new_password').val();
-                    }
-                    if (oldPass && newPass && oldPass === newPass) {
-                        return '新旧密码不能相同，请修改！';
-                    }
+                }
+                showResult(result, message, response.success);
+            }
+        }
+
+        for (const input of [newPassword, confirm, old].filter(Boolean)) {
+            input.addEventListener('input', () => {
+                if (confirm) confirm.setCustomValidity('');
+                if (newPassword) newPassword.setCustomValidity('');
+            });
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (busy || ended) return;
+            if (confirm && newPassword.value !== confirm.value) {
+                confirm.setCustomValidity('两次输入的密码不一致。');
+                confirm.reportValidity();
+                return;
+            }
+            if (old && old.value === newPassword.value) {
+                newPassword.setCustomValidity('请输入与旧密码不同的新密码。');
+                newPassword.reportValidity();
+                return;
+            }
+            if (approval && !approval.querySelector('[name="approval_id"]').value) {
+                showResult(result, '请先申请审批，审批通过后再提交。', false);
+                return;
+            }
+            if (factors.some(factor => !factor.verified && !factor.sent)) {
+                showResult(result, '请先获取短信或邮件验证码。', false);
+                return;
+            }
+
+            result.hidden = true;
+            setBusy(true);
+            for (const factor of factors) {
+                if (factor.verified) continue;
+                const {response} = await factor.verify();
+                if (ended) return;
+                if (response && response.success) {
+                    factor.complete();
+                    continue;
+                }
+                setBusy(false);
+                if (authorizationEnded(response)) expire();
+                else showResult(result, (response && response.message) || '暂时无法验证验证码，请稍后再试。', false);
+                return;
+            }
+            await submitWrite();
+        });
+
+        if (accountStatus) {
+            loadAccountStatus(accountStatus, expire, isClosed);
+            refreshOnRestore();
+        }
+        const realm = form.elements.namedItem('realm');
+        const username = form.elements.namedItem('username');
+        if (operation === 'change' && realm && username.defaultValue) {
+            const originalRealm = realm.value;
+            const originalUsername = username.defaultValue;
+            realm.addEventListener('change', () => {
+                if (realm.value !== originalRealm && username.value === originalUsername) {
+                    username.value = '';
                 }
             });
         }
-    };
-    
-    // 导出模块
-    exports('app', {
-        App: App,
-        DeviceUtil: DeviceUtil,
-        SMSUtil: SMSUtil,
-        PasswordUtil: PasswordUtil,
-        init: function() {
-            App.init();
+        setBusy(false);
+        const readiness = form.querySelector('.form-readiness');
+        if (readiness) readiness.hidden = true;
+    }
+
+    function onPageRestore(event) {
+        if (event.persisted) window.location.reload();
+    }
+
+    function refreshOnRestore() {
+        window.addEventListener('pageshow', onPageRestore);
+    }
+
+    function initPasswordVisibility() {
+        for (const button of document.querySelectorAll('[data-password-toggle]')) {
+            const input = document.getElementById(button.getAttribute('aria-controls'));
+            if (!input || input.type !== 'password') continue;
+
+            function setVisible(visible) {
+                input.type = visible ? 'text' : 'password';
+                button.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+                button.querySelector('[data-password-hidden-icon]').toggleAttribute('hidden', visible);
+                button.querySelector('[data-password-visible-icon]').toggleAttribute('hidden', !visible);
+            }
+
+            button.addEventListener('click', () => setVisible(input.type === 'password'));
+            if (input.form) input.form.addEventListener('submit', () => setVisible(false));
+            window.addEventListener('pagehide', () => setVisible(false));
+            button.hidden = false;
         }
+    }
+
+    function initLoginAssistance() {
+        const password = document.querySelector('.login-page .password-control input');
+        if (password) {
+            window.addEventListener('pagehide', () => { password.value = ''; });
+        }
+        const selector = document.getElementById('directory-realm');
+        if (!selector) return;
+        const rows = document.querySelectorAll('[data-login-assistance-realm]');
+        function update() {
+            for (const row of rows) {
+                row.hidden = row.dataset.loginAssistanceRealm !== selector.value;
+                const label = row.querySelector('.login-assistance-realm');
+                if (label) label.hidden = true;
+            }
+        }
+        selector.addEventListener('change', update);
+        update();
+    }
+
+    window.SSPPApp = {request, credentials, authorizationEnded, reauthorizeLinks, expireAccountMenu, loadAccountStatus, initApproval, refreshOnRestore, showResult, onReady};
+    onReady(() => {
+        initPasswordVisibility();
+        initLoginAssistance();
+        if (document.querySelector('[data-employee-account-menu]')) refreshOnRestore();
+        const form = document.querySelector(formSelector);
+        if (!form) return;
+        showPasswordRules(document.querySelector('#password-rules-tip'));
+        initForm(form);
     });
-});
+})();

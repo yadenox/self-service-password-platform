@@ -1,0 +1,18 @@
+{% extends 'control/base.html' %}
+{% block title %}重新验证管理台身份{% endblock %}
+{% block content %}
+<section class="panel console-sign-in console-form-layout" aria-labelledby="console-mfa-heading">
+    <header class="page-heading"><h1 id="console-mfa-heading">重新验证身份</h1></header>
+    {% if verified %}
+    <p role="status">身份验证已完成。请返回原页面重新提交操作。</p>
+    <div class="console-form-actions"><a class="button quiet" href="{% url 'console_home' %}">返回管理概览</a></div>
+    {% else %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post" class="console-form-step" action="{% url 'console_mfa_reauth' %}">
+        {% csrf_token %}
+        {% include 'control/mfa_code_input.html' %}
+        <div class="console-form-actions"><button type="submit">确认验证</button></div>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

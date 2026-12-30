@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block paneltitle %}通行密钥{% endblock %}
+{% block middleblock %}
+<section id="passkey-manager" aria-labelledby="passkey-list-heading">
+    <p>添加通行密钥后，可在找回密码或解锁账号时用此设备验证身份。</p>
+    <p class="form-result" id="passkey-result" role="status" tabindex="-1" hidden></p>
+    <form id="passkey-register" class="service-form" method="post" action="{% url 'passkey_register_begin' %}"
+          data-finish-url="{% url 'passkey_register_finish' %}" hidden>
+        {% csrf_token %}
+        <label for="passkey-password">当前密码</label>
+        <input id="passkey-password" type="password" name="password" autocomplete="current-password"
+               maxlength="1024" required>
+        <button class="service-button primary" type="submit">添加通行密钥</button>
+    </form>
+    <noscript><p>请在浏览器设置中启用网页脚本后再管理通行密钥。</p></noscript>
+    <h2 id="passkey-list-heading">已添加的通行密钥</h2>
+    {% if passkeys %}
+    <form id="passkey-remove" class="service-form" method="post" action="{% url 'passkey_remove' %}" hidden>
+        {% csrf_token %}
+        <label for="passkey-credential">选择要移除的通行密钥</label>
+        <select id="passkey-credential" name="credential" required>
+            <option value="">选择通行密钥</option>
+            {% for credential in passkeys %}
+            <option value="{{ credential.id }}">
+                {{ credential.created_at|date:'Y-m-d H:i:s' }} 添加{% if credential.last_used_at %}，最近使用 {{ credential.last_used_at|date:'Y-m-d H:i:s' }}{% endif %}
+            </option>
+            {% endfor %}
+        </select>
+        <label for="passkey-remove-password">当前密码</label>
+        <input id="passkey-remove-password" type="password" name="password" autocomplete="current-password"
+               maxlength="1024" required>
+        <button class="service-button secondary" type="submit">移除所选通行密钥</button>
+    </form>
+    {% else %}
+    <p>尚未添加通行密钥。</p>
+    {% endif %}
+    <a class="service-button secondary" href="{% url 'security' %}">返回安全中心</a>
+</section>
+{% endblock %}
+{% block footerjs %}
+<script src="{% static 'js/passkeys.js' %}?v=3" defer></script>
+{% endblock %}

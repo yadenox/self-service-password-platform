@@ -1,0 +1,9 @@
+{{ document_tools|json_script:"document-tools" }}
+<details class="ui-disclosure" id="add-section" hidden>
+    <summary>添加配置段</summary>
+    <p class="field-hint">只补入缺少的字段，已有配置保持原样。示例值不一定是默认值，请先核对开关、地址和凭据再保存。</p>
+    <select id="document-section" aria-label="选择配置段"></select>
+    <pre id="section-example" class="config-locked config-yaml-example"></pre>
+    <button class="quiet" type="button" id="section-insert">补入缺少的字段并定位</button>
+</details>
+<p role="status" id="section-result" class="field-hint"></p>

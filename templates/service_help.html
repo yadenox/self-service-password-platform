@@ -1,0 +1,17 @@
+{% if compact %}<div class="service-entry-support">
+{% else %}<section class="dashboard-section support-section" aria-labelledby="help-heading">
+    <h2 id="help-heading">遇到问题</h2>
+{% endif %}
+    {% if on_help_page %}
+    <p class="section-note">收不到验证码、丢失验证器或账号已禁用时，请联系 {{ brand.support.name|default:'IT 服务台' }}核验身份。请勿向他人提供密码、验证码或备用恢复码。</p>
+    {% if brand.support.email or brand.support.phone %}
+    <ul>
+        {% if brand.support.email %}<li><a href="mailto:{{ brand.support.email }}">给技术支持发邮件</a></li>{% endif %}
+        {% if brand.support.phone %}<li>支持电话 {{ brand.support.phone }}</li>{% endif %}
+    </ul>
+    {% endif %}
+    {% else %}
+    <p class="section-note">收不到验证码、丢失验证器或账号已禁用时，请联系 {{ brand.support.name|default:'IT 服务台' }}。</p>
+    <a class="service-button secondary" href="{% url 'help_page' %}">查看帮助</a>
+    {% endif %}
+{% if compact %}</div>{% else %}</section>{% endif %}

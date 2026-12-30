@@ -1,0 +1,12 @@
+{% extends 'control/base.html' %}
+{% block title %}保存管理台恢复码{% endblock %}
+{% block content %}
+<section class="panel console-sign-in console-sign-in-wide console-form-layout" aria-labelledby="console-mfa-heading">
+    <header class="page-heading"><h1 id="console-mfa-heading">保存恢复码</h1></header>
+    <p>请将恢复码离线保存。每枚码可在无法使用认证器时验证一次，本页只显示一次。</p>
+    <ul id="console-recovery-codes" class="console-recovery-codes" role="list">
+        {% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}
+    </ul>
+    <div class="console-form-actions"><a class="button" href="{% url 'console_home' %}">已保存，进入管理台</a></div>
+</section>
+{% endblock %}

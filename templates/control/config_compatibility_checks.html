@@ -1,0 +1,5 @@
+<ul class="config-compatibility-checks">
+    {% for check in checks %}
+    <li>{% if check.path %}<code>{{ check.path }}</code> {% endif %}{{ check.message }}</li>
+    {% endfor %}
+</ul>

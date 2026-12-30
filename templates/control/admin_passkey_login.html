@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'console_admin_passkey_login_begin' %}"
+      data-passkey-action="login" data-finish-url="{% url 'console_admin_passkey_login_finish' %}" hidden>
+    {% csrf_token %}
+    <button type="submit" class="quiet">使用通行密钥验证</button>
+</form>

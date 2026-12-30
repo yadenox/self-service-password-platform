@@ -1,308 +1,277 @@
-﻿# -*- coding: utf-8 -*-
-"""
-配置管理器 - 单例模式
-支持YAML配置加载、环境变量注入、点访问语法
-"""
 import os
-import yaml
-from typing import Any, Dict, Optional
-from pathlib import Path
 import re
+from copy import deepcopy
+from pathlib import Path
+
+import yaml
+
+from utils.config.realms import _active_realm, use_realm
+
+
+_ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?\}")
+_REALM_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}\Z")
+_UNSET = object()
+
+
+class ConfigurationError(ValueError):
+    def __init__(self, field, message):
+        self.field = field
+        self.detail = message
+        super().__init__(f"{field}: {message}")
+
+
+def _replace_env_vars(value, environ):
+    if isinstance(value, dict):
+        return {key: _replace_env_vars(item, environ) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_replace_env_vars(item, environ) for item in value]
+    if isinstance(value, str):
+        return _ENV_REFERENCE.sub(
+            lambda match: environ.get(match[1], match[2] or ""), value
+        )
+    return value
 
 
 class ConfigManager:
-    """全局配置管理器单例"""
-    _instance: Optional['ConfigManager'] = None
-    _config: Dict[str, Any] = {}
+    def __init__(self):
+        self._config = {}
 
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
-
-    def load_config(self, config_file: str) -> None:
-        """
-        加载YAML配置文件
-        
-        Args:
-            config_file: 配置文件路径
-            
-        Raises:
-            FileNotFoundError: 配置文件不存在
-            yaml.YAMLError: YAML解析错误
-        """
-        if not os.path.exists(config_file):
-            raise FileNotFoundError(f"配置文件不存在: {config_file}")
-        
+    def load_config(self, config_file, environ=None):
         try:
-            with open(config_file, 'r', encoding='utf-8') as f:
-                file_content = f.read()
-                
-            # 尝试解析YAML
-            try:
-                config_data = yaml.safe_load(file_content)
-            except yaml.YAMLError as yaml_err:
-                # 提取详细的错误信息
-                error_details = self._format_yaml_error(yaml_err, config_file, file_content)
-                raise yaml.YAMLError(error_details)
-            
-            # 递归替换环境变量
-            try:
-                self._config = self._replace_env_vars(config_data)
-            except Exception as env_err:
-                error_details = self._format_env_var_error(env_err, config_file)
-                raise ValueError(error_details)
-                
-        except yaml.YAMLError:
-            raise
-        except Exception as e:
-            raise Exception(f"配置加载失败: {e}")
+            with Path(config_file).open(encoding="utf-8") as stream:
+                source = stream.read()
+                config = yaml.safe_load(source)
+        except FileNotFoundError:
+            raise ConfigurationError("configuration.file", "配置文件不存在") from None
+        except (OSError, UnicodeError):
+            raise ConfigurationError("configuration.file", "无法读取 UTF-8 配置文件") from None
+        except yaml.YAMLError as error:
+            mark = getattr(error, "problem_mark", None)
+            location = f"（第 {mark.line + 1} 行，第 {mark.column + 1} 列）" if mark else ""
+            raise ConfigurationError("configuration.yaml", f"YAML 语法无效{location}") from None
+
+        if not isinstance(config, dict):
+            raise ConfigurationError("configuration.yaml", "配置根节点必须为映射")
+        self._config = _replace_env_vars(config, os.environ if environ is None else environ)
+        self._yaml_source = source if len(source) <= 512 * 1024 else ''
+
+    def get(self, key_path, default=None):
+        keys = key_path.split(".")
+        if keys == ["auth", "providers"]:
+            return self.enabled_providers()
+        if keys == ["auth", "directory_login"]:
+            return self.directory_login_enabled()
+        if keys == ["auth", "provider"]:
+            preferred = self._lookup(self._config, keys, "")
+            enabled = self.enabled_providers()
+            return preferred if preferred in enabled else next(iter(enabled), "")
+
+        value = self._config
+        if self.has_realms and keys[0] in ("ldap", "oauth_providers", "oauth", "recovery"):
+            scoped = self._config["realms"][self.current_realm()]
+            if keys[0] in ("ldap", "oauth_providers"):
+                value = scoped
+            elif keys[0] == "recovery" and "recovery" in scoped:
+                value = scoped
+            elif keys[0] == "oauth":
+                fields = ["oauth", "user_identifier_mapping"]
+                mapping = self._lookup(scoped, fields, None)
+                if mapping is not None:
+                    if keys[1:2] == ["user_identifier_mapping"]:
+                        value = scoped
+                    elif len(keys) == 1:
+                        return {**self._lookup(self._config, ["oauth"], {}), "user_identifier_mapping": mapping}
+        return self._lookup(value, keys, default)
 
     @staticmethod
-    def _replace_env_vars(obj: Any) -> Any:
-        """
-        递归替换对象中的环境变量 ${VAR_NAME}
-        
-        Args:
-            obj: 任意对象（dict, list, str等）
-            
-        Returns:
-            替换后的对象
-        """
-        if isinstance(obj, dict):
-            return {k: ConfigManager._replace_env_vars(v) for k, v in obj.items()}
-        elif isinstance(obj, list):
-            return [ConfigManager._replace_env_vars(item) for item in obj]
-        elif isinstance(obj, str):
-            # 替换 ${VAR_NAME} 格式的环境变量
-            def replace_match(match):
-                try:
-                    var_name = match.group(1)
-                    # 支持 ${VAR:default} 格式，group(2) 是完整的 :default 部分
-                    default_part = match.group(2)
-                    default_value = default_part[1:] if default_part else ''  # 去掉冒号
-                    return os.getenv(var_name, default_value)
-                except IndexError as e:
-                    raise ValueError(
-                        f"环境变量模式匹配失败: '{match.group(0)}'\n"
-                        f"  原始字符串: {obj}\n"
-                        f"  错误: {e}"
-                    )
-            
-            # 支持 ${VAR} 和 ${VAR:default} 格式
-            pattern = r'\$\{([A-Za-z_][A-Za-z0-9_]*)(:([^}]*))?\}'
-            try:
-                return re.sub(pattern, replace_match, obj)
-            except Exception as e:
-                raise ValueError(
-                    f"环境变量替换失败: '{obj}'\n"
-                    f"  错误: {e}"
-                )
-        else:
-            return obj
-
-    def get(self, key_path: str, default: Any = None) -> Any:
-        """
-        获取配置值，支持点访问语法
-        
-        Example:
-            config.get('ldap.host')
-            config.get('oauth_providers.wework.corp_id')
-            config.get('nonexistent.key', 'default_value')
-        
-        Args:
-            key_path: 配置键路径（使用点分隔）
-            default: 键不存在时的默认值
-            
-        Returns:
-            配置值或默认值
-        """
-        keys = key_path.split('.')
-        value = self._config
-        
+    def _lookup(value, keys, default):
         for key in keys:
-            if isinstance(value, dict) and key in value:
-                value = value[key]
-            else:
+            if not isinstance(value, dict) or key not in value:
                 return default
-        
+            value = value[key]
         return value
 
-    def get_dict(self, key_path: str, default: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """
-        获取配置字典
-        
-        Args:
-            key_path: 配置键路径
-            default: 默认值（当配置不存在或不是字典时返回）
-            
-        Returns:
-            配置字典
-            
-        Raises:
-            ValueError: 配置值不是字典类型且未提供默认值
-        """
+    def get_dict(self, key_path, default=None):
         if default is None:
             default = {}
-        
-        result = self.get(key_path, default)
-        if not isinstance(result, dict):
-            if default is not None:
-                return default
-            raise ValueError(f"配置值 {key_path} 不是字典类型")
-        return result
+        value = self.get(key_path)
+        return value if isinstance(value, dict) else default
 
-    def validate(self) -> bool:
-        """
-        验证配置完整性
-        
-        Returns:
-            配置是否有效
-            
-        Raises:
-            ValueError: 缺少必要配置
-        """
-        required_keys = [
-            'app.title',
-            'auth.provider',
-            'ldap.host',
-            'ldap.domain',
-            'password_policy.min_length',
-            'oauth_providers.ding.corp_id' if self.get('auth.provider') == 'ding' else None,
-            'oauth_providers.wework.corp_id' if self.get('auth.provider') == 'wework' else None,
-        ]
-        
-        for key in required_keys:
-            if key and self.get(key) is None:
-                raise ValueError(f"缺少必要配置: {key}")
-        
+    def get_extension(self, module, field, default=_UNSET, *, realm=None):
+        """Read a declared module field and apply its configured scope and default."""
+        from utils.config.extensions import module_extensions
+
+        extension = dict(module_extensions()).get(module)
+        if extension is not None:
+            for fields, scoped in ((extension.fields, False), (extension.realm_fields, True)):
+                declaration = next((item for item in fields if item.path == field), None)
+                if declaration is None:
+                    continue
+                keys = ["extensions", module, *field.split(".")]
+                if scoped and self.has_realms:
+                    realm = self.current_realm() if realm is None else realm
+                    if realm not in self.realm_names():
+                        raise ConfigurationError("realm", "目录域无效")
+                    keys = ["realms", realm, *keys]
+                return deepcopy(self._lookup(self._config, keys, declaration.default if default is _UNSET else default))
+        return None if default is _UNSET else default
+
+    @property
+    def has_realms(self):
+        return "realms" in self._config
+
+    def realm_names(self):
+        if not self.has_realms:
+            return ["default"]
+        realms = self._config["realms"]
+        if not isinstance(realms, dict) or not realms:
+            raise ConfigurationError("realms", "请至少配置一个目录域")
+        if any(not isinstance(name, str) or not _REALM_NAME.fullmatch(name) for name in realms):
+            raise ConfigurationError("realms", "目录域名称只允许小写字母、数字、下划线和连字符，最长 63 字符")
+        return list(realms)
+
+    def current_realm(self):
+        names = self.realm_names()
+        name = _active_realm.get()
+        if name is None:
+            return names[0]
+        if name not in names:
+            raise ConfigurationError("realm", "目录域无效")
+        return name
+
+    def realm_label(self, name):
+        if name not in self.realm_names():
+            raise ConfigurationError("realm", "目录域无效")
+        return self._lookup(self._config, ["realms", name, "label"], name)
+
+    def _global_providers(self):
+        preferred = self._lookup(self._config, ["auth", "provider"], None)
+        configured = self._lookup(self._config, ["auth", "providers"], [])
+        return [preferred] if configured == [] and preferred else configured
+
+    def enabled_providers(self):
+        configured = self._global_providers()
+        if self.has_realms:
+            realm = self._config["realms"][self.current_realm()]
+            configured = realm.get("providers", configured)
+        return list(configured)
+
+    def directory_login_enabled(self):
+        configured = self._lookup(self._config, ["auth", "directory_login"], None)
+        if self.has_realms:
+            realm = self._config["realms"][self.current_realm()]
+            configured = realm.get("directory_login", configured)
+        return not self.enabled_providers() if configured is None else configured
+
+    @staticmethod
+    def _validate_providers(providers, field):
+        from utils.oauth import OAuthFactory
+
+        available = OAuthFactory.login_providers()
+        if (not isinstance(providers, list)
+                or any(not isinstance(provider, str) or provider not in available for provider in providers)
+                or len(set(providers)) != len(providers)):
+            raise ConfigurationError(field, "请选择已注册的外部认证入口，且每个入口只填写一次。纯 Web 可用空列表。")
+
+        try:
+            OAuthFactory.validate_client_markers(providers)
+        except ValueError as exc:
+            raise ConfigurationError(field, str(exc)) from None
+
+    @staticmethod
+    def _validate_directory_login(mapping, field):
+        if "directory_login" in mapping and type(mapping["directory_login"]) is not bool:
+            raise ConfigurationError(field, "此项必须为布尔值")
+
+    def realm_error(self, name, error):
+        if not self.has_realms or error.field.startswith("realms."):
+            return error
+        return ConfigurationError(f"realms.{name}.{error.field}", error.detail)
+
+    def _validate_ldap(self):
+        from utils.ldap.factory import LDAPFactory
+
+        ldap_type = self.get("ldap.type", "ad")
+        adapter = LDAPFactory.adapter_type(ldap_type)
+        if adapter is None:
+            raise ConfigurationError("ldap.type", "请选择已安装的目录类型")
+        required = ["ldap.host"]
+        if adapter.requires_domain:
+            required.append("ldap.domain")
+        for field in required:
+            if not isinstance(self.get(field), str) or not self.get(field).strip():
+                raise ConfigurationError(field, "此项必须为非空字符串")
+        adapter.validate_configuration(self)
+
+    def validate(self):
+        from utils.oauth import OAuthFactory
+
+        title = self.get("app.title")
+        if not isinstance(title, str) or not title.strip():
+            raise ConfigurationError("app.title", "此项必须为非空字符串")
+        auth = self._config.get("auth", {})
+        if not isinstance(auth, dict):
+            raise ConfigurationError("auth", "此项必须为映射")
+        preferred = auth.get("provider")
+        if preferred not in (None, "") and (not isinstance(preferred, str) or OAuthFactory.login_for(preferred) is None):
+            raise ConfigurationError("auth.provider", "请选择已注册的外部认证入口。纯 Web 可留空。")
+        configured = self._global_providers()
+        self._validate_providers(configured, "auth.providers")
+        self._validate_directory_login(auth, "auth.directory_login")
+        from utils.config.login import require_employee_login, validate_login
+        validate_login(self)
+        if not isinstance(self._config.get("recovery", {}), dict):
+            raise ConfigurationError("recovery", "此项必须为映射")
+
+        has_employee_login = False
+        for name in self.realm_names():
+            try:
+                if self.has_realms:
+                    realm = self._config["realms"][name]
+                    if not isinstance(realm, dict):
+                        raise ConfigurationError("configuration", "目录域必须为映射")
+                    label = self.realm_label(name)
+                    if not isinstance(label, str) or not label.strip():
+                        raise ConfigurationError("label", "此项必须为非空字符串")
+                    self._validate_providers(realm.get("providers", configured), "providers")
+                    self._validate_directory_login(realm, "directory_login")
+                    for field in ("ldap", "oauth_providers", "oauth", "recovery"):
+                        if not isinstance(realm.get(field, {}), dict):
+                            raise ConfigurationError(field, "此项必须为映射")
+                with use_realm(name, config=self):
+                    if self.directory_login_enabled() or self.enabled_providers():
+                        has_employee_login = True
+                    self._validate_ldap()
+                    if type(self.get('oauth_providers.oidc.console_login', False)) is not bool:
+                        raise ConfigurationError('oauth_providers.oidc.console_login', '请选择是否允许管理台登录。')
+            except ConfigurationError as error:
+                raise self.realm_error(name, error) from None
+
+        require_employee_login(has_employee_login, 'realms' if self.has_realms else 'auth.providers')
+        min_length = self.get("password_policy.min_length")
+        if type(min_length) is not int or min_length <= 0:
+            raise ConfigurationError("password_policy.min_length", "此项必须为正整数")
         return True
 
-    def reload(self, config_file: str) -> None:
-        """热重载配置"""
-        self._config.clear()
+    def reload(self, config_file):
         self.load_config(config_file)
 
-    def to_dict(self) -> Dict[str, Any]:
-        """返回全部配置字典"""
+    def to_dict(self):
         return self._config.copy()
-    
-    @staticmethod
-    def _format_yaml_error(error: yaml.YAMLError, file_path: str, content: str) -> str:
-        """
-        格式化YAML解析错误信息，类似yamllint的输出
-        
-        Args:
-            error: YAML错误对象
-            file_path: 文件路径
-            content: 文件内容
-            
-        Returns:
-            格式化的错误消息
-        """
-        lines = content.split('\n')
-        error_msg = str(error)
-        
-        # 尝试提取行号和列号
-        line_num = None
-        col_num = None
-        
-        if hasattr(error, 'problem_mark'):
-            mark = error.problem_mark
-            line_num = mark.line + 1  # YAML行号从0开始
-            col_num = mark.column + 1
-        
-        # 构建详细错误信息
-        formatted_error = [
-            "\n" + "="*70,
-            "YAML 语法错误",
-            "="*70,
-            f"文件: {file_path}",
-        ]
-        
-        if line_num:
-            formatted_error.append(f"行号: {line_num}, 列号: {col_num}")
-            formatted_error.append("")
-            
-            # 显示问题所在的行及其上下文
-            start_line = max(0, line_num - 3)
-            end_line = min(len(lines), line_num + 2)
-            
-            formatted_error.append("问题上下文:")
-            formatted_error.append("-" * 70)
-            
-            for i in range(start_line, end_line):
-                line_number = i + 1
-                prefix = ">>> " if line_number == line_num else "    "
-                formatted_error.append(f"{prefix}{line_number:4d} | {lines[i]}")
-                
-                # 在错误行下方标记错误位置
-                if line_number == line_num and col_num:
-                    pointer = " " * (len(prefix) + 6) + " " * (col_num - 1) + "^"
-                    formatted_error.append(pointer)
-            
-            formatted_error.append("-" * 70)
-        
-        # 添加错误描述
-        formatted_error.append("")
-        formatted_error.append("错误描述:")
-        
-        if hasattr(error, 'problem'):
-            formatted_error.append(f"  {error.problem}")
-        if hasattr(error, 'context'):
-            formatted_error.append(f"  上下文: {error.context}")
-        
-        formatted_error.append("")
-        formatted_error.append("原始错误信息:")
-        formatted_error.append(f"  {error_msg}")
-        formatted_error.append("")
-        formatted_error.append("="*70)
-        
-        return "\n".join(formatted_error)
-    
-    @staticmethod
-    def _format_env_var_error(error: Exception, file_path: str) -> str:
-        """
-        格式化环境变量替换错误
-        
-        Args:
-            error: 异常对象
-            file_path: 文件路径
-            
-        Returns:
-            格式化的错误消息
-        """
-        formatted_error = [
-            "\n" + "="*70,
-            "环境变量替换错误",
-            "="*70,
-            f"文件: {file_path}",
-            "",
-            "错误描述:",
-            f"  {str(error)}",
-            "",
-            "可能的原因:",
-            "  1. 正则表达式模式错误",
-            "  2. 环境变量格式不正确（应为 ${VAR_NAME} 或 ${VAR:default}）",
-            "  3. 环境变量名包含非法字符",
-            "",
-            "="*70,
-        ]
-        
-        return "\n".join(formatted_error)
 
 
-# 全局配置实例
 _config_manager = ConfigManager()
 
 
-def init_config(config_file: str) -> ConfigManager:
-    """初始化全局配置"""
-    _config_manager.load_config(config_file)
-    _config_manager.validate()
+def init_config(config_file, environ=None):
+    candidate = ConfigManager()
+    candidate.load_config(config_file, environ)
+    candidate.validate()
+    _config_manager._config = candidate._config
+    env = os.environ if environ is None else environ
+    _config_manager._yaml_source = candidate._yaml_source if env.get("SSPP_FILE_CONFIG") == "1" else ""
     return _config_manager
 
 
-def get_config() -> ConfigManager:
-    """获取全局配置管理器"""
+def get_config():
     return _config_manager

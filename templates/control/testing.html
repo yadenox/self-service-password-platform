@@ -1,0 +1,44 @@
+{% extends 'control/base.html' %}
+{% block title %}Mock 测试中心{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>Mock 测试中心</h1>
+    <p>查看当前目录域的模拟邮件和短信。查看单条验证码时需再次输入控制台登录密码。</p>
+</header>
+{% if error %}
+<p role="alert">{{ error }}</p>
+{% else %}
+<div class="table-wrap" role="region" aria-label="模拟收件箱" tabindex="0">
+    <table>
+        <thead>
+            <tr><th scope="col">时间</th><th scope="col">渠道</th><th scope="col">用途</th><th scope="col">接收账号</th><th scope="col">状态</th><th scope="col">验证码</th></tr>
+        </thead>
+        <tbody>
+            {% for message in messages %}
+            <tr>
+                <td><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'Y-m-d H:i:s' }}</time></td>
+                <td>{% if message.channel == 'email' %}邮件{% elif message.channel == 'sms' %}短信{% endif %}</td>
+                <td>{% if message.purpose == 'reset' %}重置密码{% elif message.purpose == 'unlock' %}解锁账号{% endif %}</td>
+                <td>{{ message.recipient }}</td>
+                <td>{% if message.status == 'delivered' %}已投递{% elif message.status == 'failed' %}投递失败{% endif %}</td>
+                <td>
+                    {% if message.available %}
+                    <details class="mock-reveal">
+                        <summary>查看验证码</summary>
+                        <form method="post" action="{% url 'console_testing_reveal' message.id %}" class="stack">
+                            {% csrf_token %}
+                            <label class="field">控制台登录密码
+                                <input type="password" name="password" maxlength="{{ password_max_length }}" autocomplete="current-password" required>
+                            </label>
+                            <button type="submit">确认查看</button>
+                        </form>
+                    </details>
+                    {% else %}不可查看{% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="6">暂无模拟投递记录。</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

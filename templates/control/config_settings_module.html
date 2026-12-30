@@ -1,0 +1,2 @@
+<a href="{{ settings_url }}?group={{ module.id|urlencode }}&amp;mode=yaml"
+   {% if module.id == group and yaml_scope != 'all' %}aria-current="page"{% endif %} data-config-module-link data-config-search-text="{{ module.search_text }}">{{ module.label }}</a>

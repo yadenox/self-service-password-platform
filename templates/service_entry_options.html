@@ -1,0 +1,16 @@
+{% if realm_options %}
+<div class="login-methods" role="group" aria-label="登录方式">
+    {% for realm in realm_options %}
+        {% if realm.providers %}
+        <div class="realm-option">
+            {% if show_realm_labels or realm_options|length > 1 %}<h3>{{ realm.label }}</h3>{% endif %}
+            <div class="login-provider-grid">
+                {% for option in realm.providers %}
+                <a class="service-button secondary" href="{{ option.url }}">{{ option.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,143 @@
+{% extends 'control/base.html' %}
+{% load static %}
+{% block title %}应用集成{% endblock %}
+{% block stylesheet %}<link rel="stylesheet" href="{% static 'css/integrations.css' %}?v=3">{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <h1>应用集成</h1>
+    <p>查看 {{ integration_realm_label }} 的外部认证配置，复制员工入口和授权回调。</p>
+</div>
+
+<div class="panel integration-site">
+    <div class="integration-heading">
+        <h2>站点地址与回调</h2>
+        <form method="get" action="{% url 'console_integrations' %}" class="row-actions">
+            {% if realm_choices|length > 1 %}
+            <label for="integration-realm">目录域</label>
+            <select id="integration-realm" name="realm">
+                {% for name, label in realm_choices %}
+                <option value="{{ name }}"{% if name == realm %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+            <button type="submit" class="quiet">检测配置</button>
+        </form>
+    </div>
+    {% if origin %}
+    <div class="integration-site-links">
+        {% include 'control/integrations_copy.html' with field_id='integration-domain' label='可信域名' value=domain compact=True only %}
+        {% url 'index' as portal_path %}
+        {% with portal_url=origin|add:portal_path %}
+        {% include 'control/integrations_copy.html' with field_id='integration-portal' label='员工门户' value=portal_url compact=True only %}
+        {% endwith %}
+    </div>
+    {% if not https_origin %}<p class="integration-warning">当前地址使用 HTTP。正式接入办公平台前请配置公开的 HTTPS 地址。</p>{% endif %}
+    {% else %}
+    <p class="integration-warning">请在部署配置中填写公开地址 <code>oauth.home_url</code>，重启后可复制接入链接。</p>
+    {% endif %}
+    {% if not valid_callback_path %}
+    <p class="integration-warning">请将 <code>oauth.redirect_url_prefix</code> 设为 <code>/resetPassword</code> 或 <code>/unlockAccount</code>。</p>
+    {% endif %}
+    {% if site_settings_url %}<p><a href="{{ site_settings_url }}">查看站点与回调设置</a></p>{% endif %}
+    <p class="integration-note">配置检测读取当前运行版本。完成平台后台登记后，请通过员工入口验证授权回调与目录账号映射。</p>
+</div>
+
+<div class="integration-platforms">
+    {% for platform in platforms %}
+    <details class="panel integration-platform" id="integration-{{ platform.id }}"{% if platform.enabled %} open{% endif %}>
+        <summary class="integration-heading">
+            <span class="integration-platform-name">{{ platform.name }}</span>
+            <span class="tag{% if platform.enabled %} positive{% endif %}">{% if platform.enabled %}已启用{% else %}未启用{% endif %}</span>
+        </summary>
+        <div class="integration-details">
+            <div class="stack">
+                {% if platform.setup_groups %}
+                {% include 'control/integrations_setup.html' %}
+                {% else %}
+                <section aria-label="{{ platform.name }}接入链接">
+                    {% for label, value in platform.links %}
+                    {% with index=forloop.counter|stringformat:'d' %}
+                    {% with field_id='link-'|add:platform.id|add:'-'|add:index %}
+                    {% include 'control/integrations_copy.html' with field_id=field_id label=label value=value platform_name=platform.name only %}
+                    {% endwith %}
+                    {% endwith %}
+                    {% endfor %}
+                    {% if platform.links %}
+                    <p class="integration-note">
+                        {% if platform.enabled %}调整目录域或认证入口后，请重新核对回调。{% else %}回调按加入此入口后的配置计算。启用后请核对实际地址。{% endif %}
+                    </p>
+                    {% else %}
+                    <p>公开地址和回调路径通过配置检测后即可复制链接。</p>
+                    {% endif %}
+                </section>
+                {% endif %}
+                {% if platform.verify_url %}
+                <div><a class="button quiet" href="{{ platform.verify_url }}" target="_blank" rel="noopener noreferrer">打开员工入口验证</a></div>
+                {% endif %}
+                {% if platform.callback_changes %}
+                <details>
+                    <summary>{% if platform.enabled %}预览停用后的回调{% else %}预览启用后的回调{% endif %}</summary>
+                    {% include 'control/oauth_callback_changes.html' with changes=platform.callback_changes only %}
+                </details>
+                {% endif %}
+            </div>
+            <div class="stack">
+                <section class="integration-checks">
+                    <h3>配置检测</h3>
+                    {% if platform.missing %}<p class="integration-warning">请在 <code>{{ platform.config_key }}</code> 补齐 {{ platform.missing|join:"、" }}。</p>{% endif %}
+                    {% if platform.invalid %}<p class="integration-warning">请核对{{ platform.invalid }}。</p>{% endif %}
+                    {% if platform.mapping_invalid %}<p class="integration-warning">请核对目录身份首选字段及备用字段的格式。</p>{% endif %}
+                    {% if not platform.missing and not platform.invalid and not platform.mapping_invalid %}
+                    <p>应用配置格式通过检查。</p>
+                    {% endif %}
+                    {% if platform.application_fields %}
+                    <dl>
+                        {% for label, configured in platform.application_fields %}
+                        <div><dt>{{ label }}</dt><dd>{% if configured %}已配置{% else %}未配置{% endif %}</dd></div>
+                        {% endfor %}
+                    </dl>
+                    {% endif %}
+                    {% if platform.mapping %}
+                    <p>目录身份首选字段 <code>{{ platform.mapping.0 }}</code></p>
+                    {% if platform.mapping|length > 1 %}
+                    <p>首选字段缺失时依次尝试 {{ platform.mapping|slice:"1:"|join:"、" }}。</p>
+                    {% endif %}
+                    {% endif %}
+                    {% if platform.settings_url %}
+                    <p><a href="{{ platform.settings_url }}">打开此平台的设置</a></p>
+                    {% if platform.pinned is False %}
+                    <p class="integration-note">此应用缺少配置声明，请核对已安装的模块。</p>
+                    {% endif %}
+                    {% elif request.console_is_system %}
+                    <p class="integration-note">应用配置由部署配置文件维护，修改后重启生效。</p>
+                    {% endif %}
+                </section>
+                {% if platform.credential_fields %}
+                <section class="integration-credentials" aria-label="{{ platform.name }}应用凭证">
+                    <h3>应用凭证</h3>
+                    <p class="integration-note">从同一应用取得凭证，填入 <code>{{ platform.config_key }}</code>。</p>
+                    <dl>
+                        {% for key, label in platform.credential_fields %}
+                        <div><dt>{{ label }}</dt><dd><code>{{ key }}</code></dd></div>
+                        {% endfor %}
+                    </dl>
+                </section>
+                {% endif %}
+                {% include 'control/integrations_permissions.html' %}
+                {% if request.console_is_system and platform.can_test_token %}
+                <form method="post" action="{% url 'console_integration_check' platform.id %}" class="integration-token" data-integration-check hidden>
+                    {% csrf_token %}
+                    <input type="hidden" name="realm" value="{{ realm }}">
+                    <div class="row-actions"><button type="submit" class="quiet">测试连接</button><small>检测应用令牌接口</small></div>
+                    <p class="integration-note">使用当前运行凭据。员工授权与回调请通过员工入口验证。</p>
+                    <p role="status" class="integration-feedback"></p>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </details>
+    {% endfor %}
+</div>
+<p id="integration-copy-feedback" class="ui-toast" role="status" aria-atomic="true"></p>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/integrations.js' %}?v=3"></script>{% endblock %}

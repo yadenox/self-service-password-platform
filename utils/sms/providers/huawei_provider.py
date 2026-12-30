@@ -7,17 +7,20 @@
 """
 import base64
 import hashlib
-import hmac
 import json
-import time
+import secrets
 from typing import Tuple, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import requests
+from utils.config.sms_provider_contracts import BUILTIN_SMS_EXTENSIONS, valid_huawei_sms_endpoint
 from utils.logger_factory import get_logger
 from ..base_provider import BaseSMSProvider
 from ..errors import SMSException, SMSErrorCode
 
 logger = get_logger(__name__)
+
+_REJECTED = {'E000000', 'E000001', 'E200015', 'E200028', 'E200029',
+             'E200030', 'E200031', 'E200033', 'E200041'}
 
 
 class HuaweiSMSProvider(BaseSMSProvider):
@@ -32,6 +35,8 @@ class HuaweiSMSProvider(BaseSMSProvider):
     - sms.huawei.signature: 短信签名（可选，某些场景需要）
     - sms.huawei.api_url: API地址（默认https://smsapi.cn-north-4.myhuaweicloud.com:443）
     """
+
+    config_extension = BUILTIN_SMS_EXTENSIONS['huawei']
     
     @property
     def provider_name(self) -> str:
@@ -43,7 +48,7 @@ class HuaweiSMSProvider(BaseSMSProvider):
         """提供商类型标识"""
         return "huawei"
     
-    def __init__(self):
+    def __init__(self, *, require_verification_template=True):
         """初始化华为云SMS提供商"""
         super().__init__()
         
@@ -57,8 +62,9 @@ class HuaweiSMSProvider(BaseSMSProvider):
             'sms.huawei.api_url',
             'https://smsapi.cn-north-4.myhuaweicloud.com:443'
         )
-        
-        logger.info(f"华为云SMS提供商初始化完成: sender={self.sender}")
+
+        self.validate_config(require_verification_template=require_verification_template)
+        logger.info("华为云SMS提供商初始化完成")
     
     def send_verification_code(
         self,
@@ -82,12 +88,7 @@ class HuaweiSMSProvider(BaseSMSProvider):
         # 格式化手机号
         formatted_mobile = self.format_mobile(mobile)
         if not formatted_mobile:
-            self._log_send_failure(
-                mobile=mobile,
-                code=code,
-                error_code="INVALID_MOBILE",
-                error_message="手机号格式不正确"
-            )
+            self._log_send_failure()
             raise SMSException(
                 SMSErrorCode.MOBILE_INVALID_FORMAT,
                 "手机号格式不正确",
@@ -103,30 +104,28 @@ class HuaweiSMSProvider(BaseSMSProvider):
             for value in template_params.values():
                 template_param_list.append(str(value))
         
-        # 华为云需要+86前缀
-        phone_number = f"+86{formatted_mobile}"
-        
-        # 构建请求体
-        body = {
-            "from": self.sender,
-            "to": [phone_number],
-            "templateId": template_id_to_use,
-            "templateParas": json.dumps(template_param_list),
-        }
-        
-        # 如果配置了签名，添加到请求体
-        if self.signature:
-            body["signature"] = self.signature
+        body = self._template_payload(formatted_mobile, template_id_to_use, template_param_list)
         
         # 构建请求头
-        headers = self._build_headers(body)
+        headers = self._build_headers()
         
         # 发送请求
-        url = f"{self.api_url}/sms/batchSendSms/v1"
+        url = f"{self.api_url.rstrip('/')}/sms/batchSendSms/v1"
         
         try:
-            response = requests.post(url, json=body, headers=headers, timeout=10)
+            response = requests.post(url, data=body, headers=headers, timeout=10, allow_redirects=False)
+            response.raise_for_status()
+            if response.status_code != 200:
+                raise SMSException(SMSErrorCode.SEND_FAILED, "短信发送请求未获确认", "send_verification_code")
             response_data = response.json()
+            status_code = response_data.get('code', '')
+            if status_code != '000000':
+                self._log_send_failure()
+                raise SMSException(
+                    SMSErrorCode.SEND_FAILED,
+                    self._map_error_message(status_code),
+                    "send_verification_code",
+                )
             
             # 检查结果
             result = response_data.get('result', [])
@@ -136,29 +135,12 @@ class HuaweiSMSProvider(BaseSMSProvider):
                 
                 if status_code == '000000':
                     # 发送成功
-                    msg_id = status.get('smsMsgId', '')
-                    
-                    self._log_send_success(
-                        mobile=formatted_mobile,
-                        code=code,
-                        provider_msg_id=msg_id,
-                        extra_info={
-                            'template': template_id_to_use,
-                            'sender': self.sender,
-                        }
-                    )
+                    self._log_send_success()
                     
                     return True, "验证码发送成功"
                 else:
                     # 发送失败
-                    error_message = status.get('statusMsg', status_code)
-                    
-                    self._log_send_failure(
-                        mobile=formatted_mobile,
-                        code=code,
-                        error_code=status_code,
-                        error_message=error_message
-                    )
+                    self._log_send_failure()
                     
                     # 映射常见错误
                     user_message = self._map_error_message(status_code)
@@ -166,48 +148,80 @@ class HuaweiSMSProvider(BaseSMSProvider):
                     raise SMSException(
                         SMSErrorCode.SEND_FAILED,
                         user_message,
-                        "send_verification_code",
-                        context={'huawei_error': status_code}
+                        "send_verification_code"
                     )
             else:
-                logger.error(f"华为云SMS返回空结果: {response_data}")
+                logger.error("华为云SMS返回空结果")
                 raise SMSException(
                     SMSErrorCode.SEND_FAILED,
                     "短信发送失败，返回空结果",
                     "send_verification_code"
                 )
                 
-        except requests.exceptions.RequestException as e:
-            logger.error(f"华为云SMS请求异常: {e}")
-            self._log_send_failure(
-                mobile=formatted_mobile,
-                code=code,
-                error_code="REQUEST_ERROR",
-                error_message=str(e)
-            )
+        except requests.exceptions.HTTPError:
+            self._log_send_failure()
             raise SMSException(
                 SMSErrorCode.SEND_FAILED,
-                "短信发送失败，网络错误",
-                "send_verification_code",
-                e
-            )
+                "短信接口拒绝请求",
+                "send_verification_code"
+            ) from None
+        except requests.exceptions.RequestException:
+            self._log_send_failure()
+            raise SMSException(
+                SMSErrorCode.NETWORK_ERROR,
+                "短信发送结果暂时无法确认",
+                "send_verification_code"
+            ) from None
         except SMSException:
             raise
-        except Exception as e:
-            logger.error(f"华为云SMS发送异常: {e}")
-            self._log_send_failure(
-                mobile=formatted_mobile,
-                code=code,
-                error_code="EXCEPTION",
-                error_message=str(e)
-            )
+        except Exception:
+            self._log_send_failure()
             raise SMSException(
                 SMSErrorCode.SEND_FAILED,
                 "短信发送失败，请稍后重试",
-                "send_verification_code",
-                e
-            )
+                "send_verification_code"
+            ) from None
     
+    def _template_payload(self, mobile, template, parameters):
+        payload = {
+            "from": self.sender,
+            "to": f"+86{mobile}",
+            "templateId": template,
+            "templateParas": json.dumps(parameters),
+        }
+        if self.signature:
+            payload["signature"] = self.signature
+        return payload
+
+    def send_expiry_notice(self, mobile, *, template_id, expires_at):
+        mobile = self.format_mobile(mobile)
+        if not mobile or not template_id or template_id == self.template_id:
+            return 'failed'
+        try:
+            response = requests.post(
+                f"{self.api_url.rstrip('/')}/sms/batchSendSms/v1",
+                data=self._template_payload(mobile, template_id, [expires_at]),
+                headers=self._build_headers(), timeout=(3, 8), allow_redirects=False,
+            )
+            if response.status_code in (400, 401, 403, 404, 405, 413, 415, 422, 429):
+                return 'failed'
+            if response.status_code != 200:
+                return 'unknown'
+            payload = response.json()
+        except Exception:
+            return 'unknown'
+        if not isinstance(payload, dict):
+            return 'unknown'
+        code = payload.get('code')
+        if code == '000000':
+            result = payload.get('result')
+            if not (isinstance(result, list) and len(result) == 1 and isinstance(result[0], dict)):
+                return 'unknown'
+            code = result[0].get('status')
+            if code == '000000':
+                return 'sent'
+        return 'failed' if isinstance(code, str) and code in _REJECTED else 'unknown'
+
     def query_send_status(self, message_id: str) -> Tuple[bool, str, str]:
         """
         查询发送状态
@@ -219,23 +233,23 @@ class HuaweiSMSProvider(BaseSMSProvider):
             Tuple[查询成功, 发送状态, 状态描述]
         """
         # 华为云短信状态查询需要额外的接口，这里简化处理
-        logger.warning(f"华为云SMS状态查询功能未完全实现，message_id={message_id}")
+        logger.warning("华为云SMS状态查询功能未完全实现")
         return True, "unknown", "华为云状态查询需要额外配置"
     
-    def validate_config(self):
+    def validate_config(self, *, require_verification_template=True):
         """验证华为云配置"""
         errors = []
         
-        if not self.app_key:
+        if not isinstance(self.app_key, str) or not self.app_key.strip():
             errors.append("缺少 sms.huawei.app_key")
         
-        if not self.app_secret:
+        if not isinstance(self.app_secret, str) or not self.app_secret.strip():
             errors.append("缺少 sms.huawei.app_secret")
         
         if not self.sender:
             errors.append("缺少 sms.huawei.sender")
         
-        if not self.template_id:
+        if require_verification_template and not self.template_id:
             errors.append("缺少 sms.huawei.template_id")
         
         if errors:
@@ -246,7 +260,13 @@ class HuaweiSMSProvider(BaseSMSProvider):
                 f"华为云SMS配置不完整: {error_message}",
                 "validate_config"
             )
-        
+
+        if not valid_huawei_sms_endpoint(self.api_url):
+            raise SMSException(
+                SMSErrorCode.CONFIG_INVALID,
+                "sms.huawei.api_url 须为短信应用的 HTTPS 接入地址",
+                "validate_config"
+            )
         logger.debug("华为云SMS配置验证通过")
     
     def format_mobile(self, mobile: str) -> str:
@@ -288,37 +308,20 @@ class HuaweiSMSProvider(BaseSMSProvider):
         formatted_mobile = self.format_mobile(mobile)
         return {
             'from': self.sender,
-            'to': [f"+86{formatted_mobile}"],
+            'to': f"+86{formatted_mobile}",
             'templateId': self.template_id,
             'templateParas': json.dumps([code])
         }
     
-    def _build_headers(self, body: dict) -> dict:
-        """
-        构建华为云API请求头（包含WSSE认证）
+    def _build_headers(self) -> dict:
+        """构建华为云 API 的 X-WSSE 认证请求头。"""
+        now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        nonce = secrets.token_hex(16)
         
-        华为云认证算法：
-        1. 生成UTC时间戳: YYYY-MM-DDTHH:MM:SSZ
-        2. 生成Nonce: 随机字符串（这里使用时间戳毫秒）
-        3. 计算PasswordDigest: Base64(SHA256(Nonce + Created + AppSecret))
-        4. 构建X-WSSE头
-        
-        Args:
-            body: 请求体
-            
-        Returns:
-            请求头字典
-        """
-        # 生成UTC时间戳
-        now = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
-        
-        # 生成Nonce（使用时间戳毫秒）
-        nonce = str(int(time.time() * 1000))
-        
-        # 计算密码摘要: Base64(SHA256(Nonce + Created + AppSecret))
+        # 华为云 X-WSSE 示例对 SHA-256 的十六进制文本做 Base64 编码。
         digest_str = nonce + now + self.app_secret
-        digest = hashlib.sha256(digest_str.encode('utf-8')).digest()
-        password_digest = base64.b64encode(digest).decode('utf-8')
+        digest = hashlib.sha256(digest_str.encode('utf-8')).hexdigest()
+        password_digest = base64.b64encode(digest.encode('ascii')).decode('ascii')
         
         # 构建WSSE头
         wsse_header = (
@@ -329,7 +332,7 @@ class HuaweiSMSProvider(BaseSMSProvider):
         )
         
         headers = {
-            'Content-Type': 'application/json; charset=UTF-8',
+            'Content-Type': 'application/x-www-form-urlencoded',
             'Authorization': 'WSSE realm="SDP",profile="UsernameToken",type="Appkey"',
             'X-WSSE': wsse_header
         }
@@ -337,39 +340,17 @@ class HuaweiSMSProvider(BaseSMSProvider):
         return headers
     
     def _map_error_message(self, error_code: str) -> str:
-        """
-        映射华为云错误码到用户友好消息
-        
-        华为云常见错误码：
-        - 000000: 成功
-        - E000001~E000014: 各种业务错误
-        - E200xxx: 系统错误
-        
-        Args:
-            error_code: 华为云错误码
-            
-        Returns:
-            用户友好的错误消息
-        """
+        """将明确的供应商错误映射为固定消息。"""
         error_map = {
-            '000000': '发送成功',
-            'E000001': '参数格式错误',
-            'E000002': '短信内容超长',
-            'E000003': '手机号格式不正确',
-            'E000004': '用户名或密码错误',
-            'E000005': '余额不足',
-            'E000006': '通道号不存在',
-            'E000007': '模板ID不存在',
-            'E000008': '签名不正确',
-            'E000009': '超过发送频率限制',
-            'E000010': '手机号在黑名单中',
-            'E000011': '短信内容包含敏感词',
-            'E000012': '模板参数不匹配',
-            'E000013': '短信签名未审核',
-            'E000014': '模板未审核',
-            'E200033': '参数异常',
-            'E200034': '请求超时',
-            'E200035': '系统异常',
+            'E000000': '短信请求格式异常',
+            'E000001': '短信请求缺少认证信息',
+            'E200015': '待发送的短信数量超限',
+            'E200028': '短信模板变量校验失败',
+            'E200029': '短信模板类型校验失败',
+            'E200030': '短信模板未激活',
+            'E200031': '短信协议校验失败',
+            'E200033': '短信模板类型不正确',
+            'E200041': '接收号码重复',
         }
         
-        return error_map.get(error_code, f'短信发送失败: {error_code}')
+        return error_map.get(error_code, '短信发送失败')

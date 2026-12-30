@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}管理控制台{% endblock %} · {{ brand.name|default:"密码自助服务" }}</title>
+    {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon }}">
+    {% else %}<link rel="icon" type="image/svg+xml" href="{% static 'img/employee-mark.svg' %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/console.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=3">
+    {% block stylesheet %}{% endblock %}
+</head>
+<body class="console"{% if brand_css %} style="{{ brand_css }}
+    {% if brand.theme.primary_color == '#1559cc' %};--brand-primary:#2563eb;--brand-accent-ink:#2563eb{% endif %}
+    {% if brand.theme.background_color == '#f3f7fc' %};--brand-background:#f8f9fa;--brand-on-background:#18181b{% endif %}
+    {% if brand.theme.border_radius == '14px' %};--brand-radius:8px{% endif %}"{% endif %}>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-leading">
+                {% if request.user.is_authenticated %}
+                <button type="button" class="button quiet console-menu-toggle" aria-controls="console-navigation" aria-expanded="false" data-console-menu-toggle hidden>
+                    <span aria-hidden="true" class="console-menu-icon"></span>菜单
+                </button>
+                {% endif %}
+                <a class="brand" href="{% url 'console_home' %}">
+                    <img class="brand-logo" src="{% if brand.logo %}{{ brand.logo }}{% else %}{% static 'img/employee-mark.svg' %}{% endif %}" alt="">
+                    <span class="brand-wordmark">
+                        <strong>{{ brand.name|default:"密码自助服务" }}</strong>
+                        <small>管理控制台</small>
+                    </span>
+                </a>
+            </div>
+            {% if request.user.is_authenticated %}
+            <details class="console-profile ui-dropdown" data-ui-dropdown>
+                <summary class="ui-dropdown-trigger" aria-controls="console-profile-actions">
+                    <span class="console-profile-icon" aria-hidden="true"></span>
+                    <span class="console-profile-name">{% if request.console_is_directory %}{{ request.console_display_name|default:'目录账号' }}{% else %}{{ request.user.get_username }}{% endif %}</span>
+                </summary>
+                <div class="ui-dropdown-panel" id="console-profile-actions">
+                    {% if request.console_mfa_required %}
+                        {% url 'console_mfa_security' as console_security_url %}
+                        {% if console_security_url %}<a class="ui-dropdown-item" href="{{ console_security_url }}">账号安全</a>{% endif %}
+                    {% endif %}
+                    {% if not request.console_is_directory %}
+                    <a class="ui-dropdown-item" href="{% url 'console_password_change' %}">修改登录密码</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'console_logout' %}">
+                        {% csrf_token %}<button type="submit" class="ui-dropdown-item">退出</button>
+                    </form>
+                </div>
+            </details>
+            {% endif %}
+        </div>
+    </header>
+    <div class="console-shell{% if request.user.is_authenticated %} console-shell-with-navigation{% endif %}">
+        {% if request.user.is_authenticated %}{% include 'control/navigation.html' %}{% endif %}
+        <div class="console-workspace">
+            <main id="main-content" class="content" tabindex="-1">
+                {% block content %}{% endblock %}
+            </main>
+            {% if brand.organization or brand.support.name or brand.support.email or brand.support.phone or brand.footer.copyright %}
+            <footer class="console-footer">
+                <div class="footer-inner">
+                    {% if brand.organization %}<span>{{ brand.organization }}</span>{% endif %}
+                    {% if brand.support.name or brand.support.email or brand.support.phone %}
+                    <div class="support">
+                        <span>{{ brand.support.name|default:"技术支持" }}</span>
+                        {% if brand.support.email %}<a href="mailto:{{ brand.support.email }}">{{ brand.support.email }}</a>{% endif %}
+                        {% if brand.support.phone %}<span>{{ brand.support.phone }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if brand.footer.copyright %}<span>{{ brand.footer.copyright }}</span>{% endif %}
+                </div>
+            </footer>
+            {% endif %}
+        </div>
+    </div>
+    {% include 'global_loading.html' %}
+    <script defer src="{% static 'js/ui-components.js' %}"></script>
+    {% if request.user.is_authenticated %}<script defer src="{% static 'js/console-navigation.js' %}?v=2"></script>{% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

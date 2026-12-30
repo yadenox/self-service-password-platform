@@ -5,13 +5,18 @@
 使用腾讯云短信服务发送验证码
 文档: https://cloud.tencent.com/document/product/382
 """
-import json
+import logging
 from typing import Tuple, Optional
+from utils.config.sms_provider_contracts import BUILTIN_SMS_EXTENSIONS
 from utils.logger_factory import get_logger
 from ..base_provider import BaseSMSProvider
 from ..errors import SMSException, SMSErrorCode
 
 logger = get_logger(__name__)
+
+_REJECTED = ('AuthFailure', 'InvalidParameter', 'MissingParameter', 'UnauthorizedOperation',
+             'UnsupportedOperation', 'LimitExceeded', 'RequestLimitExceeded',
+             'FailedOperation.Template', 'FailedOperation.Signature')
 
 
 class TencentSMSProvider(BaseSMSProvider):
@@ -26,6 +31,8 @@ class TencentSMSProvider(BaseSMSProvider):
     - sms.tencent.template_id: 模板ID
     - sms.tencent.region: 地域（默认ap-guangzhou）
     """
+
+    config_extension = BUILTIN_SMS_EXTENSIONS['tencent']
     
     @property
     def provider_name(self) -> str:
@@ -37,55 +44,60 @@ class TencentSMSProvider(BaseSMSProvider):
         """提供商类型标识"""
         return "tencent"
     
-    def __init__(self):
+    def __init__(self, *, require_verification_template=True):
         """初始化腾讯云SMS提供商"""
         super().__init__()
         
         # 从配置读取腾讯云参数
         self.secret_id = self.config.get('sms.tencent.secret_id', '')
         self.secret_key = self.config.get('sms.tencent.secret_key', '')
-        self.sdk_app_id = self.config.get('sms.tencent.sdk_app_id', '')
+        self.sdk_app_id = str(self.config.get('sms.tencent.sdk_app_id', '') or '')
         self.sign_name = self.config.get('sms.tencent.sign_name', '')
-        self.template_id = self.config.get('sms.tencent.template_id', '')
+        self.template_id = str(self.config.get('sms.tencent.template_id', '') or '')
         self.region = self.config.get('sms.tencent.region', 'ap-guangzhou')
         
-        # 初始化客户端
-        self.client = None
+        self.validate_config(require_verification_template=require_verification_template)
         self._init_client()
         
-        logger.info(f"腾讯云SMS提供商初始化完成: region={self.region}, sign={self.sign_name}")
+        logger.info("腾讯云SMS提供商初始化完成")
     
     def _init_client(self):
         """初始化腾讯云SDK客户端"""
         try:
             from tencentcloud.common import credential
+            from tencentcloud.common.exception.tencent_cloud_sdk_exception import TencentCloudSDKException
+            from tencentcloud.common.profile.client_profile import ClientProfile
+            from tencentcloud.common.profile.http_profile import HttpProfile
             from tencentcloud.sms.v20210111 import sms_client, models
             
             # 创建认证对象
             cred = credential.Credential(self.secret_id, self.secret_key)
-            
+
+            # SDK 的 DEBUG 请求日志包含签名头及短信参数。
+            sdk_logger = logging.getLogger("tencentcloud_sdk_common")
+            sdk_logger.setLevel(max(sdk_logger.getEffectiveLevel(), logging.INFO))
+            profile = ClientProfile(httpProfile=HttpProfile(reqTimeout=10))
             # 创建客户端
-            self.client = sms_client.SmsClient(cred, self.region)
+            self.client = sms_client.SmsClient(cred, self.region, profile)
             self.models = models
+            self.sdk_exception = TencentCloudSDKException
             
             logger.debug("腾讯云SDK客户端初始化成功")
             
-        except ImportError as e:
-            logger.error("腾讯云SMS SDK未安装，请运行: pip install tencentcloud-sdk-python")
+        except ImportError:
+            logger.error("腾讯云短信 SDK 不完整，请安装项目 requirements.txt")
             raise SMSException(
-                SMSErrorCode.CONFIG_INVALID,
-                "腾讯云SMS SDK未安装",
-                "_init_client",
-                e
-            )
-        except Exception as e:
-            logger.error(f"腾讯云SDK客户端初始化失败: {e}")
+                SMSErrorCode.SDK_NOT_INSTALLED,
+                "短信服务依赖缺失，请联系管理员",
+                "_init_client"
+            ) from None
+        except Exception:
+            logger.error("腾讯云SDK客户端初始化失败")
             raise SMSException(
                 SMSErrorCode.CONFIG_INVALID,
                 "腾讯云SMS配置错误",
-                "_init_client",
-                e
-            )
+                "_init_client"
+            ) from None
     
     def send_verification_code(
         self,
@@ -109,12 +121,7 @@ class TencentSMSProvider(BaseSMSProvider):
         # 格式化手机号
         formatted_mobile = self.format_mobile(mobile)
         if not formatted_mobile:
-            self._log_send_failure(
-                mobile=mobile,
-                code=code,
-                error_code="INVALID_MOBILE",
-                error_message="手机号格式不正确"
-            )
+            self._log_send_failure()
             raise SMSException(
                 SMSErrorCode.MOBILE_INVALID_FORMAT,
                 "手机号格式不正确",
@@ -122,7 +129,7 @@ class TencentSMSProvider(BaseSMSProvider):
             )
         
         # 使用指定模板或默认模板
-        template_id_to_use = template_id or self.template_id
+        template_id_to_use = str(template_id or self.template_id)
         
         # 构建模板参数列表（腾讯云要求数组格式）
         template_param_list = [code]
@@ -133,17 +140,7 @@ class TencentSMSProvider(BaseSMSProvider):
         
         try:
             # 创建请求
-            req = self.models.SendSmsRequest()
-            
-            # 设置参数
-            req.SmsSdkAppId = self.sdk_app_id
-            req.SignName = self.sign_name
-            req.TemplateId = template_id_to_use
-            req.TemplateParamSet = template_param_list
-            
-            # 腾讯云需要+86前缀
-            phone_number_set = [f"+86{formatted_mobile}"]
-            req.PhoneNumberSet = phone_number_set
+            req = self._template_request(formatted_mobile, template_id_to_use, template_param_list)
             
             # 发送请求
             response = self.client.SendSms(req)
@@ -153,32 +150,13 @@ class TencentSMSProvider(BaseSMSProvider):
                 send_status = response.SendStatusSet[0]
                 
                 if send_status.Code == "Ok":
-                    serial_no = send_status.SerialNo or ""
-                    
-                    self._log_send_success(
-                        mobile=formatted_mobile,
-                        code=code,
-                        provider_msg_id=serial_no,
-                        extra_info={
-                            'template': template_id_to_use,
-                            'sign': self.sign_name,
-                            'request_id': response.RequestId
-                        }
-                    )
+                    self._log_send_success()
                     
                     return True, "验证码发送成功"
                 else:
                     # 发送失败
                     error_code = send_status.Code
-                    error_message = send_status.Message
-                    
-                    self._log_send_failure(
-                        mobile=formatted_mobile,
-                        code=code,
-                        error_code=error_code,
-                        error_message=error_message,
-                        extra_info={'request_id': response.RequestId}
-                    )
+                    self._log_send_failure()
                     
                     # 映射常见错误
                     user_message = self._map_error_message(error_code)
@@ -186,8 +164,7 @@ class TencentSMSProvider(BaseSMSProvider):
                     raise SMSException(
                         SMSErrorCode.SEND_FAILED,
                         user_message,
-                        "send_verification_code",
-                        context={'tencent_error': error_code}
+                        "send_verification_code"
                     )
             else:
                 logger.error("腾讯云SMS返回空结果")
@@ -199,21 +176,49 @@ class TencentSMSProvider(BaseSMSProvider):
                 
         except SMSException:
             raise
-        except Exception as e:
-            logger.error(f"腾讯云SMS发送异常: {e}")
-            self._log_send_failure(
-                mobile=formatted_mobile,
-                code=code,
-                error_code="EXCEPTION",
-                error_message=str(e)
-            )
+        except self.sdk_exception as error:
+            error_code = error.get_code()
+            self._log_send_failure()
+            if error_code in ('ClientNetworkError', 'ServerNetworkError', 'InternalError.Timeout',
+                              'InternalError.SendAndRecvFail'):
+                raise SMSException(
+                    SMSErrorCode.NETWORK_ERROR, "短信发送结果暂时无法确认", "send_verification_code",
+                ) from None
             raise SMSException(
                 SMSErrorCode.SEND_FAILED,
-                "短信发送失败，请稍后重试",
-                "send_verification_code",
-                e
-            )
+                self._map_error_message(error_code),
+                "send_verification_code"
+            ) from None
+        except Exception:
+            self._log_send_failure()
+            raise SMSException(SMSErrorCode.SEND_FAILED, "短信发送失败", "send_verification_code") from None
     
+    def _template_request(self, mobile, template, parameters):
+        request = self.models.SendSmsRequest()
+        request.SmsSdkAppId = self.sdk_app_id
+        request.SignName = self.sign_name
+        request.TemplateId = template
+        request.TemplateParamSet = parameters
+        request.PhoneNumberSet = [f"+86{mobile}"]
+        return request
+
+    def send_expiry_notice(self, mobile, *, template_id, expires_at):
+        mobile = self.format_mobile(mobile)
+        if not mobile or not template_id or template_id == self.template_id:
+            return 'failed'
+        try:
+            response = self.client.SendSms(self._template_request(mobile, template_id, [expires_at]))
+            statuses = getattr(response, 'SendStatusSet', None)
+            code = getattr(statuses[0], 'Code', None) if isinstance(statuses, list) and len(statuses) == 1 else None
+        except self.sdk_exception as error:
+            code = error.get_code()
+        except Exception:
+            return 'unknown'
+        else:
+            if code == 'Ok':
+                return 'sent'
+        return 'failed' if isinstance(code, str) and code.startswith(_REJECTED) else 'unknown'
+
     def query_send_status(self, message_id: str) -> Tuple[bool, str, str]:
         """
         查询发送状态
@@ -247,18 +252,18 @@ class TencentSMSProvider(BaseSMSProvider):
             
             return True, "unknown", "未找到消息"
             
-        except Exception as e:
-            logger.error(f"腾讯云SMS状态查询失败: {e}")
-            return False, "unknown", str(e)
+        except Exception:
+            logger.error("腾讯云SMS状态查询失败")
+            return False, "unknown", "状态查询失败"
     
-    def validate_config(self):
+    def validate_config(self, *, require_verification_template=True):
         """验证腾讯云配置"""
         errors = []
         
-        if not self.secret_id:
+        if not isinstance(self.secret_id, str) or not self.secret_id.strip():
             errors.append("缺少 sms.tencent.secret_id")
         
-        if not self.secret_key:
+        if not isinstance(self.secret_key, str) or not self.secret_key.strip():
             errors.append("缺少 sms.tencent.secret_key")
         
         if not self.sdk_app_id:
@@ -267,7 +272,7 @@ class TencentSMSProvider(BaseSMSProvider):
         if not self.sign_name:
             errors.append("缺少 sms.tencent.sign_name")
         
-        if not self.template_id:
+        if require_verification_template and not self.template_id:
             errors.append("缺少 sms.tencent.template_id")
         
         if errors:
@@ -276,17 +281,6 @@ class TencentSMSProvider(BaseSMSProvider):
             raise SMSException(
                 SMSErrorCode.CONFIG_MISSING_REQUIRED,
                 f"腾讯云SMS配置不完整: {error_message}",
-                "validate_config"
-            )
-        
-        # 检查SDK是否安装
-        try:
-            from tencentcloud.sms.v20210111 import sms_client
-        except ImportError:
-            logger.error("腾讯云SMS SDK未安装")
-            raise SMSException(
-                SMSErrorCode.CONFIG_INVALID,
-                "腾讯云SMS SDK未安装，请运行: pip install tencentcloud-sdk-python",
                 "validate_config"
             )
         
@@ -438,4 +432,4 @@ class TencentSMSProvider(BaseSMSProvider):
             'UnsupportedOperation.UnsupportedRegion': '不支持该地区短信发送',
         }
         
-        return error_map.get(error_code, f'短信发送失败: {error_code}')
+        return error_map.get(error_code, '短信发送失败')

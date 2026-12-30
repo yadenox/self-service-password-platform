@@ -81,8 +81,6 @@ class SMSException(Exception):
         msg = f"[{self.error_code.value}] {self.message}"
         if self.context:
             msg += f" (Context: {self.context})"
-        if self.original_exception:
-            msg += f" (Original: {str(self.original_exception)})"
         return msg
     
     def get_user_message(self) -> str:
@@ -93,14 +91,17 @@ class SMSException(Exception):
 # 错误码对应的用户友好消息
 ERROR_MESSAGES = {
     # 配置错误
-    SMSErrorCode.CONFIGURATION_ERROR.value: "短信服务配置错误，请联系管理员",
-    SMSErrorCode.PROVIDER_NOT_FOUND.value: "短信提供商未配置",
-    SMSErrorCode.INVALID_PROVIDER_CONFIG.value: "短信提供商配置无效",
+    SMSErrorCode.CONFIGURATION_ERROR.value: "短信服务暂时不可用，请联系 IT 服务台。",
+    SMSErrorCode.CONFIG_INVALID.value: "短信服务暂时不可用，请联系 IT 服务台。",
+    SMSErrorCode.CONFIG_MISSING_REQUIRED.value: "短信服务暂时不可用，请联系 IT 服务台。",
+    SMSErrorCode.PROVIDER_NOT_FOUND.value: "短信服务暂时不可用，请联系 IT 服务台。",
+    SMSErrorCode.INVALID_PROVIDER_CONFIG.value: "短信服务暂时不可用，请联系 IT 服务台。",
     
     # 手机号相关
-    SMSErrorCode.INVALID_MOBILE.value: "手机号格式不正确",
-    SMSErrorCode.MOBILE_NOT_FOUND.value: "未找到绑定的手机号，请联系管理员",
-    SMSErrorCode.MOBILE_BINDING_FAILED.value: "手机号绑定失败",
+    SMSErrorCode.INVALID_MOBILE.value: "手机号格式不正确。",
+    SMSErrorCode.MOBILE_INVALID_FORMAT.value: "手机号格式不正确。",
+    SMSErrorCode.MOBILE_NOT_FOUND.value: "未能确认已登记的手机号，请联系 IT 服务台。",
+    SMSErrorCode.MOBILE_BINDING_FAILED.value: "未能绑定手机号，请联系 IT 服务台。",
     
     # 验证码相关
     SMSErrorCode.CODE_GENERATION_FAILED.value: "验证码生成失败",
@@ -114,7 +115,8 @@ ERROR_MESSAGES = {
     SMSErrorCode.SEND_RATE_LIMITED.value: "发送过于频繁，请稍后重试",
     SMSErrorCode.SEND_DAILY_LIMIT.value: "今日发送次数已达上限",
     SMSErrorCode.NETWORK_ERROR.value: "网络连接失败，请稍后重试",
-    SMSErrorCode.PROVIDER_ERROR.value: "短信服务商错误，请联系管理员",
+    SMSErrorCode.PROVIDER_ERROR.value: "短信服务暂时不可用，请联系 IT 服务台。",
+    SMSErrorCode.SDK_NOT_INSTALLED.value: "短信服务暂时不可用，请联系 IT 服务台。",
     
     # 验证相关
     SMSErrorCode.VERIFY_FAILED.value: "验证失败",
@@ -122,5 +124,5 @@ ERROR_MESSAGES = {
     SMSErrorCode.TOO_MANY_ATTEMPTS.value: "验证次数过多，请重新获取验证码",
     
     # 通用
-    SMSErrorCode.UNKNOWN_ERROR.value: "未知错误，请联系管理员",
+    SMSErrorCode.UNKNOWN_ERROR.value: "暂时无法完成短信验证，请联系 IT 服务台。",
 }

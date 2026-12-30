@@ -1,0 +1,57 @@
+<aside class="console-sidebar" id="console-navigation">
+    {% if request.console_realms %}
+    <form method="post" action="{% url 'console_realm' %}" class="realm-form">
+        {% csrf_token %}
+        <label for="active-realm">目录域</label>
+        <div class="realm-form-controls">
+            <select class="ui-select" id="active-realm" name="realm">
+                {% for name, label in request.console_realms %}
+                <option value="{{ name }}"{% if name == request.console_realm %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if request.console_realms|length > 1 %}
+            <span class="ui-tooltip">
+                <button type="submit" class="quiet" aria-describedby="console-realm-hint">切换</button>
+                <span id="console-realm-hint" role="tooltip">管理操作以当前目录域为准。</span>
+            </span>
+            {% endif %}
+        </div>
+    </form>
+    {% endif %}
+    {% with current=request.resolver_match.url_name roles=request.console_roles %}
+    <nav class="main-nav" aria-label="控制台导航">
+        <a href="{% url 'console_home' %}"{% if current == 'console_home' %} aria-current="page"{% endif %}>概览</a>
+        {% if 'approver' in roles or 'auditor' in roles or 'analyst' in roles %}
+        <div class="console-nav-group">
+            <h2>运营</h2>
+            {% if 'approver' in roles %}<a href="{% url 'console_approvals' %}"{% if current == 'console_approvals' %} aria-current="page"{% endif %}>审批</a>{% endif %}
+            {% if 'auditor' in roles %}<a href="{% url 'console_audit' %}"{% if current == 'console_audit' %} aria-current="page"{% endif %}>审计</a>{% endif %}
+            {% if 'analyst' in roles %}<a href="{% url 'console_lockouts' %}"{% if current == 'console_lockouts' %} aria-current="page"{% endif %}>锁定分析</a>{% endif %}
+        </div>
+        {% endif %}
+        {% if 'operator' in roles or 'tester' in roles %}
+        <div class="console-nav-group">
+            <h2>诊断</h2>
+            {% if 'operator' in roles %}
+            <a href="{% url 'console_diagnostics' %}"{% if current == 'console_diagnostics' %} aria-current="page"{% endif %}>配置诊断</a>
+            <a href="{% url 'console_diagnostics' %}#account-diagnostics"{% if current == 'console_account_diagnostics' %} aria-current="page"{% endif %}>账号诊断</a>
+            {% endif %}
+            {% if 'tester' in roles %}<a href="{% url 'console_testing' %}"{% if current == 'console_testing' or current == 'console_testing_reveal' %} aria-current="page"{% endif %}>Mock 测试中心</a>{% endif %}
+        </div>
+        {% endif %}
+        {% if request.console_can_view_integrations or request.console_is_system %}
+        <div class="console-nav-group">
+            <h2>平台设置</h2>
+            {% if request.console_can_view_integrations %}<a href="{% url 'console_integrations' %}"{% if current == 'console_integrations' %} aria-current="page"{% endif %}>应用集成</a>{% endif %}
+            {% if request.console_is_system and request.console_managed_config %}
+            <a href="{% url 'console_settings' %}"{% if current == 'console_settings' and not brand_editor %} aria-current="page"{% endif %}>配置中心</a>
+            {% if not request.console_file_config %}<a href="{% url 'console_branding' %}"{% if brand_editor %} aria-current="page"{% endif %}>品牌与界面</a>{% endif %}
+            {% url 'console_notices' as console_notices_url %}
+            {% if console_notices_url %}<a href="{{ console_notices_url }}"{% if current|slice:':14' == 'console_notice' %} aria-current="page"{% endif %}>通知管理</a>{% endif %}
+            {% endif %}
+            {% if request.console_is_system %}<a href="{% url 'console_roles' %}"{% if current == 'console_roles' %} aria-current="page"{% endif %}>权限管理</a>{% endif %}
+        </div>
+        {% endif %}
+    </nav>
+    {% endwith %}
+</aside>

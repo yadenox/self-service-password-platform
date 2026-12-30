@@ -1,0 +1,25 @@
+:root {
+    color-scheme: light;
+    --brand-primary: #1559cc;
+    --brand-background: #f3f7fc;
+    --brand-radius: 14px;
+    --brand-on-primary: #fff;
+    --brand-accent-ink: #1559cc;
+    --brand-on-background: #142b49;
+    --brand-ink: #142b49;
+    --brand-muted: #526681;
+    --brand-border: #d9e4f0;
+    --brand-surface: #fff;
+    --brand-font: system-ui, -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.employee-site {
+    --brand-primary: #2563eb;
+    --brand-background: #f8f9fa;
+    --brand-radius: 8px;
+    --brand-accent-ink: #2563eb;
+    --brand-on-background: #18181b;
+    --brand-ink: #18181b;
+    --brand-muted: #52525b;
+    --brand-border: #e4e4e7;
+}

@@ -1,17 +1,18 @@
-﻿# -*- coding: utf-8 -*-
-"""
-WSGI config for config.
-
-It exposes the WSGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/2.1/howto/deployment/wsgi/
-"""
-
 import os
 
-from django.core.wsgi import get_wsgi_application
+import django
+from django.conf import settings
+from django.core.handlers.wsgi import WSGIHandler
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+from apps.password_manager.apps import validate_ldap_startup
+from utils.config.managed_runtime import activate_managed_config
 
-application = get_wsgi_application()
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+django.setup(set_prefix=False)
+activate_managed_config()
+# Technical error pages disclose framework and runtime versions, even on dev hosts.
+settings.DEBUG = False
+validate_ldap_startup()
+application = WSGIHandler()

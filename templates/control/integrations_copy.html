@@ -1,0 +1,7 @@
+<div class="integration-field">
+    <label for="{{ field_id }}">{{ label }}</label>
+    <div class="integration-copy">
+        <textarea id="{{ field_id }}" rows="{% if compact %}1{% else %}2{% endif %}" readonly>{{ value }}</textarea>
+        <button type="button" class="quiet" data-copy-field="{{ field_id }}" aria-label="复制{{ platform_name }}{{ label }}" hidden>复制</button>
+    </div>
+</div>

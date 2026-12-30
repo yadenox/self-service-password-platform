@@ -1,0 +1,4 @@
+docker-dependencies.tsv text eol=lf
+docker-license-sources.tsv text eol=lf
+docker-licenses/*.txt -text
+sspp text eol=lf

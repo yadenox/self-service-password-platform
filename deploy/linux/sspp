@@ -1,0 +1,601 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+script=$(readlink -f -- "$0")
+base=$(dirname -- "$script")
+default_prefix=/opt/sspp
+if [[ $base == */releases/*/deploy/linux ]]; then
+    default_prefix=${base%/releases/*/deploy/linux}
+fi
+SSPP_PREFIX=${SSPP_PREFIX:-$default_prefix}
+SSPP_PROJECT_NAME=${SSPP_PROJECT_NAME:-}
+unset SSPP_CANDIDATE_CONFIG
+
+# shellcheck source=deploy/linux/lib/core.sh
+source "$base/lib/core.sh"
+# shellcheck source=deploy/linux/lib/dependencies.sh
+source "$base/lib/dependencies.sh"
+# shellcheck source=deploy/linux/lib/lifecycle.sh
+source "$base/lib/lifecycle.sh"
+
+usage() {
+    cat <<'EOF'
+Usage: sspp [--prefix DIR] [--project-name NAME] COMMAND
+
+  install [--package DIR] [--env FILE] [--home-url https://HOST]
+          [--config FILE | --setup] [--ldap-ca FILE]
+          [--tls-cert FILE --tls-key FILE | --self-signed]
+          [--install-deps [--dependency-dir DIR]]
+  setup-token                        Read the current local setup token.
+  start | stop | restart | status
+  logs [--follow] [--tail N] [app|proxy]
+  doctor [--json] [--online] [--realm NAME]
+  reminders enable | disable | status | run [--realm NAME] [--send]
+  restart-control enable [--package DIR] | disable | status
+  config validate | config export
+  backup | restore | upgrade | rollback
+  version | uninstall
+
+The default prefix is /opt/sspp. The first install starts the local setup wizard
+when no config.yaml is supplied. After setup, use install --config FILE to
+start the HTTPS application with the downloaded configuration.
+EOF
+}
+
+sspp_install_help() {
+    usage
+}
+
+sspp_record_project() {
+    local file=$SSPP_PREFIX/.project-name
+    if [[ -e $file || -L $file ]]; then
+        sspp_managed_file "$file" 0077
+        [[ $(<"$file") == "$SSPP_PROJECT_NAME" ]] ||
+            sspp_die 'This prefix already belongs to a different Compose project.'
+    else
+        printf '%s\n' "$SSPP_PROJECT_NAME" > "$file"
+    fi
+}
+
+sspp_check_ports_for_start() {
+    local release=$1 running
+    running=$(sspp_release_compose "$release" ps -q --status running proxy) || return
+    if [[ -z $running ]]; then
+        HOST_IP=$SSPP_RUNTIME_HOST_IP check_host_ports "$SSPP_RUNTIME_HTTP_PORT" "$SSPP_RUNTIME_HTTPS_PORT"
+    fi
+}
+
+sspp_launch_setup() {
+    local release=$1 running attempt
+    running=$(sspp_setup_compose "$release" ps -q --status running setup)
+    if [[ -z $running ]]; then
+        HOST_IP=127.0.0.1 check_host_ports 8765
+        sspp_setup_compose "$release" up -d --no-build --pull never
+        for ((attempt = 0; attempt < 20; attempt++)); do
+            if sspp_setup_compose "$release" exec -T setup test -s /tmp/sspp-setup.token >/dev/null 2>&1; then
+                break
+            fi
+            sleep 1
+        done
+        if ((attempt == 20)); then
+            sspp_setup_compose "$release" down >/dev/null 2>&1 || true
+            sspp_die 'The setup wizard failed to start.'
+        fi
+    fi
+    sspp_activate_release "$release" || sspp_die 'Could not activate the setup release.'
+    sspp_note 'Setup is listening at http://127.0.0.1:8765/. Read the token in a private terminal.'
+    printf '  %q setup-token\n  %q install --config /path/to/downloaded/config.yaml\n' \
+        "$SSPP_PREFIX/bin/sspp" "$SSPP_PREFIX/bin/sspp" >&2
+}
+
+sspp_copy_config() {
+    local input=$1 release=$2 candidate
+    sspp_regular "$input"
+    if [[ -e $SSPP_CONFIG_FILE || -L $SSPP_CONFIG_FILE ]]; then
+        sspp_managed_file "$SSPP_CONFIG_FILE" 0037
+        cmp -s -- "$input" "$SSPP_CONFIG_FILE" ||
+            sspp_die "The configuration already exists. Edit $SSPP_CONFIG_FILE to make changes."
+    else
+        candidate=$(mktemp "$SSPP_CONFIG_DIR/.config.XXXXXX")
+        if ! install -m 0640 -o root -g 10001 -- "$input" "$candidate" ||
+            ! SSPP_CANDIDATE_CONFIG="$candidate" sspp_validate_config "$release"; then
+            rm -f -- "$candidate"
+            sspp_die 'The candidate configuration failed validation.'
+        fi
+        mv -T -- "$candidate" "$SSPP_CONFIG_FILE"
+    fi
+}
+
+sspp_install() {
+    local package='' input_env='' input_yaml='' origin='' ldap_ca='' cert='' key='' dependency_dir=''
+    local setup=no install_deps=no self_signed=no release running initialized=no required_bytes=268435456
+    local -A wizard_settings
+    while (($#)); do
+        case $1 in
+            --package|--env|--home-url|--config|--tls-cert|--tls-key|--ldap-ca|--dependency-dir)
+                (($# >= 2)) && [[ -n $2 ]] || sspp_die "Missing value for $1"
+                case $1 in
+                    --package) package=$2 ;;
+                    --env) input_env=$2 ;;
+                    --home-url) origin=$2 ;;
+                    --config) input_yaml=$2 ;;
+                    --tls-cert) cert=$2 ;;
+                    --tls-key) key=$2 ;;
+                    --ldap-ca) ldap_ca=$2 ;;
+                    --dependency-dir) dependency_dir=$2 ;;
+                esac
+                shift 2 ;;
+            --setup) setup=yes; shift ;;
+            --self-signed) self_signed=yes; shift ;;
+            --install-deps) install_deps=yes; shift ;;
+            -h|--help) sspp_install_help; return ;;
+            *) sspp_die "Unknown install option: $1" ;;
+        esac
+    done
+    [[ $setup == no || -z $input_yaml ]] || sspp_die 'Use one of --setup and --config.'
+    [[ $self_signed == no || ( -z $cert && -z $key ) ]] || sspp_die 'Use either supplied HTTPS files or --self-signed.'
+    [[ $install_deps == yes || -z $dependency_dir ]] || sspp_die '--dependency-dir requires --install-deps.'
+    if [[ -n $package ]]; then
+        package=$(realpath -e -- "$package") || sspp_die 'The release package directory does not exist.'
+        sspp_verify_bundle "$package"
+    else
+        sspp_require_release
+    fi
+    detect_platform
+    sspp_lock
+    sspp_record_project
+    sspp_create_layout
+    if [[ -n $package && -f $package/images/sspp-images.tar ]]; then
+        required_bytes=$(stat -c '%s' "$package/images/sspp-images.tar")
+        required_bytes=$((required_bytes + 268435456))
+    fi
+    if [[ $install_deps == yes ]]; then
+        check_host_resources "$SSPP_PREFIX" "$required_bytes" >/dev/null
+        if [[ -z $dependency_dir && -n $package && -d $package/dependencies/docker ]]; then
+            dependency_dir=$package/dependencies/docker
+        fi
+        if [[ -n $dependency_dir ]]; then
+            ensure_docker "$dependency_dir"
+        elif [[ -n $package && -f $package/images/sspp-images.tar ]]; then
+            check_docker
+        else
+            ensure_docker
+        fi
+    else
+        check_docker
+    fi
+    check_host_resources "$SSPP_PREFIX" "$required_bytes"
+
+    if [[ -n $package ]]; then
+        sspp_release_meta "$package"
+        if [[ -L $SSPP_CURRENT ]]; then
+            local requested=$SSPP_RELEASE_VERSION
+            sspp_require_release
+            [[ $requested == "$SSPP_RELEASE_VERSION" ]] || sspp_die 'Use sspp upgrade to change an installed version.'
+        fi
+        release=$(sspp_stage_release "$package") || return
+    else
+        sspp_require_release
+        release=$SSPP_ACTIVE_RELEASE
+    fi
+    sspp_prepare_env "$input_env" "$origin" "$ldap_ca"
+    sspp_prepare_certificates "$cert" "$key" "$ldap_ca" "$self_signed"
+    if [[ $setup == yes || ( -z $input_yaml && ! -e $SSPP_CONFIG_FILE ) ]]; then
+        [[ ! -e $SSPP_CONFIG_FILE && ! -L $SSPP_CONFIG_FILE ]] ||
+            sspp_die 'A configuration is already installed. Use start to run the application.'
+        sspp_read_env "$SSPP_ENV_FILE" wizard_settings
+        [[ -n ${wizard_settings[LDAP_LOGIN_USER]:-} && -n ${wizard_settings[LDAP_LOGIN_PASSWORD]:-} ]] ||
+            sspp_die "Set LDAP_LOGIN_USER and LDAP_LOGIN_PASSWORD in $SSPP_ENV_FILE before starting setup."
+        if [[ -e $SSPP_DATA_DIR/control.sqlite3 ]]; then
+            sspp_die 'The SQLite management database already exists. Use the downloaded or backed-up configuration.'
+        fi
+        sspp_launch_setup "$release"
+        return
+    fi
+    if [[ -n $input_yaml ]]; then
+        sspp_copy_config "$input_yaml" "$release"
+    fi
+    sspp_managed_file "$SSPP_CONFIG_FILE" 0037
+    sspp_setup_compose "$release" down
+    sspp_check_ports_for_start "$release"
+    running=$(sspp_release_compose "$release" ps -q --status running app)
+    [[ -z $running ]] || initialized=yes
+    if ! sspp_start_impl "$release"; then
+        if [[ $initialized == no ]]; then
+            sspp_release_compose "$release" down >/dev/null 2>&1 || true
+        fi
+        sspp_die 'Startup failed. The configuration and data are available for a retry.'
+    fi
+    sspp_activate_release "$release" || sspp_die 'Could not activate the application release.'
+    sspp_note "Release $(<"$release/VERSION") is ready at $SSPP_RUNTIME_HOME_URL."
+}
+
+sspp_stop() {
+    sspp_setup_compose "$SSPP_ACTIVE_RELEASE" stop
+    if [[ -f $SSPP_CONFIG_FILE ]]; then
+        sspp_compose stop
+    fi
+}
+
+sspp_start() {
+    sspp_managed_file "$SSPP_CONFIG_FILE" 0037
+    sspp_setup_compose "$SSPP_ACTIVE_RELEASE" down
+    sspp_check_ports_for_start "$SSPP_ACTIVE_RELEASE"
+    sspp_start_impl "$SSPP_ACTIVE_RELEASE" "$@"
+}
+
+sspp_uninstall() {
+    if [[ -e $SSPP_RESTART_OVERLAY || -L $SSPP_RESTART_OVERLAY ]]; then
+        sspp_restart_disable || return
+    fi
+    sspp_setup_compose "$SSPP_ACTIVE_RELEASE" down
+    sspp_release_compose "$SSPP_ACTIVE_RELEASE" down
+    rm -f -- "$SSPP_CURRENT" "$SSPP_PREFIX/bin/sspp"
+    sspp_note "Removed the running services. Configuration, data, and releases remain in $SSPP_PREFIX."
+}
+
+sspp_expiry_unit() {
+    case $1 in
+        sspp-expiry@.service)
+            cat <<'EOF'
+[Unit]
+Description=Check password expiry reminder schedule for %f
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/grep -qxF 'sspp_reminders() {' "%f/bin/sspp"
+ExecStart=/usr/bin/env "%f/bin/sspp" reminders tick
+UMask=0077
+EOF
+            ;;
+        sspp-expiry@.timer)
+            cat <<'EOF'
+[Unit]
+Description=Check password expiry reminder schedule once a minute for %f
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+sspp_install_expiry_units() (
+    local directory template target
+    directory=$(mktemp -d)
+    trap 'rm -rf -- "$directory"' EXIT
+    for template in sspp-expiry@.service sspp-expiry@.timer; do
+        target=/etc/systemd/system/$template
+        if [[ -e $target || -L $target ]]; then
+            sspp_managed_file "$target" 0022
+        fi
+        sspp_expiry_unit "$template" > "$directory/$template" || return
+        install -T -m 0644 -- "$directory/$template" "$target" || return
+    done
+)
+
+sspp_reminders() {
+    local mode=${1:-status} unit running
+    (($# == 0)) || shift
+    case $mode in
+        enable|disable)
+            (($# == 0)) || sspp_die 'Use reminders enable or reminders disable.'
+            sspp_lock
+            if ! command -v systemctl >/dev/null || ! command -v systemd-escape >/dev/null; then
+                sspp_die 'This command requires systemd.'
+            fi
+            unit=$(systemd-escape --path --template=sspp-expiry@.timer -- "$SSPP_PREFIX") || return
+            if [[ $mode == disable ]]; then
+                systemctl disable --now "$unit"
+                return
+            fi
+            sspp_install_expiry_units || return
+            systemctl daemon-reload && systemctl enable --now "$unit" ;;
+        tick)
+            (($# == 0)) || sspp_die 'Use reminders tick without arguments.'
+            sspp_lock
+            running=$(sspp_compose ps -q --status running app) || return
+            [[ -n $running ]] || return 0
+            sspp_compose exec -T app python manage.py schedule_expiry --once --source systemd ;;
+        status)
+            (($# == 0)) || sspp_die 'Use reminders status without arguments.'
+            sspp_compose run --rm --no-deps -T app python manage.py schedule_expiry --status ;;
+        run)
+            sspp_compose run --rm --no-deps -T app python manage.py remind_expiry "$@" ;;
+        *) sspp_die 'Use reminders enable, disable, status, or run.' ;;
+    esac
+}
+
+sspp_restart_unit() {
+    cat <<'EOF'
+[Unit]
+Description=SSPP restricted restart control for %f
+After=docker.service
+
+[Service]
+Type=simple
+ExecCondition=:/usr/bin/test -f "%f/run/restart-compose.yaml"
+ExecCondition=:/usr/bin/test -f "%f/current/deploy/restart/agent.py"
+ExecStart=:/usr/bin/python3 -I "%f/current/deploy/restart/agent.py" --mode compose --socket "%f/run/restart/control.sock" --gid 10001 -- "%f/bin/sspp" restart-control operation
+Restart=on-failure
+TimeoutStopSec=25s
+KillMode=mixed
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
+sspp_restart_import_agent() (
+    local package=$1 digest expected work target=$SSPP_ACTIVE_RELEASE/deploy/restart/agent.py
+    if [[ -n $package ]]; then
+        package=$(realpath -e -- "$package") || sspp_die 'The expanded release directory does not exist.'
+        sspp_verify_bundle "$package"
+        work=$(mktemp -d "$SSPP_ACTIVE_RELEASE/.restart-agent.XXXXXX") || return
+        trap 'rm -rf -- "$work"' EXIT
+        cp -- "$package/SHA256SUMS" "$work/SHA256SUMS" || return
+        digest=$(sha256sum -- "$work/SHA256SUMS") || return
+        sspp_managed_file "$SSPP_ACTIVE_RELEASE/.bundle-sha256" 0077
+        [[ ${digest%% *} == "$(<"$SSPP_ACTIVE_RELEASE/.bundle-sha256")" ]] ||
+            sspp_die 'Use the verified package for this exact installed release.'
+        sspp_regular "$package/deploy/restart/agent.py"
+        if [[ ! -e $target && ! -L $target ]]; then
+            expected=$(awk '$2 == "deploy/restart/agent.py" || $2 == "./deploy/restart/agent.py" {print $1}' "$work/SHA256SUMS")
+            [[ $expected =~ ^[a-f0-9]{64}$ ]] || sspp_die 'The restart agent is missing from the verified manifest.'
+            install -m 0644 -- "$package/deploy/restart/agent.py" "$work/agent.py" || return
+            digest=$(sha256sum -- "$work/agent.py") || return
+            [[ ${digest%% *} == "$expected" ]] || sspp_die 'The restart agent failed verification.'
+            [[ ! -L ${target%/*} ]] || sspp_die 'The release restart directory is invalid.'
+            install -d -m 0755 -- "${target%/*}" || return
+            mv -T -- "$work/agent.py" "$target" || return
+        fi
+    fi
+    [[ -f $target && ! -L $target ]] || sspp_die 'The release is missing the restart agent. Pass enable --package DIR.'
+    sspp_managed_file "$target" 0022
+)
+
+sspp_restart_enable() (
+    local package=$1 unit work directory attempt new_overlay=no destination=/etc/systemd/system/sspp-restart@.service
+    /usr/bin/python3 -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' ||
+        sspp_die 'Restart control requires Python 3.9 or newer at /usr/bin/python3.'
+    unit=$(sspp_restart_unit_name) || return
+    sspp_restart_import_agent "$package" || return
+    for directory in "$SSPP_RESTART_STATE" "$SSPP_RESTART_DIR"; do
+        [[ ! -L $directory && ( ! -e $directory || -d $directory ) ]] || sspp_die 'Invalid restart state directory.'
+        if [[ -d $directory ]]; then sspp_trusted_directory "$directory" yes; fi
+    done
+    install -d -o root -g root -m 0750 -- "$SSPP_RESTART_STATE" || return
+    install -d -o root -g 10001 -m 0750 -- "$SSPP_RESTART_DIR" || return
+    if [[ -e $destination || -L $destination ]]; then sspp_managed_file "$destination" 0022; fi
+    work=$(mktemp -d "$SSPP_RESTART_STATE/.enable.XXXXXX") || return
+    trap 'result=$?; if ((result != 0)) && [[ $new_overlay == yes ]]; then
+        rm -f -- "$SSPP_RESTART_OVERLAY"
+        systemctl disable --now "$unit" || :
+    fi; rm -rf -- "$work"' EXIT
+    sspp_restart_unit > "$work/unit"
+    install -T -m 0644 -- "$work/unit" "$destination" || return
+    if [[ -e $SSPP_RESTART_OVERLAY || -L $SSPP_RESTART_OVERLAY ]]; then
+        sspp_managed_file "$SSPP_RESTART_OVERLAY" 0077
+    else
+        new_overlay=yes
+    fi
+    cat > "$work/compose.yaml" <<'EOF'
+services:
+  app:
+    volumes:
+      - type: bind
+        source: ${SSPP_RESTART_DIR:?}
+        target: /run/sspp-restart
+        read_only: true
+        bind: {create_host_path: false}
+EOF
+    mv -T -- "$work/compose.yaml" "$SSPP_RESTART_OVERLAY" || return
+    systemctl daemon-reload && systemctl enable --now "$unit" || return
+    for ((attempt = 0; attempt < 20; attempt++)); do
+        if [[ -S $SSPP_RESTART_DIR/control.sock ]] && systemctl is-active --quiet "$unit"; then return 0; fi
+        sleep 0.5
+    done
+    sspp_die 'The restart agent did not create its socket. Check restart-control status.'
+)
+
+sspp_restart_disable() {
+    local unit
+    [[ -e $SSPP_RESTART_OVERLAY || -L $SSPP_RESTART_OVERLAY ]] || return 0
+    sspp_managed_file "$SSPP_RESTART_OVERLAY" 0077
+    unit=$(sspp_restart_unit_name) || return
+    systemctl disable --now "$unit" || return
+    rm -- "$SSPP_RESTART_OVERLAY"
+}
+
+sspp_restart_health() {
+    local version=$1 deadline=$((SECONDS + 100)) ids id state pending services service status code started stamp
+    local -a workers starts evidence
+    while ((SECONDS < deadline)); do
+        ids=$(sspp_compose ps --all -q app) || return
+        [[ -n $ids ]] || return 1
+        pending=no
+        while IFS= read -r id; do
+            [[ $id =~ ^[a-f0-9]{12,64}$ ]] || return 1
+            state=$(docker inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' -- "$id") || return
+            case $state in
+                'running healthy') ;;
+                'running starting') pending=yes ;;
+                *) return 1 ;;
+            esac
+        done <<< "$ids"
+        if [[ $pending == no ]]; then
+            services=$(sspp_compose ps --all --no-trunc --format '{{.Service}} {{.State}} {{.ExitCode}} {{.ID}}') || return
+            workers=()
+            while read -r service status code id; do
+                [[ $service == expiry-scheduler ]] || continue
+                [[ $id =~ ^[a-f0-9]{64}$ ]] || return 1
+                case "$status $code" in
+                    'running 0') workers+=("$id") ;;
+                    'created 0'|'exited 0') ;;
+                    *) pending=yes ;;
+                esac
+            done <<< "$services"
+            if [[ $pending == no ]]; then
+                ((${#workers[@]})) || return 0
+                started=$(docker inspect --format '{{.State.StartedAt}}' -- "${workers[@]}") || return
+                readarray -t starts <<< "$started"
+                ((${#starts[@]} == ${#workers[@]})) || return 1
+                evidence=()
+                for stamp in "${starts[@]}"; do evidence+=(--started-after "$stamp"); done
+                sspp_compose exec -T app python manage.py console_restart confirm_scheduler "$version" compose "${evidence[@]}" && return 0
+            fi
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+sspp_restart_operation() {
+    local operation=${1:-} version=${2:-} services
+    if [[ $EUID == 0 && $version == 0 && ( $operation == restart || $operation == health ) ]]; then
+        sspp_managed_file "$SSPP_ENV_FILE" 0077
+        grep -qx 'SSPP_FILE_CONFIG=1' "$SSPP_ENV_FILE" || sspp_die 'File mode is not enabled.'
+    else
+        [[ $EUID == 0 && $version =~ ^[1-9][0-9]{0,18}$ &&
+        ( ${#version} -lt 19 || ! $version > 9223372036854775807 ) ]] ||
+            sspp_die 'Invalid restart operation or version.'
+    fi
+    sspp_managed_file "$SSPP_RESTART_OVERLAY" 0077
+    case "$operation $#" in
+        'preflight 2') sspp_compose exec -T app python manage.py console_restart preflight "$version" ;;
+        'restart 2')
+            sspp_lock
+            [[ $version == 0 ]] || sspp_compose exec -T app python manage.py console_restart preflight "$version" || return
+            services=$(sspp_compose ps --services --status running) || return
+            local -a targets=(app)
+            if [[ $'\n'$services$'\n' == *$'\nexpiry-scheduler\n'* ]]; then targets+=(expiry-scheduler); fi
+            sspp_compose restart --no-deps "${targets[@]}" ;;
+        'health 2') sspp_restart_health "$version" ;;
+        'finish 4')
+            [[ $3 =~ ^[a-f0-9]{32}$ && ( $4 == succeeded || $4 == failed ) ]] || sspp_die 'Invalid restart result.'
+            sspp_compose exec -T app python manage.py console_restart finish "$version" "$3" "$4" ;;
+        *) sspp_die 'Invalid restart operation.' ;;
+    esac
+}
+
+sspp_restart_control() {
+    local mode=${1:-status} package='' unit running
+    (($# == 0)) || shift
+    case $mode in
+        operation) sspp_restart_operation "$@"; return ;;
+        status)
+            (($# == 0)) || sspp_die 'Use restart-control status without arguments.'
+            if [[ ! -e $SSPP_RESTART_OVERLAY && ! -L $SSPP_RESTART_OVERLAY ]]; then
+                printf 'disabled\n'
+                return
+            fi
+            sspp_managed_file "$SSPP_RESTART_OVERLAY" 0077
+            unit=$(sspp_restart_unit_name) || return
+            systemctl is-active "$unit" ;;
+        enable|disable)
+            if [[ $mode == enable && $# == 2 && $1 == --package && -n $2 ]]; then
+                package=$2
+            elif (($#)); then
+                sspp_die 'Use restart-control enable [--package DIR] or restart-control disable.'
+            fi
+            sspp_lock
+            if [[ $mode == disable && ! -e $SSPP_RESTART_OVERLAY && ! -L $SSPP_RESTART_OVERLAY ]]; then
+                return 0
+            fi
+            running=$(sspp_compose ps -q --status running app) || return
+            if [[ $mode == enable ]]; then
+                sspp_restart_enable "$package" || return
+            else
+                sspp_restart_disable || return
+            fi
+            [[ -n $running ]] || return 0
+            sspp_compose up -d --no-deps --no-build --pull never --force-recreate --wait --wait-timeout 120 app ;;
+        *) sspp_die 'Use restart-control enable, disable, or status.' ;;
+    esac
+}
+
+args=()
+while (($#)); do
+    case $1 in
+        --prefix|--project-name)
+            (($# >= 2)) && [[ -n $2 ]] || sspp_die "Missing value for $1"
+            if [[ $1 == --prefix ]]; then SSPP_PREFIX=$2; else SSPP_PROJECT_NAME=$2; fi
+            shift 2 ;;
+        *) args+=("$1"); shift ;;
+    esac
+done
+set -- "${args[@]}"
+command=${1:-help}
+if (($#)); then shift; fi
+case $command in
+    help|-h|--help) usage; exit ;;
+esac
+if [[ -z $SSPP_PROJECT_NAME && -f $SSPP_PREFIX/.project-name ]]; then
+    sspp_managed_file "$SSPP_PREFIX/.project-name" 0077
+    SSPP_PROJECT_NAME=$(<"$SSPP_PREFIX/.project-name")
+fi
+SSPP_PROJECT_NAME=${SSPP_PROJECT_NAME:-sspp}
+sspp_layout
+if [[ -e $SSPP_PREFIX/.project-name || -L $SSPP_PREFIX/.project-name ]]; then
+    sspp_managed_file "$SSPP_PREFIX/.project-name" 0077
+    [[ $(<"$SSPP_PREFIX/.project-name") == "$SSPP_PROJECT_NAME" ]] ||
+        sspp_die 'The selected project does not match this installation.'
+fi
+
+case $command in
+    install) sspp_install "$@" ;;
+    start|stop|restart|status|logs|doctor|config|reminders|restart-control|version|uninstall|setup-token|backup|restore|upgrade|rollback)
+        sspp_require_release
+        if [[ $command == version ]]; then
+            printf '%s\n' "$SSPP_RELEASE_VERSION"
+            exit
+        fi
+        case $command in
+            start|stop|restart|uninstall|backup|restore|upgrade|rollback)
+                sspp_lock
+                sspp_require_release ;;
+        esac
+        detect_platform
+        check_docker
+        sspp_runtime
+        case $command in
+            start) sspp_start ;;
+            restart) sspp_start --force-recreate ;;
+            stop) sspp_stop ;;
+            status|logs)
+                operation=$command
+                if [[ $command == status ]]; then
+                    operation='ps'
+                    set -- --all "$@"
+                fi
+                if [[ -f $SSPP_CONFIG_FILE ]]; then
+                    sspp_compose "$operation" "$@"
+                else
+                    sspp_setup_compose "$SSPP_ACTIVE_RELEASE" "$operation" "$@"
+                fi ;;
+            doctor) sspp_validate_config "$SSPP_ACTIVE_RELEASE" "$@" ;;
+            reminders) sspp_reminders "$@" ;;
+            restart-control) sspp_restart_control "$@" ;;
+            config)
+                case "${1:-} $#" in
+                    'validate 1') sspp_validate_config "$SSPP_ACTIVE_RELEASE" ;;
+                    'export 1') sspp_export_config "$SSPP_ACTIVE_RELEASE" ;;
+                    *) sspp_die 'Use config validate or config export.' ;;
+                esac ;;
+            setup-token) sspp_setup_compose "$SSPP_ACTIVE_RELEASE" exec -T setup cat /tmp/sspp-setup.token ;;
+            uninstall) sspp_uninstall ;;
+            backup) sspp_backup "$@" ;;
+            restore) sspp_restore "$@" ;;
+            upgrade) sspp_upgrade "$@" ;;
+            rollback) sspp_rollback "$@" ;;
+        esac ;;
+    *) sspp_die "Unknown command: $command" ;;
+esac

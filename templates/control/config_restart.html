@@ -1,0 +1,66 @@
+{% load l10n %}
+{% if restart_pending or restart_error or request.GET.restart or restart_busy %}
+{% url 'console_restart_status' as restart_status_url %}
+<section class="panel config-section config-restart" id="config-restart" aria-labelledby="config-restart-heading">
+    <header class="config-section-header">
+        <h2 id="config-restart-heading">应用已发布配置</h2>
+        {% if restart_pending %}<p>已发布的配置会在服务重启后生效。</p>{% endif %}
+    </header>
+    {% if restart_error %}<p class="config-feedback config-failure" role="alert">{{ restart_error }}</p>{% endif %}
+
+    {% if restart_job_id or restart_busy %}
+    {% with job_id=restart_job_id|default:restart_status.id job_target=restart_target|default_if_none:restart_status.version %}
+    <div data-config-restart-status data-url="{{ restart_status_url }}" data-job="{{ job_id|default_if_none:'' }}" data-version="{{ job_target|default_if_none:''|unlocalize }}" data-state="{{ restart_status.state }}">
+        <p class="config-feedback {% if job_id != restart_status.id or job_target != restart_status.version %}config-pending{% elif restart_status.state == 'failed' %}config-failure{% elif restart_status.state == 'ready' and restart_status.running_version == job_target and restart_status.published_version == job_target %}config-success{% else %}config-pending{% endif %}" role="status" aria-atomic="true">
+            {% if job_id != restart_status.id or job_target != restart_status.version %}正在等待重启状态。
+            {% elif restart_status.state == 'accepted' %}已受理重启，正在等待服务停止。
+            {% elif restart_status.state == 'restarting' %}服务正在重启，访问可能短暂中断。
+            {% elif restart_status.state == 'ready' and restart_status.running_version == job_target and restart_status.published_version == job_target %}服务已恢复，正在运行已发布版本。
+            {% elif restart_status.state == 'checking' or restart_status.state == 'ready' %}正在检查服务健康和运行版本。
+            {% elif restart_status.state == 'failed' %}重启或配置验证失败。请核对服务状态和日志。
+            {% elif restart_status.state == 'busy' %}已有重启任务，请等待完成。
+            {% else %}正在等待重启状态。{% endif %}
+        </p>
+        <p class="config-restart-help" data-config-restart-recovery{% if job_id != restart_status.id or job_target != restart_status.version or restart_status.state != 'failed' %} hidden{% endif %}>请先核对服务和重启任务状态。任务结束后，可<a href="{% url 'console_settings' %}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}#config-restart">刷新状态</a>或请部署人员手动恢复。服务可访问后，可在<a href="{% url 'console_settings' %}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}#config-history">版本历史</a>中回滚。</p>
+        {% if not job_id %}<p class="config-restart-help"><a href="">刷新页面查看重启状态</a></p>{% else %}
+        <noscript><p class="config-restart-help"><a href="">刷新页面查看重启状态</a></p></noscript>
+        {% endif %}
+    </div>
+    {% endwith %}
+    {% endif %}
+
+    {% if restart_pending %}
+    <div class="config-restart-actions">
+        {% if can_restart %}
+        {% include 'control/config_publish_form.html' with operation='restart' disclosure='重启并应用配置' submit_label='确认重启' prompt='服务重启后会加载本页显示的已发布版本。重启期间，员工入口和管理台会短暂中断。' form_id='restart-confirmation' restart_action=True %}
+        {% endif %}
+        {% if show_published_diff %}
+        <details class="config-restart-diff">
+            <summary>查看运行版本与已发布版本的差异</summary>
+            {% if published_diff %}
+            {% include 'control/config_diff_rows.html' with rows=published_diff before_label='当前运行' after_label='已发布' only %}
+            {% else %}
+            <p>两个版本的配置项一致。重启后会加载已发布版本。</p>
+            {% endif %}
+        </details>
+        {% elif published_version %}
+        <a class="config-restart-history" href="#config-published-version">查看已发布详情</a>
+        {% endif %}
+    </div>
+    {% if not restart_busy and not can_restart or not restart_busy and restart_status.state == 'failed' %}
+    <div class="config-restart-manual"{% if restart_manual_command %} data-config-restart-command{% endif %}>
+        {% if restart_manual_command %}
+        <p>请由部署人员按当前部署方式手动重启。服务恢复后，请在此核对运行版本。</p>
+        <div class="config-restart-command-line">
+            <code>{{ restart_manual_command }}</code>
+            <button class="quiet" type="button" data-config-copy-command hidden>复制命令</button>
+        </div>
+        <span class="config-restart-copy-status" role="status"></span>
+        {% else %}
+        <p>网页重启当前不可用。请联系部署人员按当前部署方式重启服务，恢复后回到此页核对运行版本。</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+</section>
+{% endif %}

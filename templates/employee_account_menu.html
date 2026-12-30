@@ -1,0 +1,45 @@
+<details class="ui-dropdown employee-account-menu" data-ui-dropdown data-employee-account-menu data-employee-authorized>
+    <summary class="ui-dropdown-trigger">
+        <span class="employee-account-label" data-employee-menu-account>{% firstof employee_display.account username '账号' %}</span>
+    </summary>
+    <div class="ui-dropdown-panel">
+        <div data-ui-dropdown-view="root">
+            {% if employee_display.organization %}
+            <p class="employee-menu-organization">{{ employee_display.organization_label }} <strong>{{ employee_display.organization }}</strong></p>
+            {% endif %}
+            {% if employee_links.security %}
+            <a class="ui-dropdown-item" href="{{ employee_links.security.url }}">个人安全中心</a>
+            {% endif %}
+            {% if employee_links.history %}
+            <a class="ui-dropdown-item" href="{{ employee_links.history.url }}">操作记录</a>
+            {% endif %}
+            {% if employee_account_menu.console_available %}
+            <form action="{% url 'console_employee' %}" method="post">
+                {% csrf_token %}
+                <button class="ui-dropdown-item" type="submit">管理控制台</button>
+            </form>
+            {% endif %}
+            {% if employee_account_menu.switch_groups %}
+            <button class="ui-dropdown-item employee-menu-switch" type="button" data-ui-dropdown-go="switch" hidden>切换账号</button>
+            {% endif %}
+            {% if employee_display.show_logout != False %}
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="ui-dropdown-item" type="submit">退出</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if employee_account_menu.switch_groups %}
+        <div data-ui-dropdown-view="switch">
+            <button class="ui-dropdown-item employee-menu-back" type="button" data-ui-dropdown-go="root" data-ui-dropdown-focus hidden>返回账号菜单</button>
+            <p class="employee-menu-caption">切换账号</p>
+            {% for group in employee_account_menu.switch_groups %}
+                {% if group.label %}<p class="employee-menu-organization">{{ group.label }}</p>{% endif %}
+                {% for channel in group.channels %}
+                <a class="ui-dropdown-item" href="{{ channel.url }}">{{ channel.label }}</a>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</details>

@@ -1,0 +1,38 @@
+{% extends "control/notices_base.html" %}
+{% load tz %}
+
+{% block title %}办公身份关联{% endblock %}
+
+{% block notice_content %}
+<section class="panel stack" aria-labelledby="notice-links-heading">
+    <h2 id="notice-links-heading">办公身份关联</h2>
+    <p>关联来自员工通过办公平台完成的身份验证。撤销后，通知将停止使用该关联。</p>
+    <div class="table-wrap" role="region" aria-label="办公身份关联" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">平台</th><th scope="col">账号摘要</th><th scope="col">创建时间（UTC）</th><th scope="col">最近核对（UTC）</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+            <tbody>
+                {% for row in entries %}
+                <tr>
+                    <td>{{ row.provider }}</td><td><code>{{ row.identity|default:"—" }}</code></td>
+                    <td>{{ row.created_at|utc|date:"Y-m-d H:i:s" }}</td>
+                    <td>{{ row.verified_at|utc|date:"Y-m-d H:i:s"|default:"—" }}</td><td>{{ row.status }}</td>
+                    <td>
+                        {% if row.can_revoke %}
+                        <form method="post" action="{% url 'console_notice_revoke' row.id %}" class="row-actions">
+                            {% csrf_token %}
+                            <input type="hidden" name="realm" value="{{ realm }}">
+                            <label><input type="checkbox" name="confirmed" value="yes" required> 确认撤销此关联</label>
+                            <button type="submit" class="quiet">撤销</button>
+                        </form>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">当前目录域暂无办公身份关联。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "control/pagination.html" %}
+</section>
+{% endblock %}

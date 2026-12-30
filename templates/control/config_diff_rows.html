@@ -1,0 +1,16 @@
+<dl class="config-diff-list">
+    {% for row in rows %}
+    <div class="config-diff-row">
+        <dt>
+            <strong>{{ row.label|default:row.path }}</strong>
+            {% if row.secret %}<span class="tag">敏感字段</span>{% endif %}
+            {% if row.source_note %}<span class="tag">{{ row.source_note }}</span>{% endif %}
+            <code>{{ row.path }}</code>
+        </dt>
+        <dd>
+            <div class="config-value config-value-before"><span>{{ before_label }}</span><code>{{ row.before|default_if_none:'未设置' }}</code></div>
+            <div class="config-value config-value-after"><span>{{ after_label }}</span><code>{{ row.after|default_if_none:'未设置' }}</code></div>
+        </dd>
+    </div>
+    {% endfor %}
+</dl>

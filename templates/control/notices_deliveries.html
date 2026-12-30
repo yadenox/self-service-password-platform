@@ -1,0 +1,28 @@
+{% extends "control/notices_base.html" %}
+{% load tz %}
+
+{% block title %}投递记录{% endblock %}
+
+{% block notice_content %}
+<section class="panel stack" aria-labelledby="notice-deliveries-heading">
+    <h2 id="notice-deliveries-heading">投递记录</h2>
+    <div class="table-wrap" role="region" aria-label="投递记录" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">时间（UTC）</th><th scope="col">通知</th><th scope="col">渠道</th><th scope="col">模式</th><th scope="col">结果</th><th scope="col">次数</th><th scope="col">收件摘要</th><th scope="col">记录 ID</th></tr></thead>
+            <tbody>
+                {% for row in entries %}
+                <tr>
+                    <td>{{ row.created_at|utc|date:"Y-m-d H:i:s" }}</td><td>{{ row.kind }}</td><td>{{ row.channel }}</td>
+                    <td>{{ row.mode }}</td>
+                    <td>{{ row.outcome }}{% if row.code %}<br><small>{{ row.code }}</small>{% endif %}</td>
+                    <td>{{ row.attempts }}</td><td><code>{{ row.recipient|default:"—" }}</code></td><td><code>{{ row.id }}</code></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">当前目录域暂无投递记录。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "control/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+*.sh text eol=lf
+/docs/plan export-ignore
+/docs/plan/** export-ignore

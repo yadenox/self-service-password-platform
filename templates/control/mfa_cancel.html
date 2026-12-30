@@ -1,0 +1,4 @@
+<form method="post" action="{% url 'console_logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="quiet">取消并返回登录</button>
+</form>

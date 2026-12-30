@@ -1,0 +1,9 @@
+oauth_providers:
+  feishu:
+    app_id: ''  # 例如 cli_xxxx，使用当前团队应用的 App ID。
+    tenant_key: ''  # 关联飞书身份时填写所属租户标识，留空不建立关联。
+oauth:
+  user_identifier_mapping:
+    feishu:
+      primary: email  # 使用 email 时需允许应用读取邮箱，并核对目录 mail。
+      fallback: []  # 首选字段为空时按序尝试。[] 表示不回退。

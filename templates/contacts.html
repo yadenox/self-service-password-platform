@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block paneltitle %}备用联系方式{% endblock %}
+
+{% block middleblock %}
+{% if error %}<p class="form-result" role="alert">{{ error }}</p>{% endif %}
+{% if success %}<p class="form-result result-success" role="status">{{ success }}</p>{% endif %}
+
+{% if available %}
+    {% if challenge %}
+        <form method="post" class="employee-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="confirm">
+            <input type="hidden" name="channel" value="{{ challenge.channel }}">
+            <input type="hidden" name="challenge" value="{{ challenge.id }}">
+            {% if challenge.old_required %}
+                <div class="form-field">
+                    <label class="form-label" for="old-code">原联系方式验证码</label>
+                    <input id="old-code" name="old_code" class="form-input" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+                </div>
+            {% endif %}
+            {% if challenge.new_required %}
+                <div class="form-field">
+                    <label class="form-label" for="new-code">新联系方式验证码</label>
+                    <input id="new-code" name="new_code" class="form-input" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+                </div>
+            {% endif %}
+            <div class="service-actions">
+                <button type="submit" class="service-button primary">确认变更</button>
+                <a class="service-button secondary" href="{% url 'personal_recovery_contacts' %}">返回联系方式</a>
+            </div>
+        </form>
+    {% else %}
+        <p class="section-note">设置备用联系方式时需要输入当前密码。更新或删除时，还需验证原联系方式。</p>
+        {% for channel in channels %}
+            <section class="dashboard-section" aria-labelledby="contact-{{ channel.id }}">
+                <h2 id="contact-{{ channel.id }}">{{ channel.label }}</h2>
+                {% if channel.masked %}<p class="section-note">{{ channel.masked }}</p>{% endif %}
+                <form method="post" class="employee-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="start">
+                    <input type="hidden" name="channel" value="{{ channel.id }}">
+                    <div class="form-field">
+                        <label class="form-label" for="password-{{ channel.id }}">当前密码</label>
+                        <input id="password-{{ channel.id }}" type="password" name="password" class="form-input" autocomplete="current-password" maxlength="1024" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="address-{{ channel.id }}">新{{ channel.label }}</label>
+                        {% if channel.id == 'email' %}
+                            <input id="address-{{ channel.id }}" type="email" name="address" class="form-input" autocomplete="email" maxlength="254">
+                        {% else %}
+                            <input id="address-{{ channel.id }}" type="tel" name="address" class="form-input" autocomplete="tel" maxlength="32">
+                        {% endif %}
+                    </div>
+                    <div class="service-actions">
+                        <button type="submit" name="operation" value="save" class="service-button primary">{% if channel.masked %}更新{% else %}绑定{% endif %}</button>
+                        {% if channel.masked %}
+                            <button type="submit" name="operation" value="delete" class="service-button secondary" formnovalidate>删除</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </section>
+        {% endfor %}
+    {% endif %}
+{% endif %}
+
+{% url 'security' as security_url %}
+{% if security_url %}
+<nav class="employee-nav" aria-label="安全中心">
+    <a class="service-button secondary" href="{{ security_url }}">返回安全中心</a>
+</nav>
+{% endif %}
+{% endblock %}

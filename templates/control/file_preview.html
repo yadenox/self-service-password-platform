@@ -1,0 +1,12 @@
+{% url 'console_settings' as settings_url %}
+<section id="file-preview" tabindex="-1">
+    <h3>{% if backup %}回档预览 · {{ backup }}{% else %}待应用的修改{% endif %}</h3>
+    {% if comparison %}<pre class="config-locked file-diff">{{ comparison }}</pre>
+    {% else %}<p>内容与磁盘文件一致。若刚从命令行修改过文件，可以在此重新应用。</p>{% endif %}
+    <p>确认后将备份当前文件，替换配置并重启服务。健康检查失败时自动恢复。</p>
+    <input type="hidden" name="proof" value="{{ proof }}">
+    {% if backup %}<input type="hidden" name="backup" value="{{ backup }}">{% endif %}
+    <label>修改说明（可选）<input type="text" name="note" maxlength="100" placeholder="请勿填写凭据"></label>
+    <button type="submit" name="action" value="apply" data-loading-message="正在提交配置…">{% if backup %}确认回档并重启{% else %}保存并应用{% endif %}</button>
+    <a href="{{ settings_url }}">取消</a>
+</section>

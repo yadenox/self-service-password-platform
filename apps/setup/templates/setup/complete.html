@@ -1,0 +1,17 @@
+{% extends 'setup/base.html' %}
+{% block title %}保存管理员激活凭证{% endblock %}
+{% block styles %}<style>{{ stylesheet|safe }}</style>{% endblock %}
+{% block content %}
+<h1>保存管理员激活凭证</h1>
+<p class="intro">管理员 <strong>{{ administrator }}</strong> 已创建。激活凭证只展示一次，请先保存到密码管理器。</p>
+<div class="command" aria-label="管理员激活凭证"><code id="setup-activation-code">{{ activation_code }}</code></div>
+<ol class="next-steps">
+    <li>下载配置文件，使用安装时提供的部署凭据启动正式服务。</li>
+    <li>在 30 分钟内登录控制台，输入激活凭证并绑定身份验证器。</li>
+    <li>保存控制台提供的恢复码。完成绑定后可以进入配置中心。</li>
+</ol>
+<div class="actions">
+    <a class="button primary" href="data:application/yaml;base64,{{ config_base64 }}" download="config.yaml">下载 config.yaml</a>
+</div>
+{% include 'setup/activation_help.html' %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% if enable_sms_verification or needs_email_factor or needs_totp_factor %}
+<fieldset class="verification-group">
+    <legend>身份验证</legend>
+    {% if enable_sms_verification %}
+    <div class="factor-challenge" data-factor="sms" data-verify-url="{% url 'send_sms_verify' %}"
+         {% if 'sms' in verified_factors %}data-verified="true"{% endif %}>
+        <div class="form-field factor-input">
+            <label class="form-label" for="sms_code">短信验证码</label>
+            <div class="form-control sms-input">
+                <input type="text" name="sms_code" id="sms_code" autocomplete="one-time-code"
+                       autocapitalize="characters" spellcheck="false" required class="form-input">
+                <button type="button" class="service-button secondary factor-send"
+                        data-url="{% url 'send_sms_code' %}">获取短信验证码</button>
+            </div>
+        </div>
+        <p class="factor-status sms-status" role="status" hidden></p>
+    </div>
+    {% endif %}
+    {% if needs_email_factor %}
+    <div class="factor-challenge" data-factor="email" data-verify-url="{% url 'factor_email_verify' %}"
+         {% if 'email' in verified_factors %}data-verified="true"{% endif %}>
+        <div class="form-field factor-input">
+            <label class="form-label" for="email_code">邮件验证码</label>
+            <div class="form-control sms-input">
+                <input type="text" name="email_code" id="email_code" autocomplete="one-time-code"
+                       inputmode="numeric" spellcheck="false" required class="form-input">
+                <button type="button" class="service-button secondary factor-send"
+                        data-url="{% url 'factor_email_send' %}">获取邮件验证码</button>
+            </div>
+        </div>
+        <p class="factor-status sms-status" role="status" hidden></p>
+    </div>
+    {% endif %}
+    {% if needs_totp_factor %}
+    <div class="factor-challenge" data-factor="totp" data-verify-url="{% url 'factor_totp_verify' %}"
+         {% if 'totp' in verified_factors %}data-verified="true"{% endif %}>
+        <div class="form-field factor-input">
+            <label class="form-label" for="totp_code">验证器动态码</label>
+            <div class="form-control">
+                <input type="text" name="totp_code" id="totp_code" autocomplete="one-time-code"
+                       inputmode="numeric" spellcheck="false" required class="form-input">
+                <a href="{% url 'serviceCenter' %}#totp">设置验证器</a>
+            </div>
+        </div>
+        <p class="factor-status sms-status" role="status" hidden></p>
+    </div>
+    {% endif %}
+</fieldset>
+{% endif %}

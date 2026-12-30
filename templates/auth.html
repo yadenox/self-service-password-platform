@@ -1,102 +1,91 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block headerjs %}<script type="text/javascript" src="{% static 'js/dingtalk.open.js' %}"></script>{% endblock %}
-{% block paneltitle %}免登认证中...{% endblock %}
+{% block headerjs %}
+{% if oauth_config.frontend == 'ding_sdk' %}
+<script src="{% static 'js/dingtalk.open.js' %}"></script>
+{% endif %}
+{% endblock %}
+{% block paneltitle %}{% if auth_options %}选择登录方式{% else %}正在验证身份{% endif %}{% endblock %}
 {% block middleblock %}
+{% if auth_options %}
+    {% include 'service_entry_options.html' with realm_options=auth_options show_realm_labels=multiple_realms only %}
+{% elif oauth_config %}
+    <p class="auth-notice" id="auth-notice" role="status" hidden>正在打开登录页面…</p>
+    <button class="service-button secondary" type="button" id="auth-retry" hidden>重新验证</button>
+    <noscript>
+        {% if oauth_config.authorization_url %}
+        <a class="service-button primary" href="{{ oauth_config.authorization_url }}">继续验证身份</a>
+        {% else %}
+        <p class="auth-notice is-error">请在浏览器设置中启用网页脚本，刷新后继续验证身份。</p>
+        {% endif %}
+    </noscript>
+{% endif %}
 {% endblock %}
 {% block footerjs %}
-<script src="{% static 'layui/layui.js' %}"></script>
+{% if oauth_config %}
+{{ oauth_config|json_script:"oauth-config" }}
 <script>
-const OAuthStrategies = {
-    ding: {
-        init: function(config, onSuccess, onError) {
-            if (typeof dd === 'undefined') {
-                onError('钉钉SDK未加载，请确认在钉钉客户端中打开');
-                return;
-            }
-            dd.ready(() => {
-                dd.runtime.permission.requestAuthCode({
-                    corpId: config.corp_id
-                }).then((result) => {
-                    onSuccess('/resetPassword?code=' + result.code);
-                }).catch(err => {
-                    onError('授权失败：' + (err.message || JSON.stringify(err)));
-                });
-            });
-        }
-    },
-    wework: {
-        init: function(config, onSuccess, onError) {
-            const url = `https://open.weixin.qq.com/connect/oauth2/authorize?appid=${config.app_id}&agentid=${config.agent_id}&redirect_uri=${config.redirect_url}&response_type=code&scope=snsapi_privateinfo&state=#wechat_redirect`;
-            onSuccess(url);
-        }
-    },
-    feishu: {
-        init: function(config, onSuccess, onError) {
-            // 飞书新版 OAuth 2.0 授权 URL
-            // 文档: https://open.feishu.cn/document/common-capabilities/sso/api/obtain-oauth-code
-            // 需要对 redirect_uri 进行 URL 编码
-            const redirectUri = encodeURIComponent(config.redirect_url);
-            const url = `https://accounts.feishu.cn/open-apis/authen/v1/authorize?client_id=${config.app_id}&redirect_uri=${redirectUri}&response_type=code&state=STATE`;
-            onSuccess(url);
-        }
-    }
-};
+(() => {
+    const notice = document.getElementById('auth-notice');
+    const retry = document.getElementById('auth-retry');
+    let settled = false;
+    const timeout = window.setTimeout(() => fail('登录页面加载超时，请重新验证。'), 15000);
 
-layui.use('layer', function () {
-    var layer = layui.layer;
-    var loadingIndex = layer.msg('正在进行授权认证，请稍候...', {
-        icon: 16,
-        shade: 0.5,
-        time: false
-    });
-    const oauthConfig = {{ oauth_config_json|safe }};
-    const providerType = oauthConfig.provider_type;
-    const strategy = OAuthStrategies[providerType];
-    
-    if (!strategy) {
-        layer.close(loadingIndex);
-        layer.alert('未识别的OAuth提供商类型：' + providerType, {
-            icon: 2,
-            title: '配置错误'
-        }, function() {
-            window.location.href = '/';
-        });
-        return;
+    function fail(message) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeout);
+        notice.textContent = message;
+        notice.classList.add('is-error');
+        retry.hidden = false;
     }
-    
-    // 超时保护（15秒）
-    const timeoutTimer = setTimeout(() => {
-        layer.close(loadingIndex);
-        layer.alert('认证请求超时，请检查网络后重试', {
-            icon: 0,
-            title: '提示'
-        }, function() {
-            window.location.reload();
-        });
-    }, 15000);
-    
-    // 执行OAuth策略
-    strategy.init(
-        oauthConfig,
-        // 成功回调 - 直接跳转
-        function(redirectUrl) {
-            clearTimeout(timeoutTimer);
-            window.parent.parent.location.href = redirectUrl;
-        },
-        // 错误回调
-        function(errorMsg) {
-            clearTimeout(timeoutTimer);
-            layer.close(loadingIndex);
-            layer.alert(errorMsg, {
-                icon: 2,
-                title: '认证失败'
-            }, function() {
-                window.location.href = '/';
-            });
+
+    function redirect(value) {
+        if (settled) return;
+        try {
+            const url = new URL(value);
+            if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error();
+            try {
+                window.top.location.href = url.href;
+            } catch {
+                window.location.assign(url.href);
+            }
+            settled = true;
+            window.clearTimeout(timeout);
+        } catch {
+            fail('无法打开登录页面，请重新验证。');
         }
-    );
-});
+    }
+
+    function authenticateInDing(config) {
+        if (typeof dd === 'undefined') {
+            fail('请在钉钉客户端中打开此页面。');
+            return;
+        }
+        dd.ready(() => {
+            dd.runtime.permission.requestAuthCode({corpId: config.corp_id}).then((result) => {
+                const callback = new URL(config.redirect_url);
+                callback.searchParams.set('code', result.code);
+                callback.searchParams.set('state', config.state);
+                redirect(callback.href);
+            }).catch(() => fail('未能在钉钉完成验证，请重试。'));
+        });
+    }
+
+    retry.addEventListener('click', () => window.location.reload());
+    notice.hidden = false;
+    try {
+        const config = JSON.parse(document.getElementById('oauth-config').textContent);
+        if (config.frontend === 'ding_sdk') {
+            authenticateInDing(config);
+        } else {
+            redirect(config.authorization_url);
+        }
+    } catch {
+        fail('无法打开登录页面，请重新验证。');
+    }
+})();
 </script>
+{% endif %}
 {% endblock %}
 

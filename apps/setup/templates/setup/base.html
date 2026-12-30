@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}首次安装{% endblock %} · 密码自助服务</title>
+    {% block styles %}<link rel="stylesheet" href="{% url 'setup_stylesheet' %}">{% endblock %}
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+    <aside class="rail">
+        <div class="brand"><span class="brand-symbol" aria-hidden="true"></span><span>密码自助服务</span></div>
+        <h2>首次安装</h2>
+        {% block navigation %}{% endblock %}
+    </aside>
+    <main class="workspace" id="setup-workspace">
+        <div class="content">{% block content %}{% endblock %}</div>
+    </main>
+</div>
+</body>
+</html>

@@ -4,15 +4,23 @@ SMS 提供商工厂
 
 负责创建和管理不同的SMS服务提供商实例
 """
-import importlib
-import pkgutil
+from inspect import getattr_static
 from typing import Dict, Type, Optional
 from utils.config import get_config
+from utils.config.extensions import _valid_extension, add_provider, discover_provider_classes, is_deferred_callback
+from utils.config.sms_provider_contracts import (
+    accepts_arguments, configured_sms_capabilities, is_legacy_sms_provider, sms_constructor_kwargs,
+    sms_provider_extension, validate_sms_provider,
+)
 from utils.logger_factory import get_logger
 from .base_provider import BaseSMSProvider
 from .errors import SMSException, SMSErrorCode
 
 logger = get_logger(__name__)
+
+
+# These keys belong to the shared SMS configuration, including deployment-only options.
+_RESERVED_SECTIONS = frozenset({'enabled', 'provider', 'code', 'mobile_mapping', 'rate_limiting'})
 
 
 class SMSFactory:
@@ -27,6 +35,7 @@ class SMSFactory:
     
     # 提供商注册表（类级别）
     _providers: Dict[str, Type[BaseSMSProvider]] = {}
+    rejected: Dict[str, str] = {}
     
     # 当前提供商实例缓存
     _current_provider: Optional[BaseSMSProvider] = None
@@ -40,11 +49,24 @@ class SMSFactory:
             name: 提供商名称（如 'mock', 'aliyun', 'tencent'）
             provider_class: 提供商类
         """
-        cls._providers[name] = provider_class
+        if name in _RESERVED_SECTIONS:
+            raise ValueError('短信模块标识与系统配置项重名')
+        if isinstance(provider_class, type) and name not in cls._providers:
+            declared = getattr_static(provider_class, 'provider_type', None)
+            if isinstance(declared, str) and declared != name:
+                raise ValueError('短信模块标识须与 provider_type 一致')
+            for method in ('__init__', 'validate_config', 'send_verification_code', 'send_expiry_notice'):
+                if is_deferred_callback(getattr(provider_class, method, None)):
+                    raise ValueError(f'短信适配器 {method} 须为同步方法')
+        if isinstance(provider_class, type) and vars(provider_class).get('config_extension') is not None:
+            if not _valid_extension(provider_class.config_extension, kind='sms'):
+                raise ValueError('短信配置声明无效')
+        add_provider(cls._providers, name, provider_class, BaseSMSProvider)
+        cls.rejected.pop(name, None)
         logger.debug(f"SMS提供商已注册: {name}")
     
     @classmethod
-    def create_provider(cls, provider_name: Optional[str] = None) -> BaseSMSProvider:
+    def create_provider(cls, provider_name: Optional[str] = None, *, capability=None, for_expiry=False) -> BaseSMSProvider:
         """
         创建SMS提供商实例
         
@@ -58,6 +80,8 @@ class SMSFactory:
             SMSException: 创建失败时抛出
         """
         config = get_config()
+        if for_expiry:
+            capability = 'expiry'
         
         # 从配置获取提供商名称
         if provider_name is None:
@@ -79,20 +103,26 @@ class SMSFactory:
         
         # 创建实例
         try:
-            provider = provider_class()
+            if capability is not None and sms_provider_extension(provider_name, capability) is None:
+                raise SMSException(SMSErrorCode.CONFIGURATION_ERROR, '短信服务商未实现该用途', 'create_provider')
+            provider = provider_class(**sms_constructor_kwargs(provider_class, capability))
+            if provider.provider_type != provider_name:
+                raise SMSException(SMSErrorCode.CONFIGURATION_ERROR, '短信模块标识与 provider_type 不一致', 'create_provider')
             logger.info(f"SMS提供商创建成功: {provider_name}")
             return provider
+        except SMSException:
+            raise
         except Exception as e:
-            logger.error(f"SMS提供商创建失败: {provider_name}, 错误: {e}")
+            logger.error("SMS提供商创建失败")
             raise SMSException(
                 SMSErrorCode.CONFIGURATION_ERROR,
-                f"创建SMS提供商失败: {str(e)}",
+                "创建SMS提供商失败",
                 "create_provider",
                 e
             )
     
     @classmethod
-    def get_current_provider(cls) -> BaseSMSProvider:
+    def get_current_provider(cls, *, capability=None) -> BaseSMSProvider:
         """
         获取当前配置的SMS提供商实例（单例模式）
         
@@ -102,8 +132,10 @@ class SMSFactory:
         Raises:
             SMSException: 获取失败时抛出
         """
+        if capability in ('expiry', 'contact_notice'):
+            return cls.create_provider(capability=capability)
         if cls._current_provider is None:
-            cls._current_provider = cls.create_provider()
+            cls._current_provider = cls.create_provider(capability=capability)
         
         return cls._current_provider
     
@@ -126,7 +158,7 @@ class SMSFactory:
         return list(cls._providers.keys())
     
     @classmethod
-    def validate_provider_config(cls, provider_name: str) -> bool:
+    def validate_provider_config(cls, provider_name: str, *, capability=None) -> bool:
         """
         验证指定提供商的配置
         
@@ -137,11 +169,31 @@ class SMSFactory:
             配置是否有效
         """
         try:
-            provider = cls.create_provider(provider_name)
-            provider.validate_config()
+            config = get_config()
+            extension = sms_provider_extension(provider_name)
+            if capability is not None:
+                purposes = (capability,)
+            elif extension is not None:
+                purposes = configured_sms_capabilities(config) if provider_name == config.get('sms.provider') else ()
+                purposes = purposes or (next(name for name in ('verification', 'recovery', 'expiry', 'contact_notice')
+                                              if name in extension.capabilities),)
+            elif is_legacy_sms_provider(provider_name):
+                purposes = (None,)
+            else:
+                return False
+            for purpose in purposes:
+                if purpose is not None:
+                    validate_sms_provider(config, purpose, provider_name=provider_name)
+                provider = cls.create_provider(provider_name, capability=purpose)
+                validate = provider.validate_config
+                options = sms_constructor_kwargs(type(provider), purpose)
+                result = validate(**options) if accepts_arguments(validate, **options) else validate()
+                # The built-in adapters signal success by returning None.
+                if not (result is None or result is True or isinstance(result, tuple) and result and result[0] is True):
+                    return False
             return True
-        except SMSException as e:
-            logger.error(f"提供商配置验证失败: {provider_name}, 错误: {e}")
+        except Exception:
+            logger.error("SMS提供商配置验证失败")
             return False
     
     @classmethod
@@ -170,73 +222,18 @@ class SMSFactory:
             'module': provider_class.__module__
         }
 
-# from .providers.aliyun_provider import AliyunSMSProvider
-# SMSFactory.register_provider('aliyun', AliyunSMSProvider)
 def _register_builtin_providers():
-    """
-    自动扫描并注册 providers 目录下的所有 SMS 提供商
-    
-    此函数在模块导入时自动调用，实现：
-    1. 扫描 utils/sms/providers/ 目录下所有 *_provider.py 文件
-    2. 动态导入模块并查找 BaseSMSProvider 的子类
-    3. 自动提取 provider 名称并注册
-    
-    新增 provider 只需创建 *_provider.py 文件，无需修改此文件
-    """
-    providers_package = 'utils.sms.providers'
-    
-    try:
-        # 导入 providers 包
-        package = importlib.import_module(providers_package)
-        package_path = package.__path__
-        
-        # 遍历所有模块
-        for importer, module_name, is_pkg in pkgutil.iter_modules(package_path):
-            # 只处理 *_provider.py 文件
-            if not module_name.endswith('_provider'):
-                continue
-            
-            # 跳过 __init__ 等特殊模块
-            if module_name.startswith('_'):
-                continue
-            
-            try:
-                # 动态导入模块
-                module = importlib.import_module(f'{providers_package}.{module_name}')
-                
-                # 查找 BaseSMSProvider 的子类
-                for attr_name in dir(module):
-                    attr = getattr(module, attr_name)
-                    
-                    # 检查是否是类、是否是 BaseSMSProvider 的子类、且不是基类本身
-                    if (isinstance(attr, type) and
-                        issubclass(attr, BaseSMSProvider) and
-                        attr is not BaseSMSProvider):
-                        
-                        # 从模块名提取 provider 名称：aliyun_provider -> aliyun
-                        # 这是主要方式，确保名称与文件命名一致
-                        provider_type = module_name.replace('_provider', '')
-                        
-                        # 注册提供商
-                        SMSFactory.register_provider(provider_type, attr)
-                        logger.debug(f"自动注册 SMS provider: {provider_type} -> {attr.__name__}")
-                        
-            except ImportError as e:
-                # 导入失败（可能是依赖未安装），记录警告但不影响其他 provider
-                logger.debug(f"导入 SMS provider {module_name} 失败（可能未安装依赖）: {e}")
-            except Exception as e:
-                # 其他异常，记录警告
-                logger.warning(f"注册 SMS provider {module_name} 时发生错误: {e}")
-                
-    except Exception as e:
-        logger.error(f"扫描 SMS providers 目录失败: {e}")
-    
-    # 输出注册结果
-    registered = SMSFactory.list_providers()
-    if registered:
-        logger.info(f"已注册 SMS 提供商: {registered}")
-    else:
-        logger.warning("未找到任何 SMS 提供商")
+    def failed(name):
+        SMSFactory.rejected[name] = '请检查模块依赖，并确保只定义一个适配器'
+
+    for name, provider in discover_provider_classes('utils.sms.providers', BaseSMSProvider, on_error=failed):
+        try:
+            SMSFactory.register_provider(name, provider)
+        except Exception:
+            # Do not expose module exceptions or configuration values in diagnostics.
+            SMSFactory.rejected[name] = ('模块标识与系统配置项重名，请更换标识' if name in _RESERVED_SECTIONS
+                                         else '请检查模块标识、provider_type、同步方法和字段声明')
+            logger.warning('SMS provider registration rejected for %s', name)
 
 
 # 便捷函数：获取当前SMS提供商实例

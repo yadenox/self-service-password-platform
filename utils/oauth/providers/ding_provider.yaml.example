@@ -1,0 +1,10 @@
+oauth_providers:
+  ding:
+    corp_id: ''  # 钉钉企业 CorpId。
+    app_id: ''  # 填写 AgentId，数字标识要加引号。
+    app_key: ''  # 钉钉应用的 AppKey。
+oauth:
+  user_identifier_mapping:
+    ding:
+      primary: email  # 首选受企业管理且能唯一匹配目录账号的身份字段。
+      fallback: []  # 首选字段为空时按序尝试。[] 表示不回退。

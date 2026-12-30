@@ -8,7 +8,6 @@ import time
 from typing import Tuple, Optional
 from utils.logger_factory import get_logger
 from ..base_provider import BaseSMSProvider
-from ..errors import SMSException, SMSErrorCode
 
 logger = get_logger(__name__)
 
@@ -21,7 +20,6 @@ class MockSMSProvider(BaseSMSProvider):
     1. 模拟短信发送（不实际发送）
     2. 可配置的自动通过模式
     3. 可配置的延迟模拟
-    4. 测试用的固定验证码
     """
     
     @property
@@ -41,7 +39,6 @@ class MockSMSProvider(BaseSMSProvider):
         # Mock 特定配置
         self.auto_pass = self.config.get('sms.mock.auto_pass', True)
         self.simulate_delay = self.config.get('sms.mock.simulate_delay', 0)
-        self.fixed_code = self.config.get('sms.mock.fixed_code', None)
         self.fail_rate = self.config.get('sms.mock.fail_rate', 0.0)
         
         logger.info(f"Mock SMS提供商初始化: auto_pass={self.auto_pass}, delay={self.simulate_delay}s")
@@ -65,11 +62,6 @@ class MockSMSProvider(BaseSMSProvider):
         Returns:
             Tuple[成功, 消息]
         """
-        # 使用固定验证码（如果配置了）
-        if self.fixed_code:
-            code = self.fixed_code
-            logger.debug(f"使用固定验证码: {code}")
-        
         # 模拟延迟
         if self.simulate_delay > 0:
             logger.debug(f"模拟延迟: {self.simulate_delay}秒")
@@ -79,38 +71,17 @@ class MockSMSProvider(BaseSMSProvider):
         if self.fail_rate > 0:
             import random
             if random.random() < self.fail_rate:
-                self._log_send_failure(
-                    mobile=mobile,
-                    code=code,
-                    error_code="MOCK_RANDOM_FAILURE",
-                    error_message="模拟随机失败"
-                )
+                self._log_send_failure()
                 return False, "模拟发送失败（随机失败）"
         
         # 验证手机号格式
         formatted_mobile = self.format_mobile(mobile)
         if not formatted_mobile:
-            self._log_send_failure(
-                mobile=mobile,
-                code=code,
-                error_code="INVALID_MOBILE",
-                error_message="手机号格式不正确"
-            )
+            self._log_send_failure()
             return False, "手机号格式不正确"
         
         # 记录发送成功（仅日志，不实际发送）
-        self._log_send_success(
-            mobile=formatted_mobile,
-            code=code,
-            provider_msg_id=f"mock_{int(time.time())}",
-            extra_info={
-                'auto_pass': self.auto_pass,
-                'fixed_code': self.fixed_code,
-                'mode': 'mock'
-            }
-        )
-        
-        logger.warning(f"[MOCK] 验证码已生成（未实际发送）: {formatted_mobile[:3]}****{formatted_mobile[-4:]}, 验证码: {code}")
+        self._log_send_success()
         
         return True, "验证码发送成功（Mock模式）"
     

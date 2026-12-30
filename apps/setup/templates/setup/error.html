@@ -1,0 +1,7 @@
+{% extends 'setup/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="intro">{{ message }}</p>
+{% if activation_help %}{% include 'setup/activation_help.html' %}{% endif %}
+{% endblock %}

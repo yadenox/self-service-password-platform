@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block paneltitle %}IT 服务台{% endblock %}
+{% block middleblock %}
+{% include 'service_help.html' with on_help_page=True %}
+<div class="service-actions">
+    <a class="service-button secondary" href="{% url 'serviceCenter' %}">返回服务中心</a>
+</div>
+{% endblock %}

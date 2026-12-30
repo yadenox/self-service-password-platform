@@ -1,0 +1,85 @@
+{% extends "control/base.html" %}
+{% load tz %}
+
+{% block title %}审计事件{% endblock %}
+
+{% block content %}
+<header class="page-heading"><h1>审计事件</h1></header>
+<div class="stack">
+    <section class="panel" aria-label="筛选审计事件">
+        <form method="get" class="stack">
+            <div class="form-grid">
+                {% for field in filters %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="row-actions">
+                <button type="submit">筛选</button>
+                <a href="{% url 'console_audit' %}">清除筛选</a>
+                {% if page is not None %}
+                <button type="submit" form="audit-export" class="quiet">导出 CSV</button>
+                {% endif %}
+            </div>
+        </form>
+        {% if page is not None %}
+        <form method="post" id="audit-export" data-loading-skip action="{% url 'console_audit_export' %}" hidden>
+            {% csrf_token %}
+            {% for name, value in filter_values.items %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+            {% endfor %}
+        </form>
+        {% endif %}
+    </section>
+
+    {% if page is not None %}
+    <div class="table-wrap" role="region" aria-label="审计事件列表" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">时间（UTC）</th>
+                    <th scope="col">事件</th>
+                    <th scope="col">操作或方式</th>
+                    <th scope="col">结果</th>
+                    <th scope="col">原因</th>
+                    <th scope="col">事件 ID</th>
+                    <th scope="col">账号摘要</th>
+                    <th scope="col">目标摘要</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>{{ row.event.created_at|utc|date:"Y-m-d H:i:s" }}</td>
+                    <td>{{ row.event_label }}{% if row.event_label != row.event.kind %}<br><small><code>{{ row.event.kind }}</code></small>{% endif %}</td>
+                    <td>{{ row.action_label|default:"—" }}{% if row.action_label != row.action %}<br><small><code>{{ row.action }}</code></small>{% endif %}</td>
+                    <td>{{ row.status_label|default:"—" }}{% if row.status_label != row.status %}<br><small><code>{{ row.status }}</code></small>{% endif %}</td>
+                    <td>{{ row.event.data.reason|default:"—" }}</td>
+                    <td><code>{{ row.event.event_id.hex }}</code></td>
+                    <td><code>{{ row.event.actor_id|default:"—" }}</code></td>
+                    <td><code>{{ row.event.target_id|default:"—" }}</code></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8">当前目录域没有符合条件的事件。</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="审计事件分页">
+        {% if page.has_previous %}
+        <a href="?page={{ page.previous_page_number }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}">上一页</a>
+        {% endif %}
+        <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+        {% if page.has_next %}
+        <a href="?page={{ page.next_page_number }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}">下一页</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

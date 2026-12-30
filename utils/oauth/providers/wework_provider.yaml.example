@@ -1,0 +1,11 @@
+oauth_providers:
+  wework:
+    corp_id: ''  # 企业微信 CorpId。
+    agent_id: ''  # 应用 AgentId，例如 "1000011"，数字标识要加引号。
+    scope: snsapi_privateinfo  # 默认 snsapi_privateinfo。使用 snsapi_base 时首选 userid，备用列表须为空。
+    trust_userid_mapping: false  # 确认企业微信 UserID 与目录登录名一一对应后才可启用。
+oauth:
+  user_identifier_mapping:
+    wework:
+      primary: email  # 使用 email 时核对目录 mail。静默授权需填 userid。
+      fallback: []  # 首选字段为空时按序尝试。[] 表示不回退。

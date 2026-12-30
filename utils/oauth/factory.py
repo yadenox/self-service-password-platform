@@ -2,11 +2,11 @@
 """
 OAuth工厂 - 创建和管理OAuth提供商实例
 """
-import importlib
-import pkgutil
-from typing import Optional, Dict, Type
+from typing import Dict, Type
 from utils.config import get_config
+from utils.config.extensions import _valid_extension, add_provider, discover_provider_classes
 from utils.oauth.base_provider import BaseOAuthProvider
+from utils.oauth.login import OFFICE_PROVIDERS, LoginDeclarationError, OAuthLogin
 import logging
 
 logger = logging.getLogger(__name__)
@@ -21,10 +21,11 @@ class OAuthFactory:
     Example:
         factory = OAuthFactory()
         provider = factory.create_provider('wework')
-        status, user_id, user_info = provider.get_user_detail(code, home_url)
+        status, user_id, user_info = provider.get_user_detail(code, redirect_uri)
     """
     
     # 提供商映射表（提供商类型 -> 提供商类）
+    rejected = {}
     _providers: Dict[str, Type[BaseOAuthProvider]] = {}
     
     @classmethod
@@ -36,7 +37,19 @@ class OAuthFactory:
             provider_type: 提供商类型（ding、wework等）
             provider_class: 提供商类
         """
-        cls._providers[provider_type.lower()] = provider_class
+        name = provider_type.lower()
+        if name in ('auto', 'local', 'directory', 'recovery', 'unavailable'):
+            raise LoginDeclarationError('登录标识为系统保留名称')
+        login = getattr(provider_class, 'login', None)
+        if login is not None:
+            if not isinstance(login, OAuthLogin):
+                raise LoginDeclarationError('未正确声明 OAuthLogin')
+            login.validate_declaration()
+        if isinstance(provider_class, type) and 'config_extension' in vars(provider_class):
+            if not _valid_extension(provider_class.config_extension, kind='oauth'):
+                raise LoginDeclarationError('配置字段或凭据目标声明无效')
+        add_provider(cls._providers, name, provider_class, BaseOAuthProvider)
+        cls.rejected.pop(name, None)
         logger.info(f"已注册OAuth提供商: {provider_type}")
     
     @classmethod
@@ -60,9 +73,13 @@ class OAuthFactory:
         
         provider_class = cls._providers[provider_type]
         provider = provider_class()
-        logger.info(f"创建了{provider.provider_name}提供商实例")
+        logger.debug(f"创建了{provider.provider_name}提供商实例")
         return provider
     
+    @classmethod
+    def default_provider_type(cls) -> str:
+        return get_config().get('auth.provider', 'wework')
+
     @classmethod
     def get_current_provider(cls) -> BaseOAuthProvider:
         """
@@ -74,9 +91,7 @@ class OAuthFactory:
         Raises:
             ValueError: 配置中的提供商类型不支持
         """
-        config = get_config()
-        provider_type = config.get('auth.provider', 'wework')
-        return cls.create_provider(provider_type)
+        return cls.create_provider(cls.default_provider_type())
     
     @classmethod
     def is_provider_registered(cls, provider_type: str) -> bool:
@@ -96,53 +111,48 @@ class OAuthFactory:
         """获取所有已注册的提供商类型"""
         return list(cls._providers.keys())
 
+    @classmethod
+    def login_providers(cls):
+        return {
+            name: provider.login for name, provider in cls._providers.items()
+            if isinstance(getattr(provider, 'login', None), OAuthLogin)
+        }
+
+    @classmethod
+    def validate_client_markers(cls, providers):
+        owners = {}
+        for name in providers:
+            for marker in cls.login_for(name).client_markers:
+                marker = marker.lower()
+                if marker in OFFICE_PROVIDERS or owners.setdefault(marker, name) != name:
+                    raise ValueError('客户端标识与内置客户端或本组织其他登录方式重复')
+
+    @classmethod
+    def login_for(cls, name):
+        provider = cls._providers.get(name)
+        login = getattr(provider, 'login', None)
+        return login if isinstance(login, OAuthLogin) else None
+
+    @classmethod
+    def login_label(cls, name, *, admin=False):
+        login = cls.login_for(name)
+        return ((login.admin_label if admin else '') or login.label) if login else name
+
 
 def _register_builtin_providers() -> None:
-    """
-    自动扫描并注册 providers 目录下的所有 OAuth 提供商
-    
-    实现：
-    1. 扫描 utils/oauth/providers/ 目录下所有 *_provider.py 文件
-    2. 动态导入模块并查找 BaseOAuthProvider 的子类
-    3. 自动提取 provider 名称并注册
-    """
-    providers_package = 'utils.oauth.providers'
+    def failed(name):
+        OAuthFactory.rejected[name] = '请检查模块依赖，并确保只定义一个适配器'
 
-    try:
-        package = importlib.import_module(providers_package)
-        package_path = package.__path__
-
-        for _, module_name, _ in pkgutil.iter_modules(package_path):
-            if not module_name.endswith('_provider'):
-                continue
-            if module_name.startswith('_'):
-                continue
-
-            try:
-                module = importlib.import_module(f'{providers_package}.{module_name}')
-
-                for attr_name in dir(module):
-                    attr = getattr(module, attr_name)
-                    if (isinstance(attr, type) and
-                        issubclass(attr, BaseOAuthProvider) and
-                        attr is not BaseOAuthProvider):
-                        provider_type = module_name.replace('_provider', '')
-                        OAuthFactory.register_provider(provider_type, attr)
-                        logger.debug(f"自动注册 OAuth provider: {provider_type} -> {attr.__name__}")
-
-            except ImportError as e:
-                logger.debug(f"导入 OAuth provider {module_name} 失败（可能未安装依赖）: {e}")
-            except Exception as e:
-                logger.warning(f"注册 OAuth provider {module_name} 时发生错误: {e}")
-
-    except Exception as e:
-        logger.error(f"扫描 OAuth providers 目录失败: {e}")
-
-    registered = OAuthFactory.get_registered_providers()
-    if registered:
-        logger.info(f"已注册 OAuth 提供商: {registered}")
-    else:
-        logger.warning("未找到任何 OAuth 提供商")
+    for name, provider in discover_provider_classes('utils.oauth.providers', BaseOAuthProvider, on_error=failed):
+        try:
+            OAuthFactory.register_provider(name, provider)
+        except LoginDeclarationError as exc:
+            OAuthFactory.rejected[name] = str(exc)
+            logger.warning('OAuth login declaration rejected for %s', name)
+        except Exception:
+            # Adapter-defined attributes may raise. Never display their exception text.
+            OAuthFactory.rejected[name] = '请检查适配器类型、名称冲突和字段声明'
+            logger.warning('OAuth provider registration rejected for %s', name)
 
 
 # 全局工厂单例

@@ -1,0 +1,35 @@
+services:
+  setup:
+    build:
+      context: .
+      target: app
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim-bookworm}
+    command: [python, -m, apps.setup, --bind, 0.0.0.0, --port, "8765"]
+    env_file:
+      - ${ENV_FILE:-.env}
+    environment:
+      HOME_URL: ${HOME_URL:?Set HOME_URL to the public origin}
+      SSPP_MANAGED_CONFIG: "0"
+    ports:
+      - "127.0.0.1:8765:8765"
+    healthcheck:
+      disable: true
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${SSPP_LDAP_CA_DIR:-./run/ldap/certs}
+        target: /run/sspp/ldap-ca
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: control-data
+        target: /var/lib/sspp
+
+volumes:
+  control-data:

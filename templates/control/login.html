@@ -1,0 +1,34 @@
+{% extends 'control/base.html' %}
+{% block title %}管理员登录{% endblock %}
+{% block content %}
+<section class="panel console-sign-in console-form-layout" aria-labelledby="auth-title">
+    <header class="page-heading">
+        <h1 id="auth-title">本地管理员登录</h1>
+        <p>使用为本地管理员单独设置的账号和密码。</p>
+    </header>
+    {% if employee_error %}<p role="alert">{{ employee_error }}</p>{% endif %}
+    <form method="post" action="{% url 'console_login' %}" class="console-form-step console-local-login" aria-labelledby="auth-title">
+        {% csrf_token %}
+        <div class="stack">
+            {{ form.non_field_errors }}
+            <div class="field">
+                <label for="{{ form.username.id_for_label }}">本地管理员账号</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.password.id_for_label }}">管理台密码</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+        </div>
+        <button type="submit">登录管理台</button>
+    </form>
+    <section class="console-form-copy console-login-directory" aria-labelledby="console-directory-login-heading">
+        <h2 id="console-directory-login-heading">目录管理员</h2>
+        <p>先登录员工端，再从账号菜单打开「管理控制台」。</p>
+        <a class="console-sign-in-return" href="{% url 'login' %}">前往员工登录</a>
+    </section>
+    <a class="console-sign-in-return" href="{% url 'changePassword' %}">返回员工改密入口</a>
+</section>
+{% endblock %}

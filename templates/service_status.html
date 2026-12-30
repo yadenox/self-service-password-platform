@@ -1,0 +1,20 @@
+<dl class="account-status{% if profile_status %} profile-status{% endif %}" aria-label="当前账号状态" aria-live="polite"
+    data-url="{% url 'api_account_status' %}">
+    {% if profile_status %}
+    <div>
+        <dt>账号状态</dt>
+        <dd><span class="lock-state employee-status-badge">查询中…</span></dd>
+    </div>
+    <div>
+        <dt class="expiry-label">密码有效期</dt>
+        <dd>
+            <span class="expiry-state">查询中…</span>
+            <span class="expiry-caption" hidden></span>
+        </dd>
+    </div>
+    {% else %}
+    <dt>锁定状态</dt><dd class="lock-state">查询中…</dd>
+    <dt>密码到期</dt><dd class="expiry-state">查询中…</dd>
+    {% endif %}
+</dl>
+<p class="status-replica" hidden>状态来自只读副本，可能稍有延迟。</p>

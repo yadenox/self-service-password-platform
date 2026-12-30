@@ -1,0 +1,5 @@
+<p class="account-identity operation-account" data-grant-identity>
+    <span>当前账号</span><strong data-directory-account>{% firstof employee_display.account username %}</strong>
+    {% if employee_display.organization %}<span>{{ employee_display.organization_label }} {{ employee_display.organization }}</span>{% endif %}
+    {% if operation_provider and employee_display.show_login_method != False %}<span>{{ operation_provider }}</span>{% endif %}
+</p>

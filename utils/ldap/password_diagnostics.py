@@ -96,7 +96,7 @@ class PasswordDiagnostics:
             )
             
         except Exception as e:
-            logger.error(f"密码诊断过程中发生异常: {e}")
+            logger.error("密码诊断异常，类型 %s", type(e).__name__)
             # 诊断失败时降级到通用错误提示
             return (
                 "密码不符合策略要求",
@@ -173,7 +173,7 @@ class PasswordDiagnostics:
             return None
             
         except Exception as e:
-            logger.error(f"检查密码期限时发生异常: {e}")
+            logger.error("密码期限检查异常，类型 %s", type(e).__name__)
             return None
     
     @classmethod
@@ -197,17 +197,15 @@ class PasswordDiagnostics:
             actual_length = len(new_password) if new_password else 0
             
             if actual_length < min_length:
-                logger.info(f"密码长度检查失败: 实际长度{actual_length}，要求{min_length}")
                 return (
                     "密码长度不足",
                     f"密码长度至少需要 {min_length} 个字符，当前密码长度为 {actual_length} 个字符。"
                 )
             
-            logger.debug(f"密码长度检查通过: 长度{actual_length}，要求{min_length}")
             return None
             
         except Exception as e:
-            logger.error(f"检查密码长度时发生异常: {e}")
+            logger.error("密码长度检查异常，类型 %s", type(e).__name__)
             return None
     
     @classmethod
@@ -240,7 +238,7 @@ class PasswordDiagnostics:
             )
             
         except Exception as e:
-            logger.error(f"检查密码历史时发生异常: {e}")
+            logger.error("密码历史检查异常，类型 %s", type(e).__name__)
             return None
     
     @classmethod
@@ -297,7 +295,6 @@ class PasswordDiagnostics:
                 missing_requirements.append("特殊字符(!@#$%^&*等)")
             
             if missing_requirements:
-                logger.info(f"密码复杂度检查失败: 缺少 {', '.join(missing_requirements)}")
                 return (
                     "密码复杂度不足",
                     f"密码必须包含以下字符类型：{', '.join(missing_requirements)}。"
@@ -307,7 +304,7 @@ class PasswordDiagnostics:
             return None
             
         except Exception as e:
-            logger.error(f"检查密码复杂度时发生异常: {e}")
+            logger.error("密码复杂度检查异常，类型 %s", type(e).__name__)
             return None
     
     @classmethod
@@ -332,7 +329,7 @@ class PasswordDiagnostics:
             # 取绝对值并转换为天数
             return abs(ad_time) / cls.AD_TIME_UNITS_PER_DAY
         except (TypeError, ValueError) as e:
-            logger.error(f"解析AD时间失败: {ad_time}, 错误: {e}")
+            logger.error("AD 时间解析异常，类型 %s", type(e).__name__)
             return 0.0
     
     @classmethod
@@ -357,7 +354,7 @@ class PasswordDiagnostics:
             # 加上AD纪元
             return cls.AD_EPOCH + timedelta(seconds=seconds)
         except (TypeError, ValueError) as e:
-            logger.error(f"转换AD时间戳失败: {ad_time}, 错误: {e}")
+            logger.error("AD 时间戳转换异常，类型 %s", type(e).__name__)
             return datetime.utcnow()
     
     @classmethod

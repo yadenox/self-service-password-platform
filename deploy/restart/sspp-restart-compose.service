@@ -1,0 +1,23 @@
+[Unit]
+Description=SSPP restart agent for Docker Compose
+Before=docker.service
+
+[Service]
+# Finish systemd's runtime directory setup before Docker restores containers.
+Type=exec
+User=root
+Group=root
+UMask=0077
+RuntimeDirectory=sspp-restart
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 -I /usr/local/lib/sspp/restart/agent.py --mode compose --socket /run/sspp-restart/control.sock --gid 10001 -- /usr/bin/python3 -I /usr/local/lib/sspp/restart/wrapper.py compose --project-directory /opt/sspp-dev --env-file /opt/sspp-dev/.env
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target docker.service

@@ -1,0 +1,11 @@
+{% load static %}
+<dialog id="site-loading" aria-labelledby="site-loading-label" hidden>
+    <div class="site-loading-panel">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.4" opacity=".15"/>
+            <circle cx="12" cy="12" r="9.4" stroke-dasharray="19 42" stroke-linecap="round"/>
+        </svg>
+        <span id="site-loading-label" role="status" aria-live="polite"></span>
+    </div>
+</dialog>
+<script defer src="{% static 'js/loading.js' %}?v=1"></script>

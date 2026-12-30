@@ -1,0 +1,7 @@
+<div class="console-mfa-actions">
+    <button type="submit" form="{{ form_id }}">{{ submit_label }}</button>
+    <div class="console-form-actions ui-action-group">
+        {% if passkey_available %}{% include 'control/admin_passkey_login.html' %}{% endif %}
+        {% include 'control/mfa_cancel.html' %}
+    </div>
+</div>

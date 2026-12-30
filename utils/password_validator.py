@@ -3,13 +3,11 @@
 密码验证器 - 统一的密码策略和验证逻辑
 """
 import re
-import os
+from pathlib import Path
 from typing import Tuple, List, Optional
 from dataclasses import dataclass, field
 from utils.config import get_config
-from utils.logger_factory import get_logger
-
-logger = get_logger(__name__)
+from utils.config.config_manager import ConfigurationError
 
 
 @dataclass
@@ -28,9 +26,10 @@ class PasswordPolicy:
     history_count: int = 3
 
     @classmethod
-    def from_config(cls) -> 'PasswordPolicy':
+    def from_config(cls, config=None) -> 'PasswordPolicy':
         """从配置文件加载密码策略"""
-        config = get_config()
+        if config is None:
+            config = get_config()
         policy_config = config.get_dict('password_policy')
         
         forbidden = policy_config.get('forbidden_patterns', [])
@@ -44,9 +43,9 @@ class PasswordPolicy:
             require_lowercase=policy_config.get('require_lowercase', True),
             require_digits=policy_config.get('require_digits', True),
             require_special_chars=policy_config.get('require_special_chars', True),
-            forbidden_patterns=forbidden if isinstance(forbidden, list) else [],
+            forbidden_patterns=forbidden if forbidden is not None else [],
             forbidden_password_file=forbidden_file,
-            forbidden_regex=forbidden_regex if isinstance(forbidden_regex, list) else [],
+            forbidden_regex=forbidden_regex if forbidden_regex is not None else [],
             check_history=policy_config.get('check_history', False),
             history_count=policy_config.get('history_count', 3)
         )
@@ -78,48 +77,45 @@ class PasswordValidator:
             policy: 密码策略，如果为None则从配置加载
         """
         self.policy = policy or PasswordPolicy.from_config()
+        if self.policy.check_history:
+            raise ConfigurationError('password_policy.check_history', '请在目录中配置密码历史策略')
+        for field_name in ('forbidden_patterns', 'forbidden_regex'):
+            patterns = getattr(self.policy, field_name)
+            if not isinstance(patterns, list) or not all(isinstance(pattern, str) for pattern in patterns):
+                raise ConfigurationError(f'password_policy.{field_name}', '此项必须为字符串列表')
         self._weak_passwords = self._load_weak_passwords()
         self._compiled_regex = self._compile_forbidden_regex()
 
     def _load_weak_passwords(self) -> List[str]:
         """从外部文件加载弱密码字典"""
+        field_name = 'password_policy.forbidden_password_file'
+        filename = self.policy.forbidden_password_file
+        if filename is None:
+            return []
+        if not isinstance(filename, str):
+            raise ConfigurationError(field_name, '此项必须为文件路径或空字符串')
+        if not filename.strip():
+            return []
+
+        file_path = Path(__file__).resolve().parent.parent / filename
         weak_passwords = []
-        file_path = self.policy.forbidden_password_file
-        
-        if not file_path or not file_path.strip():
-            return weak_passwords
-        
-        if not os.path.isabs(file_path):
-            # 相对路径，相对于项目根目录
-            import sys
-            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            file_path = os.path.join(project_root, file_path)
-        
-        if not os.path.exists(file_path):
-            logger.warning(f"弱密码字典文件不存在: {file_path}")
-            return weak_passwords
-        
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
-                for line in f:
+            with file_path.open(encoding='utf-8') as wordlist:
+                for line in wordlist:
                     line = line.strip()
-                    if line and not line.startswith('#'):  # 忽略空行和注释
+                    if line and not line.startswith('#'):
                         weak_passwords.append(line.lower())
-            logger.info(f"已加载 {len(weak_passwords)} 条弱密码规则从文件: {file_path}")
-        except Exception as e:
-            logger.error(f"加载弱密码字典失败: {file_path}, 错误: {e}")
-        
+        except (OSError, ValueError):
+            raise ConfigurationError(field_name, '无法读取 UTF-8 弱密码字典文件') from None
+
         return weak_passwords
     
     def _compile_forbidden_regex(self) -> List[re.Pattern]:
         """编译禁用正则表达式列表"""
-        compiled = []
-        for pattern in self.policy.forbidden_regex:
-            try:
-                compiled.append(re.compile(pattern, re.IGNORECASE))
-            except re.error as e:
-                logger.error(f"正则表达式编译失败: {pattern}, 错误: {e}")
-        return compiled
+        try:
+            return [re.compile(pattern, re.IGNORECASE) for pattern in self.policy.forbidden_regex]
+        except (re.error, OverflowError, RecursionError):
+            raise ConfigurationError('password_policy.forbidden_regex', '存在无法编译的正则表达式') from None
 
     def validate(self, password: str) -> Tuple[bool, str]:
         """
@@ -191,7 +187,7 @@ class PasswordValidator:
             (是否有效, 错误消息)
         """
         if new_password == old_password:
-            return False, "新旧密码不能相同"
+            return False, "新密码不能与当前密码相同。"
         return True, ""
 
     def validate_confirmation(self, password: str, confirmation: str) -> Tuple[bool, str]:
@@ -304,3 +300,9 @@ def get_password_validator(policy: Optional[PasswordPolicy] = None) -> PasswordV
     if _password_validator is None:
         _password_validator = PasswordValidator(policy)
     return _password_validator
+
+
+def reset_password_validator() -> None:
+    """Discard the cached policy after installing the effective startup configuration."""
+    global _password_validator
+    _password_validator = None

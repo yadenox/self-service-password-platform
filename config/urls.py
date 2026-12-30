@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
-from django.urls import path
+from django.urls import include, path
 from django.views.generic.base import RedirectView
+from apps.password_manager.account import api_account_status
+from apps.password_manager import portal, recovery
 from apps.password_manager.views import (
     reset_password,
+    home,
     index,
     unlock_account,
     messages,
@@ -23,8 +26,21 @@ urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url='static/img/favicon.ico')),
     # 健康检查接口（用于容器心跳检测）
     path('healthz', healthz, name='healthz'),
-    path('', index, name='index'),
+    path('', home, name='index'),
+    path('changePassword', index, {'manual': True}, name='changePassword'),
+    path('login', portal.login, name='login'),
+    path('logout', portal.logout, name='logout'),
+    path('security', portal.security, name='security'),
+    path('history', portal.history, name='history'),
+    path('help', portal.help_page, name='help_page'),
+    path('forgotPassword', recovery.forgot_password, name='forgot_password'),
+    path('recover', recovery.recover, name='recover'),
+    path('verify', recovery.verify, name='verify'),
     path('auth', auth, name='auth'),
+    path('auth/wework', auth, {'route_provider': 'wework'}, name='auth_wework'),
+    path('auth/ding', auth, {'route_provider': 'ding'}, name='auth_ding'),
+    path('auth/feishu', auth, {'route_provider': 'feishu'}, name='auth_feishu'),
+    path('auth/oidc', auth, {'route_provider': 'oidc'}, name='auth_oidc'),
     path('resetPassword', reset_password, name='resetPassword'),
     path('unlockAccount', unlock_account, name='unlockAccount'),
     path('messages', messages, name='messages'),
@@ -35,7 +51,15 @@ urlpatterns = [
     path('api/password/change', api_change_password, name='api_change_password'),
     path('api/password/reset', api_reset_password, name='api_reset_password'),
     path('api/account/unlock', api_unlock_account, name='api_unlock_account'),
+    path('api/account/status', api_account_status, name='api_account_status'),
     path('api/config/password-rules', api_password_rules, name='api_password_rules'),
     # 认证状态检查 API 端点
     path('api/auth/status', api_auth_status, name='api_auth_status'),
+    path('', include('apps.password_manager.factor_urls')),
+    path('', include('apps.password_manager.passkey_urls')),
+    path('', include('apps.password_manager.contact_urls')),
+    path('', include('apps.password_manager.service_urls')),
+    path('', include('apps.password_manager.metrics_urls')),
+    path('', include('apps.password_manager.approval_urls')),
+    path('console/', include('apps.control.urls')),
 ]

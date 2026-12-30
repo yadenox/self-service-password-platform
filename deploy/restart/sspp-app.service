@@ -1,0 +1,21 @@
+[Unit]
+Description=SSPP web application
+After=network.target
+
+[Service]
+Type=simple
+User=sspp
+Group=sspp
+UMask=0077
+WorkingDirectory=/opt/sspp/app
+EnvironmentFile=/etc/sspp/app.env
+Environment=SSPP_DEPLOYMENT_KIND=systemd DJANGO_SETTINGS_MODULE=config.settings
+Environment=SSPP_RESTART_SOCKET=/run/sspp-restart/control.sock
+Environment=DJANGO_BIND=127.0.0.1 DJANGO_PORT=9000
+ExecStart=/opt/sspp/venv/bin/python -m gunicorn --config run/gunicorn_conf.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

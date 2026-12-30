@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780"
+     role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">账号自助服务平台架构</title>
+  <desc id="desc">浏览器和办公客户端通过 Nginx、Gunicorn 访问同一 Django 应用。员工门户和管理控制台分别验证权限，按目录域执行策略，通过适配器接入身份提供方、企业目录和消息渠道。原文件模式下，控制台通过受限代理备份和替换配置，重启服务后加载。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#4267a9"/>
+    </marker>
+    <marker id="change" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#7952ba"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+             text-anchor: middle; font-size: 18px; fill: #3e5573 }
+      .name { fill: #132d52; font-weight: 700; font-size: 22px }
+      .heading { fill: #204dab; font-size: 25px; font-weight: 700; text-anchor: start }
+      .label { font-size: 16px; fill: #395986 }
+      .purple { fill: #65409f }
+      .box { fill: white; stroke: #bdcfe6; stroke-width: 1.5 }
+      .source { fill: #f7f3ff; stroke: #c7b4ea; stroke-width: 1.5 }
+      .external { fill: #effaf8; stroke: #9bcfc5; stroke-width: 1.5 }
+      .link { fill: none; stroke: #4267a9; stroke-width: 2.4; marker-end: url(#arrow) }
+      .config { fill: none; stroke: #7952ba; stroke-dasharray: 6 4; stroke-width: 2.4; marker-end: url(#change) }
+    </style>
+  </defs>
+  <rect width="1200" height="780" rx="18" fill="#fbfcff"/>
+
+  <!-- Request path -->
+  <rect class="box" x="24" y="24" width="234" height="92" rx="12"/>
+  <text class="name" x="141" y="63">浏览器 / 办公客户端</text>
+  <text x="141" y="93">员工 · 管理员</text>
+  <path class="link" d="M258 70H344"/>
+  <text class="label" x="302" y="58">HTTPS</text>
+  <rect class="box" x="348" y="24" width="204" height="92" rx="12"/>
+  <text class="name" x="450" y="63">Nginx 网关</text>
+  <text x="450" y="93">TLS 终止 · 静态资源</text>
+  <path class="link" d="M552 70H648"/>
+  <text class="label" x="602" y="58">动态请求</text>
+  <rect class="box" x="652" y="24" width="190" height="92" rx="12"/>
+  <text class="name" x="747" y="63">Gunicorn</text>
+  <text x="747" y="93">WSGI 服务</text>
+  <path class="link" d="M747 116V153"/>
+
+  <!-- Two entry points share one application and directory policy. -->
+  <rect x="24" y="157" width="818" height="441" rx="18" fill="#eef4ff" stroke="#87aae8" stroke-width="2"/>
+  <path fill="#285bc1" d="M65 175l17 6v12q0 14-17 21-17-7-17-21v-12Z"/>
+  <path d="m57 193 6 6 11-12" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+  <text class="heading" x="94" y="202">Django 应用</text>
+  <rect class="box" x="48" y="230" width="371" height="86" rx="11"/>
+  <text class="name" x="234" y="265">员工自助</text>
+  <text x="234" y="295">修改密码 · 找回密码 · 解锁账号</text>
+  <rect class="box" x="447" y="230" width="371" height="86" rx="11"/>
+  <text class="name" x="632" y="265">管理控制台</text>
+  <text x="632" y="295">角色授权 · 独立多因素验证</text>
+  <path class="link" d="M234 316V347"/>
+  <path class="link" d="M632 316V347"/>
+  <rect x="48" y="351" width="770" height="76" rx="10" fill="#2454b5"/>
+  <text x="433" y="382" style="fill:white;font-size:22px;font-weight:700">目录域与操作策略</text>
+  <text x="433" y="410" style="fill:white">账号范围 · 身份核验 · 密码策略 · 按需审批 · 操作审计</text>
+  <path class="link" d="M167 427V470"/>
+  <path class="link" d="M433 427V470"/>
+  <path class="link" d="M699 427V470"/>
+  <rect class="box" x="48" y="474" width="238" height="92" rx="11"/>
+  <text class="name" x="167" y="512">外部认证适配器</text>
+  <text x="167" y="543">授权回调 · 身份映射</text>
+  <rect class="box" x="314" y="474" width="238" height="92" rx="11"/>
+  <text class="name" x="433" y="512">目录适配器</text>
+  <text x="433" y="543">凭据验证 · 查询与写入</text>
+  <rect class="box" x="580" y="474" width="238" height="92" rx="11"/>
+  <text class="name" x="699" y="512">消息渠道</text>
+  <text x="699" y="543">验证码 · 通知 · 到期提醒</text>
+
+  <!-- External systems -->
+  <path class="link" d="M167 566V648"/>
+  <path class="link" d="M433 566V648"/>
+  <path class="link" d="M699 566V648"/>
+  <text class="label" x="199" y="629">可选</text>
+  <text class="label" x="480" y="629">LDAPS</text>
+  <text class="label" x="731" y="629">可选</text>
+  <rect class="external" x="48" y="652" width="238" height="104" rx="11"/>
+  <text class="name" x="167" y="684">身份提供方</text>
+  <text x="167" y="714">企微 · 飞书 · 钉钉</text>
+  <text x="167" y="739">OIDC</text>
+  <rect class="external" x="314" y="652" width="238" height="104" rx="11"/>
+  <text class="name" x="433" y="696">企业目录</text>
+  <text x="433" y="728">AD / OpenLDAP</text>
+  <rect class="external" x="580" y="652" width="238" height="104" rx="11"/>
+  <text class="name" x="699" y="696">消息服务</text>
+  <text x="699" y="728">邮件 · 短信 · 办公消息</text>
+
+  <!-- Native file mode and runtime state -->
+  <rect class="source" x="936" y="24" width="240" height="92" rx="12"/>
+  <text class="name purple" x="1056" y="63">config.yaml</text>
+  <text x="1056" y="93">部署配置 · 环境变量引用</text>
+  <path class="config" d="M936 70H888V192H846"/>
+  <text class="label purple" x="948" y="153">启动加载</text>
+  <path class="config" d="M818 273H932"/>
+  <text class="label purple" x="887" y="260">提交变更</text>
+  <rect class="source" x="936" y="230" width="240" height="86" rx="11"/>
+  <text class="name purple" x="1056" y="265">受限重启代理</text>
+  <text x="1056" y="295">备份 · 重启 · 失败回档</text>
+  <path class="config" d="M1056 230V120"/>
+  <text class="label purple" x="1114" y="180">替换文件</text>
+  <path class="link" d="M842 389H932"/>
+  <text class="label" x="889" y="376">按需启用</text>
+  <rect class="box" x="936" y="346" width="240" height="86" rx="11"/>
+  <text class="name" x="1056" y="381">管理数据库</text>
+  <text x="1056" y="411">角色 · 审批 · 审计记录</text>
+  <path class="link" d="M842 520H932"/>
+  <text class="label" x="889" y="507">读写</text>
+  <rect class="box" x="936" y="474" width="240" height="92" rx="11"/>
+  <text class="name" x="1056" y="512">缓存</text>
+  <text x="1056" y="543">会话 · 验证状态 · 限流</text>
+  <path class="link" d="M936 685H986"/>
+  <text x="1073" y="691">请求与数据访问</text>
+  <path class="config" d="M936 728H986"/>
+  <text class="purple" x="1073" y="734">原文件配置流程</text>
+</svg>

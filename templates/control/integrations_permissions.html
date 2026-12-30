@@ -1,0 +1,40 @@
+<section class="integration-instructions">
+    <h3>权限管理与可见范围</h3>
+    {% for key, label, value in platform.permission_codes %}
+        {% with field_id='permission-'|add:platform.id|add:'-'|add:key %}
+        {% include 'control/integrations_copy.html' with field_id=field_id label=label value=value platform_name=platform.name compact=True only %}
+        {% endwith %}
+    {% endfor %}
+    {% if platform.id == 'wework' %}
+    <ol>
+        <li>在自建应用的可见范围内加入适用员工，确认应用能通过 <code>/cgi-bin/user/get</code> 读取成员状态。</li>
+        {% if platform.silent_scope %}
+        <li>静默授权使用企业微信 UserID 匹配目录登录名。核对两端标识一一对应，目录映射保持 <code>userid</code> 且备用字段留空。</li>
+        {% else %}
+        <li>私密授权由员工在客户端确认。应用通过 <code>/cgi-bin/auth/getuserdetail</code> 取得成员详情。按目录映射核对 <code>email</code>、<code>biz_mail</code> 或所选字段是否返回。</li>
+        {% endif %}
+    </ol>
+    <a href="https://work.weixin.qq.com/wework_admin/frame" target="_blank" rel="noopener noreferrer">打开企业微信管理后台</a>
+    {% elif platform.id == 'ding' %}
+    <ol>
+        <li>为企业内部应用开通查询用户详情 <code>/topapi/v2/user/get</code>。通讯录权限范围和应用可见范围均需覆盖适用员工。</li>
+        <li>按目录映射核对接口返回字段。组织邮箱对应 <code>org_email</code> 或 <code>orgEmail</code>，员工标识对应 <code>userid</code>。</li>
+        <li>发布版本后，从钉钉客户端工作台打开应用核对免登。</li>
+    </ol>
+    <a href="https://open.dingtalk.com/" target="_blank" rel="noopener noreferrer">打开钉钉开发者后台</a>
+    {% elif platform.id == 'feishu' %}
+    <ol>
+        <li>为企业自建应用开通上述应用身份权限。应用按 <code>open_id</code> 查询同一员工的通讯录状态。</li>
+        <li>通讯录可见范围和发布范围都需覆盖适用员工。使用工号、企业邮箱等其他字段时，按接口的字段权限开通并核对返回值。</li>
+        <li>发布版本后，从飞书工作台打开网页应用并完成 OAuth 授权。</li>
+    </ol>
+    <a href="https://open.feishu.cn/app" target="_blank" rel="noopener noreferrer">打开飞书开发者后台</a>
+    <a href="https://open.feishu.cn/document/server-docs/contact-v3/user/get" target="_blank" rel="noopener noreferrer">获取单个用户信息</a>
+    {% else %}
+    <ol>
+        <li>创建机密 Web 客户端，启用授权码流程、PKCE S256 和 RS256，登记完整回调 URL。</li>
+        <li>允许已授权员工请求 <code>openid email</code>。身份提供商须返回已验证的企业邮箱，目录账号需使用相同的完整邮箱。</li>
+        <li>在员工入口发起一次登录，确认回调成功并进入所选页面。</li>
+    </ol>
+    {% endif %}
+</section>

@@ -1,0 +1,33 @@
+<section class="integration-setup" aria-label="{{ platform.name }}后台配置">
+    <h3>平台后台配置</h3>
+    {% if not platform.enabled and platform.links %}
+    <p class="integration-note">回调按当前目录域新增此平台计算。启用生效后，请核对实际地址。</p>
+    {% endif %}
+    {% for title, fields, note in platform.setup_groups %}
+    <div class="integration-group">
+        <h4>{{ title }}</h4>
+        {% for key, label, value in fields %}
+            {% if value %}
+                {% with field_id='setup-'|add:platform.id|add:'-'|add:key %}
+                {% include 'control/integrations_copy.html' with field_id=field_id label=label value=value platform_name=platform.name only %}
+                {% endwith %}
+            {% else %}
+                <p class="integration-note">{{ label }}将在站点配置通过检测后生成。</p>
+            {% endif %}
+        {% endfor %}
+        {% if note %}<p class="integration-note">{{ note }}</p>{% endif %}
+    </div>
+    {% endfor %}
+</section>
+{% if platform.links %}
+<details class="integration-menu-links">
+    <summary>工作台快捷入口</summary>
+    {% for label, value in platform.links|slice:'2:' %}
+        {% with index=forloop.counter|stringformat:'d' %}
+        {% with field_id='menu-'|add:platform.id|add:'-'|add:index %}
+        {% include 'control/integrations_copy.html' with field_id=field_id label=label value=value platform_name=platform.name only %}
+        {% endwith %}
+        {% endwith %}
+    {% endfor %}
+</details>
+{% endif %}

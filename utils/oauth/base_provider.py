@@ -3,7 +3,15 @@
 OAuth基础提供商抽象类
 """
 from abc import ABC, abstractmethod
+from hashlib import sha256
 from typing import Tuple, Optional, Dict, Any
+
+from utils.config.realms import current_realm
+
+
+def token_cache_namespace(provider_type: str, *client_settings) -> str:
+    material = '\0'.join((current_realm(), *(str(value) for value in client_settings)))
+    return f'{provider_type}:{sha256(material.encode()).hexdigest()}'
 
 
 class BaseOAuthProvider(ABC):
@@ -47,13 +55,13 @@ class BaseOAuthProvider(ABC):
         return None
     
     @abstractmethod
-    def get_user_detail(self, code: str, home_url: str) -> Tuple[bool, Any, Optional[Dict[str, Any]]]:
+    def get_user_detail(self, code: str, redirect_uri: str) -> Tuple[bool, Any, Optional[Dict[str, Any]]]:
         """
         通过授权码获取用户详情
         
         Args:
             code: OAuth授权码
-            home_url: 主页URL
+            redirect_uri: 发起授权时使用的回调 URL
             
         Returns:
             (成功状态, 用户ID, 用户信息字典)

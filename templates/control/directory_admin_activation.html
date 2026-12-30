@@ -1,0 +1,13 @@
+{% extends 'control/base.html' %}
+{% block title %}目录管理员激活码{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>目录管理员激活码</h1>
+    <p>{{ realm_name }}中的 {{ username }} 可使用此码首次绑定控制台验证器。</p>
+</header>
+<section class="panel form-panel" aria-label="一次性激活码">
+    <p><code>{{ activation_code }}</code></p>
+    <p>此码 {{ activation_minutes }} 分钟内可用一次。请通过可信渠道交付给该管理员。</p>
+    <a href="{% url 'console_directory_roles' %}">返回目录授权</a>
+</section>
+{% endblock %}

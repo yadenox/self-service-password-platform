@@ -1,0 +1,45 @@
+<aside class="panel brand-preview" id="brand-preview" aria-labelledby="brand-preview-heading" data-brand-preview>
+    <h2 id="brand-preview-heading">实时预览</h2>
+    <p class="brand-preview-note">使用模拟员工和目录。表单改动会即时显示，发布并重启后才会用于员工页面。</p>
+    <div class="brand-preview-controls" hidden>
+        <fieldset>
+            <legend class="config-visually-hidden">登录状态</legend>
+            <label><input type="radio" name="preview-session" value="guest" checked>登录前</label>
+            <label><input type="radio" name="preview-session" value="employee">登录后</label>
+        </fieldset>
+        <fieldset data-preview-client hidden>
+            <legend class="config-visually-hidden">客户端</legend>
+            <label><input type="radio" name="preview-client" value="web" checked>网页</label>
+            <label><input type="radio" name="preview-client" value="office">办公应用内</label>
+        </fieldset>
+    </div>
+    <div class="brand-sample" hidden>
+        <div class="brand-sample-header">
+            <span class="brand-sample-mark" data-brand-slot="mark" aria-hidden="true"></span>
+            <strong data-brand-slot="title"></strong>
+            <span data-brand-slot="headerAction"></span>
+        </div>
+        <div class="brand-sample-body">
+            <p class="brand-sample-heading" data-brand-slot="heading"></p>
+            <div class="brand-sample-account" data-brand-slot="accountPanel" hidden>
+                <strong data-brand-slot="accountName"></strong>
+                <span data-brand-slot="accountId"></span>
+                <span data-brand-slot="accountOrganization"></span>
+                <span data-brand-slot="loginMethod"></span>
+            </div>
+            <div class="brand-sample-actions">
+                <span class="brand-sample-action" data-brand-slot="primaryAction"></span>
+                <span data-brand-slot="switchAccount"></span>
+            </div>
+        </div>
+        <div class="brand-sample-footer">
+            <strong data-brand-slot="helpName">帮助与支持</strong>
+            <span data-brand-slot="helpEmail"></span>
+            <span data-brand-slot="helpPhone"></span>
+            <span data-brand-slot="copyright"></span>
+        </div>
+    </div>
+    <p class="brand-preview-assets" data-preview-assets hidden>图片路径 <code data-brand-slot="assetPaths"></code>。实际图样可在发布后查看。</p>
+    <noscript><p class="brand-preview-note">启用 JavaScript 后可查看即时效果。</p></noscript>
+    {{ brand_editor.preview|json_script:"brand-preview-data" }}
+</aside>

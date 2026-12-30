@@ -1,0 +1,39 @@
+{% extends "control/base.html" %}
+
+{% block title %}通知中心{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <h1>通知中心</h1>
+    {% if realm %}<p>{{ realm_label }}</p>{% endif %}
+</header>
+
+<div class="stack">
+    {% if realm_options %}
+    <section class="panel" aria-label="选择通知目录域">
+        <form method="get" action="{% url 'console_notices' %}" class="row-actions">
+            <label for="notice-realm">目录域</label>
+            <select name="realm" id="notice-realm" required>
+                {% if not realm %}<option value="" selected disabled>请选择</option>{% endif %}
+                {% for name, label in realm_options %}
+                <option value="{{ name }}"{% if name == realm %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="quiet">查看配置</button>
+        </form>
+    </section>
+    {% endif %}
+
+    {% if realm %}
+    <nav class="row-actions" aria-label="通知中心导航">
+        <a class="button quiet" href="{{ overview_url }}">配置与预演</a>
+        <a class="button quiet" href="{{ deliveries_url }}">投递记录</a>
+        <a class="button quiet" href="{{ jobs_url }}">定时任务</a>
+        <a class="button quiet" href="{{ links_url }}">办公身份关联</a>
+    </nav>
+    {% endif %}
+
+    {% if error %}<p class="config-feedback" role="alert">{{ error }}</p>{% endif %}
+    {% block notice_content %}{% endblock %}
+</div>
+{% endblock %}

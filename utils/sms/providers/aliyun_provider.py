@@ -9,6 +9,10 @@
 import json
 import os
 from typing import Tuple, Optional
+
+from requests.exceptions import RequestException
+
+from utils.config.sms_provider_contracts import BUILTIN_SMS_EXTENSIONS
 from utils.logger_factory import get_logger
 from ..base_provider import BaseSMSProvider
 from ..errors import SMSException, SMSErrorCode
@@ -27,6 +31,8 @@ class AliyunSMSProvider(BaseSMSProvider):
     - sms.aliyun.template_code: 模板CODE
     - sms.aliyun.region_id: 地域ID（默认cn-hangzhou）
     """
+
+    config_extension = BUILTIN_SMS_EXTENSIONS['aliyun']
     
     @property
     def provider_name(self) -> str:
@@ -38,7 +44,7 @@ class AliyunSMSProvider(BaseSMSProvider):
         """提供商类型标识"""
         return "aliyun"
     
-    def __init__(self):
+    def __init__(self, *, require_verification_template=True):
         """初始化阿里云SMS提供商"""
         super().__init__()
         
@@ -49,47 +55,48 @@ class AliyunSMSProvider(BaseSMSProvider):
         self.template_code = self.config.get('sms.aliyun.template_code', '')
         self.region_id = self.config.get('sms.aliyun.region_id', 'cn-hangzhou')
         
-        # 初始化客户端
-        self.client = None
+        self.validate_config(require_verification_template=require_verification_template)
         self._init_client()
         
-        logger.info(f"阿里云SMS提供商初始化完成: region={self.region_id}, sign={self.sign_name}")
+        logger.info("阿里云SMS提供商初始化完成")
     
     def _init_client(self):
         """初始化阿里云SDK客户端（新版 Tea SDK）"""
         try:
             from alibabacloud_dysmsapi20170525.client import Client
+            from alibabacloud_dysmsapi20170525 import models
             from alibabacloud_tea_openapi import models as open_api_models
             
             # 创建配置
             config = open_api_models.Config(
                 access_key_id=self.access_key_id,
                 access_key_secret=self.access_key_secret,
+                region_id=self.region_id,
+                endpoint='dysmsapi.aliyuncs.com',
+                connect_timeout=5_000,
+                read_timeout=10_000,
             )
-            # 设置 endpoint
-            config.endpoint = 'dysmsapi.aliyuncs.com'
             
             # 创建客户端
             self.client = Client(config)
+            self.models = models
             
             logger.debug("阿里云SDK客户端初始化成功（新版 Tea SDK）")
             
-        except ImportError as e:
-            logger.error("阿里云SMS SDK未安装，请运行: pip install alibabacloud_dysmsapi20170525")
+        except ImportError:
+            logger.error("阿里云短信 SDK 不完整，请安装项目 requirements.txt")
             raise SMSException(
                 SMSErrorCode.SDK_NOT_INSTALLED,
-                "阿里云SMS SDK未安装，请运行: pip install alibabacloud_dysmsapi20170525 alibabacloud_tea_openapi",
-                "_init_client",
-                e
-            )
-        except Exception as e:
-            logger.error(f"阿里云SDK客户端初始化失败: {e}")
+                "短信服务依赖缺失，请联系管理员",
+                "_init_client"
+            ) from None
+        except Exception:
+            logger.error("阿里云SDK客户端初始化失败")
             raise SMSException(
                 SMSErrorCode.CONFIG_INVALID,
-                f"阿里云SMS配置错误: {e}",
-                "_init_client",
-                e
-            )
+                "阿里云SMS配置错误",
+                "_init_client"
+            ) from None
     
     def send_verification_code(
         self,
@@ -110,25 +117,18 @@ class AliyunSMSProvider(BaseSMSProvider):
         Returns:
             Tuple[成功, 消息]
         """
-        try:
-            from alibabacloud_dysmsapi20170525 import models as dysmsapi_models
-        except ImportError:
-            logger.error("阿里云SMS SDK未安装")
+        # Darabonba's SDK debug mode prints the complete signed request.
+        if os.environ.get('DEBUG', '').lower() == 'sdk':
             raise SMSException(
-                SMSErrorCode.SDK_NOT_INSTALLED,
-                "阿里云SMS SDK未安装，请运行: pip install alibabacloud_dysmsapi20170525",
+                SMSErrorCode.CONFIGURATION_ERROR,
+                "发送阿里云短信前请关闭 SDK 请求跟踪",
                 "send_verification_code"
             )
         
         # 格式化手机号
         formatted_mobile = self.format_mobile(mobile)
         if not formatted_mobile:
-            self._log_send_failure(
-                mobile=mobile,
-                code=code,
-                error_code="INVALID_MOBILE",
-                error_message="手机号格式不正确"
-            )
+            self._log_send_failure()
             raise SMSException(
                 SMSErrorCode.MOBILE_INVALID_FORMAT,
                 "手机号格式不正确",
@@ -139,50 +139,24 @@ class AliyunSMSProvider(BaseSMSProvider):
         template_code = template_id or self.template_code
         
         # 构建模板参数
-        params = {'code': code}
-        if template_params:
-            params.update(template_params)
+        params = {**(template_params or {}), 'code': code}
         
         try:
             # 创建发送请求
-            send_sms_request = dysmsapi_models.SendSmsRequest(
-                phone_numbers=formatted_mobile,
-                sign_name=self.sign_name,
-                template_code=template_code,
-                template_param=json.dumps(params)
-            )
+            send_sms_request = self._template_request(formatted_mobile, template_code, params)
             
             # 发送请求
             response = self.client.send_sms(send_sms_request)
             
             # 解析响应
             if response.body and response.body.code == 'OK':
-                biz_id = response.body.biz_id or ''
-                
-                self._log_send_success(
-                    mobile=formatted_mobile,
-                    code=code,
-                    provider_msg_id=biz_id,
-                    extra_info={
-                        'template': template_code,
-                        'sign': self.sign_name,
-                        'request_id': response.body.request_id
-                    }
-                )
+                self._log_send_success()
                 
                 return True, "验证码发送成功"
             else:
                 # 发送失败
                 error_code = response.body.code if response.body else 'UNKNOWN'
-                error_message = response.body.message if response.body else '未知错误'
-                
-                self._log_send_failure(
-                    mobile=formatted_mobile,
-                    code=code,
-                    error_code=error_code,
-                    error_message=error_message,
-                    extra_info={'response': str(response.body) if response.body else None}
-                )
+                self._log_send_failure()
                 
                 # 映射常见错误
                 user_message = self._map_error_message(error_code)
@@ -190,27 +164,57 @@ class AliyunSMSProvider(BaseSMSProvider):
                 raise SMSException(
                     SMSErrorCode.SEND_FAILED,
                     user_message,
-                    "send_verification_code",
-                    context={'aliyun_error': error_code}
+                    "send_verification_code"
                 )
                 
         except SMSException:
             raise
-        except Exception as e:
-            logger.error(f"阿里云SMS发送异常: {e}")
-            self._log_send_failure(
-                mobile=formatted_mobile,
-                code=code,
-                error_code="EXCEPTION",
-                error_message=str(e)
-            )
+        except Exception as error:
+            self._log_send_failure()
+            # Darabonba wraps transport exceptions in a retry error.
+            inner_error = getattr(error, 'inner_exception', None)
+            transport_error = getattr(inner_error, '__context__', None) or error
+            if isinstance(transport_error, (RequestException, TimeoutError)):
+                raise SMSException(
+                    SMSErrorCode.NETWORK_ERROR, "短信发送结果暂时无法确认", "send_verification_code",
+                ) from None
             raise SMSException(
                 SMSErrorCode.SEND_FAILED,
                 "短信发送失败，请稍后重试",
-                "send_verification_code",
-                e
-            )
+                "send_verification_code"
+            ) from None
     
+    def _template_request(self, mobile, template, parameters):
+        return self.models.SendSmsRequest(
+            phone_numbers=mobile,
+            sign_name=self.sign_name,
+            template_code=template,
+            template_param=json.dumps(parameters),
+        )
+
+    def send_expiry_notice(self, mobile, *, template_id, expires_at):
+        mobile = self.format_mobile(mobile)
+        if (not mobile or not template_id or template_id == self.template_code
+                or os.environ.get('DEBUG', '').lower() == 'sdk'):
+            return 'failed'
+        from darabonba.runtime import RuntimeOptions
+
+        try:
+            request = self._template_request(mobile, template_id, {'expires_at': expires_at})
+            options = RuntimeOptions(autoretry=False, max_attempts=1, connect_timeout=5_000, read_timeout=10_000)
+            response = self.client.send_sms_with_options(request, options)
+        except Exception:
+            return 'unknown'
+        if getattr(response, 'status_code', None) != 200:
+            return 'unknown'
+        code = getattr(getattr(response, 'body', None), 'code', None)
+        if code == 'OK':
+            return 'sent'
+        if (isinstance(code, str) and 'timeout' not in code.lower() and 'unknown' not in code.lower()
+                and (code.startswith('isv.') or code == 'isp.RAM_PERMISSION_DENY')):
+            return 'failed'
+        return 'unknown'
+
     def query_send_status(self, message_id: str) -> Tuple[bool, str, str]:
         """
         查询发送状态
@@ -221,31 +225,25 @@ class AliyunSMSProvider(BaseSMSProvider):
         Returns:
             Tuple[查询成功, 发送状态, 状态描述]
         """
-        try:
-            from alibabacloud_dysmsapi20170525 import models as dysmsapi_models
-        except ImportError:
-            logger.error("阿里云SMS SDK未安装")
-            return False, "unknown", "SDK未安装"
-        
         # 由于需要手机号和发送日期，这里简化处理
         # 实际项目中需要在发送时保存这些信息
-        logger.warning(f"阿里云SMS状态查询需要手机号和日期，message_id={message_id}")
+        logger.warning("阿里云SMS状态查询需要手机号和日期")
         return True, "unknown", "需要更多参数"
     
-    def validate_config(self):
+    def validate_config(self, *, require_verification_template=True):
         """验证阿里云配置"""
         errors = []
         
-        if not self.access_key_id:
+        if not isinstance(self.access_key_id, str) or not self.access_key_id.strip():
             errors.append("缺少 sms.aliyun.access_key_id")
         
-        if not self.access_key_secret:
+        if not isinstance(self.access_key_secret, str) or not self.access_key_secret.strip():
             errors.append("缺少 sms.aliyun.access_key_secret")
         
         if not self.sign_name:
             errors.append("缺少 sms.aliyun.sign_name")
         
-        if not self.template_code:
+        if require_verification_template and not self.template_code:
             errors.append("缺少 sms.aliyun.template_code")
         
         if errors:
@@ -254,17 +252,6 @@ class AliyunSMSProvider(BaseSMSProvider):
             raise SMSException(
                 SMSErrorCode.CONFIG_MISSING_REQUIRED,
                 f"阿里云SMS配置不完整: {error_message}",
-                "validate_config"
-            )
-        
-        # 检查SDK是否安装
-        try:
-            import alibabacloud_dysmsapi20170525
-        except ImportError:
-            logger.error("阿里云SMS SDK未安装")
-            raise SMSException(
-                SMSErrorCode.SDK_NOT_INSTALLED,
-                "阿里云SMS SDK未安装，请运行: pip install alibabacloud_dysmsapi20170525",
                 "validate_config"
             )
         
@@ -425,4 +412,4 @@ class AliyunSMSProvider(BaseSMSProvider):
             'USER_REJECT': '用户已退订此业务',
         }
         
-        return error_map.get(error_code, f'短信发送失败: {error_code}')
+        return error_map.get(error_code, '短信发送失败')

@@ -1,0 +1,48 @@
+{% extends 'control/base.html' %}
+{% block title %}密码操作审批{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>密码操作审批</h1>
+    <p>批准后，员工仍需在自助服务中提交操作。未使用的批准可在有效期内撤销。</p>
+</header>
+<form method="get" class="panel filters" aria-label="筛选审批请求">
+    <label for="approval-status">状态</label>
+    <select class="ui-select" id="approval-status" name="status">
+        <option value="">全部状态</option>
+        {% for value, label in statuses.items %}<option value="{{ value }}"{% if selected == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit">筛选</button>
+</form>
+<div class="table-wrap" role="region" aria-label="审批请求列表" tabindex="0">
+    <table>
+        <thead>
+            <tr><th scope="col">申请人</th><th scope="col">操作</th><th scope="col">提交时间</th><th scope="col">有效期</th><th scope="col">状态</th><th scope="col">最近审核人</th><th scope="col">审批操作</th></tr>
+        </thead>
+        <tbody>
+            {% for item in page %}
+            <tr>
+                <td>{{ item.requester }}</td>
+                <td>{{ item.get_operation_display }}</td>
+                <td>{{ item.created_at|date:'Y-m-d H:i T' }}</td>
+                <td>{{ item.expires_at|date:'Y-m-d H:i T' }}</td>
+                <td><span class="tag" data-status="{{ item.console_status_code }}">{{ item.console_status }}</span></td>
+                <td>{{ item.reviewer.get_username|default:'—' }}</td>
+                <td>
+                    {% if item.console_can_decide and item.console_status_code == 'pending' %}
+                    <div class="row-actions">
+                        {% if item.console_can_approve %}
+                        <form method="post" action="{% url 'console_approval_decision' item.id 'approve' %}">{% csrf_token %}<button type="submit">批准</button></form>
+                        {% endif %}
+                        <form method="post" action="{% url 'console_approval_decision' item.id 'deny' %}">{% csrf_token %}<button type="submit" class="quiet">拒绝</button></form>
+                    </div>
+                    {% elif item.console_can_decide and item.console_status_code == 'approved' %}
+                    <form method="post" action="{% url 'console_approval_decision' item.id 'revoke' %}">{% csrf_token %}<button type="submit" class="quiet">撤销</button></form>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="7">当前条件下没有审批请求。</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'control/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,867 @@
+.config-heading {
+    margin-bottom: 1rem;
+}
+
+.config-version-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin: 0 0 1rem;
+}
+
+.config-version-card {
+    padding: 0.9rem 1rem;
+}
+
+.config-version-card dt {
+    color: var(--brand-muted);
+    font-size: 0.87rem;
+}
+
+.config-version-card dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+    margin: 0.4rem 0 0;
+    font-weight: 690;
+}
+
+.config-version-card dd code {
+    max-width: 100%;
+}
+
+.config-feedback {
+    max-width: 100%;
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.config-feedback.config-success {
+    border-color: #c6e7d3;
+    color: #166044;
+    background: #edf8f0;
+}
+
+.config-feedback.config-pending {
+    border-color: #efdbac;
+    color: #774807;
+    background: #fff7e6;
+}
+
+.config-feedback.config-failure {
+    border-color: #edc5c1;
+    color: #872c29;
+    background: #fff1f0;
+}
+
+.config-layout {
+    display: grid;
+    grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.config-sidebar {
+    padding: 0.8rem;
+}
+
+.config-sidebar h2 {
+    margin: 0 0 0.5rem;
+    padding-inline: 0.35rem;
+    font-size: 0.96rem;
+}
+
+.config-modules {
+    display: grid;
+    gap: 0.8rem;
+    max-block-size: min(55vh, 34rem);
+    overflow: auto;
+    scrollbar-gutter: stable;
+}
+
+.config-sidebar [hidden] {
+    display: none;
+}
+
+.config-module-group {
+    display: grid;
+    gap: 0.125rem;
+}
+
+.config-module-group:not(:has([data-config-module-link])) {
+    display: none;
+}
+
+.config-module-group h3 {
+    margin: 0.2rem 0 0.15rem;
+    padding-inline: 0.55rem;
+    color: var(--brand-muted);
+    font-size: 0.78rem;
+}
+
+.config-module-search {
+    margin: 0.55rem 0;
+}
+
+.config-module-search input {
+    min-width: 0;
+}
+
+.config-module-empty {
+    margin: 0.5rem 0 0;
+    color: var(--brand-muted);
+    font-size: 0.88rem;
+}
+
+.config-catalog-link {
+    display: inline-block;
+    margin: 0.75rem 0.35rem 0;
+    font-size: 0.87rem;
+}
+
+.config-module-group h3,
+.config-catalog-list {
+    overflow-wrap: anywhere;
+}
+
+.config-catalog-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.config-catalog-list > li {
+    padding: 0.75rem;
+    border: 1px solid var(--brand-border);
+    border-radius: 7px;
+}
+
+.config-catalog-list a {
+    display: inline-block;
+    margin: 0.375rem 0.75rem 0 0;
+}
+
+.config-retire-form {
+    margin-top: 0.625rem;
+}
+
+.config-retire-preview {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--brand-border);
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: 0.75rem;
+}
+
+.config-retire-preview h3 {
+    margin: 0;
+}
+
+.config-retire-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.5rem 0.75rem;
+}
+
+.config-retire-details dd,
+.config-retire-details ul {
+    margin: 0;
+}
+
+.config-compatibility-checks {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.config-retire-details ul {
+    padding-inline-start: 1.2rem;
+}
+
+.config-modules a {
+    display: flex;
+    align-items: center;
+    min-height: 37px;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--brand-ink);
+    text-decoration: none;
+    font-size: 0.87rem;
+    overflow-wrap: anywhere;
+}
+
+.config-modules a:hover {
+    background: var(--control-tint);
+}
+
+.config-modules a[aria-current="page"] {
+    border-color: var(--brand-border);
+    color: var(--brand-accent-ink);
+    background: var(--control-tint);
+    font-weight: 690;
+}
+
+.config-module-picker {
+    display: none;
+}
+
+.config-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.config-main,
+.config-fields {
+    display: grid;
+    min-width: 0;
+    gap: 1rem;
+}
+
+.config-section {
+    scroll-margin-top: 0.7rem;
+}
+
+.config-section-header h2 {
+    margin-top: 0;
+}
+
+.config-section-header p {
+    margin: 0.35rem 0 1rem;
+    color: var(--brand-muted);
+    font-size: 0.9rem;
+}
+
+.config-editor-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.85rem;
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid var(--brand-border);
+}
+
+.config-editor-modes > * {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.35rem;
+    padding-inline: 0.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.87rem;
+}
+
+.config-editor-modes [aria-disabled="true"] {
+    color: var(--brand-muted);
+}
+
+.config-editor-modes a:hover,
+.config-editor-modes [aria-current="page"] {
+    color: var(--brand-accent-ink);
+    background: var(--control-tint);
+}
+
+.config-editor-modes [aria-current="page"] {
+    font-weight: 680;
+}
+
+.config-editor-modes .config-deployment-link {
+    margin-inline-start: auto;
+}
+
+.config-editor-note {
+    margin: 0 0 0.75rem;
+    color: var(--brand-muted);
+    font-size: 0.88rem;
+}
+
+.config-field-overview {
+    margin-bottom: 1rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--brand-border);
+}
+
+.config-field-overview summary {
+    color: var(--brand-accent-ink);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.config-field-overview[open] summary {
+    margin-bottom: 0.65rem;
+}
+
+.config-field-overview .config-diff-row dd {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.config-field-source {
+    margin-block: 0;
+}
+
+.config-yaml-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 14rem;
+    padding: 0.7rem 0.8rem;
+    overflow: auto;
+    resize: vertical;
+    border: 1px solid var(--brand-border);
+    border-radius: calc(var(--brand-radius) * 0.65);
+    background: #f7f9fc;
+    color: var(--brand-ink);
+    font: 0.88rem/1.65 ui-monospace, Consolas, monospace;
+    tab-size: 2;
+}
+
+.config-unmanaged {
+    margin: 0 0 0.85rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--brand-border);
+    border-radius: 7px;
+    color: var(--brand-muted);
+    font-size: 0.87rem;
+}
+
+.config-unmanaged p,
+.config-unmanaged ul {
+    margin: 0;
+}
+
+.config-unmanaged ul {
+    padding-inline-start: 1.2rem;
+}
+
+.config-yaml-credentials {
+    margin-bottom: 0.8rem;
+    padding: 0.65rem 0;
+    border-block: 1px solid var(--brand-border);
+}
+
+.config-yaml-credentials summary {
+    color: var(--brand-accent-ink);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.config-yaml-credentials[open] summary {
+    margin-bottom: 0.65rem;
+}
+
+.config-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 1rem;
+    row-gap: 0.95rem;
+}
+
+.config-field {
+    align-content: start;
+}
+
+.config-field:has(textarea),
+.config-field:has(select[multiple]) {
+    grid-column: 1 / -1;
+}
+
+.config-field textarea {
+    width: 100%;
+    min-height: 4.75rem;
+    padding: 0.65rem 0.75rem;
+    resize: vertical;
+    border: 1px solid #aebed2;
+    border-radius: calc(var(--brand-radius) * 0.57);
+    color: var(--brand-ink);
+    background: var(--brand-surface);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.config-field .field-hint {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.86rem;
+}
+
+.config-field.is-invalid :is(input:not([type="checkbox"]), select, textarea) {
+    border-color: #b4544a;
+    background: #fffafa;
+}
+
+.config-field-error {
+    color: #872c29;
+    font-size: 0.83rem;
+}
+
+.config-field .config-restore-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: fit-content;
+    min-height: 2rem;
+    color: var(--brand-accent-ink);
+    font-size: 0.86rem;
+    font-weight: 620;
+    cursor: pointer;
+}
+
+.config-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.55rem;
+}
+
+.config-checkbox input,
+.config-restore-option input {
+    width: 1rem;
+    height: 1rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--brand-primary);
+}
+
+.config-field :is(input:not([type="checkbox"]), select, textarea):disabled {
+    background: #eff3f8;
+    color: var(--brand-muted);
+}
+
+.config-readonly {
+    padding-top: 0.75rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--brand-border);
+}
+
+.config-readonly summary {
+    width: fit-content;
+    padding-block: 0.25rem;
+    color: var(--brand-accent-ink);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.config-readonly summary span {
+    color: var(--brand-muted);
+    font-size: 0.85rem;
+    font-weight: 450;
+}
+
+.config-readonly .config-editor-note {
+    margin: 0.2rem 0 0;
+}
+
+.config-readonly dl {
+    margin: 0;
+}
+
+.config-readonly dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.45rem 0;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+}
+
+.config-readonly dt code {
+    display: table;
+    margin-top: 0.25rem;
+}
+
+.config-readonly dd {
+    margin: 0;
+    color: var(--brand-muted);
+    white-space: pre-wrap;
+}
+
+.config-diff-list,
+.config-history {
+    margin: 0;
+    padding: 0;
+}
+
+.config-diff-row,
+.config-history-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--brand-border);
+}
+
+.config-diff-row dt,
+.config-diff-row dd,
+.config-history-row > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.config-diff-row dt > code {
+    display: table;
+    max-width: 100%;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+}
+
+.config-diff-row dd {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.config-value {
+    min-width: 0;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--brand-border);
+    border-radius: 8px;
+    background: #f5f8fc;
+}
+
+.config-value-after {
+    border-color: #c6e7d3;
+    background: #f0f9f3;
+}
+
+.config-value span {
+    display: block;
+    color: var(--brand-muted);
+    font-size: 0.78rem;
+}
+
+.config-value code {
+    padding: 0;
+    background: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.config-decisions,
+.config-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.5rem;
+}
+
+.config-decisions {
+    margin-top: 0.8rem;
+}
+
+.config-decisions .config-feedback {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.config-confirmation {
+    max-width: 100%;
+    border: 1px solid var(--brand-border);
+    border-radius: 8px;
+    color: var(--brand-accent-ink);
+}
+
+.config-confirmation summary {
+    min-height: 2.55rem;
+    padding: 0.46rem 0.7rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 670;
+}
+
+.config-confirmation summary:hover {
+    background: var(--control-tint);
+}
+
+.config-confirmation[open] {
+    width: min(100%, 27rem);
+}
+
+.config-confirmation form {
+    margin: 0;
+    padding: 0.65rem 0.8rem 0.8rem;
+    border-top: 1px solid var(--brand-border);
+    color: var(--brand-ink);
+}
+
+.config-confirmation form p {
+    margin: 0;
+    color: var(--brand-muted);
+    font-size: 0.9rem;
+}
+
+.config-history-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.config-history-actions {
+    justify-content: end;
+}
+
+.config-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.65rem;
+    margin: 0.45rem 0 0;
+    color: var(--brand-muted);
+    font-size: 0.85rem;
+}
+
+.config-directory-check .config-feedback {
+    margin: 0.65rem 0 0;
+}
+
+.config-directory-check button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.config-draft-check {
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--brand-border);
+}
+
+.config-draft-check h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.98rem;
+}
+
+.config-restart {
+    min-width: 0;
+    margin-bottom: 1rem;
+}
+
+.config-restart .config-section-header h2 {
+    margin-bottom: 0.35rem;
+}
+
+.config-restart .config-section-header p {
+    margin-bottom: 0.75rem;
+}
+
+.config-restart .config-feedback {
+    margin: 0.75rem 0 0;
+}
+
+.config-restart-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.config-restart-confirmation {
+    border-color: var(--brand-accent-ink);
+    background: var(--control-tint);
+}
+
+.config-restart-confirmation summary:hover {
+    text-decoration: underline;
+}
+
+.config-restart-diff {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.config-restart-diff[open] {
+    flex-basis: 100%;
+}
+
+.config-restart-diff summary,
+.config-restart-history {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.6rem;
+    padding: 0.25rem 0.35rem;
+    color: var(--brand-accent-ink);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.config-restart-diff summary::before {
+    /* Icon-only marker keeps the accessible summary text unchanged. */
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+    content: "";
+}
+
+.config-restart-diff[open] summary::before {
+    transform: rotate(45deg);
+}
+
+.config-restart-diff summary:hover {
+    text-decoration: underline;
+}
+
+.config-restart-help,
+.config-restart-manual {
+    margin: 0.75rem 0 0;
+    color: var(--brand-muted);
+    font-size: 0.88rem;
+}
+
+.config-restart-manual > p {
+    margin: 0 0 0.45rem;
+}
+
+.config-restart-command-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.config-restart-command-line code {
+    max-width: 100%;
+    padding: 0.45rem 0.65rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.config-restart [hidden] {
+    display: none;
+}
+
+@media (max-width: 64rem) {
+    .config-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .config-modules {
+        display: none;
+        max-block-size: 10rem;
+    }
+
+    .config-modules[data-config-search-active] {
+        display: grid;
+    }
+
+    .config-module-picker {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.45rem;
+    }
+
+    .config-module-picker select {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 35rem) {
+    .config-version-strip {
+        gap: 0.35rem;
+    }
+
+    .config-version-card {
+        padding: 0.6rem 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .config-version-card dt {
+        font-size: 0.78rem;
+    }
+
+    .config-fields,
+    .config-diff-row,
+    .config-history-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .config-history-actions {
+        justify-content: start;
+    }
+
+    .config-editor-modes .config-deployment-link {
+        margin-inline-start: 0;
+    }
+}
+
+.config-advanced {
+    border-top: 1px solid var(--brand-border, #ddd);
+    padding-block-start: .75rem;
+    margin-block-start: .75rem;
+}
+.config-advanced a { display: block; padding: .5rem .75rem; }
+.config-locked { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.document-sidebar {
+    display: grid;
+    gap: .7rem;
+    min-width: 0;
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+}
+.document-sidebar > a { font-size: .88rem; padding-inline: .35rem; }
+#document-search, #credential-search, #document-section { width: 100%; min-width: 0; }
+#document-tree {
+    margin-top: .65rem;
+    max-height: 47vh;
+    overflow: auto;
+    font-size: .86rem;
+}
+.document-entry { display: flex; align-items: center; border-radius: .45rem; }
+.document-entry:hover, .document-entry:focus-within { background: var(--brand-surface-muted, #f0f4fa); }
+.document-entry button.quiet {
+    min-height: 2rem;
+    min-width: 1.5rem;
+    padding: .35rem;
+    font: inherit;
+    text-align: left;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+.document-entry button:last-child { flex: 1; font-family: ui-monospace, Consolas, monospace; }
+.document-children { padding-left: .55rem; border-left: 1px solid var(--brand-border, #d9dfe9); }
+.credential-heading { grid-column: 1 / -1; font-size: 1rem; margin: .6rem 0 0; }
+#document-credentials [hidden], #add-section[hidden], #section-result:empty { display: none; }
+#document-credentials, #config-directory-check-heading { scroll-margin-top: 6rem; }
+#section-example { max-height: 18rem; overflow: auto; }
+#document-tools ~ .config-yaml-field textarea:not(.yaml-expanded) { height: clamp(22rem, 56vh, 46rem); }
+@media (max-width: 60rem), (max-height: 35rem) {
+    .document-sidebar { position: static; max-height: none; }
+    #document-tree { max-height: 12rem; }
+}
+.file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    margin-block: .8rem;
+}
+.config-editor .file-actions { justify-content: flex-start; }
+#file-preview, #file-backups, #file-directory { scroll-margin-top: 6rem; }
+#file-preview { min-width: 0; padding: .8rem; border: 1px solid var(--brand-border); border-radius: var(--brand-radius); }
+.file-diff { max-height: 50vh; overflow: auto; white-space: pre; }
+.file-actions code { overflow-wrap: anywhere; }
+
+.config-field-reference {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
