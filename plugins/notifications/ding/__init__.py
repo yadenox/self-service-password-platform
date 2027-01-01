@@ -1,0 +1,1 @@
+"""DingTalk notification provider."""

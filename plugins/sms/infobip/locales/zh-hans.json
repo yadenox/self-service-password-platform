@@ -1,0 +1,9 @@
+{
+  "field.sms.infobip.api_host.group": "Infobip (sms.infobip)",
+  "field.sms.infobip.api_host.label": "Infobip API Host",
+  "field.sms.infobip.api_key.group": "Infobip (sms.infobip)",
+  "field.sms.infobip.api_key.label": "Infobip API Key",
+  "field.sms.infobip.sender.group": "Infobip (sms.infobip)",
+  "field.sms.infobip.sender.label": "Infobip Sender",
+  "module.sms.infobip": "Infobip"
+}

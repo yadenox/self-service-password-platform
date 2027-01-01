@@ -9,13 +9,19 @@ from typing import Literal
 
 from utils.config import get_config
 from utils.config.config_manager import ConfigurationError
-from utils.config.sms_provider_contracts import sms_provider_extension, validate_sms_provider
+from utils.config.sms_provider_contracts import (
+    sms_provider_extension, sms_uses_builtin_notice_templates, sms_uses_e164, validate_sms_provider,
+)
 
 
 _CONFIG_PATH = 'notifications.expiry.sms'
 _ATTRIBUTE = re.compile(r'[A-Za-z][A-Za-z0-9-]{0,63}')
 _TEMPLATE_ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
-_TEMPLATE_FIELDS = ('upcoming_template_id', 'expired_template_id', 'test_template_id')
+_BUILTIN_TEMPLATES = {
+    'upcoming_template_id': 'upcoming',
+    'expired_template_id': 'expired',
+    'test_template_id': 'test',
+}
 DeliveryResult = Literal['sent', 'failed', 'unknown']
 
 
@@ -27,8 +33,9 @@ class _Recipient:
 
     @property
     def masked(self):
-        number = self.delivery_recipient
-        return f'{number[:3]}****{number[-4:]}'
+        from utils.sms.phone_numbers import mask_sms_number
+
+        return mask_sms_number(self.delivery_recipient)
 
 
 def _template_id(value):
@@ -38,12 +45,14 @@ def _template_id(value):
 
 
 def _templates(config, provider, extension, *, expired_days):
+    if getattr(extension, 'builtin_notice_templates', False) is True:
+        return _BUILTIN_TEMPLATES
     reserved = {_template_id(config.get('recovery.personal_contact_sms_notice_template'))}
     if extension is not None and extension.verification_template_field:
         field = f'sms.{provider}.{extension.verification_template_field}'
         reserved.add(_template_id(config.get(field)))
     templates = {}
-    for name in _TEMPLATE_FIELDS:
+    for name in _BUILTIN_TEMPLATES:
         path = f'{_CONFIG_PATH}.{name}'
         raw = config.get(path, '')
         value = _template_id(raw)
@@ -61,6 +70,8 @@ def sms_expiry_enabled(config) -> bool:
 
 
 def has_expiry_sms_test_template(config) -> bool:
+    if sms_uses_builtin_notice_templates(config, 'expiry'):
+        return True
     return _TEMPLATE_ID.fullmatch(_template_id(config.get(f'{_CONFIG_PATH}.test_template_id'))) is not None
 
 
@@ -89,6 +100,7 @@ def get_expiry_sms_recipient(adapter, identity):
     from utils.config.realms import current_realm
     from utils.ldap.adapter import LDAPAdapter
     from utils.ldap.errors import LDAPException
+    from utils.sms.phone_numbers import directory_e164_mobile, normalize_e164_mobile
 
     config = get_config()
     simulated = mock_enabled()
@@ -103,6 +115,8 @@ def get_expiry_sms_recipient(adapter, identity):
     realm = current_realm()
     if simulated and not mock_channel('sms', realm):
         return None
+    e164 = sms_uses_e164(config, 'expiry')
+    canonicalize = directory_e164_mobile if e164 else _directory_mobile
     try:
         adapter._require_primary()
         resolved = adapter.resolve_identity(identity['username'])
@@ -111,10 +125,10 @@ def get_expiry_sms_recipient(adapter, identity):
             return None
         if simulated and not mock_identity_allowed({**resolved, 'realm': realm}, adapter=adapter):
             return None
-        number = adapter.get_unique_recovery_contact(resolved['username'], attribute, _directory_mobile, phone=True)
+        number = adapter.get_unique_recovery_contact(resolved['username'], attribute, canonicalize, phone=True)
     except (LDAPException, KeyError, ValueError, TypeError):
         return None
-    number = normalize_mobile(number)
+    number = (normalize_e164_mobile if e164 else normalize_mobile)(number)
     return _Recipient(number, realm, simulated) if number else None
 
 
@@ -160,6 +174,8 @@ def send_expiry_sms(address, expires_at, *, expired=False, test=False) -> Delive
         return 'failed'
     if simulated:
         return _simulate(config) if mock_channel('sms', address.realm) else 'failed'
+    if address.delivery_recipient.startswith('+') != sms_uses_e164(config, 'expiry'):
+        return 'failed'
 
     when = timezone.localtime(expires_at).isoformat(sep=' ', timespec='minutes')
     try:

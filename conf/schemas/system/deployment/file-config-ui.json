@@ -1,0 +1,17 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+  },
+  "uiSchema": {
+    "fields": {
+      "control.file_config": {
+        "label": "启用原文件配置中心",
+        "label_en": "Show native file configuration",
+        "secret": false
+      }
+    }
+  }
+}

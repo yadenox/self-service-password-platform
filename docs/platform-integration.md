@@ -1,6 +1,8 @@
 # 接入办公平台
 
-钉钉、企业微信和飞书是可选认证入口。准备企业自建应用时，先确定可以使用服务的员工范围，再授予登录、成员状态查询及身份映射所需的数据权限。也可使用目录登录和独立恢复，或接入企业 OIDC。[员工入口](employee.md) · [独立恢复](recovery.md) · [OIDC 与 Dex](oidc.md)
+**简体中文** · [English](en/platform-integration.md) · [文档首页](README.md)
+
+钉钉、企业微信、飞书和 Lark 是可选认证入口。准备企业自建应用时，先确定可以使用服务的员工范围，再授予登录、成员状态查询及身份映射所需的数据权限。也可使用目录登录和独立恢复，或按指南接入企业 OIDC 与 Microsoft Entra ID。[员工入口](employee.md) · [独立恢复](recovery.md) · [通用 OIDC](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
 
 ## 配置入口和回调
 
@@ -20,6 +22,8 @@
 | 企业微信自建应用 | `https://pwd.example.com/auth/wework?next=serviceCenter` |
 | 钉钉 H5 微应用 | `https://pwd.example.com/auth/ding?next=serviceCenter` |
 | 飞书网页应用 | `https://pwd.example.com/auth/feishu?next=serviceCenter` |
+| Lark 国际版网页登录 | `https://pwd.example.com/auth?provider=larksuite&next=serviceCenter` |
+| Microsoft Entra ID 员工登录 | `https://pwd.example.com/auth?provider=entra&next=serviceCenter` |
 | 自定义 OAuth 入口，适配器 ID 以 `fifth` 为例 | `https://pwd.example.com/auth?provider=fifth&next=serviceCenter` |
 
 使用多目录域时，在工作台地址中填写 `realm`，例如 `https://pwd.example.com/auth/wework?realm=east&next=serviceCenter`。确保该域已启用对应平台。员工需在发起授权的同一个浏览器会话中完成回调。[多目录域](realms.md)
@@ -39,11 +43,12 @@
 | 单目录域，只开启企业微信、钉钉或飞书中的一家 | `https://pwd.example.com/resetPassword` |
 | 单目录域，包含多个外部入口 | `https://pwd.example.com/resetPassword?entry=default.feishu` |
 | 多目录域，飞书接入 `east` | `https://pwd.example.com/resetPassword?entry=east.feishu` |
+| 单目录域，Microsoft Entra ID 员工登录 | `https://pwd.example.com/resetPassword?entry=default.entra` |
 | 单目录域，适配器要求携带 `entry`，如 `fifth` | `https://pwd.example.com/resetPassword?entry=default.fifth` |
 
 `entry` 的格式为 `<目录域>.<提供商>`。没有配置 `realms` 时使用 `default`。也可将 `oauth.redirect_url_prefix` 设为 `/unlockAccount`，同时更新平台登记的回调。回调的协议、主机名、端口、路径和查询参数必须与应用发起认证时使用的地址一致。主页中的 `realm` 和 `next` 用于选择域和登录成功后的页面。
 
-新增、停用或迁移入口前，先核对配置草稿预览中的回调变化。原来只有一家平台的域增加第二家后，原平台的回调也会带上 `entry`。从多入口收缩到单入口时，原平台可能恢复为无 `entry` 的地址。按平台要求先登记候选地址，再发布和重启。纯 YAML 部署可在隔离环境加载候选配置，从「应用集成」核对每家平台的地址。
+新增、停用或迁移入口前，先核对候选配置中的回调变化。旧版数据库托管模式可在配置草稿预览中核对。原来只有一家平台的域增加第二家后，原平台的回调也会带上 `entry`。从多入口收缩到单入口时，原平台可能恢复为无 `entry` 的地址。按平台要求先登记候选地址，再应用配置并重启。原文件模式或纯 YAML 部署可在隔离环境加载候选配置，从「应用集成」核对每家平台的地址。
 
 ### 在控制台核对应用集成
 
@@ -51,13 +56,13 @@
 
 「检测配置」检查当前运行配置。企业微信、钉钉或飞书的凭据齐全时，系统管理员还可选择「测试连接」，由服务端调用该平台的应用令牌接口，页面只显示检测结论。连接测试通过后，从对应客户端打开员工入口，核对实际授权回调、成员状态和目录账号映射。
 
-首次接入时，在配置中心展开「添加配置段」，选择目标目录域下的平台，补入并填写应用标识，在「更新凭据」录入密钥，再将平台加入对应的 `providers` 列表。内置平台无需预填部署 YAML。更换应用时在同一份草稿中更新密钥，核对回调地址后发布并重启。纯 YAML 部署直接维护这些配置。[管理控制台](console.md) · [配置中心](managed-config.md)
+首次接入时，使用[原文件模式](file-config.md)或纯 YAML 部署的环境直接在 `config.yaml` 中填写应用标识和凭据的环境变量引用，并将平台加入对应的 `providers` 列表。旧版数据库托管模式下，在配置中心展开「添加配置段」，选择目标目录域下的平台，添加配置段并填写应用标识，在「更新凭据」录入密钥，再将平台加入对应的 `providers` 列表。内置平台无需预填部署 YAML。更换应用时在同一份草稿中更新密钥，核对回调地址后发布并重启。[管理控制台](console.md) · [配置中心](managed-config.md)
 
 ### 验证和停用
 
 1. 在受控测试域打开候选入口，在同一浏览器会话完成授权，从服务中心核对目录域和绑定账号。已有办公入口也应分别完成一次回调。多域使用同名测试账号时，核对两个授权分别绑定本域的目录对象。
 2. 核对停用成员、其他目录域的回调与已失效的授权请求会被拒绝。自定义适配器可先用离线回归验证，再在实际平台测试组织、应用和 WebView 的访问范围。[自定义 OAuth 回归](../tests/test_oauth_extensions.py) · [内置办公入口回归](../tests/test_office_entry_journey.py)
-3. 停用前准备本域可用的替代员工入口，核对消息渠道是否复用该应用凭据。先更新启用列表及相关配置并发布，确认服务重新加载后再撤销平台应用或移除适配器。代码移除前，用目标版本和候选配置运行部署预检。[部署预检](doctor.md) · [办公消息配置](notifications.md#企业微信钉钉和飞书)
+3. 停用前准备本域可用的替代员工入口，核对消息渠道是否复用该应用凭据。先更新并应用启用列表及相关配置，确认服务重新加载后再撤销平台应用或移除适配器。代码移除前，用目标版本和候选配置运行部署预检。[部署预检](doctor.md) · [办公消息配置](notifications.md#企业微信钉钉和飞书)
 
 ## 钉钉
 
@@ -95,6 +100,7 @@
 | 企业微信后台无法验证可信域名 | 核对验证 URL 是否直接返回 `200`，并逐字节核对返回内容与企业微信后台下载的原文件。 |
 | 无法读取身份或成员状态 | 核对凭据对应的企业与应用、应用可见范围、字段权限、发布版本和企业可信出口 IP。 |
 | 能进入授权页但无法匹配目录账号 | 核对映射字段是否返回。使用邮箱时核对完整企业邮箱与目录 `mail`，并确认员工符合登录域的 OU 和组范围。 |
+| Entra 登录后无法匹配目录账号 | 核对员工的应用分配、当前目录域的租户 ID，以及专用属性中的单个小写 `tenant-guid:object-guid` 值。确认该值在本域主目录搜索基准下唯一，员工符合该域的准入范围。[Entra 接入](oidc.md#microsoft-entra-id) |
 | 认证提示过期 | 从员工入口重新发起认证，在原浏览器会话完成回调。 |
 
 接口超时、TLS 校验失败、重定向或平台拒绝均会结束本次认证。员工离职、停用或状态无法确认时，应用也不会签发本地授权。应用使用本次会话签发的短期凭证受理密码操作，凭证在目录写入前一次性消费。[目录权限](directory.md) · [安全说明](../SECURITY.md)

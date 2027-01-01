@@ -68,6 +68,9 @@ class DeferredCallbacksTests(SimpleTestCase):
         candidates = [('fixture', Adapter), ('bad_send', InvalidDelivery), ('bad_init', InvalidInit)]
         office_message_adapters.cache_clear()
         self.addCleanup(office_message_adapters.cache_clear)
-        with patch('apps.password_manager.office_notifications.discover_provider_classes', return_value=candidates):
+        with (
+            patch('utils.plugins.provider_classes', return_value=()),
+            patch('apps.password_manager.office_notifications.discover_provider_classes', return_value=candidates),
+        ):
             self.assertEqual(set(office_message_adapters()), {'fixture'})
             self.assertEqual(set(office_message_rejections()), {'bad_send', 'bad_init'})

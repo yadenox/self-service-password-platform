@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -6,6 +7,7 @@ from cryptography.fernet import Fernet
 from django.contrib.sessions.backends.cache import SessionStore
 from django.core.cache import cache
 from django.test import RequestFactory, TestCase, override_settings
+from django.utils.crypto import salted_hmac
 
 from apps.control.office_link_models import OfficeIdentityLink
 from apps.control.office_links import (
@@ -102,6 +104,16 @@ class OfficeLinksTests(TestCase):
         payload['status'] = 4
         self.assertFalse(record_oauth_office_link('default', self.stable_id, 'wework', client, member, payload, self.mail))
         self.assertFalse(OfficeIdentityLink.objects.exists())
+
+    def test_existing_ding_scope_key_matches_the_declared_order_and_numeric_normalization(self):
+        self.assertTrue(self.link('ding'))
+        row = OfficeIdentityLink.objects.get(provider='ding')
+        scope = json.dumps(('default', 'ding', 'corp-ding', 'ding-app-key', '200002'), separators=(',', ':'))
+        self.assertEqual(row.scope_key, salted_hmac('sspp.office-links.scope', scope, algorithm='sha256').hexdigest())
+        self.data['oauth_providers']['ding']['app_id'] = '000200002'
+        self.assertTrue(self.link('ding'))
+        self.assertEqual(OfficeIdentityLink.objects.count(), 1)
+        self.assertEqual(self.resolve('ding'), self.member)
 
     def test_live_membership_rejects_inactive_mismatch_and_lookup_failure(self):
         self.assertTrue(self.link())

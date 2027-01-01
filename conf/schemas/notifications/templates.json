@@ -1,0 +1,158 @@
+{
+  "id": "notification-templates",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "object",
+            "properties": {
+              "change": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "reset": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "unlock": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "expiry": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "expired": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 96
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.templates.change.subject": {
+        "label": "密码修改标题",
+        "kind": "text",
+        "group": "通知文案",
+        "runtime_validation": true
+      },
+      "notifications.templates.change.body": {
+        "label": "密码修改正文",
+        "kind": "textarea",
+        "group": "通知文案",
+        "help_text": "使用纯文本。",
+        "runtime_validation": true,
+        "ui:widget": "textarea"
+      },
+      "notifications.templates.reset.subject": {
+        "label": "密码重置标题",
+        "kind": "text",
+        "group": "通知文案",
+        "runtime_validation": true
+      },
+      "notifications.templates.reset.body": {
+        "label": "密码重置正文",
+        "kind": "textarea",
+        "group": "通知文案",
+        "help_text": "使用纯文本。",
+        "runtime_validation": true,
+        "ui:widget": "textarea"
+      },
+      "notifications.templates.unlock.subject": {
+        "label": "账号解锁标题",
+        "kind": "text",
+        "group": "通知文案",
+        "runtime_validation": true
+      },
+      "notifications.templates.unlock.body": {
+        "label": "账号解锁正文",
+        "kind": "textarea",
+        "group": "通知文案",
+        "help_text": "使用纯文本。",
+        "runtime_validation": true,
+        "ui:widget": "textarea"
+      },
+      "notifications.templates.expiry.subject": {
+        "label": "密码到期提醒标题",
+        "kind": "text",
+        "group": "通知文案",
+        "runtime_validation": true
+      },
+      "notifications.templates.expiry.body": {
+        "label": "密码到期提醒正文",
+        "kind": "textarea",
+        "group": "通知文案",
+        "help_text": "使用纯文本。到期时间用 {expires_at} 表示。",
+        "runtime_validation": true,
+        "ui:widget": "textarea"
+      },
+      "notifications.templates.expired.subject": {
+        "label": "密码过期提醒标题",
+        "kind": "text",
+        "group": "通知文案",
+        "runtime_validation": true
+      },
+      "notifications.templates.expired.body": {
+        "label": "密码过期提醒正文",
+        "kind": "textarea",
+        "group": "通知文案",
+        "help_text": "使用纯文本。到期时间用 {expires_at} 表示。",
+        "runtime_validation": true,
+        "ui:widget": "textarea"
+      }
+    }
+  }
+}

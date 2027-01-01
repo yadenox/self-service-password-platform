@@ -1,13 +1,14 @@
 {% extends 'control/base.html' %}
-{% block title %}权限管理{% endblock %}
+{% load i18n %}
+{% block title %}{% translate '权限管理' %}{% endblock %}
 {% block content %}
 <header class="page-heading">
-    <h1>权限管理</h1>
-    <p>为已有的控制台账号分配指定目录域的角色，或撤回已有授权。</p>
-    {% if request.console_mfa_required %}<a href="{% url 'console_directory_roles' %}">管理 AD / LDAP 目录授权</a>{% endif %}
+    <h1>{% translate '权限管理' %}</h1>
+    <p>{% translate '为已有的控制台账号分配指定目录域的角色，或撤回已有授权。' %}</p>
+    {% if request.console_mfa_required %}<a href="{% url 'console_directory_roles' %}">{% translate '管理 AD / LDAP 目录授权' %}</a>{% endif %}
 </header>
 <section class="panel form-panel" aria-labelledby="role-heading">
-    <h2 id="role-heading">调整目录域角色</h2>
+    <h2 id="role-heading">{% translate '调整目录域角色' %}</h2>
     <form method="post" class="stack">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -16,22 +17,23 @@
             <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
             {% endfor %}
         </div>
-        <div class="row-actions"><button type="submit">保存变更</button></div>
+        <div class="row-actions"><button type="submit">{% translate '保存变更' %}</button></div>
     </form>
 </section>
-<h2>已授权账号</h2>
-<div class="table-wrap" role="region" aria-label="已授权账号列表" tabindex="0">
+<h2>{% translate '已授权账号' %}</h2>
+{% include 'control/table_start.html' with page=page %}
+<div class="table-wrap" role="region" aria-label="{% translate '已授权账号列表' %}" tabindex="0">
     <table>
-        <thead><tr><th scope="col">管理员账号</th><th scope="col">状态</th><th scope="col">已分配角色</th></tr></thead>
+        <thead><tr><th scope="col">{% translate '管理员账号' %}</th><th scope="col">{% translate '状态' %}</th><th scope="col">{% translate '已分配角色' %}</th></tr></thead>
         <tbody>
             {% for member in page %}
             <tr>
-                <td>{{ member.get_username }}</td><td>{% if member.is_active %}启用{% else %}停用{% endif %}</td>
-                <td>{% for label in member.console_assignment_labels %}<span class="tag">{{ label }}</span>{% empty %}无有效角色{% endfor %}</td>
+                <td>{{ member.get_username }}</td><td>{% if member.is_active %}{% translate '启用' %}{% else %}{% translate '停用' %}{% endif %}</td>
+                <td>{% for label in member.console_assignment_labels %}<span class="tag">{{ label }}</span>{% empty %}{% translate '无有效角色' %}{% endfor %}</td>
             </tr>
-            {% empty %}<tr><td colspan="3">暂无已授权的账号。</td></tr>{% endfor %}
+            {% empty %}<tr><td colspan="3">{% translate '暂无已授权的账号。' %}</td></tr>{% endfor %}
         </tbody>
     </table>
 </div>
-{% include 'control/pagination.html' %}
+{% include 'control/table_end.html' with page=page %}
 {% endblock %}

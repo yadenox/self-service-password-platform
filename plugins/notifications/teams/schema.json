@@ -1,0 +1,100 @@
+{
+  "id": "notifications.office.teams",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "teams": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "maxLength": 36,
+                    "default": ""
+                  },
+                  "app_id": {
+                    "type": "string",
+                    "maxLength": 36,
+                    "default": ""
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "app_id",
+                  "client_secret"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.teams.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · Microsoft Teams (teams)",
+        "runtime_validation": true
+      },
+      "notifications.office.teams.tenant_id": {
+        "label": "Microsoft Entra 租户 ID",
+        "kind": "text",
+        "group": "办公消息 · Microsoft Teams (teams)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.teams.app_id": {
+        "label": "Teams 机器人应用 ID",
+        "kind": "text",
+        "group": "办公消息 · Microsoft Teams (teams)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.teams.client_secret": {
+        "label": "Teams 机器人客户端密钥",
+        "kind": "text",
+        "group": "办公消息 · Microsoft Teams (teams)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.teams.tenant_id",
+          "notifications.office.teams.app_id"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.teams",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.teams",
+    "order": 170,
+    "matches": [
+      "notifications.office.teams"
+    ],
+    "labelKey": "module.notifications.office.teams"
+  }
+}

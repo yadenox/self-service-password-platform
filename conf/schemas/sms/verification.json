@@ -1,0 +1,112 @@
+{
+  "id": "sms-verification",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "object",
+            "properties": {
+              "length": {
+                "type": "integer",
+                "minimum": 6,
+                "maximum": 12,
+                "default": 6
+              },
+              "expire_seconds": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 900,
+                "default": 300
+              },
+              "code_type": {
+                "type": "string",
+                "enum": [
+                  "numeric",
+                  "alphanumeric"
+                ],
+                "default": "numeric"
+              }
+            }
+          },
+          "rate_limiting": {
+            "type": "object",
+            "properties": {
+              "same_mobile_interval": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 3600,
+                "default": 60
+              },
+              "same_mobile_daily_limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 10
+              },
+              "verify_max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 5
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.code.length": {
+        "label": "短信验证码长度",
+        "kind": "integer",
+        "group": "短信验证参数",
+        "help_text": "用于原有认证流程的短信验证。须符合短信服务商已审核模板对验证码长度的要求。"
+      },
+      "sms.code.expire_seconds": {
+        "label": "短信验证码有效期（秒）",
+        "kind": "integer",
+        "group": "短信验证参数",
+        "help_text": "用于原有认证流程的短信验证。同时受本次认证授权的有效期限制。"
+      },
+      "sms.rate_limiting.same_mobile_interval": {
+        "label": "同一手机号发送间隔（秒）",
+        "kind": "integer",
+        "group": "短信验证参数",
+        "help_text": "用于原有认证流程的短信验证。发送尝试会计入间隔。"
+      },
+      "sms.rate_limiting.same_mobile_daily_limit": {
+        "label": "同一手机号每日发送上限",
+        "kind": "integer",
+        "group": "短信验证参数",
+        "help_text": "用于原有认证流程的短信验证。按应用时区的自然日统计发送尝试。"
+      },
+      "sms.rate_limiting.verify_max_attempts": {
+        "label": "同一验证码验证次数上限",
+        "kind": "integer",
+        "group": "短信验证参数",
+        "help_text": "用于原有认证流程的短信验证。达到上限后需要重新获取验证码。"
+      },
+      "sms.code.code_type": {
+        "label": "短信验证码字符",
+        "kind": "choice",
+        "group": "短信验证参数",
+        "choices": [
+          [
+            "numeric",
+            "数字"
+          ],
+          [
+            "alphanumeric",
+            "字母和数字"
+          ]
+        ],
+        "help_text": "用于原有认证流程的短信验证。须符合短信服务商已审核模板的字符要求。"
+      }
+    }
+  }
+}

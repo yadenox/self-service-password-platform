@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block paneltitle %}解锁账号{% endblock %}
+{% load i18n %}
+{% block paneltitle %}{% translate '解锁账号' %}{% endblock %}
 {% block middleblock %}
 {% include 'employee_operation_identity.html' %}
 {% include 'service_status.html' %}
@@ -14,19 +15,19 @@
     {% include 'service_factors.html' %}
     <p class="form-result" role="status" tabindex="-1" hidden></p>
     {% if employee_links.unlock.reauthorize_url %}
-    <a class="reauthorize-link" href="{{ employee_links.unlock.reauthorize_url }}" hidden>重新验证身份</a>
+    <a class="reauthorize-link" href="{{ employee_links.unlock.reauthorize_url }}" hidden>{% translate '重新验证身份' %}</a>
     {% endif %}
-    <p class="form-readiness" role="status">正在准备表单，请稍候。若一直无法提交，请刷新页面，或检查浏览器是否允许网页脚本。</p>
-    <button type="submit" disabled class="service-button primary full">解锁账号</button>
+    <p class="form-readiness" role="status">{% translate '正在准备表单，请稍候。若一直无法提交，请刷新页面，或检查浏览器是否允许网页脚本。' %}</p>
+    <button type="submit" disabled class="service-button primary full">{% translate '解锁账号' %}</button>
 </form>
-<nav class="employee-nav" aria-label="账号服务">
+<nav class="employee-nav" aria-label="{% translate '账号服务' %}">
     {% include 'employee_operation_link.html' with link=employee_links.change %}
     {% include 'employee_operation_link.html' with link=employee_links.reset %}
-    <a href="{% url 'serviceCenter' %}">员工服务中心</a>
+    <a href="{% url 'serviceCenter' %}">{% translate '员工服务中心' %}</a>
 </nav>
 {% endblock %}
 {% block middleblockfoot %}
 <aside class="service-notes">
-    <p>解锁后，请继续使用原密码登录。</p>
+    <p>{% translate '解锁后，请继续使用原密码登录。' %}</p>
 </aside>
 {% endblock %}

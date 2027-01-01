@@ -1,0 +1,90 @@
+{% extends 'control/base.html' %}
+{% load i18n static %}
+{% block title %}{% translate '插件管理' %}{% endblock %}
+{% block stylesheet %}<link rel="stylesheet" href="{% static 'css/plugins.css' %}?v=1">{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% translate '插件管理' %}</h1>
+    <p>{% translate '查看部署端安装的插件及当前进程的加载结果。' %}</p>
+    <p>{% translate '配置选用按当前运行配置显示。语言包由用户选择。' %}</p>
+    <div class="row-actions">
+        {% if settings_url %}<a class="button quiet" href="{{ settings_url }}">{% translate '打开配置中心' %}</a>{% endif %}
+        <a href="{% url 'console_integrations' %}">{% translate '查看应用集成' %}</a>
+    </div>
+    {% if not settings_url %}<p>{% translate '此部署的配置由部署端维护。' %}</p>{% endif %}
+</header>
+{% include 'control/table_start.html' with page=page %}
+<div class="table-wrap" role="region" aria-label="{% translate '插件列表' %}" tabindex="0">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">{% translate '插件名称' %}</th>
+                <th scope="col">{% translate '插件标识' %}</th>
+                <th scope="col">{% translate '类型' %}</th>
+                <th scope="col">{% translate '版本' %}</th>
+                <th scope="col">{% translate '状态' %}</th>
+                <th scope="col">{% translate '配置选用' %}</th>
+                <th scope="col">{% translate '诊断' %}</th>
+                {% if settings_url %}<th scope="col">{% translate '配置入口' %}</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in page %}
+            <tr data-plugin-id="{{ row.id }}">
+                <th scope="row">
+                    <details class="ui-disclosure plugin-detail-trigger" data-ui-dialog-fallback>
+                        <summary>{{ row.name|default:_('基本信息') }}</summary>
+                        <div class="plugin-detail" data-ui-dialog-content>
+                            <h3>{% translate '基本信息' %}</h3>
+                            <dl>
+                                <div><dt>{% translate '插件标识' %}</dt><dd><code>{{ row.id|default:'—' }}</code></dd></div>
+                                <div><dt>{% translate '类型' %}</dt><dd>{{ row.kind }}</dd></div>
+                                <div><dt>{% translate '版本' %}</dt><dd>{{ row.version|default:'—' }}</dd></div>
+                                <div><dt>{% translate '状态' %}</dt><dd>{{ row.status }}</dd></div>
+                                <div><dt>{% translate '配置选用' %}</dt><dd>{{ row.usage|default:'—' }}</dd></div>
+                                <div>
+                                    <dt>{% translate '能力' %}</dt>
+                                    <dd>{% for capability in row.capabilities %}<code>{{ capability }}</code>{% if not forloop.last %} · {% endif %}{% empty %}—{% endfor %}</dd>
+                                </div>
+                                <div><dt>{% translate '诊断' %}</dt><dd>{% for diagnosis in row.diagnoses %}<p>{{ diagnosis }}</p>{% empty %}—{% endfor %}</dd></div>
+                            </dl>
+                            <div class="row-actions">
+                                <button type="button" class="quiet" data-ui-dialog-close hidden>{% translate '关闭' %}</button>
+                            </div>
+                        </div>
+                    </details>
+                </th>
+                <td><code>{{ row.id|default:'—' }}</code></td>
+                <td>{{ row.kind }}</td>
+                <td>{{ row.version|default:'—' }}</td>
+                <td><span class="tag {% if row.state == 'loaded' %}positive{% elif row.state == 'rejected' or row.state == 'missing' %}caution{% endif %}">{{ row.status }}</span></td>
+                <td>{{ row.usage|default:'—' }}</td>
+                <td>
+                    {% for diagnosis in row.diagnoses %}<p>{{ diagnosis }}</p>{% empty %}—{% endfor %}
+                </td>
+                {% if settings_url %}
+                <td>
+                    <div class="row-actions">
+                        {% if row.settings_url %}<a href="{{ row.settings_url }}">{% translate '插件字段' %}</a>{% endif %}
+                        {% if row.selection_url %}<a href="{{ row.selection_url }}">{% translate '选用设置' %}</a>{% endif %}
+                    </div>
+                    {% if not row.settings_url and not row.selection_url %}—{% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if settings_url %}8{% else %}7{% endif %}">{% if filtered %}{% translate '没有符合条件的插件。' %}{% else %}{% translate '没有发现插件或加载错误。' %}{% endif %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'control/table_end.html' with page=page %}
+<section class="panel" aria-labelledby="plugin-removal-heading">
+    <h2 id="plugin-removal-heading">{% translate '卸载前检查' %}</h2>
+    <ol>
+        <li>{% translate '核对当前配置和所有目录域。检查登录入口、目录类型、二次验证、短信、通知和审批渠道是否仍引用该插件。卸载语言包前，确保用户能切换到其他语言。' %}</li>
+        <li>{% translate '先切换到可用的替代项或停用相关功能。通过配置中心修改时，先预览差异再应用，并验证受影响的流程。' %}</li>
+        <li>{% translate '确认没有引用后，在部署端移除插件并重启服务。重启完成后返回此页核对加载结果。' %}</li>
+    </ol>
+</section>
+{% endblock %}

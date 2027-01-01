@@ -1,0 +1,6 @@
+sms:
+  provider: infobip
+  infobip:
+    api_host: ''  # Account host from Infobip, such as example.api.infobip.com. Enter only the host.
+    sender: ''  # Registered sender ID or number.
+    api_key: '${SSPP_SMS_INFOBIP_API_KEY}'

@@ -1,10 +1,11 @@
 {% extends 'base.html' %}
-{% block paneltitle %}修改密码{% endblock %}
+{% load i18n %}
+{% block paneltitle %}{% translate '修改密码' %}{% endblock %}
 {% block middleblock %}
 {% if change_unavailable %}
-<p>当前目录未启用自助改密。</p>
+<p>{% translate '当前目录未启用自助改密。' %}</p>
 {% if realm_options %}
-<nav class="employee-nav" aria-label="切换目录">
+<nav class="employee-nav" aria-label="{% translate '切换目录' %}">
     {% for realm in realm_options %}
     <a href="{% url 'changePassword' %}?realm={{ realm.name|urlencode }}">{{ realm.label }}</a>
     {% endfor %}
@@ -16,7 +17,7 @@
     {% csrf_token %}
     {% if realm_options|length > 1 %}
     <div class="form-field">
-        <label class="form-label" for="directory-realm">所属组织</label>
+        <label class="form-label" for="directory-realm">{% translate '所属组织' %}</label>
         <div class="form-control">
             <select class="form-input" id="directory-realm" name="realm">
                 {% for realm in realm_options %}
@@ -29,42 +30,42 @@
     <input type="hidden" name="realm" value="{{ selected_realm }}">
     {% endif %}
     <div class="form-field">
-        <label class="form-label" for="username">企业账号</label>
+        <label class="form-label" for="username">{% translate '企业账号' %}</label>
         <div class="form-control">
             <input type="text" name="username" id="username" value="{{ employee_change_username }}" required autocomplete="username"
                    autocapitalize="none" spellcheck="false" class="form-input">
         </div>
     </div>
     <div class="form-field">
-        <label class="form-label" for="old_password">当前密码</label>
+        <label class="form-label" for="old_password">{% translate '当前密码' %}</label>
         <div class="form-control">
             <input type="password" name="old_password" id="old_password" required
                    autocomplete="current-password" class="form-input">
         </div>
     </div>
     <div class="form-field">
-        <label class="form-label" for="new_password">新密码</label>
+        <label class="form-label" for="new_password">{% translate '新密码' %}</label>
         <div class="form-control">
             <input type="password" name="new_password" id="new_password" required
                    aria-describedby="password-rules-tip" autocomplete="new-password" class="form-input">
         </div>
-        <p class="section-note field-hint" id="password-rules-tip" data-url="{% url 'api_password_rules' %}" aria-live="polite">请使用符合公司安全要求的新密码。</p>
+        <p class="section-note field-hint" id="password-rules-tip" data-url="{% url 'api_password_rules' %}" aria-live="polite">{% translate '请使用符合公司安全要求的新密码。' %}</p>
     </div>
     <div class="form-field">
-        <label class="form-label" for="confirm_password">确认新密码</label>
+        <label class="form-label" for="confirm_password">{% translate '确认新密码' %}</label>
         <div class="form-control">
             <input type="password" name="confirm_password" id="confirm_password" required
                    autocomplete="new-password" class="form-input">
         </div>
     </div>
     <p class="form-result" role="status" tabindex="-1" hidden></p>
-    <p class="form-readiness" role="status">正在准备表单，请稍候。若一直无法提交，请刷新页面，或检查浏览器是否允许网页脚本。</p>
-    <button type="submit" disabled class="service-button primary full">修改密码</button>
+    <p class="form-readiness" role="status">{% translate '正在准备表单，请稍候。若一直无法提交，请刷新页面，或检查浏览器是否允许网页脚本。' %}</p>
+    <button type="submit" disabled class="service-button primary full">{% translate '修改密码' %}</button>
 </form>
 {% endif %}
-<nav class="employee-nav" aria-label="账号服务">
+<nav class="employee-nav" aria-label="{% translate '账号服务' %}">
     {% include 'employee_operation_link.html' with link=employee_links.reset %}
     {% include 'employee_operation_link.html' with link=employee_links.unlock %}
-    <a href="{% url 'serviceCenter' %}">员工服务中心</a>
+    <a href="{% url 'serviceCenter' %}">{% translate '员工服务中心' %}</a>
 </nav>
 {% endblock %}

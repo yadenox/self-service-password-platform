@@ -1,5 +1,7 @@
 # 二次验证与个人安全方式
 
+**简体中文** · [English](en/factors.md) · [文档首页](README.md)
+
 邮件验证码、短信和基于时间的一次性口令（TOTP）可以为外部认证后的重置或解锁追加验证。该流程需完成部署启用的全部追加验证，结果只用于本次授权。独立账号恢复使用 `recovery.reset` 或 `recovery.unlock` 中指定的验证组合。[独立恢复策略](recovery.md)
 
 ## 启用邮件验证码
@@ -78,7 +80,9 @@ python manage.py recover_totp --realm default --stable-id '目录对象稳定标
 
 ## 个人联系方式
 
-个人联系方式适用于 AD。组织允许员工预先登记恢复邮箱或手机号时，启用管理数据库及 `recovery.allow_personal_contacts`，并让当前域的恢复策略包含 `email` 或 `sms`。通过受控环境变量提供单独的 Fernet 密钥，生成方式与上面的 TOTP 示例相同。启用个人手机号时，还需配置短信服务及用于通知旧号码的 `recovery.personal_contact_sms_notice_template`，模板接收一个操作参数。
+个人联系方式适用于 AD。组织允许员工预先登记恢复邮箱或手机号时，启用管理数据库及 `recovery.allow_personal_contacts`，并让当前域的恢复策略包含 `email` 或 `sms`。通过受控环境变量提供单独的 Fernet 密钥，生成方式与上面的 TOTP 示例相同。
+
+启用个人手机号时，选择支持旧号码变更通知的短信服务。阿里云、腾讯云和华为云使用 `recovery.personal_contact_sms_notice_template` 指定经审核的模板，模板接收一个操作参数。Twilio 使用内置通知文案，员工登记时需填写带国家码的 E.164 号码。切换至 Twilio 前，已登记国内格式备用号码的员工应通过原服务删除绑定，切换后再登记 E.164 号码。[短信用途与配置](providers.md#短信提供商) · [Twilio 配置](recovery.md#使用-twilio-发送短信验证码)
 
 ```yaml
 recovery:

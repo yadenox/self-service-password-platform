@@ -1,0 +1,147 @@
+{% extends 'control/base.html' %}
+{% load i18n static %}
+{% block title %}{% translate '配置中心' %}{% endblock %}
+{% block console_body_class %}console-config-view{% endblock %}
+{% block stylesheet %}
+<link rel="stylesheet" href="{% static 'css/config-settings.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/schema-form.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/schema-widgets.css' %}?v=2">
+{% endblock %}
+{% block content %}
+{% url 'console_settings' as settings_url %}
+{% get_current_language as form_language %}
+<div class="schema-form-page" data-config-form
+     data-index-url="{{ settings_url }}?mode=form&amp;document=1"
+     data-document-url="{{ settings_url }}?mode=form&amp;document=1"
+     data-action-url="{{ settings_url }}?mode=form"
+     data-csrf="{{ csrf_token }}" data-locale="{{ form_language }}"
+     data-read-only="{{ read_only|yesno:'true,false' }}"
+     data-actor="{{ actor }}" data-revision="{{ revision }}"
+     data-job-id="{{ job.id }}" data-job-state="{{ job.state }}">
+    <div class="schema-form-layout" data-form-layout>
+        <aside id="schema-form-sidebar" class="schema-form-sidebar" data-form-module aria-labelledby="schema-form-directory">
+            <div class="schema-sidebar-header">
+                <div class="schema-sidebar-title">
+                    <h2 id="schema-form-directory">{% translate '配置目录' %}</h2>
+                    <button type="button" class="quiet schema-directory-close" data-form-menu-close
+                            aria-label="{% translate '收起配置目录' %}" hidden><span aria-hidden="true">×</span></button>
+                </div>
+                <a class="schema-form-skip" href="#schema-form-fields">{% translate '跳到配置字段' %}</a>
+                <label class="config-visually-hidden" for="schema-form-search">{% translate '搜索配置目录' %}</label>
+                <input id="schema-form-search" type="search" data-form-search aria-controls="schema-form-modules"
+                       placeholder="{% translate '搜索名称或配置键' %}" autocomplete="off" spellcheck="false">
+                <div class="schema-directory-filters">
+                    <div class="schema-directory-scope">
+                        <label class="config-visually-hidden" for="schema-form-scope">{% translate '目录域' %}</label>
+                        <select id="schema-form-scope" data-form-scope aria-controls="schema-form-modules">
+                            <option value="">{% translate '全部目录域' %}</option>
+                        </select>
+                    </div>
+                    <label class="schema-directory-changed"{% if read_only %} hidden{% endif %}>
+                        <input type="checkbox" data-form-changed-only aria-controls="schema-form-modules">
+                        <span>{% translate '只显示已修改模块' %}</span>
+                    </label>
+                </div>
+            </div>
+            <nav id="schema-form-modules" class="schema-form-modules" data-form-list
+                 aria-label="{% translate '配置目录' %}"></nav>
+        </aside>
+
+        <div class="schema-form-workspace">
+            <div class="schema-form-scroll" data-form-scroll>
+                <header class="schema-form-heading">
+                    <nav class="schema-form-location" aria-label="{% translate '当前位置' %}">
+                        <ol>
+                            <li><a href="{% url 'console_home' %}">{% translate '管理概览' %}</a></li>
+                            <li aria-current="page">{% translate '配置中心' %}</li>
+                        </ol>
+                    </nav>
+                    <div class="schema-form-title-row">
+                        <div>
+                            <h1>{% translate '配置中心' %}</h1>
+                            <p>{% translate '敏感明文会脱敏，单个环境变量引用只显示变量名。绑定目标不变时，凭据留空可保留原值。' %}</p>
+                        </div>
+                        <div class="schema-form-heading-controls">
+                            <button type="button" class="quiet schema-directory-toggle" data-form-menu-toggle
+                                    aria-expanded="true" aria-controls="schema-form-sidebar" hidden>{% translate '配置目录' %}</button>
+                            <nav class="schema-mode-switch" aria-label="{% translate '配置编辑方式' %}">
+                                <a href="{{ settings_url }}?mode=form" aria-current="page">{% translate '表单' %}</a>
+                                {% if not read_only %}<a href="{{ settings_url }}?mode=yaml">YAML</a>{% endif %}
+                            </nav>
+                        </div>
+                    </div>
+                    <div class="schema-form-context">
+                        <p class="schema-form-source"><span>{% translate '配置来源' %}</span> <code>config.yaml</code></p>
+                        {% if read_only %}
+                        <span class="schema-form-state" data-form-state data-state="readonly">{% translate '只读' %}</span>
+                        {% elif job.state == 'recovering' %}
+                        <span class="schema-form-state" data-form-state data-state="pending">{% translate '正在回档' %}</span>
+                        {% elif job.state == 'applying' %}
+                        <span class="schema-form-state" data-form-state data-state="pending">{% translate '正在应用' %}</span>
+                        {% elif job.state == 'restored' %}
+                        <span class="schema-form-state" data-form-state data-state="error">{% translate '已回档' %}</span>
+                        {% elif job.state == 'failed' or job.state == 'conflict' %}
+                        <span class="schema-form-state" data-form-state data-state="error">{% translate '应用未完成' %}</span>
+                        {% elif pending %}
+                        <span class="schema-form-state" data-form-state data-state="pending">{% translate '待应用修改' %}</span>
+                        {% elif job.state == 'succeeded' %}
+                        <span class="schema-form-state" data-form-state data-state="success">{% translate '已应用' %}</span>
+                        {% else %}
+                        <span class="schema-form-state" data-form-state>{% translate '已加载' %}</span>
+                        {% endif %}
+                        {% if read_only %}<p>{% translate '此视图只读。配置由部署端维护。' %}</p>{% endif %}
+                    </div>
+                </header>
+
+                <div class="schema-form-initial-status" data-form-initial-status>
+                    {% if error %}
+                    <p class="config-feedback config-failure" role="alert">{{ error }}</p>
+                    {% elif job.state == 'applying' or job.state == 'recovering' %}
+                    <p class="config-feedback config-pending" role="status">{% translate '正在应用配置' %}</p>
+                    {% elif job.state == 'restored' %}
+                    <p class="config-feedback config-pending" role="status">{% translate '上次应用未通过检查，已恢复原文件并重启。' %}</p>
+                    {% elif job.state == 'failed' or job.state == 'conflict' %}
+                    <p class="config-feedback config-failure" role="alert">{% translate '上次应用未完成，请在部署端核对文件及服务状态。' %}</p>
+                    {% elif pending %}
+                    <p class="config-feedback config-pending" role="status">{% translate '磁盘文件与当前进程加载的配置不同，请核对后重新应用。' %}</p>
+                    {% endif %}
+                </div>
+                <noscript><p class="config-feedback config-pending">{% translate '请启用 JavaScript 以使用配置表单。' %}</p></noscript>
+
+                <div class="schema-form-main">
+                    <section class="panel schema-form-panel" data-form-view aria-labelledby="schema-form-fields">
+                        <header class="schema-form-panel-heading">
+                            <h2 id="schema-form-fields" tabindex="-1" data-form-title>{% translate '配置字段' %}</h2>
+                            <div class="schema-form-module-actions">
+                                <button type="button" class="quiet" data-form-discard-module hidden>{% translate '放弃本模块修改' %}</button>
+                                <button type="button" class="quiet" data-form-refresh>{% translate '重新加载' %}</button>
+                            </div>
+                        </header>
+                        <div class="schema-editor" data-form-editor></div>
+                    </section>
+                    <section class="panel schema-form-backups" aria-labelledby="schema-form-backups-title"{% if read_only %} hidden{% endif %}>
+                        <h2 id="schema-form-backups-title">{% translate '备份与回档' %}</h2>
+                        <div data-form-backups></div>
+                    </section>
+                </div>
+            </div>
+            <footer class="schema-form-toolbar">
+                <p class="config-feedback schema-form-feedback" role="status" aria-live="polite" aria-atomic="true"
+                   tabindex="-1" data-form-feedback>{% if not error %}{% translate '正在加载配置表单…' %}{% endif %}</p>
+                <a class="schema-form-reauth" href="{% url 'console_mfa_reauth' %}" target="_blank" rel="noopener"
+                   data-form-reauth hidden>{% translate '在新标签页重新验证身份' %}</a>
+                <div class="schema-form-actions"{% if read_only %} hidden{% endif %}>
+                    <p class="schema-form-draft" data-form-draft-count hidden></p>
+                    <button type="button" class="quiet" data-form-discard hidden>{% translate '放弃修改' %}</button>
+                    <button type="button" data-form-preview disabled>{% translate '预览差异' %}</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <dialog class="schema-form-drawer" data-form-drawer aria-labelledby="schema-form-directory"></dialog>
+    <div data-form-review></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script defer src="{% static 'vendor/schema-editor/schema-editor.js' %}?v=5"></script>
+{% endblock %}

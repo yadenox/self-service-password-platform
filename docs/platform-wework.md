@@ -1,5 +1,7 @@
 # 接入企业微信
 
+**简体中文** · [English](en/platform-wework.md) · [文档首页](README.md)
+
 将员工访问的 HTTPS 来源设为 `oauth.home_url`。本页以 `https://pwd.example.com` 为例。企业微信自建应用可按当前目录账号映射选择私密授权或静默授权。[入口和回调](platform-integration.md#配置入口和回调) · [多目录域](realms.md)
 
 ## 配置企业应用
@@ -30,7 +32,7 @@ oauth_providers:
     scope: snsapi_privateinfo
 ```
 
-同一目录域新增企业微信时，将 `wework` 追加到当前的 `auth.providers`，保留其他平台。使用配置中心时，在主配置中找到目标目录域的 `oauth_providers.wework`，填写企业 ID 和 AgentId，在「更新凭据」填写 应用 Secret。已有凭据且应用未变时可留空。凭据齐全后启用企业微信入口，发布并重启应用。[配置中心](managed-config.md)
+同一目录域新增企业微信时，将 `wework` 追加到当前的 `auth.providers`，保留其他平台。使用[原文件模式](file-config.md)时，将上述凭据的环境变量引用直接填入 `config.yaml`。在旧版数据库托管模式下，从配置中心的主配置找到目标目录域的 `oauth_providers.wework`，填写企业 ID 和 AgentId，在「更新凭据」填写应用 Secret。已有凭据且应用未变时可留空。凭据齐全后启用企业微信入口，发布并重启应用。[配置中心](managed-config.md)
 
 ### 选择企业微信授权范围
 
@@ -54,7 +56,7 @@ oauth:
 
 多目录域分别在 `realms.<域名>.oauth_providers.wework` 设置授权范围。用域内映射时，在 `realms.<域名>.oauth.user_identifier_mapping` 保留该域仍需的其他提供商映射。[多目录域](realms.md)
 
-在主配置中查找对应目录域的 `wework`。切换为静默授权前，先核对企业微信 UserID 与目录登录名是否一一对应。确认后在 `oauth_providers.wework` 设置 `trust_userid_mapping: true`、`scope: snsapi_base`，同时在 `oauth.user_identifier_mapping.wework` 设置 `primary: userid` 和 `fallback: []`。发布并重启后，从工作台重新发起授权。[配置中心](managed-config.md)
+在主配置中查找对应目录域的 `wework`。切换为静默授权前，先核对企业微信 UserID 与目录登录名是否一一对应。确认后在 `oauth_providers.wework` 设置 `trust_userid_mapping: true`、`scope: snsapi_base`，同时在 `oauth.user_identifier_mapping.wework` 设置 `primary: userid` 和 `fallback: []`。应用配置并重启后，从工作台重新发起授权。[配置中心](managed-config.md)
 
 ### 验证企业微信可信域名归属
 

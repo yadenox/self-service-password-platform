@@ -1,0 +1,98 @@
+{
+  "id": "sms",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "provider": {
+            "type": "string"
+          }
+        }
+      },
+      "recovery": {
+        "type": "object",
+        "properties": {
+          "personal_contact_sms_notice_template": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      },
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "expiry": {
+            "type": "object",
+            "properties": {
+              "sms": {
+                "type": "object",
+                "properties": {
+                  "upcoming_template_id": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "expired_template_id": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "test_template_id": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.enabled": {
+        "label": "原有认证流程的短信验证",
+        "kind": "boolean",
+        "group": "短信服务"
+      },
+      "sms.provider": {
+        "label": "短信服务商",
+        "kind": "choice",
+        "group": "短信服务",
+        "help_text": "在对应服务商模块填写地域或接入地址。",
+        "dynamic_choices": true
+      },
+      "recovery.personal_contact_sms_notice_template": {
+        "label": "原恢复手机号变更通知模板 ID",
+        "kind": "text",
+        "group": "短信服务",
+        "help_text": "使用已经审核、接收一个操作参数的模板。",
+        "runtime_validation": true
+      },
+      "notifications.expiry.sms.upcoming_template_id": {
+        "label": "到期前提醒短信模板 ID",
+        "kind": "text",
+        "group": "短信服务",
+        "runtime_validation": true
+      },
+      "notifications.expiry.sms.expired_template_id": {
+        "label": "过期提醒短信模板 ID",
+        "kind": "text",
+        "group": "短信服务",
+        "runtime_validation": true
+      },
+      "notifications.expiry.sms.test_template_id": {
+        "label": "提醒测试短信模板 ID",
+        "kind": "text",
+        "group": "短信服务",
+        "runtime_validation": true
+      }
+    }
+  }
+}

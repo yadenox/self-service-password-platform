@@ -53,6 +53,8 @@ button, input, select, textarea { font: inherit; }
     transform: rotate(-45deg);
 }
 .rail h2 { margin: 2rem 0 1rem; font-size: 1.2rem; }
+.rail .language-selector { margin-top: 1rem; }
+.rail .language-options { inset-inline: 0 auto; }
 .progress { display: grid; gap: .55rem; padding: 0; list-style: none; }
 .step {
     display: flex;
@@ -148,7 +150,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .notice.error { margin-bottom: 1rem; color: #8b2332; background: #fff0f1; }
 .summary { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
 .summary > div { display: grid; grid-template-columns: 6rem 1fr; gap: .5rem; padding: .24rem 0; }
-.summary dt { color: var(--quiet); }
+.summary dt { color: var(--quiet); overflow-wrap: anywhere; }
 .summary dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 .deployment { margin-bottom: 1.35rem; }
 .deployment h2 { margin-top: 0; }
@@ -173,7 +175,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     .layout { grid-template-columns: minmax(0, 1fr); }
     .rail { padding: 1.15rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
     .rail h2 { margin: 1rem 0 .65rem; }
-    .progress { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; }
+    .progress { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .25rem; }
     .step { flex-direction: column; gap: .25rem; text-align: center; padding: .28rem .1rem; font-size: .8rem; }
     .step-number { width: 1.5rem; height: 1.5rem; }
 }

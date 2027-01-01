@@ -1,0 +1,50 @@
+{
+  "id": "session-rate-limiting-legacy",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "security": {
+        "type": "object",
+        "properties": {
+          "rate_limiting": {
+            "type": "object",
+            "properties": {
+              "default_max_attempts": {
+                "type": "object",
+                "properties": {
+                  "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 5
+                  },
+                  "window_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 86400,
+                    "default": 300
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "security.rate_limiting.default_max_attempts.max_attempts": {
+        "label": "默认窗口最大尝试次数",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.default_max_attempts.window_seconds": {
+        "label": "默认限流窗口（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      }
+    }
+  }
+}

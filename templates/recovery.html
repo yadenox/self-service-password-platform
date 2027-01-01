@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block paneltitle %}{{ operation_label }}{% endblock %}
 {% block middleblock %}
 {% if directory_label %}
-<p class="section-note">所属组织为 {{ directory_label }}。</p>
+<p class="section-note">{% blocktranslate with organization=directory_label %}所属组织为 {{ organization }}。{% endblocktranslate %}</p>
 {% endif %}
 {% if message %}<p class="form-result" role="status">{{ message }}</p>{% endif %}
 
@@ -11,7 +11,7 @@
 <section class="dashboard-section" aria-labelledby="verify-heading">
     <h2 id="verify-heading">{{ method_label }}</h2>
     {% if method == 'email' or method == 'sms' %}
-    <p class="section-note">如可使用此方式，验证码将发到已登记的邮箱或手机号。</p>
+    <p class="section-note">{% translate '如可使用此方式，验证码将发到已登记的邮箱或手机号。' %}</p>
     {% endif %}
     <form class="employee-form" method="post" action="{% url 'verify' %}"{% if method == 'passkey' %} data-recovery-passkey{% endif %}>
         {% csrf_token %}
@@ -19,13 +19,13 @@
         {% if method == 'passkey' %}
             <input type="hidden" name="response">
             {% if public_options %}
-            <p class="section-note">使用已为此账号登记的通行密钥。</p>
-            <button class="service-button primary" type="button" data-recovery-passkey-start>使用通行密钥验证</button>
+            <p class="section-note">{% translate '使用已为此账号登记的通行密钥。' %}</p>
+            <button class="service-button primary" type="button" data-recovery-passkey-start>{% translate '使用通行密钥验证' %}</button>
             <p class="form-result" role="status" data-recovery-passkey-message hidden></p>
             {{ public_options|json_script:"recovery-passkey-options" }}
-            <noscript><p class="section-note">请在浏览器设置中启用网页脚本后重试。</p></noscript>
+            <noscript><p class="section-note">{% translate '请在浏览器设置中启用网页脚本后重试。' %}</p></noscript>
             {% else %}
-            <p class="section-note">暂时无法使用通行密钥验证，请重试或联系 IT 服务台。</p>
+            <p class="section-note">{% translate '暂时无法使用通行密钥验证，请重试或联系 IT 服务台。' %}</p>
             {% endif %}
         {% else %}
         <div class="form-field">
@@ -34,23 +34,23 @@
                    {% if method == 'recovery_code' %}autocomplete="off" autocapitalize="none"{% else %}autocomplete="one-time-code" inputmode="numeric"{% endif %}
                    maxlength="128" spellcheck="false" required>
         </div>
-        <button class="service-button primary" type="submit">验证</button>
+        <button class="service-button primary" type="submit">{% translate '验证' %}</button>
         {% endif %}
     </form>
 </section>
 <div class="service-actions">
-    <a href="{{ restart_url }}">重新开始</a>
-    <a class="service-button secondary" href="{% url 'help_page' %}">IT 服务台</a>
+    <a href="{{ restart_url }}">{% translate '重新开始' %}</a>
+    <a class="service-button secondary" href="{% url 'help_page' %}">{% translate 'IT 服务台' %}</a>
 </div>
 {% elif restart %}
 <div class="service-actions">
-    <a class="service-button primary" href="{% url 'forgot_password' %}">重新开始</a>
-    <a class="service-button secondary" href="{% url 'help_page' %}">IT 服务台</a>
+    <a class="service-button primary" href="{% url 'forgot_password' %}">{% translate '重新开始' %}</a>
+    <a class="service-button secondary" href="{% url 'help_page' %}">{% translate 'IT 服务台' %}</a>
 </div>
 {% else %}
 {% if realm_options %}
 <details class="dashboard-section">
-    <summary>切换组织</summary>
+    <summary>{% translate '切换组织' %}</summary>
     <div class="service-actions">
         {% for item in realm_options %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
     </div>
@@ -58,33 +58,33 @@
 {% endif %}
 {% if groups %}
 <section class="dashboard-section" aria-labelledby="recover-heading">
-    <h2 id="recover-heading">验证身份</h2>
+    <h2 id="recover-heading">{% translate '验证身份' %}</h2>
     <form class="employee-form" method="post" action="{{ recover_url }}">
         {% csrf_token %}
         <input type="hidden" name="realm" value="{{ realm }}">
         <div class="form-field">
-            <label class="form-label" for="recovery-username">企业账号</label>
+            <label class="form-label" for="recovery-username">{% translate '企业账号' %}</label>
             <input class="form-input" id="recovery-username" type="text" name="username" autocomplete="username"
                    autocapitalize="none" maxlength="100" spellcheck="false" required>
         </div>
         {% if groups|length > 1 %}
         <fieldset class="form-field recovery-options" aria-describedby="recovery-options-help">
-            <legend class="form-label">选择验证方式</legend>
-            <p class="section-note" id="recovery-options-help">请选择已设置的方式。每组中列出的验证均需完成。</p>
+            <legend class="form-label">{% translate '选择验证方式' %}</legend>
+            <p class="section-note" id="recovery-options-help">{% translate '请选择已设置的方式。每组中列出的验证均需完成。' %}</p>
             {% for group in groups %}
             <label class="recovery-option"><input type="radio" name="group" value="{{ forloop.counter0 }}" required{% if forloop.first %} checked{% endif %}> {{ group }}</label>
             {% endfor %}
         </fieldset>
         {% else %}
-        <p class="section-note">本次需使用 {{ groups.0 }} 验证身份。无法验证时，请联系 IT 服务台。</p>
+        <p class="section-note">{% blocktranslate with methods=groups.0 %}本次需使用 {{ methods }} 验证身份。无法验证时，请联系 IT 服务台。{% endblocktranslate %}</p>
         {% endif %}
-        <button type="submit" class="service-button primary">继续</button>
+        <button type="submit" class="service-button primary">{% translate '继续' %}</button>
     </form>
 </section>
 {% endif %}
 {% if providers %}
 <section class="dashboard-section" aria-labelledby="recovery-providers">
-    <h2 id="recovery-providers">其他身份验证方式</h2>
+    <h2 id="recovery-providers">{% translate '其他身份验证方式' %}</h2>
     <div class="service-actions">
         {% for provider in providers %}
         <a class="service-button secondary" href="{{ provider.url }}">{{ provider.label }}</a>
@@ -93,14 +93,14 @@
 </section>
 {% endif %}
 {% if not groups and not providers %}
-<p class="section-note">{% if office_only %}请从企业办公应用的工作台打开账号自助服务。{% else %}暂时无法自助办理，请联系 IT 服务台。{% endif %}</p>
+<p class="section-note">{% if office_only %}{% translate '请从企业办公应用的工作台打开账号自助服务。' %}{% else %}{% translate '暂时无法自助办理，请联系 IT 服务台。' %}{% endif %}</p>
 {% endif %}
-<div class="service-actions"><a class="service-button secondary" href="{% url 'help_page' %}">IT 服务台</a></div>
+<div class="service-actions"><a class="service-button secondary" href="{% url 'help_page' %}">{% translate 'IT 服务台' %}</a></div>
 {% endif %}
 {% endblock %}
 {% block footerjs %}
 {% if method == 'passkey' and public_options %}
-<script defer src="{% static 'js/passkeys.js' %}?v=3"></script>
-<script defer src="{% static 'js/recovery.js' %}?v=2"></script>
+<script defer src="{% static 'js/passkeys.js' %}?v=4"></script>
+<script defer src="{% static 'js/recovery.js' %}?v=3"></script>
 {% endif %}
 {% endblock %}

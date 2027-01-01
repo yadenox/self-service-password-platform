@@ -1,0 +1,18 @@
+{
+  "field.login.labels.directory.group": "Sign-in methods",
+  "field.login.labels.directory.help": "Leave blank to use “Sign in with a company account”.",
+  "field.login.labels.directory.label": "Company account sign-in button text",
+  "field.login.order.group": "Sign-in methods",
+  "field.login.order.help": "Enter one identifier per line. Unlisted methods follow the default order. Options are {choices}. The local administrator sign-in always comes last.",
+  "field.login.order.label": "Display order for other methods",
+  "field.login.primary.choice.auto": "Select automatically",
+  "field.login.primary.choice.directory": "Work account sign-in",
+  "field.login.primary.group": "Sign-in methods",
+  "field.login.primary.help": "Automatic selection prioritizes enterprise single sign-on and skips unavailable methods.",
+  "field.login.primary.label": "Preferred sign-in method",
+  "field.login.show_local_admin.group": "Sign-in methods",
+  "field.login.show_local_admin.help": "Administrators can still sign in at /console/login/ when this is disabled.",
+  "field.login.show_local_admin.label": "Show local administrator sign-in",
+  "ui.login_button.label": "{provider} button text",
+  "ui.login_button.help": "Leave blank to use “{provider}”."
+}

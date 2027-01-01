@@ -1,5 +1,7 @@
 # 接入飞书
 
+**简体中文** · [English](en/platform-feishu.md) · [文档首页](README.md)
+
 将员工访问的 HTTPS 来源设为 `oauth.home_url`。本页使用 `https://pwd.example.com` 和默认回调路径 `/resetPassword`。用实际域名和端口替换示例，完整地址可在管理控制台「应用集成」核对。[入口和回调](platform-integration.md#配置入口和回调)
 
 ## 配置企业应用
@@ -48,7 +50,7 @@ oauth:
       fallback: []
 ```
 
-同一目录域接入多个平台时，将 `feishu` 追加到已有 `auth.providers`，保留其他平台的凭据和映射。多目录域将应用及映射写入对应的 `realms.<域名>`。使用配置中心时，在主配置中找到目标目录域的 `oauth_providers.feishu`，填写App ID，在「更新凭据」填写 App Secret。已有凭据且应用未变时可留空。凭据齐全后启用飞书入口，发布并重启应用。[配置中心](managed-config.md)
+同一目录域接入多个平台时，将 `feishu` 追加到已有 `auth.providers`，保留其他平台的凭据和映射。多目录域将应用及映射写入对应的 `realms.<域名>`。使用[原文件模式](file-config.md)时，将上述凭据的环境变量引用直接填入 `config.yaml`。在旧版数据库托管模式下，从配置中心的主配置找到目标目录域的 `oauth_providers.feishu`，填写 App ID，在「更新凭据」填写 App Secret。已有凭据且应用未变时可留空。凭据齐全后启用飞书入口，发布并重启应用。[配置中心](managed-config.md)
 
 ## 验证接入
 
@@ -59,3 +61,34 @@ oauth:
 「测试连接」返回 `21001` 时，先核对应用所属组织，再到飞书开发者后台查看对应的请求日志。该业务码表示平台策略拒绝了租户令牌请求，具体原因仍需核实。需要联系飞书支持时，提供请求时间和后台日志 ID。
 
 如需发密码到期提醒，另行启用自建应用的机器人能力并配置收件人。[飞书到期通知](notifications.md#飞书到期通知)
+
+## 接入 Lark 国际版
+
+在 Lark 国际版开发者后台创建企业自建应用，添加网页应用，并将应用可用范围和通讯录数据范围限定为需要使用密码自助服务的员工。这个接入使用独立的 `larksuite` 提供商，工作台主页填 `https://pwd.example.com/auth?provider=larksuite&next=serviceCenter`。多目录域时加上 `realm`，例如 `https://pwd.example.com/auth?provider=larksuite&realm=east&next=serviceCenter`。现有 `Lark/` 客户端自动识别仍沿用飞书规则，请通过这里的专用链接发起 Lark 登录。[Lark 开发者后台](https://open.larksuite.com/app) · [Lark 访问凭证指南](https://open.larksuite.com/document/server-docs/getting-started/api-access-token/app-access-token-development-guide)
+
+将 `oauth.home_url` 设为员工实际使用的 HTTPS 来源。在 Lark「安全设置」登记完整的重定向 URL。单目录域使用 `https://pwd.example.com/resetPassword?entry=default.larksuite`。如果 Lark 接入名为 `east` 的目录域，使用 `https://pwd.example.com/resetPassword?entry=east.larksuite`。按实际配置填写端口和回调路径。即使只启用 Lark 一个入口，回调也需要 `entry`。员工须在同一浏览器会话中完成授权和回调。[登记可信域名和回调](platform-integration.md#登记可信域名和回调)
+
+为应用身份开通通讯录基础只读权限 `contact:contact.base:readonly`、在职信息只读权限 `contact:user.employee:readonly` 和读取 User ID 的权限 `contact:user.employee_id:readonly`。网页授权只用于登录，不申请用户业务权限或离线访问权限。应用以授权码和 PKCE `S256` 从 Lark OAuth v3 端点获取用户令牌，核对 UserInfo 的 `tenant_key` 后，以自建应用的租户令牌查询相同 `open_id` 的通讯录成员。成员须已激活，冻结、离职、退出和未加入状态均须明确为否。[Lark 授权码接口](https://open.larksuite.com/document/common-capabilities/sso/api/obtain-oauth-code) · [Lark 通讯录 API](https://open.larksuite.com/document/server-docs/contact-v3/user/get)
+
+使用由企业管理的通讯录 `user_id` 对应目录登录名。请先确认每个允许使用本服务的 `user_id` 与当前目录域的登录名一一对应，再开启 `trust_user_id_mapping`。应用以完整 `user_id` 检索目录，接受 1 至 64 位英文字母、数字、点、下划线和连字符。`tenant_key` 必须是从已知企业获取的租户标识。Lark 登录使用固定的目录映射，不配置邮箱、手机号或其他备用字段。[Lark 用户标识](https://open.larksuite.com/document/home/user-identity-introduction/introduction) · [Lark 租户标识说明](https://open.larksuite.com/document/server-docs/getting-started/terminology)
+
+```yaml
+auth:
+  providers: [larksuite]
+
+oauth:
+  home_url: 'https://pwd.example.com'
+
+oauth_providers:
+  larksuite:
+    app_id: '${LARKSUITE_APP_ID}'
+    app_secret: '${LARKSUITE_APP_SECRET}'
+    tenant_key: '${LARKSUITE_TENANT_KEY}'
+    trust_user_id_mapping: true
+```
+
+保留已有的提供商和映射，只追加 `larksuite`。多目录域在目标域的 `providers` 列表启用，并将应用配置放在该域的 `oauth_providers`。原文件模式直接在 `config.yaml` 中填写凭据的环境变量引用。旧版数据库托管模式可从配置中心添加 Lark 配置段，在同一草稿填写 App ID、租户标识和密钥，核对回调后发布并重启。[原文件模式](file-config.md) · [配置中心](managed-config.md)
+
+首次安装向导需要从部署环境读取示例中的三个变量。确认 User ID 映射后，再设置 `LARKSUITE_TRUST_USER_ID_MAPPING=true` 并选择 Lark。[首次安装向导](setup.md)
+
+上线前，先在测试 Lark 租户发布自建应用，用允许范围内的测试员工从登记的主页完成授权。核对回调地址、服务中心显示的目录账号，并确认其他租户、停用成员和缺少目录映射的成员均无法获得授权。若 Lark 接口返回 `20049`，先暂停启用，核对测试应用的 App ID 和 Secret、完整的 HTTPS 回调地址，以及发起授权和接收回调是否使用同一浏览器会话。保留 PKCE `S256`，登录通过后再启用生产入口。本接入通过了离线流程测试，尚未在真实 Lark 租户中验证。

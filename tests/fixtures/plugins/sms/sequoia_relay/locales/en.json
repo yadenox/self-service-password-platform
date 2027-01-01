@@ -1,0 +1,12 @@
+{
+  "module.label": "Sequoia Relay",
+  "module.sms.sequoia_relay": "Sequoia Relay",
+  "field.sms.sequoia_relay.route.group": "Sequoia Relay (sms.sequoia_relay)",
+  "field.sms.sequoia_relay.route.label": "Relay route",
+  "field.sms.sequoia_relay.route.help": "Select a relay route for synthetic verification messages.",
+  "field.sms.sequoia_relay.access_token.group": "Sequoia Relay (sms.sequoia_relay)",
+  "field.sms.sequoia_relay.access_token.label": "Relay access token",
+  "field.sms.sequoia_relay.access_token.help": "Enter a new token when you change the relay route.",
+  "field.sms.sequoia_relay.route.choice.primary": "Primary",
+  "field.sms.sequoia_relay.route.choice.standby": "Standby"
+}

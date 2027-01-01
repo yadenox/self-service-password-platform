@@ -147,6 +147,7 @@
         });
         close.addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', () => {
+            if (dialog.open) return;
             close.hidden = true;
             fallback.append(content);
             trigger.focus();

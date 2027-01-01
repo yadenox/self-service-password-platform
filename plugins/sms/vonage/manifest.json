@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "vonage",
+  "kind": "sms",
+  "version": "1.0.0",
+  "capabilities": [
+    "verification",
+    "recovery",
+    "expiry",
+    "contact_notice"
+  ]
+}

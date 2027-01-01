@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const editor = document.querySelector('#config-yaml-draft, [data-yaml-content]');
     if (!editor) return;
 
@@ -15,7 +17,7 @@
     function resize(expanded) {
         editor.classList.toggle('yaml-expanded', expanded);
         toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.textContent = expanded ? '收起编辑区' : '展开编辑区';
+        toggle.textContent = expanded ? t('收起编辑区', 'Collapse editor') : t('展开编辑区', 'Expand editor');
     }
     resize(false);
     toggle.addEventListener('click', () => {
@@ -28,7 +30,7 @@
         const before = editor.value.slice(0, editor.selectionStart);
         const row = before.split('\n').length;
         const column = before.length - before.lastIndexOf('\n');
-        position.textContent = '第 ' + row + ' 行，第 ' + column + ' 列';
+        position.textContent = t(`第 ${row} 行，第 ${column} 列`, `Line ${row}, column ${column}`);
     }
     for (const name of ['input', 'keyup', 'click', 'select', 'yaml-loaded']) editor.addEventListener(name, locate);
     locate();
@@ -81,7 +83,7 @@
     }
     const find = document.createElement('input');
     const replacement = document.createElement('input');
-    for (const [input, label] of [[find, '查找文本'], [replacement, '替换为']]) {
+    for (const [input, label] of [[find, t('查找文本', 'Find text')], [replacement, t('替换为', 'Replace with')]]) {
         input.type = 'text';
         input.setAttribute('aria-label', label);
         input.placeholder = label;
@@ -94,7 +96,7 @@
         if (!find.value) return find.focus();
         let index = editor.value.indexOf(find.value, editor.selectionEnd);
         if (index < 0) index = editor.value.indexOf(find.value);
-        info.textContent = index < 0 ? '未找到' : '';
+        info.textContent = index < 0 ? t('未找到', 'No matches') : '';
         if (index < 0) return;
         const row = editor.value.slice(0, index).split('\n').length - 1;
         editor.focus({preventScroll: true});
@@ -112,10 +114,10 @@
             find.focus();
         } else editor.focus();
     }
-    const findToggle = button(tools, '查找与替换', () => openFind(search.hidden));
+    const findToggle = button(tools, t('查找与替换', 'Find and replace'), () => openFind(search.hidden));
     tools.append(toggle);
-    button(search, '查找下一个', next);
-    button(search, '替换当前项', () => {
+    button(search, t('查找下一个', 'Find next'), next);
+    button(search, t('替换当前项', 'Replace current match'), () => {
         if (editor.readOnly) return;
         const selected = editor.value.slice(editor.selectionStart, editor.selectionEnd);
         if (selected && selected === find.value) {

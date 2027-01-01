@@ -1,0 +1,20 @@
+{
+  "field.notifications.email.from_email.group": "Email and SMTP",
+  "field.notifications.email.from_email.label": "Sender email address",
+  "field.notifications.email.host.group": "Email and SMTP",
+  "field.notifications.email.host.help": "Update the existing SMTP password when changing the delivery target.",
+  "field.notifications.email.host.label": "SMTP server",
+  "field.notifications.email.host_password.group": "Email and SMTP",
+  "field.notifications.email.host_password.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.notifications.email.host_password.label": "SMTP password",
+  "field.notifications.email.host_user.group": "Email and SMTP",
+  "field.notifications.email.host_user.label": "SMTP username",
+  "field.notifications.email.port.group": "Email and SMTP",
+  "field.notifications.email.port.label": "SMTP port",
+  "field.notifications.email.timeout.group": "Email and SMTP",
+  "field.notifications.email.timeout.label": "SMTP timeout (seconds)",
+  "field.notifications.email.use_ssl.group": "Email and SMTP",
+  "field.notifications.email.use_ssl.label": "Implicit TLS",
+  "field.notifications.email.use_tls.group": "Email and SMTP",
+  "field.notifications.email.use_tls.label": "STARTTLS"
+}

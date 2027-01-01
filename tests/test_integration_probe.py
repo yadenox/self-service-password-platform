@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import requests
 
+from apps.control.integration_plugins import ProbeDiagnostic, TokenProbe
 from apps.control.integration_probe import TokenProbeResult, check_application_token, probe_application_token
 from utils.config.config_manager import ConfigManager
 from utils.config.realms import use_realm
@@ -111,9 +112,17 @@ class IntegrationProbeTests(TestCase):
         self.transport.send.assert_called_once()
         response.iter_content.assert_not_called()
 
+    def test_plugin_probe_requires_a_fixed_https_url_without_userinfo_or_query(self):
+        for endpoint in ('http://fixture.invalid/token', 'https://name@fixture.invalid/token',
+                         'https://fixture.invalid/token?redirect=elsewhere', 'https://fixture.invalid/token#section'):
+            with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
+                TokenProbe(method='POST', endpoint=endpoint, fields=(('fake_secret', 'app_secret'),),
+                           code_field='code', token_field='access_token')
+        self.transport.send.assert_not_called()
+
     def test_only_feishu_numeric_policy_code_yields_a_specific_diagnostic(self):
         cases = (
-            ('feishu', 200, b'{"code":21001,"msg":"untrusted content"}', TokenProbeResult.FEISHU_POLICY_DENIED),
+            ('feishu', 200, b'{"code":21001,"msg":"untrusted content"}', 21001),
             ('feishu', 200, b'{"code":"21001"}', TokenProbeResult.FAILED),
             ('feishu', 200, b'{"code":21002}', TokenProbeResult.FAILED),
             ('feishu', 403, b'{"code":21001}', TokenProbeResult.FAILED),
@@ -123,7 +132,13 @@ class IntegrationProbeTests(TestCase):
             with self.subTest(provider=provider, status=status, payload=payload):
                 self.transport.reset_mock()
                 self.mock_response(payload, status=status)
-                self.assertIs(probe_application_token(self.config, provider), expected)
+                result = probe_application_token(self.config, provider)
+                if isinstance(expected, int):
+                    self.assertIsInstance(result, ProbeDiagnostic)
+                    self.assertEqual(result.code, expected)
+                    self.assertNotIn('untrusted content', str(result.message))
+                else:
+                    self.assertIs(result, expected)
                 self.transport.send.assert_called_once()
         self.transport.reset_mock()
         self.mock_response(b'{"code":21001}')

@@ -13,10 +13,13 @@ from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml.error import YAMLError
 
+from utils import plugins
 from utils.config.managed import same_config_value
 
-from .config_reference import example_notes, field_hint, layout_example
+from .config_reference import display_example_notes, display_field_hint, field_hint, layout_example
+from .config_text import field_label
 from .config_yaml import ConfigYamlError, MAX_YAML_BYTES, dump_managed_yaml, load_yaml_mapping
+from .presentation import group_label
 
 
 _PRIVATE = re.compile(
@@ -184,6 +187,21 @@ def _safe_example_notes(rendered):
     return '\n'.join(lines) + '\n'
 
 
+def _adapter_example(adapter, kind, name):
+    plugin = vars(adapter).get('__plugin__')
+    if plugin is None:
+        return Path(inspect.getfile(adapter)).with_suffix('.yaml.example')
+    if not isinstance(plugin, plugins.Plugin) or plugin.kind != kind or plugin.id != name:
+        return None
+    folder = Path(plugins.ROOT).resolve() / kind
+    directory = (folder / name).resolve(strict=True)
+    if (folder.resolve() != folder or directory != plugin.path
+            or directory == folder or not directory.is_relative_to(folder)):
+        return None
+    example = (directory / 'config.yaml.example').resolve(strict=True)
+    return example if example.is_relative_to(directory) and example.is_file() else None
+
+
 def module_example(rows, *, native=False):
     from utils.config.extensions import _providers
 
@@ -196,17 +214,23 @@ def module_example(rows, *, native=False):
     topic = rows[0]['path'].removeprefix(prefix).split('.')
     paths = []
     adapter = None
+    kind = name = None
     if len(topic) >= 2 and topic[0] in ('oauth_providers', 'sms'):
-        adapter = _providers('oauth' if topic[0] == 'oauth_providers' else 'sms').get(topic[1])
+        name = topic[1]
+        kind = 'authentication' if topic[0] == 'oauth_providers' else 'sms'
+        adapter = _providers('oauth' if kind == 'authentication' else 'sms').get(name)
     elif len(topic) >= 2 and topic[0] == 'extensions':
         adapter = sys.modules.get(f'utils.config.modules.{topic[1]}')
     elif len(topic) >= 3 and topic[:2] == ['notifications', 'office']:
         from apps.password_manager.office_notifications import office_message_adapters
-        adapter = office_message_adapters().get(topic[2])
+
+        kind, name = 'notifications', topic[2]
+        adapter = office_message_adapters().get(name)
     if adapter:
         try:
-            paths.append(Path(inspect.getfile(adapter)).with_suffix('.yaml.example'))
-        except (TypeError, OSError):
+            if file := _adapter_example(adapter, kind, name):
+                paths.append(file)
+        except (TypeError, OSError, RuntimeError):
             pass
     for file in paths:
         try:
@@ -264,18 +288,18 @@ def document_tools(rows, *, native=False):
     for item in rows:
         if item['read_only'] or (item['secret'] and not native):
             continue
-        labels[item['path']] = item['label']
+        labels[item['path']] = field_label(item)
         modules.setdefault(item['module_id'], []).append(item)
     tools = {
         'labels': labels,
-        'sections': [{'id': name, 'label': fields[0]['module_label'], 'text': _section_sample(fields, native)}
+        'sections': [{'id': name, 'label': group_label(fields[0]), 'text': _section_sample(fields, native)}
                      for name, fields in modules.items()],
     }
     if native:
         for section in tools['sections']:
             section['text'] = layout_example(section['text'])
-        hints = example_notes().copy()
-        hints.update((r['path'], field_hint(r)) for r in rows)
+        hints = display_example_notes()
+        hints.update((r['path'], display_field_hint(r)) for r in rows)
         tools['hints'] = hints
     return tools
 

@@ -1,0 +1,14 @@
+{
+  "field.oauth_providers.larksuite.app_id.group": "Default directory · Lark",
+  "field.oauth_providers.larksuite.app_id.help": "Enter a new secret when switching apps.",
+  "field.oauth_providers.larksuite.app_id.label": "App ID",
+  "field.oauth_providers.larksuite.app_secret.group": "Default directory · Lark",
+  "field.oauth_providers.larksuite.app_secret.help": "Update the secret when changing the app identifier.",
+  "field.oauth_providers.larksuite.app_secret.label": "Replace app secret",
+  "field.oauth_providers.larksuite.tenant_key.group": "Default directory · Lark",
+  "field.oauth_providers.larksuite.tenant_key.help": "Enter a new secret when switching apps.",
+  "field.oauth_providers.larksuite.tenant_key.label": "Lark tenant identifier",
+  "field.oauth_providers.larksuite.trust_user_id_mapping.group": "Default directory · Lark",
+  "field.oauth_providers.larksuite.trust_user_id_mapping.label": "Confirm that each Lark User ID maps to one directory sign-in name",
+  "module.oauth_providers.larksuite": "Lark"
+}

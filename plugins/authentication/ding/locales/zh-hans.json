@@ -1,0 +1,19 @@
+{
+  "field.oauth.user_identifier_mapping.ding.fallback.group": "默认目录 · 钉钉",
+  "field.oauth.user_identifier_mapping.ding.fallback.label": "目录身份备用字段",
+  "field.oauth.user_identifier_mapping.ding.primary.group": "默认目录 · 钉钉",
+  "field.oauth.user_identifier_mapping.ding.primary.label": "目录身份匹配字段",
+  "field.oauth_providers.ding.app_id.group": "默认目录 · 钉钉",
+  "field.oauth_providers.ding.app_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.ding.app_id.label": "应用 AgentId",
+  "field.oauth_providers.ding.app_key.group": "默认目录 · 钉钉",
+  "field.oauth_providers.ding.app_key.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.ding.app_key.label": "应用 AppKey",
+  "field.oauth_providers.ding.app_secret.group": "默认目录 · 钉钉",
+  "field.oauth_providers.ding.app_secret.help": "更换应用标识时请同时更新密钥。",
+  "field.oauth_providers.ding.app_secret.label": "替换应用密钥",
+  "field.oauth_providers.ding.corp_id.group": "默认目录 · 钉钉",
+  "field.oauth_providers.ding.corp_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.ding.corp_id.label": "企业 ID",
+  "module.oauth_providers.ding": "钉钉"
+}

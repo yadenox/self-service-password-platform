@@ -1,44 +1,49 @@
-{% load static %}
+{% load i18n static language_selector %}
+{% get_current_language as page_language %}
+{% translate '密码自助服务' as service_title %}
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{ page_language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="format-detection" content="telephone=no">
-    <title>{% firstof brand.name global_title '密码自助服务' %}</title>
+    <title>{% firstof brand.name global_title service_title %}</title>
     {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon }}">
     {% else %}<link rel="icon" type="image/svg+xml" href="{% static 'img/employee-mark.svg' %}">{% endif %}
     <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=11">
-    <link rel="stylesheet" href="{% static 'css/employee-navigation.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'css/employee-navigation.css' %}?v=6">
+    {% browser_language_pack %}
+    <script defer src="{% static 'js/i18n.js' %}?v=2"></script>
     {% block headercss %}{% endblock %}
     {% block headerjs %}{% endblock %}
 </head>
 <body class="employee-site"{% if brand_css %} style="{{ brand_css }}"{% endif %}>
-<a class="skip-link" href="#main">跳到主要内容</a>
+<a class="skip-link" href="#main">{% translate '跳到主要内容' %}</a>
 <header class="service-header">
     <div class="header-inner">
         <a class="brand-link" href="{% url 'index' %}">
             <img src="{% if brand.logo %}{{ brand.logo }}{% else %}{% static 'img/employee-mark.svg' %}{% endif %}"
                  width="38" height="38" alt="">
-            <span>{% firstof brand.name global_title '密码自助服务' %}</span>
+            <span>{% firstof brand.name global_title service_title %}</span>
         </a>
-        <nav class="header-nav" aria-label="站点帮助与会话">
+        <nav class="header-nav" aria-label="{% translate '站点帮助与会话' %}">
             {% url 'help_page' as help_url %}
-            <a href="{{ help_url|default:'/help' }}"{% if request.resolver_match.url_name == 'help_page' %} aria-current="page"{% endif %}>帮助</a>
+            <a href="{{ help_url|default:'/help' }}"{% if request.resolver_match.url_name == 'help_page' %} aria-current="page"{% endif %}>{% translate '帮助' %}</a>
+            {% include 'language_selector.html' %}
             {% if employee_authenticated or authenticated %}
                 {% include 'employee_account_menu.html' %}
                 {% url 'serviceCenter' as center_url %}
-                <a class="header-action" data-employee-sign-in href="{% firstof employee_links.center_reauthorize_url center_url %}" hidden>登录</a>
+                <a class="header-action" data-employee-sign-in href="{% firstof employee_links.center_reauthorize_url center_url %}" hidden>{% translate '登录' %}</a>
             {% elif request.resolver_match.url_name != 'login' %}
                 {% url 'login' as login_url %}
-                <a class="header-action" href="{{ login_url|default:'/login' }}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>登录</a>
+                <a class="header-action" href="{{ login_url|default:'/login' }}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>{% translate '登录' %}</a>
             {% endif %}
         </nav>
     </div>
     {% if employee_navigation %}
-    <nav class="employee-navigation" aria-label="员工服务">
+    <nav class="employee-navigation" aria-label="{% translate '员工服务' %}">
         <ul>
             {% for item in employee_navigation %}
             <li{% if item.reauthorize_url %} data-employee-authorized{% endif %}><a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}{% if item.reauthorize_url %} data-reauthorize-url="{{ item.reauthorize_url }}"{% endif %}>{{ item.label }}</a></li>
@@ -59,8 +64,8 @@
 <footer class="portal-footer">{{ brand.footer.copyright }}</footer>
 {% endif %}
 {% include 'global_loading.html' %}
-<script defer src="{% static 'js/ui-components.js' %}?v=1"></script>
-<script defer src="{% static 'js/app.js' %}?v=13"></script>
+<script defer src="{% static 'js/ui-components.js' %}?v=2"></script>
+<script defer src="{% static 'js/app.js' %}?v=14"></script>
 {% block footercss %}{% endblock %}
 {% block footerjs %}{% endblock %}
 </body>

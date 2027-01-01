@@ -1,0 +1,142 @@
+{
+  "id": "recovery",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recovery": {
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": "array",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "sms",
+                    "totp",
+                    "recovery_code",
+                    "passkey"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              {
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "sms",
+                      "totp",
+                      "recovery_code",
+                      "passkey"
+                    ]
+                  },
+                  "uniqueItems": true
+                },
+                "uniqueItems": true
+              }
+            ]
+          },
+          "unlock": {
+            "type": "array",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "sms",
+                    "totp",
+                    "recovery_code",
+                    "passkey"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              {
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "sms",
+                      "totp",
+                      "recovery_code",
+                      "passkey"
+                    ]
+                  },
+                  "uniqueItems": true
+                },
+                "uniqueItems": true
+              }
+            ]
+          },
+          "allow_personal_contacts": {
+            "type": "boolean"
+          },
+          "directory": {
+            "type": "object",
+            "properties": {
+              "email_attribute": {
+                "type": "string"
+              },
+              "sms_attribute": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "recovery.reset": {
+        "label": "密码重置验证",
+        "kind": "json",
+        "group": "默认目录 · 账号找回",
+        "help_text": "同组方式需全部通过，可设置多个备选组。空列表关闭该操作的独立找回。",
+        "editor": "recovery_policy",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "recovery.unlock": {
+        "label": "账号解锁验证",
+        "kind": "json",
+        "group": "默认目录 · 账号找回",
+        "help_text": "同组方式需全部通过，可设置多个备选组。空列表关闭该操作的独立找回。",
+        "editor": "recovery_policy",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "recovery.allow_personal_contacts": {
+        "label": "允许已验证的个人联系方式",
+        "kind": "boolean",
+        "group": "默认目录 · 账号找回",
+        "dynamic_default": true
+      },
+      "recovery.directory.email_attribute": {
+        "label": "目录找回邮箱属性",
+        "kind": "text",
+        "group": "默认目录 · 账号找回",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "recovery.directory.sms_attribute": {
+        "label": "目录找回手机属性",
+        "kind": "text",
+        "group": "默认目录 · 账号找回",
+        "runtime_validation": true,
+        "dynamic_default": true
+      }
+    }
+  }
+}

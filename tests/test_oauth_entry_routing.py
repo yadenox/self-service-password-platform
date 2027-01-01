@@ -1,4 +1,5 @@
 from copy import deepcopy
+from dataclasses import replace
 from unittest.mock import MagicMock, Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -6,13 +7,18 @@ from django.conf import settings
 from django.contrib.sessions.backends.cache import SessionStore
 from django.core.cache import cache
 from django.test import Client, RequestFactory, SimpleTestCase
+from django.urls import Resolver404, resolve
 
 from apps.password_manager import views
-from apps.password_manager.oauth_entry import build_callback_uri, callback_entry
+from apps.password_manager.oauth_entry import (
+    OFFICE_PROVIDERS, build_callback_uri, callback_entry, office_client_providers, office_session_user_agent_matches,
+)
 from apps.password_manager.response_handler import SessionManager
 from utils.config import get_config
 from utils.config.realms import REALM_SESSION_KEY, use_realm
 from utils.ldap.factory import LDAPFactory
+from utils.oauth import OAuthFactory
+from utils.oauth.login import LoginDeclarationError
 
 
 CLIENTS = (
@@ -47,6 +53,37 @@ class OfficeEntryRoutingTests(SimpleTestCase):
             with self.subTest(user_agent=user_agent):
                 response = self.client.get('/', HTTP_USER_AGENT=user_agent)
                 self.assertRedirects(response, f'/auth/{provider}?next=serviceCenter', fetch_redirect_response=False)
+
+    def test_plugin_office_metadata_supplies_generic_route_and_session_marker(self):
+        base = OAuthFactory.provider_class('feishu')
+
+        class ExampleOffice(base):
+            office_client_markers = ('ExampleDesk',)
+
+        class DuplicateOffice(base):
+            office_client_markers = ('WXWork',)
+
+        class Partner(base):
+            login = replace(base.login, label='Partner', client_markers=('PartnerDesk',))
+
+        agent = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 ExampleDesk/2.1'
+        with patch.dict(OAuthFactory._providers), patch.dict(self.auth, providers=['exampleoffice']):
+            OAuthFactory.register_provider('exampleoffice', ExampleOffice)
+            OAuthFactory.register_provider('partner', Partner)
+            OAuthFactory.validate_client_markers(['partner'])
+            self.assertEqual(OFFICE_PROVIDERS['exampledesk'], 'exampleoffice')
+            self.assertEqual(OFFICE_PROVIDERS['lark'], 'feishu')
+            self.assertNotIn('partner', OFFICE_PROVIDERS.values())
+            self.assertEqual(office_client_providers(agent), {'exampleoffice'})
+            self.assertTrue(office_session_user_agent_matches('exampleoffice', agent, agent + ' NetType/WIFI'))
+            self.assertFalse(office_session_user_agent_matches('exampleoffice', agent, agent.replace('2.1', '2.2')))
+            self.assertRedirects(self.client.get('/', HTTP_USER_AGENT=agent),
+                                 '/auth?next=serviceCenter&provider=exampleoffice', fetch_redirect_response=False)
+            with self.assertRaises(Resolver404):
+                resolve('/auth/exampleoffice')
+            with self.assertRaises(LoginDeclarationError):
+                OAuthFactory.register_provider('duplicatedoffice', DuplicateOffice)
+        self.assertNotIn('exampledesk', OFFICE_PROVIDERS)
 
     def test_normal_ambiguous_and_lookalike_user_agents_keep_web_home(self):
         for user_agent in (

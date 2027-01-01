@@ -6,11 +6,11 @@ from uuid import uuid4
 
 from django.conf import settings
 
+from utils.config.provider_locale import registered_login
 from utils.config.realms import current_realm, realm_names
 from utils.log_sanitizer import LogSanitizer, SafeLogFormatter
 
 
-_PROVIDERS = {"ding", "wework", "feishu", "oidc"}
 _METHODS = {"direct", "oauth", "sms"}
 _STATUSES = {"success", "failure", "unknown", "not_locked"}
 _OPERATIONS = {"authenticate", "change_password", "reset_password", "unlock", "unlock_account"}
@@ -61,6 +61,10 @@ _REASONS = {
 
 def _category(value: str, choices: set) -> str:
     return value if isinstance(value, str) and value in choices else "unknown"
+
+
+def _oauth_provider(value: str) -> str:
+    return value if registered_login(value) is not None else "unknown"
 
 
 def _reason(value: str) -> str:
@@ -178,10 +182,10 @@ class AuditLogger:
     def log_oauth_success(self, provider: str, user_id: str, user_info: Dict[str, Any],
                           session_id: str = "") -> None:
         self._record(logging.INFO, "oauth_success", user_id,
-                     provider=_category(provider, _PROVIDERS), status="success")
+                     provider=_oauth_provider(provider), status="success")
 
     def log_oauth_failure(self, provider: str, reason: str, session_id: str = "") -> None:
-        self._record(logging.WARNING, "oauth_failure", provider=_category(provider, _PROVIDERS),
+        self._record(logging.WARNING, "oauth_failure", provider=_oauth_provider(provider),
                      status="failure", reason=_reason(reason))
 
     def log_password_reset(self, username: str, status: str, message: str = "",
@@ -256,7 +260,7 @@ class AuditLogger:
                       realm: str = "", method: str = "totp") -> None:
         self._record(
             logging.INFO, "mfa", username, realm=realm, target=stable_id,
-            method=_category(method, {"email", "totp", "passkey"}), status=_category(status, _MFA_STATUSES),
+            method=_category(method, {"email", "totp", "passkey", "radius"}), status=_category(status, _MFA_STATUSES),
         )
 
     def log_recovery_event(self, action: str, status: str, *, realm: str = "", username: str = "",

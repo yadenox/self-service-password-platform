@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block page_class %}service-dashboard{% endblock %}
-{% block paneltitle %}安全中心{% endblock %}
+{% block paneltitle %}{% translate '安全中心' %}{% endblock %}
 {% block headercss %}
 {% if totp_enabled %}<link rel="stylesheet" href="{% static 'css/totp.css' %}?v=2">{% endif %}
 {% endblock %}
@@ -13,22 +13,22 @@
     {% endif %}
     {% if personal_recovery_codes_enabled or passkeys_enabled or contacts_enabled %}
     <section class="dashboard-section center-private" aria-labelledby="recovery-settings-heading">
-        <h2 id="recovery-settings-heading">其他验证方式</h2>
+        <h2 id="recovery-settings-heading">{% translate '其他验证方式' %}</h2>
         <div class="employee-list">
             {% if personal_recovery_codes_enabled %}
-            <a class="employee-text-row" href="{% url 'personal_recovery_codes' %}">备用恢复码</a>
+            <a class="employee-text-row" href="{% url 'personal_recovery_codes' %}">{% translate '备用恢复码' context 'security settings' %}</a>
             {% endif %}
             {% if passkeys_enabled %}
-            <a class="employee-text-row" href="{% url 'passkeys' %}">通行密钥</a>
+            <a class="employee-text-row" href="{% url 'passkeys' %}">{% translate '通行密钥' context 'security settings' %}</a>
             {% endif %}
             {% if contacts_enabled %}
-            <a class="employee-text-row" href="{% url 'personal_recovery_contacts' %}">备用联系方式</a>
+            <a class="employee-text-row" href="{% url 'personal_recovery_contacts' %}">{% translate '备用联系方式' %}</a>
             {% endif %}
         </div>
     </section>
     {% endif %}
     {% if not totp_enabled and not personal_recovery_codes_enabled and not passkeys_enabled and not contacts_enabled %}
-    <p class="section-note">暂时没有可设置的验证方式。</p>
+    <p class="section-note">{% translate '暂时没有可设置的验证方式。' %}</p>
     {% endif %}
     {% if totp_enabled %}
     <form class="center-credentials" hidden>
@@ -41,6 +41,6 @@
 {% endblock %}
 {% block footerjs %}
 {% if totp_enabled %}
-<script src="{% static 'js/service-center.js' %}?v=10" defer></script>
+<script src="{% static 'js/service-center.js' %}?v=11" defer></script>
 {% endif %}
 {% endblock %}

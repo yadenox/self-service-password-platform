@@ -1,7 +1,8 @@
+{% load i18n %}
     {% for option in login_assistance %}
     <div class="ui-action-group login-assistance" data-login-assistance-realm="{{ option.name }}">
         {% if multiple_realms %}<span class="login-assistance-realm">{{ option.label }}</span>{% endif %}
-        {% if option.reset %}<a href="{% url 'forgot_password' %}{% if multiple_realms %}?realm={{ option.name|urlencode }}{% endif %}">忘记密码</a>{% endif %}
-        {% if option.unlock %}<a href="{% url 'recover' %}?operation=unlock{% if multiple_realms %}&amp;realm={{ option.name|urlencode }}{% endif %}">解锁账号</a>{% endif %}
+        {% if option.reset %}<a href="{% url 'forgot_password' %}{% if multiple_realms %}?realm={{ option.name|urlencode }}{% endif %}">{% translate '忘记密码' %}</a>{% endif %}
+        {% if option.unlock %}<a href="{% url 'recover' %}?operation=unlock{% if multiple_realms %}&amp;realm={{ option.name|urlencode }}{% endif %}">{% translate '解锁账号' %}</a>{% endif %}
     </div>
     {% endfor %}

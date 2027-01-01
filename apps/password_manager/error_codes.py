@@ -3,6 +3,8 @@
 错误码标准化模块
 统一管理应用中所有错误码和对应的用户友好消息
 """
+from django.utils.translation import gettext, gettext_noop
+
 from enum import Enum
 from typing import Dict, Optional
 
@@ -62,46 +64,46 @@ class ErrorCode(Enum):
 # 错误码对应的用户友好消息
 ERROR_MESSAGES: Dict[str, str] = {
     # 表单验证
-    ErrorCode.FORM_VALIDATION_ERROR.value: "请核对填写的信息后再试。",
-    ErrorCode.FORM_PASSWORDS_MISMATCH.value: "两次输入的密码不一致",
-    ErrorCode.FORM_USERNAME_EMPTY.value: "请输入企业账号。",
+    ErrorCode.FORM_VALIDATION_ERROR.value: gettext_noop("请核对填写的信息后再试。"),
+    ErrorCode.FORM_PASSWORDS_MISMATCH.value: gettext_noop("两次输入的密码不一致"),
+    ErrorCode.FORM_USERNAME_EMPTY.value: gettext_noop("请输入企业账号。"),
     
     # 认证相关
-    ErrorCode.AUTH_INVALID_CREDENTIALS.value: "账号或密码不正确，请重新输入",
-    ErrorCode.AUTH_ACCOUNT_LOCKED.value: "账号已锁定，请解锁账号或联系 IT 服务台。",
-    ErrorCode.AUTH_ACCOUNT_DISABLED.value: "账号已禁用，请联系 IT 服务台。",
-    ErrorCode.AUTH_ACCOUNT_NOT_FOUND.value: "未能确认企业账号，请核对后重试。",
-    ErrorCode.AUTH_PASSWORD_EXPIRED.value: "密码已过期，请验证身份后重置密码。",
-    ErrorCode.AUTH_ACCOUNT_EXPIRED.value: "账号已过期，请联系 IT 服务台。",
+    ErrorCode.AUTH_INVALID_CREDENTIALS.value: gettext_noop("账号或密码不正确，请重新输入"),
+    ErrorCode.AUTH_ACCOUNT_LOCKED.value: gettext_noop("账号已锁定，请解锁账号或联系 IT 服务台。"),
+    ErrorCode.AUTH_ACCOUNT_DISABLED.value: gettext_noop("账号已禁用，请联系 IT 服务台。"),
+    ErrorCode.AUTH_ACCOUNT_NOT_FOUND.value: gettext_noop("未能确认企业账号，请核对后重试。"),
+    ErrorCode.AUTH_PASSWORD_EXPIRED.value: gettext_noop("密码已过期，请验证身份后重置密码。"),
+    ErrorCode.AUTH_ACCOUNT_EXPIRED.value: gettext_noop("账号已过期，请联系 IT 服务台。"),
     
     # LDAP操作
-    ErrorCode.LDAP_CONNECTION_ERROR.value: "暂时无法连接账号服务，请稍后重试或联系 IT 服务台。",
-    ErrorCode.LDAP_SEARCH_ERROR.value: "暂时无法查询账号，请稍后重试。",
-    ErrorCode.LDAP_MODIFY_ERROR.value: "此次操作未完成，请稍后重试。",
-    ErrorCode.LDAP_TIMEOUT_ERROR.value: "账号服务响应超时，请稍后重试。",
+    ErrorCode.LDAP_CONNECTION_ERROR.value: gettext_noop("暂时无法连接账号服务，请稍后重试或联系 IT 服务台。"),
+    ErrorCode.LDAP_SEARCH_ERROR.value: gettext_noop("暂时无法查询账号，请稍后重试。"),
+    ErrorCode.LDAP_MODIFY_ERROR.value: gettext_noop("此次操作未完成，请稍后重试。"),
+    ErrorCode.LDAP_TIMEOUT_ERROR.value: gettext_noop("账号服务响应超时，请稍后重试。"),
     
     # OAuth
-    ErrorCode.OAUTH_INVALID_CODE.value: "本次验证已失效，请重新开始。",
-    ErrorCode.OAUTH_GET_USER_FAILED.value: "暂时无法获取账号信息，请重新验证身份。",
-    ErrorCode.OAUTH_USER_INACTIVE.value: "无法确认员工身份，请联系 IT 服务台。",
-    ErrorCode.OAUTH_NO_IDENTIFIER.value: "无法确认企业账号，请联系 IT 服务台。",
-    ErrorCode.OAUTH_ERROR.value: "未能验证身份，请重试。",
+    ErrorCode.OAUTH_INVALID_CODE.value: gettext_noop("本次验证已失效，请重新开始。"),
+    ErrorCode.OAUTH_GET_USER_FAILED.value: gettext_noop("暂时无法获取账号信息，请重新验证身份。"),
+    ErrorCode.OAUTH_USER_INACTIVE.value: gettext_noop("无法确认员工身份，请联系 IT 服务台。"),
+    ErrorCode.OAUTH_NO_IDENTIFIER.value: gettext_noop("无法确认企业账号，请联系 IT 服务台。"),
+    ErrorCode.OAUTH_ERROR.value: gettext_noop("未能验证身份，请重试。"),
     
     # 会话
-    ErrorCode.SESSION_EXPIRED.value: "登录已过期，请重新登录。",
-    ErrorCode.SESSION_INVALID.value: "登录已失效，请重新登录。",
+    ErrorCode.SESSION_EXPIRED.value: gettext_noop("登录已过期，请重新登录。"),
+    ErrorCode.SESSION_INVALID.value: gettext_noop("登录已失效，请重新登录。"),
     
     # 密码验证
-    ErrorCode.VALIDATION_PASSWORD_TOO_SHORT.value: "密码长度不足，请使用更长的密码",
-    ErrorCode.VALIDATION_PASSWORD_TOO_LONG.value: "密码长度超出限制",
-    ErrorCode.VALIDATION_PASSWORD_WEAK.value: "密码强度不足，请使用更复杂的密码",
-    ErrorCode.VALIDATION_PASSWORD_FORBIDDEN.value: "密码包含禁用内容，请重新设置",
-    ErrorCode.VALIDATION_USERNAME_FORMAT.value: "请核对企业账号的格式。",
+    ErrorCode.VALIDATION_PASSWORD_TOO_SHORT.value: gettext_noop("密码长度不足，请使用更长的密码"),
+    ErrorCode.VALIDATION_PASSWORD_TOO_LONG.value: gettext_noop("密码长度超出限制"),
+    ErrorCode.VALIDATION_PASSWORD_WEAK.value: gettext_noop("密码强度不足，请使用更复杂的密码"),
+    ErrorCode.VALIDATION_PASSWORD_FORBIDDEN.value: gettext_noop("密码包含禁用内容，请重新设置"),
+    ErrorCode.VALIDATION_USERNAME_FORMAT.value: gettext_noop("请核对企业账号的格式。"),
     
     # 通用
-    ErrorCode.INTERNAL_ERROR.value: "暂时无法完成操作，请联系 IT 服务台。",
-    ErrorCode.METHOD_NOT_ALLOWED.value: "请返回操作页面后重试。",
-    ErrorCode.UNKNOWN_ERROR.value: "暂时无法完成操作，请联系 IT 服务台。",
+    ErrorCode.INTERNAL_ERROR.value: gettext_noop("暂时无法完成操作，请联系 IT 服务台。"),
+    ErrorCode.METHOD_NOT_ALLOWED.value: gettext_noop("请返回操作页面后重试。"),
+    ErrorCode.UNKNOWN_ERROR.value: gettext_noop("暂时无法完成操作，请联系 IT 服务台。"),
 }
 
 
@@ -123,10 +125,8 @@ def get_error_message(error_code: str, default: Optional[str] = None) -> str:
     if isinstance(error_code, ErrorCode):
         error_code = error_code.value
     
-    return ERROR_MESSAGES.get(
-        error_code,
-        default or "暂时无法完成操作，请稍后重试。"
-    )
+    message = ERROR_MESSAGES.get(error_code)
+    return gettext(message) if message else default or gettext("暂时无法完成操作，请稍后重试。")
 
 
 def get_ldap_error_code(ldap_result_code: str) -> ErrorCode:

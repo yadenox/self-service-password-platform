@@ -1,0 +1,2763 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Self-Service Password Platform\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "、"
+msgstr ", "
+
+msgid "「%(group)s」中的「%(field)s」未通过启动校验。"
+msgstr "“%(field)s” in “%(group)s” failed startup validation."
+
+msgid "%(source)s · 请核对现有值"
+msgstr "%(source)s · Check the current value"
+
+msgid "%(source)s的连接、员工查询基准和服务账号组检查通过。"
+msgstr "Connection, employee search base, and service account group checks passed for %(source)s."
+
+msgid "H5 可信域名（仅 JSAPI 使用）"
+msgstr "H5 trusted domain (JSAPI only)"
+
+msgid "JSAPI 安全域名"
+msgstr "JSAPI trusted domain"
+
+msgid "LDAP 启动严格权限检查"
+msgstr "Strict LDAP permission checks at startup"
+
+msgid "LDAP 证书及主机名验证"
+msgstr "LDAP certificate and hostname validation"
+
+msgid "Mock 测试中心"
+msgstr "Mock testing"
+
+msgid "Mock 测试员"
+msgstr "Mock tester"
+
+msgid "OAuth 登录失败"
+msgstr "OAuth sign-in failed"
+
+msgid "OAuth 登录成功"
+msgstr "OAuth sign-in succeeded"
+
+msgid "OAuth 验证"
+msgstr "OAuth verification"
+
+msgid "OIDC CA 证书"
+msgstr "OIDC CA certificate"
+
+msgid "OIDC 后端 HTTPS 来源"
+msgstr "OIDC back-channel HTTPS origin"
+
+msgid "OIDC 登录"
+msgstr "OIDC sign-in"
+
+msgid "OU 范围"
+msgstr "OU scope"
+
+msgid "YAML 中请使用常规文本、数字、布尔值、列表和映射。"
+msgstr "Use standard text, numbers, booleans, lists, and mappings in the YAML."
+
+msgid "YAML 中请直接填写值。锚点和别名不可用。"
+msgstr "Enter YAML values directly. Anchors and aliases are unavailable."
+
+msgid "YAML 内容超出大小限制。"
+msgstr "The YAML exceeds the size limit."
+
+msgid "YAML 包含此范围之外或不支持在 YAML 中编辑的字段。"
+msgstr "The YAML contains fields outside this scope or fields that cannot be edited in YAML."
+
+msgid "YAML 数值必须为有限值。"
+msgstr "YAML numbers must be finite."
+
+msgid "YAML 文件不能超过 512 KiB。"
+msgstr "The YAML file must be at most 512 KiB."
+
+msgid "YAML 文档格式无效，请检查语法和数据类型。"
+msgstr "The YAML document is invalid. Check the syntax and data types."
+
+msgid "YAML 映射键必须为文本。"
+msgstr "YAML mapping keys must be text."
+
+msgid "YAML 结构和应用启动配置校验通过。尚未写入文件。"
+msgstr "YAML structure and startup validation passed. The file has not been written."
+
+msgid "YAML 结构校验通过。有 %(count)d 个顶层配置项。"
+msgstr "YAML structure validation passed. Top-level fields: %(count)d."
+
+msgid "YAML 结构超出限制，请缩小编辑范围。"
+msgstr "The YAML structure exceeds the limits. Reduce the scope of the changes."
+
+msgid "上报过期，待确认"
+msgstr "Report expired, awaiting confirmation"
+
+msgid "不可用"
+msgstr "Unavailable"
+
+msgid "不能清空配置文件。"
+msgstr "The configuration file cannot be empty."
+
+msgid "不适用"
+msgstr "Not applicable"
+
+msgid "两端通过同一个入口发起 OAuth 网页授权。"
+msgstr "Both clients start OAuth web authorization from the same entry point."
+
+msgid "为控制台账号分配或撤回指定目录域的角色。"
+msgstr "Assign or revoke console roles for a directory realm."
+
+msgid "主目录"
+msgstr "Primary directory"
+
+msgid "事件"
+msgstr "Event"
+
+msgid "互斥忙，本次跳过"
+msgstr "Another job holds the lock. This run was skipped"
+
+msgid "今日审计事件"
+msgstr "Audit events today"
+
+msgid "令牌端点的客户端认证方式"
+msgstr "Token endpoint client authentication method"
+
+msgid "以下变更仍受已发布的托管配置覆盖。"
+msgstr " The following changes are still covered by published overrides."
+
+msgid "企业可信 IP"
+msgstr "Trusted enterprise IPs"
+
+msgid "企业员工手机号信息（当前映射需要）"
+msgstr "Read employee mobile number (required by the current mapping)"
+
+msgid "企业微信"
+msgstr "WeCom"
+
+msgid "会话 Cookie 使用 HTTPS"
+msgstr "HTTPS session cookies"
+
+msgid "会话与限流"
+msgstr "Sessions and rate limiting"
+
+msgid "传输失败"
+msgstr "Transport failure"
+
+msgid "你的修改仍在编辑器中，尚未保存。请重新预览差异，核对其他人的修改后再应用。"
+msgstr " Your edits are still in the editor and have not been saved. Preview the diff and review any other changes before applying yours."
+
+msgid "使用当前配置"
+msgstr "Use current configuration"
+
+msgid "使用管理员激活码"
+msgstr "Use administrator activation code"
+
+msgid "保持空白以沿用现有值。"
+msgstr "Leave blank to keep the current value."
+
+msgid "修改密码"
+msgstr "Change password"
+
+msgid "修改密码菜单（需原密码）"
+msgstr "Change password menu (current password required)"
+
+msgid "修改控制台登录密码"
+msgstr "Change console password"
+
+msgid "停用"
+msgstr "Disabled"
+
+msgid "免登回调核对"
+msgstr "Passwordless callback check"
+
+msgid "全部"
+msgstr "All"
+
+msgid "全部可用渠道"
+msgstr "All available channels"
+
+msgid "关闭管理台会失去文件回档入口，请从部署端执行。"
+msgstr "Disabling the management console removes the file restore entry point. Make this change in the deployment environment."
+
+msgid "其他"
+msgstr "Other"
+
+msgid "其他配置正在应用或恢复。请稍后再试。"
+msgstr "Another configuration change or restore is in progress. Try again shortly."
+
+msgid "再次输入新密码"
+msgstr "Confirm new password"
+
+msgid "冲突已暂停"
+msgstr "Paused due to a conflict"
+
+msgid "凭据的使用目标与保存草稿时不一致。"
+msgstr "The credentials are bound to a different target than when the draft was saved."
+
+msgid "凭据的使用目标与发布时不一致。"
+msgstr "The credentials are bound to a different target than when this version was published."
+
+msgid "分配"
+msgstr "Assign"
+
+msgid "到期提醒"
+msgstr "Upcoming expiry reminder"
+
+msgid "办公平台"
+msgstr "Workplace platforms"
+
+msgid "加载失败"
+msgstr "Failed to load"
+
+msgid "动态口令"
+msgstr "Authenticator code"
+
+msgid "动态口令未通过验证，请等下一枚口令后重试。"
+msgstr "The authenticator code failed verification. Wait for the next code and try again."
+
+msgid "动态口令验证未通过。"
+msgstr "The authenticator code failed verification."
+
+msgid "华为云"
+msgstr "Huawei Cloud"
+
+msgid "历史模式未知"
+msgstr "Unknown historical mode"
+
+msgid "参数校验失败"
+msgstr "Parameter validation failed"
+
+msgid "发布版本待确认"
+msgstr "Awaiting published version confirmation"
+
+msgid "发布版本或本人的草稿已更新。请核对当前状态后再提交。"
+msgstr "The published version or your draft has changed. Check the current state before submitting again."
+
+msgid "发送测试通知"
+msgstr "Send test notification"
+
+msgid "发送确认已使用或已过期。"
+msgstr "This confirmation has already been used or has expired."
+
+msgid "受保护"
+msgstr "Protected"
+
+msgid "变更文件通过校验，可用原 YAML 合并。"
+msgstr "The change file passed validation and can be merged with the original YAML."
+
+msgid "只读副本"
+msgstr "Read-only replica"
+
+msgid "只读副本 %(hosts)s"
+msgstr "Read-only replicas %(hosts)s"
+
+msgid "可信域名"
+msgstr "Trusted domain"
+
+msgid "可填写 %(choices)s。"
+msgstr "Allowed values are %(choices)s."
+
+msgid "同一字段不能同时修改和恢复，请保留原值后再选择恢复。"
+msgstr "A field cannot be edited and restored at the same time. Keep its current value before selecting restore."
+
+msgid "启用"
+msgstr "Enabled"
+
+msgid "启用 NTLM 通道绑定需要经过证书和主机名校验的 LDAPS。"
+msgstr "NTLM channel binding requires LDAPS with certificate and hostname verification."
+
+msgid "启用后的回调 URL"
+msgstr "Callback URL after enabling"
+
+msgid "员工账号暂时无法进入管理台，请稍后再试。"
+msgstr "The management console is temporarily unavailable for employee sign-in. Try again later."
+
+msgid "员工账号通过员工入口修改密码。"
+msgstr "Employees change their password through the employee portal."
+
+msgid "品牌"
+msgstr "Branding"
+
+msgid "品牌与界面"
+msgstr "Branding and appearance"
+
+msgid "响应无效"
+msgstr "Invalid response"
+
+msgid "响应结果不明"
+msgstr "Ambiguous response"
+
+msgid "唯一匹配"
+msgstr "Unique match"
+
+msgid "在允许范围内"
+msgstr "Within the permitted scope"
+
+msgid "在排除范围内"
+msgstr "Within the excluded scope"
+
+msgid "填写应用请求企业微信接口时使用的服务端出口 IP。"
+msgstr "Enter the server's outbound IP address for WeCom API requests."
+
+msgid "声明无效"
+msgstr "Invalid declaration"
+
+msgid "外部定时作业"
+msgstr "External scheduled job"
+
+msgid "多个匹配"
+msgstr "Multiple matches"
+
+msgid "多因素验证"
+msgstr "Multi-factor authentication"
+
+msgid "失败"
+msgstr "Failed"
+
+msgid "如启用服务器出口 IP 白名单，填写应用对钉钉 API 请求的实际出口 IP。"
+msgstr "If the server IP allowlist is enabled, enter the actual outbound IP address for DingTalk API requests."
+
+msgid "安全中心菜单"
+msgstr "Security Center menu"
+
+msgid "安全事件"
+msgstr "Security event"
+
+msgid "安全策略"
+msgstr "Security policy"
+
+msgid "安全组准入"
+msgstr "Security group eligibility"
+
+msgid "安全设置"
+msgstr "Security Settings"
+
+msgid "审批"
+msgstr "Approvals"
+
+msgid "审批员"
+msgstr "Approver"
+
+msgid "审计"
+msgstr "Audit"
+
+msgid "审计员"
+msgstr "Auditor"
+
+msgid "客户端能力不足"
+msgstr "Unsupported by the client"
+
+msgid "密码"
+msgstr "Password"
+
+msgid "密码策略"
+msgstr "Password policy"
+
+msgid "导入锁定事件"
+msgstr "Import lockout events"
+
+msgid "导出审计记录"
+msgstr "Export audit records"
+
+msgid "将请求通道绑定"
+msgstr "Channel binding will be requested"
+
+msgid "尝试修改密码"
+msgstr "Password change attempted"
+
+msgid "尝试次数过多，请稍后再试。"
+msgstr "Too many attempts. Try again later."
+
+msgid "已使用"
+msgstr "Used"
+
+msgid "已停用"
+msgstr "Disabled"
+
+msgid "已发布托管覆盖"
+msgstr "Published managed override"
+
+msgid "已取得应用令牌。请从员工入口核对授权回调和身份映射。"
+msgstr "The app token was obtained. Use the employee entry point to verify the authorization callback and identity mapping."
+
+msgid "已启动，等待结果"
+msgstr "Started, awaiting result"
+
+msgid "已启用"
+msgstr "Enabled"
+
+msgid "已备份当前文件。"
+msgstr "The current file was backed up."
+
+msgid "已批准"
+msgstr "Approved"
+
+msgid "已拒绝"
+msgstr "Denied"
+
+msgid "已提交"
+msgstr "Submitted"
+
+msgid "已撤销"
+msgstr "Revoked"
+
+msgid "已有重启任务正在处理。请查看重启状态。"
+msgstr "A restart is already in progress. Check the restart status."
+
+msgid "已核对"
+msgstr "Verified"
+
+msgid "已确认"
+msgstr "Confirmed"
+
+msgid "已禁用"
+msgstr "Disabled"
+
+msgid "已结束"
+msgstr "Finished"
+
+msgid "已过期"
+msgstr "Expired"
+
+msgid "已送达"
+msgstr "Delivered"
+
+msgid "已配置"
+msgstr "Configured"
+
+msgid "已锁定"
+msgstr "Locked"
+
+msgid "已验证"
+msgstr "Verified"
+
+msgid "常驻调度器"
+msgstr "Resident scheduler"
+
+msgid "平台配置"
+msgstr "Platform configuration"
+
+msgid "应用主页"
+msgstr "App home page"
+
+msgid "应用功能 · 网页应用"
+msgstr "App Features · Web App"
+
+msgid "应用回调 URL"
+msgstr "App callback URL"
+
+msgid "应用按当前配置在 NTLM 绑定时请求通道绑定。"
+msgstr "The application is configured to request channel binding during NTLM binds."
+
+msgid "应用管理 · 自建应用"
+msgstr "App Management · Custom App"
+
+msgid "应用能力 · 网页应用"
+msgstr "App Capabilities · Web App"
+
+msgid "应用集成"
+msgstr "Application Integrations"
+
+msgid "应用首页地址及 PC 端首页地址"
+msgstr "App home page URL and desktop home page URL"
+
+msgid "应用默认值"
+msgstr "Application default"
+
+msgid "当前 OAuth 网页登录只需登记重定向 URL，「事件与回调」留空。使用 JSAPI 时，才将完整 HTTPS 来源填入 H5 可信域名。如启用 IP 白名单，填写应用访问飞书 API 的服务端出口 IP。"
+msgstr "For the current OAuth web sign-in, register the redirect URL and leave Events and Callbacks blank. If you use JSAPI, enter the full HTTPS origin as the H5 trusted domain. If the IP allowlist is enabled, enter the server's outbound IP address for Feishu API requests."
+
+msgid "当前使用 SIMPLE 认证。将通道绑定设为 required 需要使用 AD NTLM。"
+msgstr "SIMPLE authentication is currently in use. Setting channel binding to required requires AD NTLM."
+
+msgid "当前使用 SIMPLE 认证。此通道绑定选项用于 AD NTLM。"
+msgstr "SIMPLE authentication is currently in use. This channel binding option applies to AD NTLM."
+
+msgid "当前发布或运行版本已变化，请核对后再提交。"
+msgstr "The published or running version has changed. Check the current versions before submitting again."
+
+msgid "当前控制台密码"
+msgstr "Current console password"
+
+msgid "当前文件"
+msgstr "Current file"
+
+msgid "当前版本已不接收此字段的托管覆盖。"
+msgstr "The current version no longer accepts managed overrides for this field."
+
+msgid "当前目录搜索范围内有多个匹配账号，无法确认唯一对象。"
+msgstr "Multiple accounts match within the current directory search scope. A unique match could not be confirmed."
+
+msgid "当前目录搜索范围内没有找到匹配账号。"
+msgstr "No matching account was found within the current directory search scope."
+
+msgid "当前目录查询基准可读"
+msgstr "The current directory search base is readable"
+
+msgid "当前范围无匹配"
+msgstr "No match within the current scope"
+
+msgid "当前范围没有可在 YAML 中编辑的字段。"
+msgstr "This scope contains no fields that can be edited in YAML."
+
+msgid "当前账号无法核对托管覆盖。"
+msgstr "This account cannot check managed overrides."
+
+msgid "当前账号无法检查草稿。"
+msgstr "This account cannot check drafts."
+
+msgid "当前账号无法管理配置。"
+msgstr "This account cannot manage configuration."
+
+msgid "当前账号没有查看应用集成的权限。"
+msgstr "This account cannot view app integrations."
+
+msgid "当前账号没有此目录域的操作权限。"
+msgstr "This account does not have permission to operate in this directory realm."
+
+msgid "当前账号没有此目录域的访问权限。"
+msgstr "This account does not have access to this directory realm."
+
+msgid "当前账号没有系统管理权限。"
+msgstr "This account does not have system administration permissions."
+
+msgid "当前配置关闭了 NTLM 通道绑定。域控强制通道绑定时，NTLM 绑定可能失败。"
+msgstr "NTLM channel binding is disabled. NTLM binds can fail if the domain controller requires it."
+
+msgid "当前配置已生效，无需重启。"
+msgstr "The current configuration is already in effect. A restart is unnecessary."
+
+msgid "待审批"
+msgstr "Pending approval"
+
+msgid "待审批请求"
+msgstr "Pending approval requests"
+
+msgid "待应用"
+msgstr "Pending file"
+
+msgid "待核对"
+msgstr "Check needed"
+
+msgid "待确认"
+msgstr "Awaiting confirmation"
+
+msgid "待配置"
+msgstr "Needs configuration"
+
+msgid "待验证"
+msgstr "Awaiting verification"
+
+msgid "成功"
+msgstr "Succeeded"
+
+msgid "成员信息读权限"
+msgstr "Read member information"
+
+msgid "所选配置的凭据绑定与当前部署目标不一致。请选择兼容的历史版本，或恢复 YAML 基线。"
+msgstr "The selected configuration has credentials bound to different deployment targets. Choose a compatible version or restore the YAML baseline."
+
+msgid "手动"
+msgstr "Manual"
+
+msgid "托管覆盖"
+msgstr "Managed override"
+
+msgid "执行中断"
+msgstr "Interrupted"
+
+msgid "执行失败"
+msgstr "Failed"
+
+msgid "执行成功"
+msgstr "Succeeded"
+
+msgid "执行结果待确认"
+msgstr "Awaiting run result"
+
+msgid "扩展"
+msgstr "Extensions"
+
+msgid "找不到已登记且仍获授权的目录管理员。"
+msgstr "No enrolled and authorized directory administrator could be found."
+
+msgid "找不到当前目录域可撤销的关联。"
+msgstr "No revocable identity link was found in this directory realm."
+
+msgid "找不到此通行密钥。"
+msgstr "This passkey could not be found."
+
+msgid "找不到该本地控制台账号。"
+msgstr "This local console account could not be found."
+
+msgid "找不到配置段。"
+msgstr "The configuration section could not be found."
+
+msgid "拦截未授权密码重置"
+msgstr "Unauthorized password reset blocked"
+
+msgid "拦截未授权解锁"
+msgstr "Unauthorized account unlock blocked"
+
+msgid "拦截跨站请求"
+msgstr "Cross-site request blocked"
+
+msgid "按优先顺序选择，明确未受理时尝试下一渠道"
+msgstr "Try channels in priority order. Move to the next only if the first is confirmed unaccepted."
+
+msgid "按后台提示完成域名归属验证。"
+msgstr "Follow the console instructions to verify domain ownership."
+
+msgid "按时间与事件筛选审计记录，导出授权范围内的结果。"
+msgstr "Filter audit records by time and event and export records within your authorized scope."
+
+msgid "授予控制台角色"
+msgstr "Grant console role"
+
+msgid "授予目录管理员角色"
+msgstr "Grant directory administrator role"
+
+msgid "授权回调 URL"
+msgstr "Authorization callback URL"
+
+msgid "授权对象"
+msgstr "Grant subject"
+
+msgid "控制台会话已失效，请重新登录。"
+msgstr "Your management console session has expired. Sign in again."
+
+msgid "控制台登录密码不正确。"
+msgstr "The management console password is incorrect."
+
+msgid "控制台管理"
+msgstr "Console administration"
+
+msgid "控制台访问权限已撤销。"
+msgstr "Management console access has been revoked."
+
+msgid "提醒时段已结束"
+msgstr "Reminder window closed"
+
+msgid "撤回"
+msgstr "Revoke"
+
+msgid "撤回控制台角色"
+msgstr "Revoke console role"
+
+msgid "撤回目录管理员角色"
+msgstr "Revoke directory administrator role"
+
+msgid "撤销办公身份绑定"
+msgstr "Revoke workplace identity link"
+
+msgid "撤销目录管理员会话"
+msgstr "Revoke directory administrator sessions"
+
+msgid "撤销管理员会话"
+msgstr "Revoke administrator sessions"
+
+msgid "操作"
+msgstr "Action"
+
+msgid "操作审批"
+msgstr "Operation approval"
+
+msgid "操作次数过多，请稍后重试。"
+msgstr "Too many attempts. Try again later."
+
+msgid "操作记录菜单"
+msgstr "Activity history menu"
+
+msgid "操作过于频繁，请稍后再试。"
+msgstr "Too many requests. Try again later."
+
+msgid "新密码"
+msgstr "New password"
+
+msgid "新密码需与当前密码不同。"
+msgstr "The new password must differ from the current one."
+
+msgid "无只读副本"
+msgstr "No read-only replicas"
+
+msgid "无已知保护限制"
+msgstr "No known protection restrictions"
+
+msgid "无法保存审计记录，角色未变更。"
+msgstr "The audit record could not be saved. The role was not changed."
+
+msgid "无法保存密码变更，请稍后再试。"
+msgstr "Your password change could not be saved. Try again later."
+
+msgid "无法在主目录确认该对象。请核对目录域和名称后重试。"
+msgstr "The object could not be confirmed in the primary directory. Check the directory realm and name, then try again."
+
+msgid "无法执行此审批操作。请返回列表核对状态和权限。"
+msgstr "This approval action cannot be completed. Return to the list and check the status and permissions."
+
+msgid "无法核对该测试账号的渠道收件人。"
+msgstr "The recipient for this test account and channel could not be verified."
+
+msgid "无法核对配置版本的完整性和签名密钥。"
+msgstr "The configuration version's integrity and signing key could not be verified."
+
+msgid "无法确认"
+msgstr "Could not verify"
+
+msgid "无法确认目录用户或组的稳定身份。"
+msgstr "The stable identity of the directory user or group could not be verified."
+
+msgid "无法确认该账号的目录状态。"
+msgstr "The directory status of this account could not be verified."
+
+msgid "无法记录导出审计，请稍后重试。"
+msgstr "The audit export could not be recorded. Try again later."
+
+msgid "无法记录操作，本次未提交。"
+msgstr "The operation could not be recorded. The request was not submitted."
+
+msgid "无法读取当前目录查询基准"
+msgstr "The current directory search base could not be read"
+
+msgid "无法验证此草稿的完整性。"
+msgstr "This draft's integrity could not be verified."
+
+msgid "暂时无法使用通行密钥，请稍后重试。"
+msgstr "Passkeys are temporarily unavailable. Try again later."
+
+msgid "暂时无法修改密码，请稍后再试。"
+msgstr "Password changes are temporarily unavailable. Try again later."
+
+msgid "暂时无法处理目录授权，请稍后重试。"
+msgstr "Directory grants are temporarily unavailable. Try again later."
+
+msgid "暂时无法完成应用令牌检测，请稍后重试。"
+msgstr "The app token check is temporarily unavailable. Try again later."
+
+msgid "暂时无法完成账号诊断，请稍后重试。"
+msgstr "Account diagnostics is temporarily unavailable. Try again later."
+
+msgid "暂时无法撤销当前关联。"
+msgstr "This identity link cannot be revoked at the moment."
+
+msgid "暂时无法查看模拟验证码。"
+msgstr "Simulated verification codes are temporarily unavailable."
+
+msgid "暂时无法核对托管覆盖。"
+msgstr " Managed overrides could not be checked."
+
+msgid "暂时无法核对测试收件人。"
+msgstr "The test recipient could not be verified."
+
+msgid "暂时无法生成发送确认。"
+msgstr "The send confirmation could not be generated."
+
+msgid "暂时无法确认测试发送结果，请查看投递记录。"
+msgstr "The test send result could not be confirmed. Check the delivery records."
+
+msgid "暂时无法确认重启请求是否受理。请查看重启状态后再操作。"
+msgstr "The restart request could not be confirmed. Check the restart status before continuing."
+
+msgid "暂时无法记录测试发送，未提交消息。"
+msgstr "The test send could not be recorded. The message was not submitted."
+
+msgid "暂时无法读取或保存托管配置，请稍后重试。"
+msgstr "Managed configuration is temporarily unavailable. Try again later."
+
+msgid "暂时无法读取模拟收件箱。"
+msgstr "The simulated inbox is temporarily unavailable."
+
+msgid "暂时无法连接重启代理。可单独发布配置，并按部署方式手动重启。"
+msgstr "The restart agent is temporarily unreachable. You can publish the configuration now and restart the deployment manually."
+
+msgid "暂时无法预演当前目录域的提醒。"
+msgstr "The reminder preview is temporarily unavailable for this directory realm."
+
+msgid "暂时无法预演移除。请确认当前版本仍包含此扩展的声明，再检查发布版本。"
+msgstr "The removal preview is temporarily unavailable. Confirm this version still includes the extension declaration, then check the published version."
+
+msgid "暂时无法验证管理身份，请稍后重试。"
+msgstr "Administrator verification is temporarily unavailable. Try again later."
+
+msgid "替换管理员恢复码"
+msgstr "Replace administrator recovery codes"
+
+msgid "有效"
+msgstr "Active"
+
+msgid "服务正在处理重启，请等待完成后再提交。"
+msgstr "The service is restarting. Wait for it to finish before submitting again."
+
+msgid "未取得应用令牌。请核对运行配置中的应用凭据、应用状态和平台网络要求。"
+msgstr "The app token could not be obtained. Check the app credentials in the running configuration, the app status, and the platform network requirements."
+
+msgid "未取得短信接收号码"
+msgstr "SMS recipient number not found"
+
+msgid "未启用"
+msgstr "Disabled"
+
+msgid "未找到目录账号"
+msgstr "Directory account not found"
+
+msgid "未提交 YAML。"
+msgstr "No YAML was submitted."
+
+msgid "未标记禁用"
+msgstr "Not marked as disabled"
+
+msgid "未标记过期"
+msgstr "Not marked as expired"
+
+msgid "未满足安全组要求"
+msgstr "Does not meet the security group requirements"
+
+msgid "未知操作"
+msgstr "Unknown action"
+
+msgid "未能添加通行密钥，请重新开始。"
+msgstr "The passkey could not be added. Start again."
+
+msgid "未能读取 YAML 请求内容。"
+msgstr "The YAML request body could not be read."
+
+msgid "未设置"
+msgstr "Not set"
+
+msgid "未配置"
+msgstr "Not configured"
+
+msgid "未配置 OU 限制"
+msgstr "No OU restrictions configured"
+
+msgid "未配置安全组限制"
+msgstr "No security group restrictions configured"
+
+msgid "未锁定"
+msgstr "Unlocked"
+
+msgid "本地控制台账号"
+msgstr "Local console account"
+
+msgid "权限管理"
+msgstr "Permissions"
+
+msgid "查看当前目录域的模拟邮件和短信。"
+msgstr "View simulated email and SMS messages for the current directory realm."
+
+msgid "查看当前目录域的部署配置，或诊断单个目录账号。"
+msgstr "Review the deployment configuration for the current directory realm or diagnose a specific directory account."
+
+msgid "查看模拟验证码"
+msgstr "View mock verification code"
+
+msgid "查看锁定来源及趋势，协助排查反复锁定。"
+msgstr "Review lockout sources and trends to investigate recurring lockouts."
+
+msgid "查询目录授权对象"
+msgstr "Look up directory grant subject"
+
+msgid "查询锁定原始记录"
+msgstr "Look up original lockout records"
+
+msgid "核对办公平台和 OIDC 配置，复制员工入口与授权回调。"
+msgstr "Review workplace and OIDC settings and copy employee entry links and authorization callbacks."
+
+msgid "核对密码重置与解锁请求，批准、拒绝或撤回授权。"
+msgstr "Review password reset and account unlock requests. Approve, deny, or revoke authorization."
+
+msgid "检查过于频繁，请稍后再试。"
+msgstr "Checks are running too frequently. Try again later."
+
+msgid "检测到会话异常"
+msgstr "Session anomaly detected"
+
+msgid "检测平台应用令牌"
+msgstr "Check platform app token"
+
+msgid "检测过于频繁，请稍后再试。"
+msgstr "Too many checks. Try again later."
+
+msgid "模拟"
+msgstr "Simulated"
+
+msgid "正在停用"
+msgstr "Disabling"
+
+msgid "正在应用配置，请稍后刷新。"
+msgstr "The configuration is being applied. Refresh the page shortly."
+
+msgid "正式"
+msgstr "Live"
+
+msgid "正式和模拟"
+msgstr "Live and simulated"
+
+msgid "此授权已变更，请重新核对列表。"
+msgstr "This grant has changed. Check the list again."
+
+msgid "此授权已撤回，请重新核对列表。"
+msgstr "This grant has already been revoked. Check the list again."
+
+msgid "此目录域的角色尚未初始化。"
+msgstr "Roles for this directory realm have not been initialized."
+
+msgid "此目录账号没有可用的控制台授权。"
+msgstr "This directory account has no management console grants."
+
+msgid "此账号尚未绑定验证器，请签发首次登录激活码。"
+msgstr "This account has no authenticator. Issue an activation code for the first sign-in."
+
+msgid "此通行密钥已添加。"
+msgstr "This passkey has already been added."
+
+msgid "每行一项，按填写顺序保存。"
+msgstr "Enter one item per line. Items are saved in the order entered."
+
+msgid "每行填写一个整数。"
+msgstr "Enter one integer per line."
+
+msgid "每行填写一组，同组用 + 连接。第一行写 email + totp，第二行写 passkey，即可任选一组验证。可用方式有 email（邮件）、sms（短信）、totp（动态口令）、recovery_code（恢复码）和 passkey（通行密钥）。留空关闭该操作的独立找回。"
+msgstr "Enter one combination per line and join methods in a combination with +. Enter email + totp on one line and passkey on the next to allow either combination. Available methods are email, sms, totp, recovery_code, and passkey. Leave blank to disable standalone recovery for this action."
+
+msgid "沿用现有标题"
+msgstr "Keep current title"
+
+msgid "沿用现有设置"
+msgstr "Keep current setting"
+
+msgid "测试渠道或收件人已变化，请重新核对。"
+msgstr "The test channel or recipient has changed. Check the details again."
+
+msgid "测试通知"
+msgstr "Test notification"
+
+msgid "清理 Webhook 投递记录"
+msgstr "Purge webhook delivery records"
+
+msgid "清理审批记录"
+msgstr "Purge approval records"
+
+msgid "清理审计记录"
+msgstr "Purge audit records"
+
+msgid "清理通知记录"
+msgstr "Purge notification records"
+
+msgid "清理锁定记录"
+msgstr "Purge lockout records"
+
+msgid "渠道已受理"
+msgstr "Accepted by channel"
+
+msgid "渠道拒绝"
+msgstr "Rejected by channel"
+
+msgid "渠道未受理"
+msgstr "Not accepted by channel"
+
+msgid "激活码无效或已过期。"
+msgstr "The activation code is invalid or has expired."
+
+msgid "版本不一致，待确认"
+msgstr "Version mismatch, awaiting confirmation"
+
+msgid "版本落后，待确认"
+msgstr "Version behind, awaiting confirmation"
+
+msgid "申请补发通知"
+msgstr "Request notification retry"
+
+msgid "登录控制台"
+msgstr "Sign in to the console"
+
+msgid "登录方式"
+msgstr "Sign-in methods"
+
+msgid "登录暂不可用，请稍后再试。"
+msgstr "Sign-in is temporarily unavailable. Try again later."
+
+msgid "目录 UserID 信任配置"
+msgstr "Directory UserID trust configuration"
+
+msgid "目录与认证"
+msgstr "Directory and authentication"
+
+msgid "目录域"
+msgstr "Directory realm"
+
+msgid "目录域 %(realm)s"
+msgstr "Directory realm %(realm)s"
+
+msgid "目录对象已变化，请重新查询后确认授权。"
+msgstr "The directory object has changed. Search for it again before confirming the grant."
+
+msgid "目录操作"
+msgstr "Directory operation"
+
+msgid "目录用户"
+msgstr "Directory user"
+
+msgid "目录类型"
+msgstr "Directory type"
+
+msgid "目录组"
+msgstr "Directory group"
+
+msgid "目录读取"
+msgstr "Directory access"
+
+msgid "目录账号"
+msgstr "Directory account"
+
+msgid "目录账号已变更，请重新核对。"
+msgstr "The directory account has changed. Check the details again."
+
+msgid "目录连接、员工查询基准或服务账号组检查未通过，请核对运行配置。"
+msgstr "The directory connection, employee search base, or service account group check failed. Check the running configuration."
+
+msgid "目标摘要"
+msgstr "Target digest"
+
+msgid "目标版本不再接收此配置项。"
+msgstr "The target version no longer accepts this field."
+
+msgid "直接验证"
+msgstr "Direct verification"
+
+msgid "短信发送失败"
+msgstr "SMS sending failed"
+
+msgid "短信发送成功"
+msgstr "SMS sent"
+
+msgid "短信服务"
+msgstr "SMS service"
+
+msgid "短信验证参数"
+msgstr "SMS verification settings"
+
+msgid "短信验证失败"
+msgstr "SMS verification failed"
+
+msgid "短信验证成功"
+msgstr "SMS verification succeeded"
+
+msgid "短信验证码"
+msgstr "SMS verification code"
+
+msgid "确认回调使用已登记的可信域名。"
+msgstr "Verify that the callback uses a registered trusted domain."
+
+msgid "确认已使用，请重新查找并核对。"
+msgstr "This confirmation has already been used. Look up the entry again and verify it."
+
+msgid "确认已失效，请重新查找并核对。"
+msgstr "This confirmation has expired. Look up the entry again and verify it."
+
+msgid "确认次数过多，请稍后重试。"
+msgstr "Too many confirmation attempts. Try again later."
+
+msgid "租户声明及租户标识"
+msgstr "Tenant claim and tenant ID"
+
+msgid "移动端主页及桌面端主页"
+msgstr "Mobile and desktop home pages"
+
+msgid "移除管理员通行密钥"
+msgstr "Remove administrator passkey"
+
+msgid "站点"
+msgstr "Site"
+
+msgid "站点与品牌"
+msgstr "Site and branding"
+
+msgid "站点地址与回调"
+msgstr "Site URLs and callbacks"
+
+msgid "符合安全组要求"
+msgstr "Meets the security group requirements"
+
+msgid "筛选条件无效。"
+msgstr "The filters are invalid."
+
+msgid "签发目录管理员激活码"
+msgstr "Issue directory administrator activation code"
+
+msgid "签发管理员激活码"
+msgstr "Issue administrator activation code"
+
+msgid "管理员账号"
+msgstr "Administrator account"
+
+msgid "管理控制台"
+msgstr "Management Console"
+
+msgid "系统异常"
+msgstr "System exception"
+
+msgid "系统管理员"
+msgstr "System administrator"
+
+msgid "绑定审批身份"
+msgstr "Link approval identity"
+
+msgid "绑定管理员动态口令"
+msgstr "Set up authenticator for administrator"
+
+msgid "绑定管理员通行密钥"
+msgstr "Register administrator passkey"
+
+msgid "绑定请求已失效，请重新登录。"
+msgstr "The enrollment request has expired. Sign in again."
+
+msgid "结束日期（UTC）"
+msgstr "End date (UTC)"
+
+msgid "结束日期应晚于或等于起始日期。"
+msgstr "The end date must be on or after the start date."
+
+msgid "结果"
+msgstr "Result"
+
+msgid "结果未知"
+msgstr "Unknown outcome"
+
+msgid "继承设置"
+msgstr "Inherited setting"
+
+msgid "编辑托管配置、预览变更和管理发布版本。"
+msgstr "Edit managed configuration, preview changes, and manage published versions."
+
+msgid "缺少模块"
+msgstr "Missing module"
+
+msgid "缺少配置版本。"
+msgstr "The configuration version is missing."
+
+msgid "网页授权及 JS-SDK"
+msgstr "Web Authorization and JS-SDK"
+
+msgid "网页授权回调核对"
+msgstr "Web authorization callback check"
+
+msgid "网页授权模式"
+msgstr "Web authorization mode"
+
+msgid "网页授权范围"
+msgstr "Web authorization scope"
+
+msgid "腾讯云"
+msgstr "Tencent Cloud"
+
+msgid "自助解锁"
+msgstr "Self-service unlock"
+
+msgid "草稿与当前部署配置不兼容。请撤回草稿，再基于已发布版本编辑。"
+msgstr "The draft is incompatible with the current deployment. Discard it and start from the published version."
+
+msgid "草稿中的配置不符合当前字段的类型或取值要求。"
+msgstr "The draft value does not meet the field's current type or value requirements."
+
+msgid "草稿主目录"
+msgstr "Draft primary directory"
+
+msgid "草稿或发布版本已有变更，请刷新页面后检查已保存的草稿。"
+msgstr "The draft or published version has changed. Refresh the page and check the saved draft."
+
+msgid "草稿无法通过当前配置校验。"
+msgstr "The draft failed validation against the current configuration."
+
+msgid "草稿的目录连接、员工查询基准或服务账号组检查未通过，请核对已保存的配置。"
+msgstr "The draft failed the directory connection, employee search base, or service account group check. Check the saved draft."
+
+msgid "获取用户 User ID（当前映射需要）"
+msgstr "Read user ID (required by the current mapping)"
+
+msgid "获取用户受雇信息"
+msgstr "Read employment information"
+
+msgid "获取用户手机号（当前映射需要）"
+msgstr "Read user mobile number (required by the current mapping)"
+
+msgid "获取用户邮箱信息（当前映射需要）"
+msgstr "Read user email (required by the current mapping)"
+
+msgid "获取通讯录基本信息"
+msgstr "Read basic contact information"
+
+msgid "行数过多，请在部署端比较文件。"
+msgstr "There are too many lines to compare here. Compare the files in the deployment environment."
+
+msgid "角色"
+msgstr "Role"
+
+msgid "角色或目录域无效。"
+msgstr "The role or directory realm is invalid."
+
+msgid "解锁账号"
+msgstr "Unlock account"
+
+msgid "解锁账号菜单"
+msgstr "Unlock account menu"
+
+msgid "解除审批身份绑定"
+msgstr "Remove approval identity link"
+
+msgid "触发改密限流"
+msgstr "Password change rate limit reached"
+
+msgid "触发解锁限流"
+msgstr "Account unlock rate limit reached"
+
+msgid "触发重置限流"
+msgstr "Password reset rate limit reached"
+
+msgid "触发限流"
+msgstr "Rate limit reached"
+
+msgid "认证入口"
+msgstr "Authentication options"
+
+msgid "设为 required 时，运行进程需要支持通道绑定的 LDAP 客户端。"
+msgstr "When channel binding is set to required, the running application needs an LDAP client that supports it."
+
+msgid "设置员工服务名称、主题和账号展示，查看登录前后的效果。"
+msgstr "Set the employee service name, theme, and account display. Preview how they look before and after sign-in."
+
+msgid "诊断目录账号"
+msgstr "Diagnose directory account"
+
+msgid "诊断请求过于频繁，请稍后重试。"
+msgstr "Too many diagnostic requests. Try again later."
+
+msgid "该模拟验证码已失效或无法查看。"
+msgstr "This simulated verification code has expired or is unavailable."
+
+msgid "该账号位于自助服务的排除 OU 范围内。"
+msgstr "This account is in an OU excluded from self-service."
+
+msgid "该账号受保护。"
+msgstr "This account is protected."
+
+msgid "该账号尚未绑定当前目录域的审核员身份。"
+msgstr "This account has no reviewer identity linked to the current directory realm."
+
+msgid "该账号已禁用。"
+msgstr "This account is disabled."
+
+msgid "该账号已过期。"
+msgstr "This account has expired."
+
+msgid "该账号当前已锁定。"
+msgstr "This account is currently locked."
+
+msgid "该账号暂无可用的通行密钥。"
+msgstr "This account has no available passkeys."
+
+msgid "该账号未满足自助服务的安全组准入要求。"
+msgstr "This account does not meet the security group requirements for self-service."
+
+msgid "该账号符合当前目录的自助准入条件。"
+msgstr "This account meets the directory's eligibility requirements for self-service."
+
+msgid "该账号超出允许的目录范围，请核对 OU 和账号 DN 模板。"
+msgstr "This account is outside the permitted directory scope. Check the organizational unit (OU) and account DN template."
+
+msgid "请使用 UTF-8 编码。"
+msgstr "Use UTF-8 encoding."
+
+msgid "请使用员工账号中的管理台入口。"
+msgstr "Use the management console entry point from your employee account."
+
+msgid "请使用已授权的员工账号登录。"
+msgstr "Sign in with an authorized employee account."
+
+msgid "请使用编辑器提交 UTF-8 YAML。"
+msgstr "Submit UTF-8 YAML through the editor."
+
+msgid "请先保存配置草稿。"
+msgstr "Save the configuration draft first."
+
+msgid "请先启用控制台多因素验证。"
+msgstr "Enable multifactor authentication for the management console first."
+
+msgid "请先启用管理台多因素验证。"
+msgstr "Enable multifactor authentication for the management console first."
+
+msgid "请先启用管理控制台多因素验证。"
+msgstr "Enable multifactor authentication for the management console first."
+
+msgid "请先安装并注册此应用的配置模块。"
+msgstr "Install and register the configuration module for this app first."
+
+msgid "请先绑定验证器，再使用通行密钥。"
+msgstr "Set up your authenticator before using a passkey."
+
+msgid "请先补齐运行配置中的应用凭据。"
+msgstr "Complete the app credentials in the running configuration first."
+
+msgid "请先验证控制台登录密码。"
+msgstr "Verify your management console password first."
+
+msgid "请先验证激活码。"
+msgstr "Verify the activation code first."
+
+msgid "请刷新页面后再添加配置段。"
+msgstr "Refresh the page before adding a configuration section."
+
+msgid "请刷新页面后检查已保存的草稿。"
+msgstr "Refresh the page and check the saved draft."
+
+msgid "请填写单个目录用户名。"
+msgstr "Enter a single directory username."
+
+msgid "请填写字段列出的选项。"
+msgstr "Choose from the options listed for this field."
+
+msgid "请填写有效的激活码。"
+msgstr "Enter a valid activation code."
+
+msgid "请填写至少一个配置项。"
+msgstr "Enter at least one configuration field."
+
+msgid "请完成当前绑定步骤。"
+msgstr "Finish the current enrollment step."
+
+msgid "请提交不带 YAML 指令的配置文档。"
+msgstr "Submit a configuration document without YAML directives."
+
+msgid "请提交单个顶层为映射的 YAML 文档。"
+msgstr "Submit a single YAML document with a top-level mapping."
+
+msgid "请提供有效的目录用户或组。"
+msgstr "Enter a valid directory user or group."
+
+msgid "请核对 AD 认证方式与通道绑定模式。"
+msgstr "Check the AD authentication method and channel binding mode."
+
+msgid "请核对 LDAPS、证书校验和主机名校验设置。"
+msgstr "Check LDAPS, certificate validation, and hostname verification."
+
+msgid "请核对提交的内容。"
+msgstr "Check the submitted content."
+
+msgid "请核对提交的配置项目。"
+msgstr "Check the submitted configuration fields."
+
+msgid "请核对操作。"
+msgstr "Check the action."
+
+msgid "请核对收件人并确认单次发送。"
+msgstr "Check the recipient and confirm the single test send."
+
+msgid "请检查%(fields)s的格式。"
+msgstr "Check the format of %(fields)s."
+
+msgid "请检查配置类型、字段及文件路径。"
+msgstr "Check the configuration types, fields, and file paths."
+
+msgid "请检查验证方式及组合是否重复。"
+msgstr "Check the verification methods and remove duplicate combinations."
+
+msgid "请由其他系统管理员调整你的角色。"
+msgstr "Ask another system administrator to change your role."
+
+msgid "请确认撤销选定的办公身份关联。"
+msgstr "Confirm revocation of the selected workplace identity link."
+
+msgid "请输入完整且有效的确认信息。"
+msgstr "Enter complete and valid confirmation details."
+
+msgid "请输入实际密码或密钥。掩码为保留值。"
+msgstr "Enter the actual password or secret. The masked value is reserved."
+
+msgid "请输入验证器当前显示的有效验证码。"
+msgstr "Enter a valid code currently displayed in your authenticator."
+
+msgid "请选择「部署变更文件」进行校验。"
+msgstr "Select Deployment change file to validate this document."
+
+msgid "请选择历史版本。"
+msgstr "Select a previous version."
+
+msgid "请选择已部署的目录域。"
+msgstr "Select a deployed directory realm."
+
+msgid "请选择已部署的目录域。令牌检测读取当前运行配置。"
+msgstr "Select a deployed directory realm. The token check uses the running configuration."
+
+msgid "请选择当前目录域允许的测试账号和渠道。"
+msgstr "Choose a test account and channel permitted in this directory realm."
+
+msgid "请选择文件类型。"
+msgstr "Select a file type."
+
+msgid "请选择有效的审批操作。"
+msgstr "Select a valid approval action."
+
+msgid "请选择有效的审批状态。"
+msgstr "Select a valid approval status."
+
+msgid "请选择有效的目录域。"
+msgstr "Select a valid directory realm."
+
+msgid "请选择目录用户或目录组。"
+msgstr "Select a directory user or group."
+
+msgid "请选择要执行的操作。"
+msgstr "Select an action."
+
+msgid "请选择要撤回的授权。"
+msgstr "Select a grant to revoke."
+
+msgid "请通过配置中心提交目录检查。"
+msgstr "Submit the directory check through Configuration Center."
+
+msgid "调用企业 API 基础权限"
+msgstr "Basic enterprise API access"
+
+msgid "账号、组名或完整组 DN"
+msgstr "Username, group name, or full group DN"
+
+msgid "账号保护"
+msgstr "Account protection"
+
+msgid "账号匹配"
+msgstr "Account match"
+
+msgid "账号启用状态"
+msgstr "Account enabled status"
+
+msgid "账号或密码不正确，或该账号尚未获得控制台权限。"
+msgstr "The username or password is incorrect, or this account has not been granted console access."
+
+msgid "账号找回"
+msgstr "Account recovery"
+
+msgid "账号摘要"
+msgstr "Account digest"
+
+msgid "账号有效期"
+msgstr "Account expiration"
+
+msgid "账号锁定分析员"
+msgstr "Lockout analyst"
+
+msgid "起始日期（UTC）"
+msgstr "Start date (UTC)"
+
+msgid "超出允许范围"
+msgstr "Outside the permitted scope"
+
+msgid "身份验证失败"
+msgstr "Authentication failed"
+
+msgid "过期提醒"
+msgstr "Expired password reminder"
+
+msgid "运行中"
+msgstr "Running"
+
+msgid "运行进程的 LDAP 客户端缺少此能力。接入要求通道绑定的域控前，请核对客户端版本。"
+msgstr "The running LDAP client lacks this capability. Check the client version before connecting to a domain controller that requires channel binding."
+
+msgid "近 24 小时锁定事件"
+msgstr "Lockout events in the past 24 hours"
+
+msgid "连接条件未满足"
+msgstr "Connection requirements unmet"
+
+msgid "连接设置"
+msgstr "Connection settings"
+
+msgid "退出控制台"
+msgstr "Sign out of the console"
+
+msgid "通知"
+msgstr "Notification"
+
+msgid "通知中心暂时无法使用限流缓存。"
+msgstr "The rate-limit cache is temporarily unavailable for Notification Center."
+
+msgid "通知开关与提醒"
+msgstr "Notification settings and reminders"
+
+msgid "通知文案"
+msgstr "Notification templates"
+
+msgid "通行密钥已添加。"
+msgstr "Passkey added."
+
+msgid "通行密钥已移除。"
+msgstr "Passkey removed."
+
+msgid "通行密钥未通过验证，请重试或使用验证器。"
+msgstr "Passkey verification failed. Try again or use your authenticator."
+
+msgid "邮件与 SMTP"
+msgstr "Email and SMTP"
+
+msgid "邮件验证码"
+msgstr "Email verification code"
+
+msgid "邮箱等个人信息（当前映射需要）"
+msgstr "Read personal information such as email (required by the current mapping)"
+
+msgid "部署 YAML"
+msgstr "Deployment YAML"
+
+msgid "部署基线 · "
+msgstr "Deployment baseline · "
+
+msgid "部署运维员"
+msgstr "Deployment operator"
+
+msgid "部署配置已有变化，当前托管设置无法完整读取。请核对部署 YAML 和已发布版本后再操作。"
+msgstr "The deployment configuration has changed, so the managed configuration could not be read in full. Check the deployment YAML and the published version before continuing."
+
+msgid "配置不可用"
+msgstr "Configuration unavailable"
+
+msgid "配置中心"
+msgstr "Configuration Center"
+
+msgid "配置待核对"
+msgstr "Check the configuration"
+
+msgid "配置文件代理不可用，请检查服务状态和文件权限。"
+msgstr "The configuration file agent is unavailable. Check the service status and file permissions."
+
+msgid "配置文件已被修改，请重新加载后再编辑。"
+msgstr "The configuration file has changed. Reload it before editing again."
+
+msgid "配置文件已被修改。"
+msgstr "The configuration file has changed."
+
+msgid "配置无法通过目标版本的校验。"
+msgstr "The configuration failed validation for the target version."
+
+msgid "配置未通过启动校验。请检查此分组及关联配置。"
+msgstr "The configuration failed startup validation. Check this group and any related settings."
+
+msgid "配置版本 %(version)s 已发布。%(error)s"
+msgstr "Configuration version %(version)s was published. %(error)s"
+
+msgid "配置诊断"
+msgstr "Configuration diagnostics"
+
+msgid "重启申请未受理。请核对重启代理和部署配置。"
+msgstr "The restart request was rejected. Check the restart agent and deployment configuration."
+
+msgid "重定向 URL（必填）"
+msgstr "Redirect URL (required)"
+
+msgid "重新验证管理员身份"
+msgstr "Reverify administrator identity"
+
+msgid "重置密码"
+msgstr "Reset password"
+
+msgid "重置密码菜单"
+msgstr "Reset password menu"
+
+msgid "重置目录管理员多因素验证"
+msgstr "Reset directory administrator multifactor authentication"
+
+msgid "重置管理员验证方式"
+msgstr "Reset administrator authentication methods"
+
+msgid "钉钉"
+msgstr "DingTalk"
+
+msgid "钉钉客户端取得免登码后，由页面跳转到此地址。"
+msgstr "After the DingTalk client obtains the passwordless sign-in code, the page redirects to this URL."
+
+msgid "锁定分析"
+msgstr "Lockout analysis"
+
+msgid "锁定状态"
+msgstr "Lockout status"
+
+msgid "阿里云"
+msgstr "Alibaba Cloud"
+
+msgid "限流缓存支持原子操作"
+msgstr "Rate-limit cache supports atomic operations"
+
+msgid "静默授权的目录身份映射"
+msgstr "Directory identity mapping for silent authorization"
+
+msgid "预览已失效或内容已改变，请重新预览。"
+msgstr "The preview has expired or the content has changed. Preview the changes again."
+
+msgid "飞书"
+msgstr "Feishu"
+
+msgid "飞书按平台策略拒绝了应用令牌请求（21001）。请核对应用所属组织，并在飞书开发者后台查看请求日志。如需联系飞书支持，请提供请求时间和后台日志 ID。"
+msgstr "Feishu policy denied the app token request (21001). Verify the app's organization and check the request log in the Feishu developer console. If you contact Feishu support, include the request time and log ID."
+
+msgid "验证暂时不可用，请稍后再试。"
+msgstr "Verification is temporarily unavailable. Try again later."
+
+msgid "验证未通过"
+msgstr "Verification failed"
+
+msgid "验证未通过，请核对后重试。"
+msgstr "Verification failed. Check your details and try again."
+
+msgid "验证次数过多，请稍后重试。"
+msgstr "Too many verification attempts. Try again later."
+
+msgid "验证目录账号"
+msgstr "Verify directory account"
+
+msgid "验证管理员身份"
+msgstr "Verify administrator identity"
+
+msgid "验证管理员通行密钥"
+msgstr "Verify administrator passkey"
+
+msgid "验证请求无效或已过期，请重新开始。"
+msgstr "The verification request is invalid or expired. Start again."
+
+msgid "默认目录"
+msgstr "Default directory"
+
+msgid "服务名称与组织"
+msgstr "Service name and organization"
+
+msgid "标识与主题"
+msgstr "Logo and theme"
+
+msgid "账号展示"
+msgstr "Account display"
+
+msgid "办公应用内设置"
+msgstr "Workplace app settings"
+
+msgid "帮助与页脚"
+msgstr "Help and footer"
+
+msgid "站点入口"
+msgstr "Site entry point"
+
+msgid "邮件"
+msgstr "Email"
+
+msgid "短信"
+msgstr "SMS"
+
+msgid "%(location)s配置项 %(path)s 未通过启动校验。%(note)s"
+msgstr ""
+"%(location)sConfiguration field %(path)s failed startup validation. %(note)s"
+
+msgid "Lark 租户标识"
+msgstr "Lark tenant identifier"
+
+msgid "Lark按钮文字"
+msgstr "Lark button text"
+
+msgid "Microsoft Entra 租户 ID"
+msgstr "Microsoft Entra tenant ID"
+
+msgid "NTLM 通道绑定"
+msgstr "NTLM channel binding"
+
+msgid "OIDC CA 文件"
+msgstr "OIDC CA file"
+
+msgid "SMTP 密码"
+msgstr "SMTP password"
+
+msgid "SMTP 服务器"
+msgstr "SMTP server"
+
+msgid "SMTP 登录账号"
+msgstr "SMTP username"
+
+msgid "SMTP 端口"
+msgstr "SMTP port"
+
+msgid "SMTP 超时（秒）"
+msgstr "SMTP timeout (seconds)"
+
+msgid "Slack 工作区 ID"
+msgstr "Slack workspace ID"
+
+msgid "Teams 机器人客户端密钥"
+msgstr "Teams bot client secret"
+
+msgid "Teams 机器人应用 ID"
+msgstr "Teams bot app ID"
+
+msgid "auto、required 或 disabled。"
+msgstr "Allowed values are auto, required, and disabled."
+
+msgid "strict、warning 或 disabled，生产环境须使用 strict。"
+msgstr ""
+"Allowed values are strict, warning, and disabled. Use strict in production."
+
+msgid "主目录地址"
+msgstr "Primary directory host"
+
+msgid "主色"
+msgstr "Primary color"
+
+msgid "仅填主机名或 IP。"
+msgstr "Enter only a hostname or IP address."
+
+msgid "仅服务名称"
+msgstr "Service name only"
+
+msgid "仅适用于已授权的目录管理员，须重新登录并完成多因素验证。目录匹配使用已验证的邮箱。"
+msgstr ""
+"For authorized directory administrators only. Sign in again and complete "
+"multifactor authentication. Directory matching uses a verified email "
+"address."
+
+msgid "令牌端点认证方式"
+msgstr "Token endpoint authentication method"
+
+msgid "企业 ID"
+msgstr "Organization ID"
+
+msgid "企业单点登录"
+msgstr "Enterprise single sign-on"
+
+msgid "企业单点登录按钮文字"
+msgstr "Enterprise single sign-on button text"
+
+msgid "企业微信按钮文字"
+msgstr "WeCom button text"
+
+msgid "企业账号登录按钮文字"
+msgstr "Company account sign-in button text"
+
+msgid "优先渠道"
+msgstr "Prioritize channels"
+
+msgid "优先渠道明确拒绝后可尝试下一渠道。投递结果未知时停止尝试。"
+msgstr ""
+"Try the next channel only if the preferred channel explicitly rejects the "
+"message. Stop if the delivery outcome is unknown."
+
+msgid "使用 24 小时制 HH:MM。"
+msgstr "Use the 24-hour HH:MM format."
+
+msgid "使用 LDAPS"
+msgstr "Use LDAPS"
+
+msgid "使用 {username} 代表登录名，留空不校对。"
+msgstr "Use {username} for the sign-in name. Leave blank to skip this check."
+
+msgid "使用十六进制颜色，例如 #1559cc。"
+msgstr "Use a hexadecimal color such as #1559cc."
+
+msgid "使用已启用的密码操作通知邮件与办公平台渠道。"
+msgstr ""
+"Uses the enabled email and workplace channels for password operation "
+"notifications."
+
+msgid "使用已经审核、接收一个操作参数的模板。"
+msgstr "Use an approved template that accepts a single operation parameter."
+
+msgid "使用目录账号登录"
+msgstr "Allow sign-in with a directory account"
+
+msgid "使用纯文本。"
+msgstr "Use plain text."
+
+msgid "使用纯文本。到期时间用 {expires_at} 表示。"
+msgstr "Use plain text. Use {expires_at} for the expiry time."
+
+msgid "依次填写支持到期提醒的渠道标识。省略的渠道按默认顺序排在最后。"
+msgstr ""
+"Enter supported reminder channel identifiers in priority order. Unlisted "
+"channels follow in their default order."
+
+msgid "保留当前开关，后续独立管理"
+msgstr "Keep the current switch value and manage it independently"
+
+msgid "信任的邮箱域"
+msgstr "Trusted email domains"
+
+msgid "允许已验证的个人联系方式"
+msgstr "Allow verified personal contact methods"
+
+msgid "允许的站点主机名"
+msgstr "Allowed site hostnames"
+
+msgid "允许的邮箱域名"
+msgstr "Allowed email domains"
+
+msgid "允许通过 OIDC 验证目录管理员身份"
+msgstr "Allow directory administrators to verify their identity through OIDC"
+
+msgid "先补齐平台配置和凭据，再启用入口。"
+msgstr ""
+"Complete the platform settings and credentials before enabling sign-in."
+
+msgid "先补齐平台配置和凭据，再启用入口。移除旧 auth.provider 配置后可选空列表。"
+msgstr ""
+"Complete the platform settings and credentials before enabling sign-in. An "
+"empty list is allowed after the legacy auth.provider setting is removed."
+
+msgid "关闭后仍可通过 /console/login/ 登录管理台。"
+msgstr ""
+"Administrators can still sign in at /console/login/ when this is disabled."
+
+msgid "关闭浏览器后结束会话"
+msgstr "End the session when the browser closes"
+
+msgid "其他方式的显示顺序"
+msgstr "Display order for other methods"
+
+msgid "切换投递目标时须同时更新已有的 SMTP 密码。"
+msgstr "Update the existing SMTP password when changing the delivery target."
+
+msgid "切换目录或服务账号时，请在下方更新密码。"
+msgstr ""
+"Update the password below when changing the directory or service account."
+
+msgid "切换短信目标时请同步更新已有凭据。"
+msgstr "Update the existing credentials when changing the SMS target."
+
+msgid "切换连接目标时请填写新目标的服务账号密码。"
+msgstr "Enter the service account password for the new connection target."
+
+msgid "到期前提醒短信模板 ID"
+msgstr "Pre-expiry reminder SMS template ID"
+
+msgid "到期提醒天数"
+msgstr "Days before expiry to send reminders"
+
+msgid "到期提醒查询基准 DN"
+msgstr "Search base DN for expiry reminders"
+
+msgid "到期提醒邮件"
+msgstr "Expiry reminder emails"
+
+msgid "办公客户端自动进入外部登录"
+msgstr "Redirect workplace clients to external sign-in"
+
+msgid "办公平台到期提醒"
+msgstr "Workplace expiry reminders"
+
+msgid "办公平台操作消息"
+msgstr "Workplace operation messages"
+
+msgid "办公消息"
+msgstr "Workplace messages"
+
+msgid "原恢复手机号变更通知模板 ID"
+msgstr "Template ID for notifying the previous recovery mobile number"
+
+msgid "原有认证流程的短信验证"
+msgstr "SMS verification for existing authentication flows"
+
+msgid "原部署目标也可使用。按部署配置填写只读副本的顺序。"
+msgstr ""
+"The original deployment target is also available. Keep read-only replicas in"
+" deployment order."
+
+msgid "发件邮箱"
+msgstr "Sender email address"
+
+msgid "发行者 URL"
+msgstr "Issuer URL"
+
+msgid "受保护用户"
+msgstr "Protected users"
+
+msgid "受保护组 DN"
+msgstr "Protected group DNs"
+
+msgid "可补充保护项。部署配置中已有的条目需要保留。"
+msgstr ""
+"Add protected entries as needed. Keep entries already defined in the "
+"deployment configuration."
+
+msgid "可选 client_secret_basic 或 client_secret_post。"
+msgstr "Choose client_secret_basic or client_secret_post."
+
+msgid "同一手机号发送间隔（秒）"
+msgstr "Send interval per mobile number (seconds)"
+
+msgid "同一手机号每日发送上限"
+msgstr "Daily send limit per mobile number"
+
+msgid "同一验证码验证次数上限"
+msgstr "Maximum verification attempts per code"
+
+msgid "同时发送"
+msgstr "Send simultaneously"
+
+msgid "同组方式需全部通过，可设置多个备选组。空列表关闭该操作的独立找回。"
+msgstr ""
+"Every method in a group must pass. You can offer multiple groups. An empty "
+"list disables standalone recovery for this action."
+
+msgid "后端 HTTPS 来源"
+msgstr "Back-channel HTTPS origin"
+
+msgid "启动时验证服务账号权限"
+msgstr "Verify service account permissions at startup"
+
+msgid "启动权限验证模式"
+msgstr "Startup permission check mode"
+
+msgid "启用业务限流"
+msgstr "Enable operation rate limiting"
+
+msgid "启用审批的目录域"
+msgstr "Directory realms requiring approval"
+
+msgid "启用操作审批"
+msgstr "Enable operation approvals"
+
+msgid "员工 DN 核对模板"
+msgstr "Employee DN verification template"
+
+msgid "员工查询及操作基准 DN"
+msgstr "Base DN for employee lookups and operations"
+
+msgid "员工查询过滤器"
+msgstr "Employee search filter"
+
+msgid "响应超时（秒）"
+msgstr "Response timeout (seconds)"
+
+msgid "圆角像素"
+msgstr "Corner radius (px)"
+
+msgid "在 Lark 开发者后台登记完整的 HTTPS 回调地址，保留 entry 参数。"
+msgstr ""
+"Register the full HTTPS callback URL in the Lark developer console and "
+"retain the entry parameter."
+
+msgid "在办公客户端显示切换账号"
+msgstr "Show Switch account in workplace clients"
+
+msgid "在办公客户端显示退出登录"
+msgstr "Show Sign out in workplace clients"
+
+msgid "在对应服务商模块填写地域或接入地址。"
+msgstr "Set the region or endpoint in the selected provider's configuration."
+
+msgid "域\\用户名"
+msgstr "Domain\\username"
+
+msgid "填写 LDAP 属性名。该属性须包含员工在此 Microsoft Entra 租户中的用户对象 ID。"
+msgstr ""
+"Enter the LDAP attribute that contains the employee's user object ID in this"
+" Microsoft Entra tenant."
+
+msgid "填写 LDAP 属性名。该属性须包含员工在此 Slack 工作区中的成员 ID。"
+msgstr ""
+"Enter the LDAP attribute that contains the employee's member ID in this "
+"Slack workspace."
+
+msgid "填写 Teams 机器人应用的有效客户端密钥。切换租户或机器人应用时请同步更换密钥。"
+msgstr ""
+"Enter the active client secret for the Teams bot app. Replace it when "
+"switching tenants or bot apps."
+
+msgid "填写可向员工公开的支持联系方式。"
+msgstr "Enter support contact information that employees can view."
+
+msgid "填写安装到此 Slack 工作区的机器人令牌。切换工作区或轮换令牌时请同步更新。"
+msgstr ""
+"Enter the bot token for the app installed in this Slack workspace. Update it"
+" when switching workspaces or rotating the token."
+
+msgid "填写部署在本站静态目录中的图片路径，例如 /static/img/company-logo.png。"
+msgstr ""
+"Enter the path to an image in this site's static files, such as "
+"/static/img/company-logo.png."
+
+msgid "外部认证回调路径"
+msgstr "External authentication callback path"
+
+msgid "字母和数字"
+msgstr "Letters and digits"
+
+msgid "定时发送到期提醒"
+msgstr "Schedule password expiry reminders"
+
+msgid "定时发送时间"
+msgstr "Scheduled send time"
+
+msgid "定时发送目录域"
+msgstr "Directory realms for scheduled delivery"
+
+msgid "审批有效期（秒）"
+msgstr "Approval lifetime (seconds)"
+
+msgid "客户端 ID"
+msgstr "Client ID"
+
+msgid "客户端密钥"
+msgstr "Client secret"
+
+msgid "密码修改标题"
+msgstr "Password change subject"
+
+msgid "密码修改正文"
+msgstr "Password change body"
+
+msgid "密码到期提醒标题"
+msgstr "Pre-expiry reminder subject"
+
+msgid "密码到期提醒正文"
+msgstr "Pre-expiry reminder body"
+
+msgid "密码到期提醒短信"
+msgstr "Password expiry reminder SMS"
+
+msgid "密码含任一禁用词时会被拒绝。比对时忽略大小写。"
+msgstr ""
+"Passwords containing any forbidden term are rejected. Matching is case-"
+"insensitive."
+
+msgid "密码禁用词"
+msgstr "Forbidden password terms"
+
+msgid "密码过期提醒标题"
+msgstr "Post-expiry reminder subject"
+
+msgid "密码过期提醒正文"
+msgstr "Post-expiry reminder body"
+
+msgid "密码重置标题"
+msgstr "Password reset subject"
+
+msgid "密码重置正文"
+msgstr "Password reset body"
+
+msgid "密码重置验证"
+msgstr "Password reset verification"
+
+msgid "已核对的 Lark User ID"
+msgstr "Verified Lark User ID"
+
+msgid "已验证的企业邮箱"
+msgstr "Verified company email address"
+
+msgid "应用 AgentId"
+msgstr "App AgentId"
+
+msgid "应用 AppKey"
+msgstr "AppKey"
+
+msgid "应用 AppSecret"
+msgstr "AppSecret"
+
+msgid "应用 ID"
+msgstr "App ID"
+
+msgid "应用 Secret"
+msgstr "App secret"
+
+msgid "应用公开来源"
+msgstr "Public application origin"
+
+msgid "总是显示"
+msgstr "Always show"
+
+msgid "投递策略"
+msgstr "Delivery strategy"
+
+msgid "按应用时区的自然日计算。0 代表到期当天的过期时段，留空关闭过期提醒。"
+msgstr ""
+"Uses calendar days in the application time zone. Enter 0 for the post-expiry"
+" period on the expiry date. Leave blank to disable post-expiry reminders."
+
+msgid "按应用时区的自然日计算，0 代表到期当天。"
+msgstr ""
+"Uses calendar days in the application time zone. Enter 0 for the expiry "
+"date."
+
+msgid "授权有效期上限（秒）"
+msgstr "Maximum authorization lifetime (seconds)"
+
+msgid "授权码使用记录保留时间（秒）"
+msgstr "Authorization code usage retention (seconds)"
+
+msgid "提醒测试短信模板 ID"
+msgstr "Test reminder SMS template ID"
+
+msgid "撤销覆盖，恢复启动值或默认值"
+msgstr "Remove the override and restore the startup or default value"
+
+msgid "操作邮件"
+msgstr "Operation emails"
+
+msgid "支持团队名称"
+msgstr "Support team name"
+
+msgid "支持电话"
+msgstr "Support phone"
+
+msgid "支持邮箱"
+msgstr "Support email"
+
+msgid "数字"
+msgstr "Digits"
+
+msgid "显示名称"
+msgstr "Display name"
+
+msgid "显示员工姓名"
+msgstr "Show the employee's name"
+
+msgid "显示本地管理员登录入口"
+msgstr "Show local administrator sign-in"
+
+msgid "显示登录方式"
+msgstr "Show sign-in method"
+
+msgid "更换应用时须同时填写新密钥。"
+msgstr "Enter a new secret when switching apps."
+
+msgid "更换应用标识时请同时更新密钥。"
+msgstr "Update the secret when changing the app identifier."
+
+msgid "替换应用密钥"
+msgstr "Replace app secret"
+
+msgid "替换服务账号密码"
+msgstr "Replace service account password"
+
+msgid "最短密码长度"
+msgstr "Minimum password length"
+
+msgid "最长密码长度"
+msgstr "Maximum password length"
+
+msgid "服务名称"
+msgstr "Service name"
+
+msgid "服务账号"
+msgstr "Service account"
+
+msgid "服务账号查询基准 DN"
+msgstr "Service account search base DN"
+
+msgid "来源 IP最大尝试次数"
+msgstr "Maximum attempts per source IP"
+
+msgid "来源 IP限流窗口（秒）"
+msgstr "Source IP rate-limit window (seconds)"
+
+msgid "查询范围须在对应目录的员工查询基准 DN 内。"
+msgstr "Keep the search scope within the employee base DN for this directory."
+
+msgid "标题方式"
+msgstr "Title mode"
+
+msgid "每行填写一个标识。未列出的方式按默认顺序排列。可选值为 %(choices)s。本地管理员入口始终排在最后。"
+msgstr ""
+"Enter one identifier per line. Unlisted methods keep their default order. "
+"Allowed identifiers: %(choices)s. Local administrator sign-in always comes "
+"last."
+
+msgid "沿用旧版标题方式时使用。"
+msgstr "Used by the legacy title mode."
+
+msgid "沿用部署配置"
+msgstr "Use deployment configuration"
+
+msgid "渠道优先顺序"
+msgstr "Channel priority"
+
+msgid "生产环境须启用。"
+msgstr "Keep this enabled in production."
+
+msgid "用于原有认证流程的短信验证。发送尝试会计入间隔。"
+msgstr ""
+"Used for existing authentication flows. Send attempts count toward this "
+"interval."
+
+msgid "用于原有认证流程的短信验证。同时受本次认证授权的有效期限制。"
+msgstr ""
+"Used for existing authentication flows. The current authorization's lifetime"
+" also applies."
+
+msgid "用于原有认证流程的短信验证。按应用时区的自然日统计发送尝试。"
+msgstr ""
+"Used for existing authentication flows. Send attempts are counted by "
+"calendar day in the application time zone."
+
+msgid "用于原有认证流程的短信验证。达到上限后需要重新获取验证码。"
+msgstr ""
+"Used for existing authentication flows. Request a new code after reaching "
+"the limit."
+
+msgid "用于原有认证流程的短信验证。须符合短信服务商已审核模板对验证码长度的要求。"
+msgstr ""
+"Used for existing authentication flows. Match the code length required by "
+"the approved SMS template."
+
+msgid "用于原有认证流程的短信验证。须符合短信服务商已审核模板的字符要求。"
+msgstr ""
+"Used for existing authentication flows. Match the character requirements of "
+"the approved SMS template."
+
+msgid "用于替换现有凭据。保存后仅显示是否已配置。"
+msgstr ""
+"Replaces the existing credential. After saving, only the configuration "
+"status is shown."
+
+msgid "用户名"
+msgstr "Username"
+
+msgid "用户名@域"
+msgstr "Username@domain"
+
+msgid "用户名格式"
+msgstr "Username format"
+
+msgid "留空使用「Lark」。"
+msgstr "Leave blank to use “Lark”."
+
+msgid "留空使用「企业单点登录」。"
+msgstr "Leave blank to use “Enterprise single sign-on”."
+
+msgid "留空使用「企业微信」。"
+msgstr "Leave blank to use “WeCom”."
+
+msgid "留空使用「企业账号登录」。"
+msgstr "Leave blank to use “Sign in with a company account”."
+
+msgid "留空使用「钉钉」。"
+msgstr "Leave blank to use “DingTalk”."
+
+msgid "留空使用「飞书」。"
+msgstr "Leave blank to use “Feishu”."
+
+msgid "登录入口"
+msgstr "Sign-in page"
+
+msgid "目录 CA 文件"
+msgstr "Directory CA file"
+
+msgid "目录 CA 目录"
+msgstr "Directory CA directory"
+
+msgid "目录 TLS 版本"
+msgstr "Directory TLS version"
+
+msgid "目录域和服务名称"
+msgstr "Directory realm and service name"
+
+msgid "目录域显示"
+msgstr "Directory realm display"
+
+msgid "目录找回手机属性"
+msgstr "Directory recovery mobile number attribute"
+
+msgid "目录找回邮箱属性"
+msgstr "Directory recovery email attribute"
+
+msgid "目录收件人属性"
+msgstr "Directory recipient attribute"
+
+msgid "目录端口"
+msgstr "Directory port"
+
+msgid "目录证书验证"
+msgstr "Directory certificate validation"
+
+msgid "目录身份匹配字段"
+msgstr "Primary directory identity field"
+
+msgid "目录身份备用字段"
+msgstr "Fallback directory identity fields"
+
+msgid "短信 HTTPS 接入地址"
+msgstr "SMS HTTPS endpoint"
+
+msgid "短信地域"
+msgstr "SMS region"
+
+msgid "短信地域 ID"
+msgstr "SMS region ID"
+
+msgid "短信应用 ID"
+msgstr "SMS app ID"
+
+msgid "短信服务商"
+msgstr "SMS provider"
+
+msgid "短信模板代码"
+msgstr "SMS template code"
+
+msgid "短信签名"
+msgstr "SMS signature"
+
+msgid "短信通道号"
+msgstr "SMS sender number"
+
+msgid "短信验证码字符"
+msgstr "SMS verification code format"
+
+msgid "短信验证码有效期（秒）"
+msgstr "SMS verification code lifetime (seconds)"
+
+msgid "短信验证码长度"
+msgstr "SMS verification code length"
+
+msgid "确认 Lark User ID 与目录登录名一一对应"
+msgstr "Confirm that each Lark User ID maps to one directory sign-in name"
+
+msgid "确认 UserID 与目录登录名一一对应"
+msgstr "Confirm that each UserID maps to one directory sign-in name"
+
+msgid "私密授权"
+msgstr "Private authorization"
+
+msgid "租户声明"
+msgstr "Tenant claim"
+
+msgid "租户标识"
+msgstr "Tenant identifier"
+
+msgid "移动端从首页进入外部登录"
+msgstr "Redirect mobile users from the home page to external sign-in"
+
+msgid "站点图标"
+msgstr "Site icon"
+
+msgid "站点标题"
+msgstr "Site title"
+
+msgid "站点首页"
+msgstr "Site home"
+
+msgid "第 %(line)d 行的 %(parent)s 下，"
+msgstr "Under %(parent)s on line %(line)d, "
+
+msgid "第 %(line)d 行，"
+msgstr "On line %(line)d, "
+
+msgid "组查询基准 DN"
+msgstr "Group search base DN"
+
+msgid "组织名称"
+msgstr "Organization name"
+
+msgid "组织和服务名称"
+msgstr "Organization and service name"
+
+msgid "绝对会话时限（秒）"
+msgstr "Absolute session limit (seconds)"
+
+msgid "背景色"
+msgstr "Background color"
+
+msgid "自动"
+msgstr "Automatic"
+
+msgid "自动选择"
+msgstr "Select automatically"
+
+msgid "自动选择时优先展示企业单点登录。不可用的方式会自动跳过。"
+msgstr ""
+"Automatic selection prioritizes enterprise single sign-on and skips "
+"unavailable methods."
+
+msgid "自定义标题"
+msgstr "Custom title"
+
+msgid "获取用户 User ID"
+msgstr "Read user ID"
+
+msgid "要求大写字母"
+msgstr "Require uppercase letters"
+
+msgid "要求小写字母"
+msgstr "Require lowercase letters"
+
+msgid "要求数字"
+msgstr "Require digits"
+
+msgid "要求特殊字符"
+msgstr "Require special characters"
+
+msgid "请将此链接登记为 Lark 网页应用的主页。员工需通过此入口发起 Lark 授权。"
+msgstr ""
+"Register this URL as the Lark web app home page. Employees must start Lark "
+"authorization from this entry point."
+
+msgid "调度时区"
+msgstr "Scheduler time zone"
+
+msgid "账号会话上限（秒）"
+msgstr "Account session limit (seconds)"
+
+msgid "账号最大尝试次数"
+msgstr "Maximum attempts per account"
+
+msgid "账号解锁标题"
+msgstr "Account unlock subject"
+
+msgid "账号解锁正文"
+msgstr "Account unlock body"
+
+msgid "账号解锁验证"
+msgstr "Account unlock verification"
+
+msgid "账号限流窗口（秒）"
+msgstr "Account rate-limit window (seconds)"
+
+msgid "过期提醒天数"
+msgstr "Days after expiry to send reminders"
+
+msgid "过期提醒短信模板 ID"
+msgstr "Post-expiry reminder SMS template ID"
+
+msgid "连接超时（秒）"
+msgstr "Connection timeout (seconds)"
+
+msgid "选择自定义标题时，在此填写完整标题。其他方式下，留空使用默认服务名称。"
+msgstr ""
+"Enter the full title in custom title mode. In other modes, leave this blank "
+"to use the default service name."
+
+msgid "部署批准的目录连接组合"
+msgstr "Deployment-approved directory connection targets"
+
+msgid "钉钉按钮文字"
+msgstr "DingTalk button text"
+
+msgid "隐式 TLS"
+msgstr "Implicit TLS"
+
+msgid "隐藏"
+msgstr "Hide"
+
+msgid "需要审批的操作"
+msgstr "Operations requiring approval"
+
+msgid "静默授权"
+msgstr "Silent authorization"
+
+msgid "静默授权须使用 userid，备用字段须为空。"
+msgstr "Silent authorization requires userid and an empty fallback list."
+
+msgid "页脚版权文字"
+msgstr "Footer copyright notice"
+
+msgid "须包含公开来源的主机名，不含端口。"
+msgstr "Include the public origin hostname without its port."
+
+msgid "飞书按钮文字"
+msgstr "Feishu button text"
+
+msgid "飞书租户标识"
+msgstr "Feishu tenant identifier"
+
+msgid "首选登录方式"
+msgstr "Preferred sign-in method"
+
+msgid "首页入口"
+msgstr "Landing page"
+
+msgid "验证方式变更通知"
+msgstr "Verification method change notifications"
+
+msgid "验证目录主机名"
+msgstr "Verify directory hostname"
+
+msgid "默认窗口最大尝试次数"
+msgstr "Default maximum attempts per window"
+
+msgid "默认限流窗口（秒）"
+msgstr "Default rate-limit window (seconds)"
+
+msgid "此项必须为映射。"
+msgstr "This field must be a mapping. "
+
+msgid "此项必须为布尔值。"
+msgstr "This field must be a boolean. "
+
+msgid "此项必须为非空字符串。"
+msgstr "This field must be nonempty text. "
+
+msgid "此项必须为正整数。"
+msgstr "This field must be a positive integer. "
+
+msgid "此项必须为不小于 1 的整数。"
+msgstr "This field must be an integer of at least 1. "
+
+msgid "tenant_claim 和 tenant_value 必须同时填写。"
+msgstr "Set tenant_claim and tenant_value together. "
+
+msgid "请填写至少一个完整邮箱域名。"
+msgstr "Enter at least one full email domain. "
+
+msgid "请选择 client_secret_basic 或 client_secret_post。"
+msgstr "Choose client_secret_basic or client_secret_post. "
+
+msgid "此项必须为 HTTPS URL，且不得包含凭据、查询参数或片段。"
+msgstr "Enter an HTTPS URL without credentials, query parameters, or a fragment. "
+
+msgid "租户 ID"
+msgstr "Tenant ID"
+
+msgid "目录绑定属性"
+msgstr "Directory binding attribute"
+
+msgid "Microsoft Entra ID 目录绑定"
+msgstr "Microsoft Entra ID directory binding"
+
+msgid "Microsoft Entra ID按钮文字"
+msgstr "Microsoft Entra ID button text"
+
+msgid "留空使用「Microsoft Entra ID」。"
+msgstr "Leave blank to use “Microsoft Entra ID”."
+
+msgid "填写由目录管理员维护的专用属性。属性值为小写租户 GUID 和用户对象 GUID，以冒号分隔。"
+msgstr "Use a dedicated attribute maintained by directory administrators. Store the lowercase tenant GUID and user object GUID separated by a colon."
+
+msgid "目录绑定属性须声明为独立的身份配置字段。"
+msgstr "Declare the directory binding attribute as a separate identity setting."
+
+msgid "AWS 会话令牌"
+msgstr "AWS session token"
+
+msgid "AWS 发件标识"
+msgstr "AWS origination identity"
+
+msgid "AWS 短信区域"
+msgstr "AWS SMS region"
+
+msgid "AWS 访问密钥"
+msgstr "AWS secret access key"
+
+msgid "AWS 访问密钥 ID"
+msgstr "AWS access key ID"
+
+msgid "Azure 短信发件标识"
+msgstr "Azure SMS sender"
+
+msgid "Azure 短信访问密钥"
+msgstr "Azure SMS access key"
+
+msgid "Azure 短信资源名称"
+msgstr "Azure Communication Services resource name"
+
+msgid "Google Chat 服务账号密钥 JSON"
+msgstr "Google Chat service account JSON key"
+
+msgid "Google Chat 服务账号邮箱"
+msgstr "Google Chat service account email"
+
+msgid "Google Workspace 域 ID"
+msgstr "Google Workspace domain ID"
+
+msgid "IdP 签名证书"
+msgstr "IdP signing certificates"
+
+msgid "LINE WORKS 域 ID"
+msgstr "LINE WORKS domain ID"
+
+msgid "LINE WORKS 客户端 ID"
+msgstr "LINE WORKS client ID"
+
+msgid "LINE WORKS 客户端密钥"
+msgstr "LINE WORKS client secret"
+
+msgid "LINE WORKS 服务账号"
+msgstr "LINE WORKS service account"
+
+msgid "LINE WORKS 服务账号私钥（Base64）"
+msgstr "LINE WORKS service account private key (Base64)"
+
+msgid "LINE WORKS 机器人 ID"
+msgstr "LINE WORKS bot ID"
+
+msgid "LINE WORKS 租户 ID"
+msgstr "LINE WORKS tenant ID"
+
+msgid "LINE WORKS 租户与用户标识绑定"
+msgstr "LINE WORKS tenant and user ID binding"
+
+msgid "LINE WORKS按钮文字"
+msgstr "LINE WORKS button text"
+
+msgid "Lark 通知应用 ID"
+msgstr "Lark notification app ID"
+
+msgid "Lark 通知应用密钥"
+msgstr "Lark notification app secret"
+
+msgid "Mattermost HTTPS 站点地址"
+msgstr "Mattermost HTTPS site URL"
+
+msgid "Mattermost 团队 ID"
+msgstr "Mattermost team ID"
+
+msgid "Mattermost 机器人用户 ID"
+msgstr "Mattermost bot user ID"
+
+msgid "Mattermost 机器人访问令牌"
+msgstr "Mattermost bot access token"
+
+msgid "Microsoft Entra ID 登录需要 HTTPS 来源。"
+msgstr "Microsoft Entra ID sign-in requires an HTTPS origin."
+
+msgid "SAML 2.0按钮文字"
+msgstr "SAML 2.0 button text"
+
+msgid "SAML 登录失败"
+msgstr "SAML sign-in failed"
+
+msgid "SAML 登录成功"
+msgstr "SAML sign-in succeeded"
+
+msgid "SAML 目录绑定"
+msgstr "SAML directory binding"
+
+msgid "Slack 工作区与用户标识绑定"
+msgstr "Slack workspace and user ID binding"
+
+msgid "Slack按钮文字"
+msgstr "Slack button text"
+
+msgid "Webex 机器人的 Person ID"
+msgstr "Webex bot Person ID"
+
+msgid "Webex 机器人访问令牌"
+msgstr "Webex bot access token"
+
+msgid "Webex 组织 ID"
+msgstr "Webex organization ID"
+
+msgid "可选择 Slack 或 Microsoft Teams。留空关闭审批通知。"
+msgstr ""
+"Select Slack or Microsoft Teams. Leave empty to disable approval "
+"notifications."
+
+msgid "在身份提供方登记当前目录域的 ACS 地址和服务提供方实体 ID。ACS 地址使用公开的 HTTPS 来源。"
+msgstr ""
+"Register this realm’s ACS URL and service provider entity ID with the "
+"identity provider. The ACS URL uses the public HTTPS origin."
+
+msgid "填写本目录域已有审批权限的目录登录名，最多三名。每行填写一项。"
+msgstr ""
+"Enter the directory usernames of up to three authorized approvers in this "
+"realm, one per line."
+
+msgid "填写由目录管理员维护的专用属性，值使用 lineworks:<租户 ID>:<签名 sub>。"
+msgstr ""
+"Use a dedicated attribute maintained by directory administrators. Set its "
+"value to lineworks:<tenant ID>:<signed sub>."
+
+msgid "填写由目录管理员维护的专用属性，值使用 slack:<工作区 ID>:<签名 sub>。"
+msgstr ""
+"Use a dedicated attribute maintained by directory administrators. Set its "
+"value to slack:<workspace ID>:<signed sub>."
+
+msgid "审批通知"
+msgstr "Approval notifications"
+
+msgid "审批通知接收人"
+msgstr "Approval notification recipients"
+
+msgid "审批通知渠道"
+msgstr "Approval notification channels"
+
+msgid "断言使用者服务（ACS）地址"
+msgstr "Assertion Consumer Service (ACS) URL"
+
+msgid "服务提供方元数据 URL"
+msgstr "Service provider metadata URL"
+
+msgid "服务提供方实体 ID"
+msgstr "Service provider entity ID"
+
+msgid "留空使用「LINE WORKS」。"
+msgstr "Leave blank to use “LINE WORKS”."
+
+msgid "留空使用「SAML 2.0」。"
+msgstr "Leave blank to use “SAML 2.0”."
+
+msgid "留空使用「Slack」。"
+msgstr "Leave blank to use “Slack”."
+
+msgid "WhatsApp Business 发送号码 ID"
+msgstr "WhatsApp Business phone number ID"
+
+msgid "WhatsApp Business 系统用户令牌"
+msgstr "WhatsApp Business system user token"
+
+msgid "WhatsApp Business 账号 ID"
+msgstr "WhatsApp Business account ID"
+
+msgid "WhatsApp Graph API 版本"
+msgstr "WhatsApp Graph API version"
+
+msgid "WhatsApp 通知模板"
+msgstr "WhatsApp notification templates"
+
+msgid "为各通知场景填写已批准的 Utility 模板名称和语言。"
+msgstr "Enter the approved utility template name and language for each notification type."
+
+msgid "RADIUS 附加验证"
+msgstr "Additional RADIUS verification"
+
+msgid "外部登录后重置密码或解锁账号时，要求额外验证企业令牌。"
+msgstr "Require a corporate token code for password resets and account unlocks after external sign-in."
+
+msgid "填写固定的 RFC 1918 私网 IPv4 或 IPv4 回环地址。"
+msgstr "Use a fixed RFC 1918 private IPv4 address or an IPv4 loopback address."
+
+msgid "RADIUS 的 UDP 认证端口，默认 1812。"
+msgstr "RADIUS UDP authentication port. The default is 1812."
+
+msgid "通过部署环境的 SSPP_RADIUS_SECRET 提供共享密钥。"
+msgstr "Supply the shared secret through SSPP_RADIUS_SECRET in the deployment environment."
+
+msgid "应用向 RADIUS 发送的客户端标识，默认 sspp。"
+msgstr "Client identifier sent to RADIUS. The default is sspp."
+
+msgid "单次请求等待 1 至 5 秒，默认 3 秒。"
+msgstr "Timeout per request, from 1 to 5 seconds. The default is 3 seconds."
+
+msgid "邮件传输方式"
+msgstr "Mail transport"
+
+msgid "邮件通过 Microsoft Graph 投递。发送邮箱与应用凭据由部署配置管理。"
+msgstr ""
+"Email is delivered through Microsoft Graph. The deployment configuration "
+"supplies the sender mailbox and application credentials."
+
+msgid "请核对提交的字段和配置值后重试。"
+msgstr "Check the submitted fields and values, then try again."
+
+msgid "当前配置只能查看。"
+msgstr "The current configuration is read-only."
+
+msgid "请核对配置文件格式。"
+msgstr "Check the configuration file format."
+
+msgid "新增环境变量引用须使用相应配置项支持的部署变量。其他引用请在部署端维护。"
+msgstr "Use the deployment variable supported by this setting. Add other references on the deployment host."
+
+#, python-format
+msgid "配置项 %(path)s 的凭据使用目标已变更，请同时替换凭据。"
+msgstr "The credential destination for %(path)s changed. Replace the credential in the same edit."
+
+msgid "请检查当前和待提交文件的配置结构。"
+msgstr "Check the configuration structure of the current file and the proposed file."
+
+msgid "请选择部署批准的主目录、端口和只读副本组合。"
+msgstr "Select a primary directory, port, and read-only replica combination approved for this deployment."
+
+msgid "外部 OTP 服务商及其公开配置只能从部署端变更。"
+msgstr "Change the external OTP provider and its public settings from the deployment host."

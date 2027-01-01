@@ -27,6 +27,5 @@
         button.disabled = true;
         const status = document.getElementById('setup-finish-status');
         status.hidden = false;
-        status.textContent = '正在初始化管理数据库，请保留此页面。';
     });
 })();

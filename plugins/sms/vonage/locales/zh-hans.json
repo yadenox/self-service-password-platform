@@ -1,0 +1,15 @@
+{
+  "field.sms.vonage.api_key.group": "Vonage (sms.vonage)",
+  "field.sms.vonage.api_key.label": "Vonage API Key",
+  "field.sms.vonage.api_secret.group": "Vonage (sms.vonage)",
+  "field.sms.vonage.api_secret.label": "Vonage API Secret",
+  "field.sms.vonage.region.choice.ap": "APAC",
+  "field.sms.vonage.region.choice.eu": "EU",
+  "field.sms.vonage.region.choice.global": "Global",
+  "field.sms.vonage.region.choice.us": "US",
+  "field.sms.vonage.region.group": "Vonage (sms.vonage)",
+  "field.sms.vonage.region.label": "Vonage Region",
+  "field.sms.vonage.sender.group": "Vonage (sms.vonage)",
+  "field.sms.vonage.sender.label": "Vonage Sender",
+  "module.sms.vonage": "Vonage"
+}

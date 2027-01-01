@@ -3,6 +3,7 @@
 from urllib.parse import urlencode
 
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 from django.conf import settings
 from django.db import DatabaseError
 from django.shortcuts import redirect, render
@@ -13,6 +14,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.control.audit_models import AuditEvent
+from apps.control.pagination import paginate, table_query
 from apps.password_manager.directory_policy import operation_supported
 from apps.password_manager.identity_scope import authorization_in_directory_scope
 from apps.password_manager.response_handler import SessionManager
@@ -32,23 +34,23 @@ from utils.rate_limiter import RateLimiter
 
 logger = get_logger(__name__)
 audit_logger = get_audit_logger()
-LOGIN_ERROR = '未能登录，请核对企业账号和密码。'
+LOGIN_ERROR = gettext_lazy('未能登录，请核对企业账号和密码。')
 _LOGIN_DESTINATIONS = ('serviceCenter', 'security', 'history')
 _HISTORY_LIMIT = 50
 _HISTORY_ACTIONS = {
-    ('ldap_operation', 'authenticate'): '账号密码登录',
-    ('ldap_operation', 'change_password'): '修改密码',
-    ('ldap_operation', 'reset_password'): '重置密码',
-    ('ldap_operation', 'unlock_account'): '解锁账号',
-    ('approval', 'reset'): '重置密码审批',
-    ('approval', 'unlock'): '解锁账号审批',
-    ('mfa', ''): '身份验证',
+    ('ldap_operation', 'authenticate'): gettext_lazy('账号密码登录'),
+    ('ldap_operation', 'change_password'): gettext_lazy('修改密码'),
+    ('ldap_operation', 'reset_password'): gettext_lazy('重置密码'),
+    ('ldap_operation', 'unlock_account'): gettext_lazy('解锁账号'),
+    ('approval', 'reset'): gettext_lazy('重置密码审批'),
+    ('approval', 'unlock'): gettext_lazy('解锁账号审批'),
+    ('mfa', ''): gettext_lazy('身份验证'),
 }
 _HISTORY_STATUSES = {
-    'success': '成功', 'failure': '失败', 'unknown': '结果待确认', 'not_locked': '账号未锁定',
-    'requested': '已提交', 'approved': '已批准', 'denied': '已拒绝', 'revoked': '已撤销',
-    'consumed': '已使用', 'required': '待验证', 'verified': '已验证', 'rejected': '未通过',
-    'enrolled': '已启用', 'disabling': '正在停用', 'disabled': '已停用',
+    'success': gettext_lazy('成功'), 'failure': gettext_lazy('失败'), 'unknown': gettext_lazy('结果待确认'), 'not_locked': gettext_lazy('账号未锁定'),
+    'requested': gettext_lazy('已提交'), 'approved': gettext_lazy('已批准'), 'denied': gettext_lazy('已拒绝'), 'revoked': gettext_lazy('已撤销'),
+    'consumed': gettext_lazy('已使用'), 'required': gettext_lazy('待验证'), 'verified': gettext_lazy('已验证'), 'rejected': gettext_lazy('未通过'),
+    'enrolled': gettext_lazy('已启用'), 'disabling': gettext_lazy('正在停用'), 'disabled': gettext_lazy('已停用'),
 }
 
 
@@ -113,18 +115,18 @@ def _login_methods(request, options, groups, destination):
     methods = employee_methods(groups, options=options, password_url=lambda target: switch('directory', target),
                                multiple=multiple, select_primary=not (is_local or pinned))
     if is_local:
-        primary = dict(mode='local', label='本地管理员登录')
+        primary = dict(mode='local', label=gettext('本地管理员登录'))
     else:
         if pinned:
             primary = next(m for m in methods if m['mode'] == 'directory')
         elif methods:
             primary = methods[0]
         else:
-            primary = dict(mode='unavailable', label='登录')
+            primary = dict(mode='unavailable', label=gettext('登录'))
         if primary in methods:
             methods.remove(primary)
         if local:
-            methods.append(dict(mode='local', icon='shield', label='本地管理员登录', url=switch('local')))
+            methods.append(dict(mode='local', icon='shield', label=gettext('本地管理员登录'), url=switch('local')))
     return {'primary': primary, 'alternatives': methods}
 
 
@@ -190,10 +192,10 @@ def login(request):
         wait = _login_rate_limit(request, username)
     except Exception:
         logger.warning('暂时无法检查员工登录限流')
-        return _login_page(request, options, status=503, error='暂时无法登录，请稍后重试。')
+        return _login_page(request, options, status=503, error=gettext('暂时无法登录，请稍后重试。'))
     if wait:
         audit_logger.log_auth_failure(username, 'RATE_LIMITED')
-        return _login_page(request, options, status=429, error='登录尝试过于频繁，请稍后重试。', wait=wait)
+        return _login_page(request, options, status=429, error=gettext('登录尝试过于频繁，请稍后重试。'), wait=wait)
     if not username or not directory_login_enabled():
         return _login_rejected(request, options)
 
@@ -258,7 +260,7 @@ def security(request):
     return render(request, 'security.html', context)
 
 
-def _history_entries(authorization):
+def _history_entries(authorization, query=None):
     realm = authorization['realm']
     subject = _identity_digest(realm, 'target', authorization['stable_id'])
     if not subject:
@@ -267,6 +269,10 @@ def _history_entries(authorization):
     events = AuditEvent.objects.filter(
         realm=realm, target_id=subject, kind__in=('ldap_operation', 'approval', 'mfa'),
     ).values('kind', 'created_at', 'data')[:_HISTORY_LIMIT]
+    query = query or {}
+    term = query.get('q', '').casefold()
+    selected_action = query.get('action')
+    selected_status = query.get('status')
     entries = []
     for event in events:
         data = event['data']
@@ -278,8 +284,15 @@ def _history_entries(authorization):
             continue
         action = _HISTORY_ACTIONS.get((event['kind'], operation))
         label = _HISTORY_STATUSES.get(status)
-        if action and label:
-            entries.append({'created_at': event['created_at'], 'action': action, 'status': label})
+        if not action or not label:
+            continue
+        if selected_action and selected_action != (operation or event['kind']):
+            continue
+        if selected_status and selected_status != status:
+            continue
+        if term and not any(term in str(value).casefold() for value in (action, label)):
+            continue
+        entries.append({'created_at': event['created_at'], 'action': action, 'status': label})
     return entries
 
 
@@ -299,10 +312,18 @@ def history(request):
     if not context['history_available']:
         return render(request, 'history.html', context)
     try:
-        context['entries'] = _history_entries(authorization)
+        actions = tuple((operation or kind, label) for (kind, operation), label in _HISTORY_ACTIONS.items())
+        filters = (
+            ('action', gettext('操作'), actions),
+            ('status', gettext('结果'), tuple(_HISTORY_STATUSES.items())),
+        )
+        query = table_query(request, search_param='q', filters=filters)
+        page = paginate(request, _history_entries(authorization, query), query=query, search_param='q',
+                        search_placeholder=gettext('搜索操作或结果'), filters=filters)
+        context.update(page=page, entries=page.object_list, history_filtered=bool(query))
     except DatabaseError:
         logger.warning('无法读取员工本人历史记录')
-        context['history_error'] = '暂时无法读取操作记录，请稍后重试。'
+        context['history_error'] = gettext('暂时无法读取操作记录，请稍后重试。')
         return render(request, 'history.html', context, status=503)
     return render(request, 'history.html', context)
 

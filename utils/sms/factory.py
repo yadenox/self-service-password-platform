@@ -7,12 +7,13 @@ SMS 提供商工厂
 from inspect import getattr_static
 from typing import Dict, Type, Optional
 from utils.config import get_config
-from utils.config.extensions import _valid_extension, add_provider, discover_provider_classes, is_deferred_callback
+from utils.config.extensions import _valid_extension, add_provider, is_deferred_callback
 from utils.config.sms_provider_contracts import (
-    accepts_arguments, configured_sms_capabilities, is_legacy_sms_provider, sms_constructor_kwargs,
+    _supports_capability, accepts_arguments, configured_sms_capabilities, is_legacy_sms_provider, sms_constructor_kwargs,
     sms_provider_extension, validate_sms_provider,
 )
 from utils.logger_factory import get_logger
+from utils.plugins import provider_classes
 from .base_provider import BaseSMSProvider
 from .errors import SMSException, SMSErrorCode
 
@@ -58,9 +59,24 @@ class SMSFactory:
             for method in ('__init__', 'validate_config', 'send_verification_code', 'send_expiry_notice'):
                 if is_deferred_callback(getattr(provider_class, method, None)):
                     raise ValueError(f'短信适配器 {method} 须为同步方法')
-        if isinstance(provider_class, type) and vars(provider_class).get('config_extension') is not None:
-            if not _valid_extension(provider_class.config_extension, kind='sms'):
+        if isinstance(provider_class, type):
+            extension = vars(provider_class).get('config_extension')
+            plugin = vars(provider_class).get('__plugin__')
+            if plugin is not None:
+                from utils.config.provider_schema import sms_extension_from_plugin
+
+                extension = sms_extension_from_plugin(
+                    plugin, validate_values=getattr(provider_class, 'validate_values', None),
+                    field_validators=getattr(provider_class, 'field_validators', None),
+                )
+            if extension is not None and not _valid_extension(extension, kind='sms'):
                 raise ValueError('短信配置声明无效')
+            if plugin is not None:
+                declared = frozenset(plugin.manifest['capabilities'])
+                if (extension.capabilities != declared
+                        or not all(_supports_capability(provider_class, capability, extension) for capability in declared)):
+                    raise ValueError('短信插件的能力声明与实现不一致')
+                provider_class.config_extension = extension
         add_provider(cls._providers, name, provider_class, BaseSMSProvider)
         cls.rejected.pop(name, None)
         logger.debug(f"SMS提供商已注册: {name}")
@@ -226,7 +242,7 @@ def _register_builtin_providers():
     def failed(name):
         SMSFactory.rejected[name] = '请检查模块依赖，并确保只定义一个适配器'
 
-    for name, provider in discover_provider_classes('utils.sms.providers', BaseSMSProvider, on_error=failed):
+    for name, provider in provider_classes('sms', BaseSMSProvider, on_error=failed):
         try:
             SMSFactory.register_provider(name, provider)
         except Exception:

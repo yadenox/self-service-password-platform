@@ -1,49 +1,49 @@
 {% extends 'control/base.html' %}
-{% load static %}
-{% block title %}控制台通行密钥{% endblock %}
+{% load i18n static %}
+{% block title %}{% translate '控制台通行密钥' %}{% endblock %}
 {% block content %}
 <header class="page-heading">
-    <h1>控制台通行密钥</h1>
-    <p>添加后，下次输入控制台密码可以选择用通行密钥完成第二步验证。</p>
-    <a href="{% url 'console_mfa_security' %}">返回账户安全</a>
+    <h1>{% translate '控制台通行密钥' %}</h1>
+    <p>{% translate '添加后，下次输入控制台密码可以选择用通行密钥完成第二步验证。' %}</p>
+    <a href="{% url 'console_mfa_security' %}">{% translate '返回账户安全' %}</a>
 </header>
 {% if enrolled %}
 <p id="admin-passkey-status" role="alert" tabindex="-1" hidden></p>
 <section class="panel form-panel" aria-labelledby="admin-passkey-add">
-    <h2 id="admin-passkey-add">添加通行密钥</h2>
+    <h2 id="admin-passkey-add">{% translate '添加通行密钥' %}</h2>
     <form method="post" class="stack" action="{% url 'console_admin_passkey_register_begin' %}"
           data-passkey-action="register" data-finish-url="{% url 'console_admin_passkey_register_finish' %}" hidden>
         {% csrf_token %}
         <div class="field">
-            <label for="admin-passkey-add-code">验证器验证码</label>
+            <label for="admin-passkey-add-code">{% translate '验证器验证码' %}</label>
             <input id="admin-passkey-add-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
                    required minlength="6" maxlength="6" pattern="[0-9]{6}">
         </div>
-        <button type="submit">添加通行密钥</button>
+        <button type="submit">{% translate '添加通行密钥' %}</button>
     </form>
 </section>
 <section class="panel form-panel" aria-labelledby="admin-passkey-list">
-    <h2 id="admin-passkey-list">已添加的通行密钥</h2>
+    <h2 id="admin-passkey-list">{% translate '已添加的通行密钥' %}</h2>
     {% for credential in passkeys %}
     <div class="stack">
-        <p>添加于 {{ credential.created_at|date:'Y-m-d H:i:s' }}{% if credential.last_used_at %}，上次使用 {{ credential.last_used_at|date:'Y-m-d H:i:s' }}{% endif %}</p>
+        <p>{% blocktranslate with created=credential.created_at|date:'Y-m-d H:i:s' %}添加于 {{ created }}{% endblocktranslate %}{% if credential.last_used_at %}{% blocktranslate with last_used=credential.last_used_at|date:'Y-m-d H:i:s' %}，上次使用 {{ last_used }}{% endblocktranslate %}{% endif %}</p>
         <form method="post" class="stack" action="{% url 'console_admin_passkey_remove' credential.id %}"
               data-passkey-action="remove" hidden>
             {% csrf_token %}
             <div class="field">
-                <label for="admin-passkey-code-{{ credential.id }}">验证器验证码</label>
+                <label for="admin-passkey-code-{{ credential.id }}">{% translate '验证器验证码' %}</label>
                 <input id="admin-passkey-code-{{ credential.id }}" name="code" type="text" inputmode="numeric"
                        autocomplete="one-time-code" required minlength="6" maxlength="6" pattern="[0-9]{6}">
             </div>
-            <button type="submit" class="quiet">移除此通行密钥</button>
+            <button type="submit" class="quiet">{% translate '移除此通行密钥' %}</button>
         </form>
     </div>
     {% empty %}
-    <p>尚未添加通行密钥。</p>
+    <p>{% translate '尚未添加通行密钥。' %}</p>
     {% endfor %}
 </section>
 {% else %}
-<p role="status">请先绑定验证器，再添加通行密钥。</p>
+<p role="status">{% translate '请先绑定验证器，再添加通行密钥。' %}</p>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if enrolled %}<script src="{% static 'js/admin-passkey.js' %}?v=1" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if enrolled %}<script src="{% static 'js/admin-passkey.js' %}?v=2" defer></script>{% endif %}{% endblock %}

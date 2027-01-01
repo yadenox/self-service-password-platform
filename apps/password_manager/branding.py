@@ -3,6 +3,7 @@
 import re
 
 from django.templatetags.static import static
+from django.utils.translation import gettext, gettext_noop
 
 from apps.password_manager.oauth_entry import OFFICE_PROVIDERS, office_client_providers
 from utils.config import get_config
@@ -15,7 +16,7 @@ from utils.config.branding import (
 _COLOR = re.compile(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?")
 _ASSET_PATH = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*")
 _IMAGE_TYPES = (".avif", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".webp")
-_EMPLOYEE_SERVICE_NAME = "账号自助服务"
+_EMPLOYEE_SERVICE_NAME = gettext_noop("账号自助服务")
 _LEGACY_SERVICE_NAMES = ("密码自助服务", "Self-Service")
 _AD_SHORT_DOMAIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,14}")
 
@@ -74,16 +75,30 @@ def _ad_domain(config):
     return ""
 
 
+def employee_site_title(config=None):
+    config = get_config() if config is None else config
+    title = config.get("app.title", _EMPLOYEE_SERVICE_NAME)
+    return gettext(_EMPLOYEE_SERVICE_NAME) if title == _EMPLOYEE_SERVICE_NAME else title
+
+
 def _brand_name(config, layers, *, mode, signed_in, console):
     app_title = _text(config.get("app.title"))
     if console:
-        return _value(layers, "name", _text, app_title or "密码自助服务")
-
-    if not mode:
-        fallback = app_title if app_title and app_title not in _LEGACY_SERVICE_NAMES else _EMPLOYEE_SERVICE_NAME
+        if app_title == _EMPLOYEE_SERVICE_NAME:
+            fallback = gettext(_EMPLOYEE_SERVICE_NAME)
+        elif app_title and app_title != "密码自助服务":
+            fallback = app_title
+        else:
+            fallback = gettext("密码自助服务")
         return _value(layers, "name", _text, fallback)
 
-    service_name = _value(layers, "name", _text, _EMPLOYEE_SERVICE_NAME)
+    default_name = gettext(_EMPLOYEE_SERVICE_NAME)
+    if not mode:
+        fallback = (app_title if app_title and app_title not in (*_LEGACY_SERVICE_NAMES, _EMPLOYEE_SERVICE_NAME)
+                    else default_name)
+        return _value(layers, "name", _text, fallback)
+
+    service_name = _value(layers, "name", _text, default_name)
     if mode in ("service", "custom"):
         return service_name
 
@@ -128,10 +143,10 @@ def employee_display_context(request, grant, *, config=None):
             visible_layers = layers[1:] if multiple_realms else layers
             organization = _value(visible_layers, "organization", _text)
             if organization:
-                organization_label = "所属组织"
+                organization_label = gettext("所属组织")
             else:
                 organization = employee_realm_label(realm, config=config, show_single=True, fallback=domain)
-                organization_label = "所属域" if organization else ""
+                organization_label = gettext("所属域") if organization else ""
         provider = grant.get("provider")
         if request is not None and provider in OFFICE_PROVIDERS.values():
             is_office = office_client_providers(request.META.get("HTTP_USER_AGENT", "")) == {provider}

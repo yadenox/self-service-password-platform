@@ -10,6 +10,7 @@ services:
       APP_ENV: production
       HOME_URL: ${SSPP_RUNTIME_HOME_URL:?}
       SSPP_MANAGED_CONFIG: "0"
+      SSPP_FILE_CONFIG: "0"
     ports:
       - target: 8765
         published: "8765"

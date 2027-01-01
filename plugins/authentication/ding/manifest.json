@@ -1,0 +1,15 @@
+{
+  "apiVersion": 1,
+  "id": "ding",
+  "kind": "authentication",
+  "version": "1.0.0",
+  "capabilities": [
+    "login"
+  ],
+  "deploymentPatch": {
+    "corp_id": "identifier",
+    "app_id": "identifier",
+    "app_key": "identifier",
+    "app_secret": null
+  }
+}

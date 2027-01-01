@@ -1,0 +1,125 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from build import build
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / 'source'
+        self.output = self.root.parent / 'public'
+        self.put('website/assets/css/site.css', 'body { color: black; }')
+        self.put('website/assets/js/site.js', '/* language switch */')
+
+    def put(self, path, text):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding='utf-8')
+        return file
+
+    def test_builds_only_the_page_and_referenced_assets(self):
+        source = '''<!doctype html>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<a href="./index.html#main" data-zh-href="#main">Jump</a>
+<main id="main">
+  <a href="../docs/en/guide.md?q=1&amp;lang=en#usage"
+     data-zh-href="../docs/guide.md#用法" data-zh="指南">Guide</a>
+  <img src="../docs/en/screenshot/employee.png" data-zh-src="../docs/screenshot/employee.png" />
+  <video src="../docs/en/screenshot/demo.mp4" poster="../docs/en/screenshot/employee.png"
+         data-zh-poster="../docs/screenshot/employee.png"></video>
+  <a href="../LICENSE">License</a><a href="../readme.md#start">Readme</a>
+  <a href="https://example.org/docs">External docs</a>
+</main>
+'''
+        page = self.put('website/index.html', source)
+        for path in ('docs/en/guide.md', 'docs/guide.md', 'LICENSE', 'readme.md',
+                     'docs/en/screenshot/employee.png', 'docs/screenshot/employee.png',
+                     'docs/en/screenshot/demo.mp4', 'docs/en/screenshot/unused.png',
+                     'docs/internal/draft.md', 'website/README.md'):
+            self.put(path, path)
+
+        build(self.root, self.output, 'example/widgets', 'c0ffee')
+
+        self.assertEqual(page.read_text(encoding='utf-8'), source)
+        html = (self.output / 'index.html').read_text(encoding='utf-8')
+        blob = 'https://github.com/example/widgets/blob/c0ffee/'
+        for attribute in (
+            'href="index.html#main"', 'data-zh-href="#main"', 'href="assets/css/site.css"',
+            'src="assets/js/site.js"', f'href="{blob}docs/en/guide.md?q=1&amp;lang=en#usage"',
+            f'data-zh-href="{blob}docs/guide.md#用法"', f'href="{blob}LICENSE"',
+            f'href="{blob}readme.md#start"', 'href="https://example.org/docs"',
+            'src="docs/en/screenshot/employee.png"', 'data-zh-src="docs/screenshot/employee.png"',
+            'src="docs/en/screenshot/demo.mp4"', 'poster="docs/en/screenshot/employee.png"',
+            'data-zh-poster="docs/screenshot/employee.png"', 'data-zh="指南"',
+        ):
+            with self.subTest(attribute=attribute):
+                self.assertIn(attribute, html)
+        assets = {
+            'assets/css/site.css': 'website/assets/css/site.css',
+            'assets/js/site.js': 'website/assets/js/site.js',
+            'docs/en/screenshot/employee.png': 'docs/en/screenshot/employee.png',
+            'docs/screenshot/employee.png': 'docs/screenshot/employee.png',
+            'docs/en/screenshot/demo.mp4': 'docs/en/screenshot/demo.mp4',
+        }
+        copied = {file.relative_to(self.output).as_posix() for file in self.output.rglob('*') if file.is_file()}
+        self.assertEqual(copied, {'index.html', *assets})
+        for target, original in assets.items():
+            self.assertEqual((self.output / target).read_bytes(), (self.root / original).read_bytes())
+
+    def test_uses_the_default_repository_and_accepts_an_empty_directory(self):
+        self.output.mkdir()
+        self.put('readme.md', '# Readme')
+        self.put('website/index.html', '<a href="../readme.md">Read more</a>')
+
+        build(self.root, self.output)
+
+        html = (self.output / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('https://github.com/yadenox/self-service-password-platform/blob/HEAD/readme.md', html)
+
+    def test_rejects_existing_output_files(self):
+        self.output.mkdir()
+        previous = self.output / 'index.html'
+        previous.write_text('previous build', encoding='utf-8')
+
+        with self.assertRaisesRegex(ValueError, 'output directory must be empty'):
+            build(self.root, self.output)
+
+        self.assertEqual(previous.read_text(encoding='utf-8'), 'previous build')
+
+    def test_reports_invalid_local_references_before_writing(self):
+        self.put('docs/private/draft.md', '# Draft')
+        for markup, message in (
+            ('<a href="../docs/missing.md">Missing manual</a>', 'docs/missing.md'),
+            ('<img data-zh-src="../docs/screenshot/missing.png">', 'data-zh-src=.*missing.png'),
+            ('<video data-zh-poster="../docs/screenshot/missing.png"></video>', 'data-zh-poster=.*missing.png'),
+            ('<a data-zh-href="index.html#missing">Missing anchor</a>', 'no target for #missing'),
+            ('<a href="../docs/private/draft.md">Private draft</a>', 'outside the website'),
+            ('<img src="/docs/screenshot/example.png">', 'relative repository path'),
+            ('<img src="file:///docs/screenshot/example.png">', 'relative repository path'),
+            ('<img src="../../outside.png">', 'outside the website'),
+        ):
+            with self.subTest(markup=markup):
+                self.put('website/index.html', markup)
+                with self.assertRaisesRegex(ValueError, message):
+                    build(self.root, self.output)
+                self.assertFalse(self.output.exists())
+
+    def test_does_not_follow_linked_media_out_of_the_repository(self):
+        external = self.root.parent / 'external.png'
+        external.touch()
+        target = self.root / 'docs/screenshot/linked.png'
+        target.parent.mkdir(parents=True)
+        try:
+            target.symlink_to(external)
+        except OSError as error:
+            self.skipTest(f'Cannot create a symlink on this host: {error}')
+        self.put('website/index.html', '<img src="../docs/screenshot/linked.png">')
+
+        with self.assertRaisesRegex(ValueError, 'regular file at that repository path'):
+            build(self.root, self.output)
+
+        self.assertFalse(self.output.exists())

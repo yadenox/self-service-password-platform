@@ -18,6 +18,7 @@ const lines = createInterface({input: fixture.stdout});
 const desktop = {width: 1440, height: 900};
 const mobile = {width: 390, height: 844};
 const password = 'Preview!Employee48';
+const updatedPassword = 'Updated!Preview65';
 const otherPassword = 'Alternate!Employee51';
 const saved = [];
 const errors = [];
@@ -247,6 +248,23 @@ try {
     assert.equal(await pc.locator('.center-entry').count(), 0);
     await accountMenu(pc, {switching: true, screenshot: 'account-menu.png'});
 
+    const languageSelector = pc.locator('.language-selector');
+    const languageTrigger = languageSelector.locator(':scope > summary');
+    await languageTrigger.press('Enter');
+    assert.equal(await languageSelector.locator('button[aria-current="true"]').getAttribute('value'), 'zh-hans');
+    await pc.keyboard.press('Escape');
+    assert.equal(await languageSelector.getAttribute('open'), null);
+    assert.equal(await languageTrigger.evaluate(element => element === document.activeElement), true);
+
+    for (const [language, heading] of [['en', 'Account actions'], ['zh-hans', '账号操作']]) {
+        await languageTrigger.click();
+        await languageSelector.locator(`button[value="${language}"]`).click();
+        await pc.getByRole('heading', {name: heading, exact: true}).waitFor();
+        assert.equal(pc.url(), origin + '/serviceCenter');
+        assert.equal(await pc.locator('html').getAttribute('lang'), language);
+        await pc.waitForFunction(name => document.querySelector('#my-account-heading')?.textContent === name, displayName);
+    }
+
     await pc.locator('.dashboard-primary a[href="/changePassword"]').click();
     const change = pc.locator('#changePasswordForm');
     await change.waitFor();
@@ -256,14 +274,18 @@ try {
     await fit(pc, ['#changePasswordForm', '.employee-nav a']);
     await capture(pc, 'change-password.png');
     await change.locator('[name="old_password"]').fill(password);
-    await change.locator('[name="new_password"]').fill('Updated!Preview65');
-    await change.locator('[name="confirm_password"]').fill('Updated!Preview65');
+    await change.locator('[name="new_password"]').fill(updatedPassword);
+    await change.locator('[name="confirm_password"]').fill(updatedPassword);
     const changed = pc.waitForResponse(response => response.url() === origin + '/api/password/change');
     await change.locator('button[type="submit"]').click();
     assert.equal((await (await changed).json()).success, true);
 
     await visit(pc, '/serviceCenter');
     const pcMenu = pc.locator('details[data-employee-account-menu]');
+    assert.equal(await pcMenu.count(), 0);
+    await pc.locator('.login-methods a[href^="/login"]').click();
+    await submitLogin(pc, username, updatedPassword);
+    await pc.waitForFunction(name => document.querySelector('#my-account-heading')?.textContent === name, displayName);
     await pcMenu.locator('summary').click();
     await pcMenu.locator('[data-ui-dropdown-go="switch"]').click();
     await pcMenu.locator('[data-ui-dropdown-view="switch"] a[href^="/login"]').click();
@@ -365,7 +387,7 @@ try {
         ]);
         const ssoOrigin = JSON.parse(info).origin;
         assert.match(ssoOrigin, /^http:\/\/127\.0\.0\.1:\d+$/);
-        const page = await browser.newPage({viewport: {width: 320, height: 740}});
+        const page = await browser.newPage({viewport: {width: 320, height: 740}, locale: 'zh-CN'});
         await page.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.origin === ssoOrigin) return route.continue();

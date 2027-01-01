@@ -190,7 +190,7 @@ class OAuthExtensionTests(TestCase):
                          'accepts_exchange', 'map_username', 'validate', 'validate_managed'):
                 callback = (lambda a, b, c, d: None) if name == 'authorize' else (lambda *, required: None)
                 bad = type('Bad', (valid,), {'login': replace(valid.login, **{name: callback})})
-                with patch.object(factory, 'discover_provider_classes', return_value=[('bad', bad)]):
+                with patch.object(factory, 'provider_classes', return_value=[('bad', bad)]):
                     factory._register_builtin_providers()
                 self.assertIn(name, OAuthFactory.rejected['bad'])
                 self.assertNotIn('bad', OAuthFactory.login_providers())
@@ -213,14 +213,14 @@ class OAuthExtensionTests(TestCase):
                 OAuthFactory.register_provider(key, valid)
         with patch.dict(OAuthFactory.rejected, {}, clear=True):
             malformed = type('Malformed', (valid,), {'config_extension': object()})
-            with patch.object(factory, 'discover_provider_classes', return_value=[('malformed', malformed)]):
+            with patch.object(factory, 'provider_classes', return_value=[('malformed', malformed)]):
                 factory._register_builtin_providers()
             self.assertNotIn('malformed', OAuthFactory.login_providers())
             self.assertIn('malformed', OAuthFactory.rejected)
             for invalid in ({'priority': '100'}, {'priority': True}, {'client_markers': 'bad'},
                             {'client_markers': ('Test', 'test')}, {'icon': 'oops'}, {'required': (None,)}):
                 bad = type('Bad', (valid,), {'login': replace(valid.login, **invalid)})
-                with patch.object(factory, 'discover_provider_classes', return_value=[('broken', bad)]):
+                with patch.object(factory, 'provider_classes', return_value=[('broken', bad)]):
                     factory._register_builtin_providers()
                 self.assertIn('broken', OAuthFactory.rejected)
                 self.assertNotIn('broken', OAuthFactory.login_providers())

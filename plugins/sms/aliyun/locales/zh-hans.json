@@ -1,0 +1,16 @@
+{
+  "field.sms.aliyun.access_key_id.group": "短信服务 · 阿里云",
+  "field.sms.aliyun.access_key_id.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.aliyun.access_key_id.label": "AccessKey ID",
+  "field.sms.aliyun.access_key_secret.group": "短信服务 · 阿里云",
+  "field.sms.aliyun.access_key_secret.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.aliyun.access_key_secret.label": "AccessKey Secret",
+  "field.sms.aliyun.region_id.group": "短信服务 · 阿里云",
+  "field.sms.aliyun.region_id.help": "切换短信目标时请同步更新已有凭据。",
+  "field.sms.aliyun.region_id.label": "短信地域 ID",
+  "field.sms.aliyun.sign_name.group": "短信服务 · 阿里云",
+  "field.sms.aliyun.sign_name.label": "短信签名",
+  "field.sms.aliyun.template_code.group": "短信服务 · 阿里云",
+  "field.sms.aliyun.template_code.label": "短信模板代码",
+  "module.sms.aliyun": "阿里云"
+}

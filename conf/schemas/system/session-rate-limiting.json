@@ -1,0 +1,177 @@
+{
+  "id": "session-rate-limiting",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "auth": {
+        "type": "object",
+        "properties": {
+          "session_timeout": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "default": 300
+          },
+          "session_expire_at_browser_close": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "security": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "object",
+            "properties": {
+              "max_lifetime": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400,
+                "default": 300
+              },
+              "absolute_timeout": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400,
+                "default": 1800
+              }
+            }
+          },
+          "rate_limiting": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "default_max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "default": 5
+              },
+              "default_window_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400,
+                "default": 300
+              },
+              "ip": {
+                "type": "object",
+                "properties": {
+                  "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 10
+                  },
+                  "window_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 86400,
+                    "default": 600
+                  }
+                }
+              },
+              "user": {
+                "type": "object",
+                "properties": {
+                  "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 5
+                  },
+                  "window_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 86400,
+                    "default": 300
+                  }
+                }
+              }
+            }
+          },
+          "oauth_code": {
+            "type": "object",
+            "properties": {
+              "code_ttl": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 600
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "auth.session_timeout": {
+        "label": "账号会话上限（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "auth.session_expire_at_browser_close": {
+        "label": "关闭浏览器后结束会话",
+        "kind": "boolean",
+        "group": "会话与限流"
+      },
+      "security.session.max_lifetime": {
+        "label": "授权有效期上限（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.session.absolute_timeout": {
+        "label": "绝对会话时限（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.enabled": {
+        "label": "启用业务限流",
+        "kind": "boolean",
+        "group": "会话与限流",
+        "help_text": "生产环境须启用。"
+      },
+      "security.rate_limiting.default_max_attempts": {
+        "label": "默认窗口最大尝试次数",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.default_window_seconds": {
+        "label": "默认限流窗口（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.ip.max_attempts": {
+        "label": "来源 IP最大尝试次数",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.ip.window_seconds": {
+        "label": "来源 IP限流窗口（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.user.max_attempts": {
+        "label": "账号最大尝试次数",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.rate_limiting.user.window_seconds": {
+        "label": "账号限流窗口（秒）",
+        "kind": "integer",
+        "group": "会话与限流"
+      },
+      "security.oauth_code.code_ttl": {
+        "label": "授权码使用记录保留时间（秒）",
+        "kind": "integer",
+        "group": "会话与限流",
+        "deployment_editable": true
+      }
+    }
+  }
+}

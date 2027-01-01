@@ -2,9 +2,8 @@ import re
 from urllib.parse import urlencode
 
 
-from utils.oauth.login import OFFICE_PROVIDERS
+from utils.oauth.login import OFFICE_PROVIDERS as OFFICE_PROVIDERS, office_client_marker_map
 
-_OFFICE_MARKER = re.compile(r'(?<![\w.-])(wxwork|dingtalk|feishu|lark)(?![\w.-])', re.IGNORECASE)
 _OFFICE_VERSION = re.compile(r'[0-9]+(?:\.[0-9]+)+')
 _BROWSER_CORE = re.compile(
     r'Mozilla/5\.0 \([^\r\n()]+\) (?:AppleWebKit/[0-9]+(?:\.[0-9]+)+|Gecko/[0-9]{8})(?= |$)'
@@ -18,8 +17,19 @@ _BROWSER_OR_OS_MARKER = re.compile(
 )
 
 
+def _office_matches(user_agent, owners):
+    if not owners:
+        return iter(())
+    markers = '|'.join(re.escape(marker) for marker in owners)
+    return re.finditer(rf'(?<![\w.-])(?a:{markers})(?![\w.-])', user_agent, re.IGNORECASE)
+
+
+def _office_clients(user_agent, owners):
+    return {owners[marker.group().lower()] for marker in _office_matches(user_agent, owners)}
+
+
 def office_client_providers(user_agent: str) -> set[str]:
-    return {OFFICE_PROVIDERS[marker.lower()] for marker in _OFFICE_MARKER.findall(user_agent)}
+    return _office_clients(user_agent, office_client_marker_map())
 
 
 def visible_login_providers(request, providers):
@@ -27,11 +37,12 @@ def visible_login_providers(request, providers):
     from utils.oauth import OAuthFactory
 
     ua = request.META.get('HTTP_USER_AGENT', '')
-    clients = office_client_providers(ua)
-    restricted = set(OFFICE_PROVIDERS.values())
+    owners = office_client_marker_map()
+    clients = _office_clients(ua, owners)
+    restricted = set(owners.values())
     for name in providers:
         login = OAuthFactory.login_for(name)
-        if login and login.client_markers and name not in OFFICE_PROVIDERS.values():
+        if login and login.client_markers:
             restricted.add(name)
             if any(re.search(r'(?<![\w.-])' + re.escape(marker) + r'(?![\w.-])', ua, re.I)
                    for marker in login.client_markers if marker):
@@ -39,16 +50,16 @@ def visible_login_providers(request, providers):
     return [name for name in providers if name not in restricted or clients == {name}]
 
 
-def _office_session_ua(provider: str, user_agent: str | None) -> tuple[str, str] | None:
+def _office_session_ua(provider: str, user_agent: str | None, owners) -> tuple[str, str] | None:
     if not isinstance(user_agent, str) or '\r' in user_agent or '\n' in user_agent:
         return None
-    markers = list(_OFFICE_MARKER.finditer(user_agent))
+    markers = list(_office_matches(user_agent, owners))
     if len(markers) != 1:
         return None
     marker = markers[0]
     name = marker.group().lower()
     start = marker.start()
-    if OFFICE_PROVIDERS[name] != provider or not start or user_agent[start - 1] != ' ':
+    if owners[name] != provider or not start or user_agent[start - 1] != ' ':
         return None
 
     prefix = user_agent[:start - 1]
@@ -63,10 +74,11 @@ def _office_session_ua(provider: str, user_agent: str | None) -> tuple[str, str]
 
 def office_session_user_agent_matches(provider: str, previous: str | None, current: str) -> bool:
     """比对办公客户端的浏览器前缀和产品版本，允许尾部扩展变化。"""
-    if provider not in OFFICE_PROVIDERS.values():
+    owners = office_client_marker_map()
+    if provider not in owners.values():
         return False
-    expected = _office_session_ua(provider, previous)
-    return expected is not None and expected == _office_session_ua(provider, current)
+    expected = _office_session_ua(provider, previous, owners)
+    return expected is not None and expected == _office_session_ua(provider, current, owners)
 
 
 def callback_entry(realm: str, provider: str, realm_count: int, provider_count: int) -> str | None:
@@ -83,11 +95,23 @@ def build_callback_uri(origin: str, path: str, entry: str | None = None) -> str:
     return f'{origin}{path}{query}'
 
 
+def saml_acs_url(origin: str, realm: str) -> str:
+    from django.urls import reverse
+
+    return origin + reverse('saml_acs', kwargs={'realm': realm})
+
+
 def callback_urls(origin, path, realm, realm_count, providers):
     if not origin or not path:
         return {}
+    from utils.oauth import OAuthFactory
+
     return {
-        provider: build_callback_uri(origin, path, callback_entry(realm, provider, realm_count, len(providers)))
+        provider: (
+            saml_acs_url(origin, realm)
+            if getattr(OAuthFactory.login_for(provider), 'protocol', None) == 'saml'
+            else build_callback_uri(origin, path, callback_entry(realm, provider, realm_count, len(providers)))
+        )
         for provider in providers
     }
 

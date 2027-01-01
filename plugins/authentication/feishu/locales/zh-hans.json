@@ -1,0 +1,15 @@
+{
+  "field.oauth.user_identifier_mapping.feishu.fallback.group": "默认目录 · 飞书",
+  "field.oauth.user_identifier_mapping.feishu.fallback.label": "目录身份备用字段",
+  "field.oauth.user_identifier_mapping.feishu.primary.group": "默认目录 · 飞书",
+  "field.oauth.user_identifier_mapping.feishu.primary.label": "目录身份匹配字段",
+  "field.oauth_providers.feishu.app_id.group": "默认目录 · 飞书",
+  "field.oauth_providers.feishu.app_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.feishu.app_id.label": "应用 ID",
+  "field.oauth_providers.feishu.app_secret.group": "默认目录 · 飞书",
+  "field.oauth_providers.feishu.app_secret.help": "更换应用标识时请同时更新密钥。",
+  "field.oauth_providers.feishu.app_secret.label": "替换应用密钥",
+  "field.oauth_providers.feishu.tenant_key.group": "默认目录 · 飞书",
+  "field.oauth_providers.feishu.tenant_key.label": "飞书租户标识",
+  "module.oauth_providers.feishu": "飞书"
+}

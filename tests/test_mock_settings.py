@@ -125,6 +125,8 @@ class MockSettingsTests(SimpleTestCase):
                 self.assert_rejected("mock.scope.allowed_groups")
 
     def test_range_and_boolean_checks(self):
+        # Exercise business validation even for scalars rejected earlier by the native YAML loader.
+        self.data["control"]["file_config"] = False
         cases = (
             ("email", "enabled", "true"),
             ("email", "delay_seconds", -1),
@@ -138,6 +140,12 @@ class MockSettingsTests(SimpleTestCase):
         for section, key, invalid in cases:
             with self.subTest(field=key, value=invalid), patch.dict(self.data["mock"][section], {key: invalid}):
                 self.assert_rejected(f"mock.{section}.{key}")
+
+    def test_native_yaml_rejects_non_finite_mock_values(self):
+        self.data["control"]["file_config"] = True
+        for key, invalid in (("delay_seconds", float("inf")), ("failure_rate", float("nan"))):
+            with self.subTest(field=key), patch.dict(self.data["mock"]["sms"], {key: invalid}):
+                self.assert_rejected("configuration.yaml")
 
     def test_mail_and_sms_are_mocked_only_for_explicit_realms(self):
         self.data["realms"] = {

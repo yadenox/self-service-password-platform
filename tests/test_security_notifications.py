@@ -41,7 +41,7 @@ class SecurityNotificationTests(TestCase):
         self.mail.assert_called_once()
         subject, body, _, addresses = self.mail.call_args.args
         self.assertEqual(addresses, ['employee@example.invalid'])
-        self.im.assert_called_once_with('demo-work-account', f'{subject}\n\n{body}')
+        self.im.assert_called_once_with('demo-work-account', f'{subject}\n\n{body}', notice='security')
         self.assertIn('已更新备用联系方式', body)
         for value in self.grant.values():
             self.assertNotIn(value, f'{subject} {body}')

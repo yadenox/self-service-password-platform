@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from secrets import token_urlsafe
 from unittest.mock import patch
+from uuid import uuid4
 from wsgiref.simple_server import make_server
 
 import yaml
@@ -34,6 +35,7 @@ def main(state_dir):
     settings.TEMPLATES[0]['OPTIONS']['context_processors'].append('apps.password_manager.branding.branding')
     application = StaticFilesHandler(get_wsgi_application())
 
+    from apps.control.audit_models import AuditEvent
     from apps.control.mfa import issue_console_activation
     from apps.control.permissions import bootstrap_roles, grant_role
     from utils.config import extensions, get_config
@@ -65,6 +67,11 @@ def main(state_dir):
             password = token_urlsafe(24)
             user = get_user_model().objects.create_user('demo-admin', password=password)
             grant_role(user, 'system')
+            grant_role(user, 'auditor', 'default')
+            AuditEvent.objects.bulk_create([
+                AuditEvent(event_id=uuid4(), realm='default', kind='password_reset', data={'status': status})
+                for status in ('success',) * 26 + ('failure',)
+            ])
             descriptor = os.open(state_dir / 'credentials.json', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(descriptor, 'w', encoding='utf-8') as credential_file:
                 json.dump({'username': user.username, 'password': password,

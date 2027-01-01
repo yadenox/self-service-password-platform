@@ -1,5 +1,6 @@
+{% load i18n %}
 {% if realm_options %}
-<div class="login-methods" role="group" aria-label="登录方式">
+<div class="login-methods" role="group" aria-label="{% translate '登录方式' %}">
     {% for realm in realm_options %}
         {% if realm.providers %}
         <div class="realm-option">

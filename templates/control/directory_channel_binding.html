@@ -1,26 +1,27 @@
+{% load i18n %}
 {% if directory_channel_binding %}
 <section class="panel diagnostics-panel{% if not show_directory_check %} account-diagnostic-panel{% endif %}" aria-labelledby="directory-channel-binding-heading">
-    <h2 id="directory-channel-binding-heading">NTLM 通道绑定（CBT）</h2>
-    <p>当前运行配置{% if scope_label %} · {% if scope_label == 'default' %}默认目录{% else %}{{ scope_label }}{% endif %}{% endif %}</p>
+    <h2 id="directory-channel-binding-heading">{% translate 'NTLM 通道绑定（CBT）' %}</h2>
+    <p>{% translate '当前运行配置' %}{% if scope_label %} · {% if scope_label == 'default' %}{% translate '默认目录' %}{% else %}{{ scope_label }}{% endif %}{% endif %}</p>
     <dl>
         <div>
-            <dt>AD 认证方式</dt>
-            <dd>{{ directory_channel_binding.authentication|default:'待核对' }}</dd>
+            <dt>{% translate 'AD 认证方式' %}</dt>
+            <dd>{{ directory_channel_binding.authentication|default:_('待核对') }}</dd>
         </div>
         <div>
-            <dt>运行模式</dt>
-            <dd>{% if directory_channel_binding.mode %}<code>{{ directory_channel_binding.mode }}</code>{% else %}待核对{% endif %}</dd>
+            <dt>{% translate '运行模式' %}</dt>
+            <dd>{% if directory_channel_binding.mode %}<code>{{ directory_channel_binding.mode }}</code>{% else %}{% translate '待核对' %}{% endif %}</dd>
         </div>
         <div>
-            <dt>客户端能力</dt>
-            <dd>{% if directory_channel_binding.supported %}支持{% else %}不支持{% endif %}</dd>
+            <dt>{% translate '客户端能力' %}</dt>
+            <dd>{% if directory_channel_binding.supported %}{% translate '支持' %}{% else %}{% translate '不支持' %}{% endif %}</dd>
         </div>
         <div>
-            <dt>配置结果</dt>
+            <dt>{% translate '配置结果' %}</dt>
             <dd>{{ directory_channel_binding.status }}</dd>
         </div>
     </dl>
     <p class="account-diagnostic-guidance">{{ directory_channel_binding.detail }}</p>
-    <p class="account-diagnostic-guidance">域控制器是否强制通道绑定，须在域控核对。连接检查反映本次连接和服务账号权限。</p>
+    <p class="account-diagnostic-guidance">{% translate '域控制器是否强制通道绑定，须在域控核对。连接检查反映本次连接和服务账号权限。' %}</p>
 </section>
 {% endif %}

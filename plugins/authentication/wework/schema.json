@@ -1,0 +1,166 @@
+{
+  "id": "oauth_providers.wework",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "wework": {
+            "type": "object",
+            "properties": {
+              "corp_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "agent_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "snsapi_privateinfo",
+                  "snsapi_base"
+                ],
+                "default": "snsapi_privateinfo"
+              },
+              "trust_userid_mapping": {
+                "type": "boolean",
+                "default": false
+              },
+              "agent_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      },
+      "oauth": {
+        "type": "object",
+        "properties": {
+          "user_identifier_mapping": {
+            "type": "object",
+            "properties": {
+              "wework": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "string"
+                  },
+                  "fallback": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.wework.corp_id": {
+        "label": "企业 ID",
+        "kind": "text",
+        "group": "默认目录 · 企业微信",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.wework.agent_id": {
+        "label": "应用 AgentId",
+        "kind": "text",
+        "group": "默认目录 · 企业微信",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.wework.scope": {
+        "label": "网页授权模式",
+        "kind": "choice",
+        "group": "默认目录 · 企业微信",
+        "choices": [
+          [
+            "snsapi_privateinfo",
+            "私密授权"
+          ],
+          [
+            "snsapi_base",
+            "静默授权"
+          ]
+        ],
+        "help_text": "静默授权须使用 userid，备用字段须为空。",
+        "yaml_first": true
+      },
+      "oauth_providers.wework.trust_userid_mapping": {
+        "label": "确认 UserID 与目录登录名一一对应",
+        "kind": "boolean",
+        "group": "默认目录 · 企业微信",
+        "yaml_first": true
+      },
+      "oauth_providers.wework.agent_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · 企业微信",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.wework.corp_id",
+          "oauth_providers.wework.agent_id"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      },
+      "oauth.user_identifier_mapping.wework.primary": {
+        "label": "目录身份匹配字段",
+        "kind": "text",
+        "group": "默认目录 · 企业微信",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "oauth.user_identifier_mapping.wework.fallback": {
+        "label": "目录身份备用字段",
+        "kind": "string_list",
+        "group": "默认目录 · 企业微信",
+        "runtime_validation": true,
+        "dynamic_default": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.wework",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.wework",
+    "order": 270,
+    "matches": [
+      "oauth_providers.wework",
+      "oauth.user_identifier_mapping.wework"
+    ],
+    "labelKey": "module.oauth_providers.wework",
+    "defaultRealm": true
+  }
+}

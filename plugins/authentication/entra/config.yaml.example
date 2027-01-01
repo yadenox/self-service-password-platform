@@ -1,0 +1,12 @@
+auth:
+  providers: [entra]
+
+oauth:
+  home_url: https://password.example.invalid
+
+oauth_providers:
+  entra:
+    tenant_id: '${ENTRA_TENANT_ID}'
+    client_id: '${ENTRA_CLIENT_ID}'
+    client_secret: '${ENTRA_CLIENT_SECRET}'
+    directory_attribute: entraAccountKey

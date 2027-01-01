@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const root = document.querySelector('[data-deployment-yaml]');
     if (!root) return;
     const editor = root.querySelector('[data-yaml-content]');
@@ -55,18 +57,19 @@
         download.disabled = !filled;
         validate.disabled = !filled || Boolean(pending);
         currentButton.disabled = Boolean(pending);
-        kind.textContent = patch ? '部署变更文件' : '完整部署配置';
-        download.textContent = patch ? '下载部署变更文件' : '下载完整 YAML';
+        kind.textContent = patch ? t('部署变更文件', 'Deployment change file') : t('完整部署配置', 'Full deployment configuration');
+        download.textContent = patch ? t('下载部署变更文件', 'Download deployment change file') : t('下载完整 YAML', 'Download full YAML');
         kindHelp.textContent = patch
-            ? '请保留指纹、保留标记和已有目录代号。应用前需用合并工具生成完整 YAML。'
-            : '本地导入与官方样例可作为完整配置编辑。';
+            ? t('请保留指纹、保留标记和已有目录代号。应用前需用合并工具生成完整 YAML。',
+                'Keep the fingerprint, preservation markers, and existing directory IDs. Use the merge tool to generate the full YAML before applying it.')
+            : t('本地导入与官方样例可作为完整配置编辑。', 'You can edit a local import or a shipped example as a full configuration.');
         window.removeEventListener('beforeunload', confirmLeave);
         if (editor.value !== saved) window.addEventListener('beforeunload', confirmLeave);
     }
 
     function loadDocument(bytes, type) {
         if (bytes.byteLength > maxBytes) {
-            feedback('YAML 文件不能超过 512 KiB。', 'error');
+            feedback(t('YAML 文件不能超过 512 KiB。', 'The YAML file must be 512 KiB or smaller.'), 'error');
             return;
         }
         const text = decoder.decode(bytes);
@@ -83,7 +86,7 @@
         editor.dispatchEvent(new Event('yaml-loaded'));
         saved = editor.value;
         syncButtons();
-        feedback(imported.type === 'patch' ? '已载入部署变更文件。' : '已载入完整 YAML。', 'success');
+        feedback(imported.type === 'patch' ? t('已载入部署变更文件。', 'Deployment change file loaded.') : t('已载入完整 YAML。', 'Full YAML loaded.'), 'success');
         editor.focus({preventScroll: true});
         editor.setSelectionRange(0, 0);
         editor.scrollTop = 0;
@@ -91,7 +94,7 @@
     }
 
     function confirmReplace() {
-        return editor.value === saved || window.confirm('载入文件会替换当前编辑内容。请确认已下载需要保留的修改。');
+        return editor.value === saved || window.confirm(t('载入文件会替换当前编辑内容。请确认已下载需要保留的修改。', 'Loading a file replaces the current editor content. Make sure you have downloaded any changes you want to keep.'));
     }
 
     async function send(url, options, handleResponse) {
@@ -99,7 +102,7 @@
         const controller = new AbortController();
         pending = controller;
         syncButtons();
-        const finish = window.SSPPLoading?.begin(options.method === 'POST' ? '正在校验 YAML…' : '正在加载 YAML…');
+        const finish = window.SSPPLoading?.begin(options.method === 'POST' ? t('正在校验 YAML…', 'Validating YAML…') : t('正在加载 YAML…', 'Loading YAML…'));
         const timeout = window.setTimeout(() => controller.abort(), 15000);
         try {
             const response = await fetch(url, {
@@ -107,12 +110,12 @@
                 credentials: 'same-origin', cache: 'no-store', redirect: 'manual', signal: controller.signal,
             });
             if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
-                feedback('请重新验证管理身份，再返回此页操作。', 'reauth');
+                feedback(t('请重新验证管理身份，再返回此页操作。', 'Verify your administrator identity again, then return to this page to continue.'), 'reauth');
                 return;
             }
             await handleResponse(response);
         } catch {
-            if (pending === controller) feedback('暂时无法完成操作。请检查连接后重试。', 'error');
+            if (pending === controller) feedback(t('暂时无法完成操作。请检查连接后重试。', 'Could not complete the action. Check the connection and try again.'), 'error');
         } finally {
             window.clearTimeout(timeout);
             finish?.();
@@ -124,7 +127,7 @@
     function loadFromService(source, type) {
         if (pending || !confirmReplace()) return;
         const original = editor.value;
-        feedback('正在载入文件…');
+        feedback(t('正在载入文件…', 'Loading the file…'));
         send(`?source=${source}`, {}, async response => {
             const contentType = response.headers.get('Content-Type') || '';
             if (!response.ok || !contentType.startsWith('application/yaml')) {
@@ -135,12 +138,12 @@
                         return;
                     }
                 }
-                feedback(source === 'current' ? '无法生成当前部署的变更文件。可导入本地 YAML。' : '无法取得官方样例。', 'error');
+                feedback(source === 'current' ? t('无法生成当前部署的变更文件。可导入本地 YAML。', 'Could not generate a change file for the current deployment. You can import a local YAML file.') : t('无法取得官方样例。', 'Could not retrieve the shipped example.'), 'error');
                 return;
             }
             const bytes = await response.arrayBuffer();
             if (editor.value !== original) {
-                feedback('本次载入已取消，当前编辑内容已保留。');
+                feedback(t('本次载入已取消，当前编辑内容已保留。', 'Loading canceled. Your edits are still in the editor.'));
                 return;
             }
             loadDocument(bytes, type);
@@ -153,7 +156,7 @@
         file.value = '';
         if (!selected) return;
         if (selected.size > maxBytes) {
-            feedback('YAML 文件不能超过 512 KiB。', 'error');
+            feedback(t('YAML 文件不能超过 512 KiB。', 'The YAML file must be 512 KiB or smaller.'), 'error');
             return;
         }
         try {
@@ -161,7 +164,7 @@
             const bytes = await selected.arrayBuffer();
             if (editor.value === original) loadDocument(bytes);
         } catch {
-            feedback('无法读取文件，请选择 UTF-8 编码的 YAML。', 'error');
+            feedback(t('无法读取文件，请选择 UTF-8 编码的 YAML。', 'Could not read the file. Choose a UTF-8 encoded YAML file.'), 'error');
         }
     });
     example.addEventListener('click', event => {
@@ -195,10 +198,10 @@
         const type = documentType();
         const body = encoder.encode(text);
         if (body.length > maxBytes) {
-            feedback('YAML 文件不能超过 512 KiB。', 'error');
+            feedback(t('YAML 文件不能超过 512 KiB。', 'The YAML file must be 512 KiB or smaller.'), 'error');
             return;
         }
-        feedback('正在校验 YAML 结构…');
+        feedback(t('正在校验 YAML 结构…', 'Validating the YAML structure…'));
         send(`?document=${type}`, {
             method: 'POST',
             headers: {

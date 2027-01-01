@@ -1,14 +1,14 @@
 {% extends 'setup/base.html' %}
+{% load i18n %}
 {% block title %}{{ title }}{% endblock %}
-{% block scripts %}<script src="{% url 'setup_javascript' %}" defer></script>{% endblock %}
 
 {% block navigation %}
-<nav aria-label="安装进度">
+<nav aria-label="{% translate '安装进度' %}">
     <ol class="progress">
         {% for item in progress %}
         <li class="step{% if item.current %} current{% elif item.complete %} complete{% endif %}"{% if item.current %} aria-current="step"{% endif %}>
             <span class="step-number" aria-hidden="true">{% if item.complete %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
-            <span>{{ item.label }}{% if item.complete %}<span class="visually-hidden">，已完成</span>{% endif %}</span>
+            <span>{{ item.label }}{% if item.complete %}<span class="visually-hidden">{% translate "，已完成" %}</span>{% endif %}</span>
         </li>
         {% endfor %}
     </ol>
@@ -21,19 +21,21 @@
 {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
 {% if stage == 'preflight' %}
     <dl class="summary">
-        <div><dt>站点地址</dt><dd>{{ review.site }}</dd></div>
-        <div><dt>目录类型</dt><dd>{{ review.directory }}</dd></div>
-        <div><dt>员工登录</dt><dd>{{ review.sign_in }}</dd></div>
-        <div><dt>找回密码</dt><dd>{{ review.reset }}</dd></div>
-        <div><dt>解锁账号</dt><dd>{{ review.unlock }}</dd></div>
-        <div><dt>首个管理员</dt><dd>{{ review.administrator }}</dd></div>
+        <div><dt>{% translate "站点地址" %}</dt><dd>{{ review.site }}</dd></div>
+        <div><dt>{% translate "目录类型" %}</dt><dd>{{ review.directory }}</dd></div>
+        <div><dt>{% translate "员工登录" %}</dt><dd>{{ review.sign_in }}</dd></div>
+        <div><dt>{% translate "找回密码" %}</dt><dd>{{ review.reset }}</dd></div>
+        <div><dt>{% translate "解锁账号" %}</dt><dd>{{ review.unlock }}</dd></div>
+        <div><dt>{% translate "首个管理员" %}</dt><dd>{{ review.administrator }}</dd></div>
     </dl>
     {% if checks %}
-        <h2>预检结果</h2>
+        <h2>{% translate "预检结果" %}</h2>
         <ul class="checks">
             {% for check in checks %}
             <li>
-                <span class="badge {% if check.ok %}passed{% else %}failed{% endif %}">{% if check.ok %}通过{% else %}未通过{% endif %}</span>
+                <span class="badge {% if check.ok %}passed{% else %}failed{% endif %}">
+                    {% if check.ok %}{% translate "通过" context "setup preflight result" %}{% else %}{% translate "未通过" context "setup preflight result" %}{% endif %}
+                </span>
                 <div><strong>{{ check.name }}</strong><p>{{ check.message }}</p></div>
             </li>
             {% endfor %}
@@ -43,37 +45,37 @@
         <form method="post" action="{% url 'setup_wizard' %}" class="backup-form">
             {% csrf_token %}
             <input type="hidden" name="step" value="{{ stage }}">
-            <button name="action" value="backup" class="button secondary" type="submit">备份 config.yaml</button>
-            <p class="hint">可先保存此文件。配置中的凭据由部署环境提供。</p>
+            <button name="action" value="backup" class="button secondary" type="submit">{% translate "备份 config.yaml" %}</button>
+            <p class="hint">{% translate "可先保存此文件。配置中的凭据由部署环境提供。" %}</p>
         </form>
         <form method="post" action="{% url 'setup_wizard' %}" class="form finish-form" id="setup-finish">
             {% csrf_token %}
             <input type="hidden" name="step" value="{{ stage }}">
             <input type="hidden" name="action" value="finish">
             {% include 'setup/fields.html' with form=finish only %}
-            <p class="hint">完成页只显示一次管理员激活凭证，并提供配置下载。</p>
-            <p class="notice" id="setup-finish-status" role="status" hidden></p>
-            <div class="actions"><button class="button primary" type="submit">初始化并生成激活凭证</button></div>
+            <p class="hint">{% translate "完成页只显示一次管理员激活凭证，并提供配置下载。" %}</p>
+            <p class="notice" id="setup-finish-status" role="status" hidden>{% translate "正在初始化管理数据库，请保留此页面。" %}</p>
+            <div class="actions"><button class="button primary" type="submit">{% translate "初始化并生成激活凭证" %}</button></div>
         </form>
     {% endif %}
     <form method="post" action="{% url 'setup_wizard' %}" class="actions preflight-actions">
         {% csrf_token %}
         <input type="hidden" name="step" value="{{ stage }}">
-        <button name="action" value="back" class="button secondary" type="submit">上一步</button>
+        <button name="action" value="back" class="button secondary" type="submit">{% translate "上一步" %}</button>
         <button name="action" value="preflight" class="button {% if ready %}secondary{% else %}primary{% endif %}" type="submit">
-            {% if checks %}重新预检{% else %}运行预检{% endif %}
+            {% if checks %}{% translate "重新预检" %}{% else %}{% translate "运行预检" %}{% endif %}
         </button>
     </form>
 {% else %}
     {% if deployment %}
         <div class="deployment">
-            <h2>部署环境</h2>
+            <h2>{% translate "部署环境" %}</h2>
             <dl class="summary">
-                <div><dt>管理数据库</dt><dd>{{ deployment.database }}</dd></div>
-                <div><dt>缓存</dt><dd>{{ deployment.cache }}</dd></div>
+                <div><dt>{% translate "管理数据库" %}</dt><dd>{{ deployment.database }}</dd></div>
+                <div><dt>{% translate "缓存" %}</dt><dd>{{ deployment.cache }}</dd></div>
                 {% for credential in deployment.credentials %}
                 <div><dt>{{ credential.name }}</dt><dd><span class="badge {% if credential.present %}passed{% else %}failed{% endif %}">
-                    {% if credential.present %}已提供{% else %}缺失{% endif %}</span></dd></div>
+                    {% if credential.present %}{% translate "已提供" %}{% else %}{% translate "缺失" %}{% endif %}</span></dd></div>
                 {% endfor %}
             </dl>
         </div>
@@ -83,8 +85,8 @@
         <input type="hidden" name="step" value="{{ stage }}">
         {% include 'setup/fields.html' with form=form only %}
         <div class="actions">
-            {% if has_previous %}<button name="action" value="back" class="button secondary" type="submit" formnovalidate>上一步</button>{% endif %}
-            <button name="action" value="continue" class="button primary" type="submit">下一步</button>
+            {% if has_previous %}<button name="action" value="back" class="button secondary" type="submit" formnovalidate>{% translate "上一步" %}</button>{% endif %}
+            <button name="action" value="continue" class="button primary" type="submit">{% translate "下一步" %}</button>
         </div>
     </form>
 {% endif %}

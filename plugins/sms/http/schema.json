@@ -1,0 +1,413 @@
+{
+  "id": "sms.http",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "http": {
+            "type": "object",
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "readOnly": true
+              },
+              "allow_private": {
+                "type": "boolean",
+                "readOnly": true,
+                "default": false
+              },
+              "auth_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "bearer",
+                  "basic",
+                  "api_key"
+                ],
+                "readOnly": true,
+                "default": "none"
+              },
+              "auth_endpoint": {
+                "type": "string",
+                "readOnly": true,
+                "default": ""
+              },
+              "auth_username": {
+                "type": "string",
+                "readOnly": true,
+                "default": "",
+                "pattern": "^[!-9;-~]{0,512}(?![\\s\\S])"
+              },
+              "auth_secret": {
+                "type": "string",
+                "writeOnly": true,
+                "pattern": "^[!-~]{0,512}(?![\\s\\S])",
+                "readOnly": true
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "json",
+                  "form"
+                ],
+                "default": "json"
+              },
+              "recipient_field": {
+                "type": "string",
+                "default": "to",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})(?![\\s\\S])"
+              },
+              "message_field": {
+                "type": "string",
+                "default": "message",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})(?![\\s\\S])"
+              },
+              "code_field": {
+                "type": "string",
+                "default": "",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})?(?![\\s\\S])"
+              },
+              "kind_field": {
+                "type": "string",
+                "default": "",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})?(?![\\s\\S])"
+              },
+              "expires_at_field": {
+                "type": "string",
+                "default": "",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})?(?![\\s\\S])"
+              },
+              "operation_field": {
+                "type": "string",
+                "default": "",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63})?(?![\\s\\S])"
+              },
+              "static_fields": {
+                "default": {},
+                "type": "object"
+              },
+              "success_status": {
+                "type": "integer",
+                "minimum": 200,
+                "maximum": 299,
+                "default": 200
+              },
+              "success_field": {
+                "type": "string",
+                "default": "accepted",
+                "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63}(?:\\.[A-Za-z_][A-Za-z0-9_-]{0,63}){0,7})?(?![\\s\\S])"
+              },
+              "success_value": {
+                "type": "string",
+                "maxLength": 256,
+                "default": "true"
+              }
+            },
+            "title": "HTTP SMS",
+            "required": [
+              "endpoint"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.http.endpoint": {
+        "label": "HTTPS gateway URL",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "read_only": true,
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.allow_private": {
+        "label": "Allow private gateway addresses",
+        "kind": "boolean",
+        "group": "HTTP SMS (sms.http)",
+        "read_only": true,
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.auth_mode": {
+        "label": "Gateway authentication",
+        "kind": "choice",
+        "group": "HTTP SMS (sms.http)",
+        "choices": [
+          [
+            "none",
+            "None"
+          ],
+          [
+            "bearer",
+            "Bearer"
+          ],
+          [
+            "basic",
+            "HTTP Basic"
+          ],
+          [
+            "api_key",
+            "X-API-Key"
+          ]
+        ],
+        "read_only": true,
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.auth_endpoint": {
+        "label": "Authentication destination",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "read_only": true,
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.auth_username": {
+        "label": "HTTP Basic username",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "read_only": true,
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.auth_secret": {
+        "label": "HTTP gateway credential",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "secret": true,
+        "read_only": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "sms.http.endpoint",
+          "sms.http.allow_private",
+          "sms.http.auth_endpoint",
+          "sms.http.auth_mode",
+          "sms.http.auth_username"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.format": {
+        "label": "Gateway request format",
+        "kind": "choice",
+        "group": "HTTP SMS (sms.http)",
+        "choices": [
+          [
+            "json",
+            "JSON"
+          ],
+          [
+            "form",
+            "Form"
+          ]
+        ],
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.recipient_field": {
+        "label": "Gateway recipient field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.message_field": {
+        "label": "Gateway message field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.code_field": {
+        "label": "Gateway verification code field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.kind_field": {
+        "label": "Gateway message type field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.expires_at_field": {
+        "label": "Gateway expiration time field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.operation_field": {
+        "label": "Gateway contact operation field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.static_fields": {
+        "label": "Fixed gateway request fields",
+        "kind": "json",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.success_status": {
+        "label": "Gateway success HTTP status",
+        "kind": "integer",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.success_field": {
+        "label": "Gateway response success field",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      },
+      "sms.http.success_value": {
+        "label": "Gateway response success value (JSON)",
+        "kind": "text",
+        "group": "HTTP SMS (sms.http)",
+        "yaml_first": true,
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "http"
+        }
+      }
+    }
+  },
+  "manifest": {
+    "id": "sms.http",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.http",
+    "order": 380,
+    "matches": [
+      "sms.http"
+    ],
+    "labelKey": "module.sms.http"
+  },
+  "provider": {
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "labelKey": "module.sms.http",
+    "credential_targets": [
+      "endpoint",
+      "allow_private",
+      "auth_endpoint",
+      "auth_mode",
+      "auth_username"
+    ],
+    "setup_fields": [
+      "endpoint",
+      "allow_private",
+      "auth_mode",
+      "auth_endpoint",
+      "auth_username",
+      "auth_secret",
+      "format",
+      "recipient_field",
+      "message_field",
+      "code_field",
+      "kind_field",
+      "expires_at_field",
+      "operation_field",
+      "success_status",
+      "success_field",
+      "success_value"
+    ],
+    "optional_setup_fields": [
+      "allow_private",
+      "auth_mode",
+      "auth_endpoint",
+      "auth_username",
+      "auth_secret",
+      "format",
+      "recipient_field",
+      "message_field",
+      "code_field",
+      "kind_field",
+      "expires_at_field",
+      "operation_field",
+      "success_status",
+      "success_field",
+      "success_value"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  }
+}

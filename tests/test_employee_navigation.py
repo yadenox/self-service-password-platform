@@ -218,12 +218,15 @@ class EmployeeNavigationTests(TestCase):
     def test_login_offers_native_password_and_visible_platform_entry(self):
         login = self.client.get('/login', HTTP_USER_AGENT='wxwork/5.0')
         self.assertContains(login, 'class="service-page login-page"')
-        self.assertContains(login, 'autocomplete="username"')
-        self.assertContains(login, 'autocomplete="current-password"')
-        self.assertContains(login, 'data-password-toggle aria-controls="directory-password"')
-        self.assertContains(login, 'class="login-alternatives"')
-        self.assertContains(login, reverse('auth') + '?realm=default&amp;provider=wework')
-        self.assertNotContains(login, '<details')
+        main = re.search(r'<main\b[^>]*>(.*?)</main>', login.content.decode(), re.DOTALL)
+        self.assertIsNotNone(main)
+        content = main[1]
+        self.assertIn('autocomplete="username"', content)
+        self.assertIn('autocomplete="current-password"', content)
+        self.assertIn('data-password-toggle aria-controls="directory-password"', content)
+        self.assertIn('class="login-alternatives"', content)
+        self.assertIn(reverse('auth') + '?realm=default&amp;provider=wework', content)
+        self.assertNotIn('<details', content)
 
     def test_office_buttons_follow_client_without_hiding_web_providers(self):
         providers = ['wework', 'feishu', 'ding', 'oidc']

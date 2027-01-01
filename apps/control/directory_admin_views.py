@@ -2,12 +2,13 @@ from secrets import token_urlsafe
 
 from django import forms
 from django.core.cache import cache
-from django.core.paginator import Paginator
 from django.db import DatabaseError
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods
@@ -20,16 +21,18 @@ from utils.rate_limiter import cache_supports_atomic_operations
 
 from . import directory_admin_actions as actions
 from . import directory_roles, mfa
+from .pagination import paginate, table_query
 from .permissions import ROLE_LABELS, console_access
+from .presentation import error_message
 
 
 _PENDING = 'console_directory_confirmation'
 _CONFIRM_SECONDS = 120
-_SUBJECT_TYPES = {'user': '目录用户', 'group': '目录组'}
+_SUBJECT_TYPES = {'user': gettext_lazy('目录用户'), 'group': gettext_lazy('目录组')}
 
 
 class DomainForm(forms.Form):
-    realm = forms.ChoiceField(label='目录域')
+    realm = forms.ChoiceField(label=gettext_lazy('目录域'))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -37,13 +40,13 @@ class DomainForm(forms.Form):
 
 
 class GrantForm(DomainForm):
-    subject_type = forms.ChoiceField(label='授权对象', choices=_SUBJECT_TYPES.items())
-    identifier = forms.CharField(label='账号、组名或完整组 DN', max_length=2048)
-    role = forms.ChoiceField(label='角色', choices=[(role, ROLE_LABELS[role]) for role in directory_roles.DIRECTORY_ROLES])
+    subject_type = forms.ChoiceField(label=gettext_lazy('授权对象'), choices=_SUBJECT_TYPES.items())
+    identifier = forms.CharField(label=gettext_lazy('账号、组名或完整组 DN'), max_length=2048)
+    role = forms.ChoiceField(label=gettext_lazy('角色'), choices=[(role, ROLE_LABELS[role]) for role in directory_roles.DIRECTORY_ROLES])
 
 
 class ActivationForm(DomainForm):
-    identifier = forms.CharField(label='目录账号', max_length=255)
+    identifier = forms.CharField(label=gettext_lazy('目录账号'), max_length=255)
 
 
 class RevokeForm(DomainForm):
@@ -51,8 +54,18 @@ class RevokeForm(DomainForm):
 
 
 def _render(request, *, grant_form=None, activation_form=None, status=200, **context):
-    rows = directory_roles.list_directory_roles().order_by('realm', 'subject_type', 'name', 'role', 'pk')
-    page = Paginator(rows, 25).get_page(request.GET.get('page'))
+    rows = directory_roles.list_directory_roles()
+    filters = (
+        ('realm', gettext('目录域'), tuple((name, realm_label(name)) for name in realm_names())),
+        ('subject_type', gettext('授权对象'), tuple(_SUBJECT_TYPES.items())),
+        ('role', gettext('角色'), tuple((role, ROLE_LABELS[role]) for role in directory_roles.DIRECTORY_ROLES)),
+    )
+    query = table_query(request, search_param='q', filters=filters)
+    if term := query.get('q'):
+        rows = rows.filter(Q(name__icontains=term) | Q(dn__icontains=term))
+    rows = rows.filter(**{field: query[field] for field, _, _ in filters if field in query})
+    page = paginate(request, rows, query=query, search_param='q', search_placeholder=gettext('搜索目录对象名称或 DN'),
+                    filters=filters)
     for grant in page:
         grant.role_label = ROLE_LABELS[grant.role]
         grant.subject_label = _SUBJECT_TYPES[grant.subject_type]
@@ -79,11 +92,11 @@ def _confirmed_operation(request):
     supplied = request.POST.getlist('confirmation')
     if (not pending or len(supplied) != 1 or pending['expires_at'] <= timezone.now().timestamp()
             or not constant_time_compare(supplied[0], pending['token']) or pending['realm'] not in realm_names()):
-        raise actions.DirectoryAdminActionError('确认已失效，请重新查找并核对。')
+        raise actions.DirectoryAdminActionError(gettext('确认已失效，请重新查找并核对。'))
     if not cache_supports_atomic_operations():
         raise RuntimeError('Directory confirmations require an atomic cache')
     if not cache.add(f"console-directory:confirm:{pending['token']}", True, timeout=_CONFIRM_SECONDS):
-        raise actions.DirectoryAdminActionError('确认已使用，请重新查找并核对。')
+        raise actions.DirectoryAdminActionError(gettext('确认已使用，请重新查找并核对。'))
     request.session.pop(_PENDING, None)
     return pending
 
@@ -141,19 +154,19 @@ def directory_admin(request):
         if action == 'revoke_lookup':
             form = RevokeForm(request.POST)
             if not form.is_valid():
-                return _render(request, status=400, error='请选择要撤回的授权。')
+                return _render(request, status=400, error=gettext('请选择要撤回的授权。'))
             realm = form.cleaned_data['realm']
             grant = directory_roles.list_directory_roles(realm).filter(pk=form.cleaned_data['grant_id']).first()
             if grant is None:
-                raise actions.DirectoryAdminActionError('此授权已撤回，请重新核对列表。')
+                raise actions.DirectoryAdminActionError(gettext('此授权已撤回，请重新核对列表。'))
             return _confirmation(request, 'revoke', realm, grant.subject_type, {'name': grant.name, 'dn': grant.dn},
                                  role=grant.role, grant_id=grant.pk, revision=str(grant.revision))
-        return _render(request, status=400, error='请选择要执行的操作。')
+        return _render(request, status=400, error=gettext('请选择要执行的操作。'))
     except (actions.DirectoryAdminActionError, directory_roles.DirectoryRoleError, mfa.ConsoleMFAError) as error:
-        return _render(request, status=400, error=str(error))
+        return _render(request, status=400, error=error_message(error))
     except LDAPException:
-        return _render(request, status=400, error='无法在主目录确认该对象。请核对目录域和名称后重试。')
+        return _render(request, status=400, error=gettext('无法在主目录确认该对象。请核对目录域和名称后重试。'))
     except (AuditPersistenceError, DatabaseError, OSError, RedisError, RuntimeError):
         return render(request, 'control/directory_admin.html', {
-            'error': '暂时无法处理目录授权，请稍后重试。',
+            'error': gettext('暂时无法处理目录授权，请稍后重试。'),
         }, status=503)

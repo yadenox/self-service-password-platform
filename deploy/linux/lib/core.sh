@@ -29,6 +29,8 @@ sspp_layout() {
     SSPP_RESTART_STATE=$SSPP_PREFIX/run
     SSPP_RESTART_DIR=$SSPP_RESTART_STATE/restart
     SSPP_RESTART_OVERLAY=$SSPP_RESTART_STATE/restart-compose.yaml
+    SSPP_SETUP_FILE_DEFAULT=$SSPP_PREFIX/.setup-file-default
+    SSPP_SYSTEMD_UNITS=/etc/systemd/system
 
     # Refuse paths controlled by another user. A sticky temporary parent is allowed.
     part=$SSPP_PREFIX
@@ -130,6 +132,7 @@ sspp_runtime() {
     SSPP_RUNTIME_HTTP_PORT=${settings[HOST_HTTP_PORT]:-80}
     SSPP_RUNTIME_HTTPS_PORT=${settings[HOST_HTTPS_PORT]:-443}
     SSPP_RUNTIME_DJANGO_PORT=${settings[DJANGO_PORT]:-9000}
+    SSPP_RUNTIME_RESTART_SOCKET=${settings[SSPP_RESTART_SOCKET]:-}
     sspp_valid_origin "$SSPP_RUNTIME_HOME_URL" || sspp_die 'Set HOME_URL to a valid HTTPS origin.'
     [[ $SSPP_RUNTIME_HOST_IP =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ||
         $SSPP_RUNTIME_HOST_IP =~ ^[0-9a-fA-F:]+:[0-9a-fA-F:]*$ ]] || sspp_die 'HOST_IP must be an IP address.'
@@ -138,6 +141,7 @@ sspp_runtime() {
         [[ $SSPP_RUNTIME_HTTP_PORT != "$SSPP_RUNTIME_HTTPS_PORT" ]] ||
         sspp_die 'Set valid HTTP, HTTPS, and application ports. HTTP and HTTPS must differ.'
     export SSPP_RUNTIME_HOME_URL SSPP_RUNTIME_HOST_IP SSPP_RUNTIME_HTTP_PORT SSPP_RUNTIME_HTTPS_PORT SSPP_RUNTIME_DJANGO_PORT
+    export SSPP_RUNTIME_RESTART_SOCKET
 }
 
 sspp_prepare_env() {
@@ -200,6 +204,14 @@ sspp_verify_bundle() {
     for member in "${required[@]}"; do
         [[ -v "files[$member]" ]] || sspp_die "Missing file from release checksum manifest: $member"
     done
+    if [[ -e $root/conf/config.en.yaml.example || -L $root/conf/config.en.yaml.example ]]; then
+        [[ -v 'files[conf/config.en.yaml.example]' ]] ||
+            sspp_die 'The English configuration example is missing from the release checksum manifest.'
+    fi
+    if [[ -e $root/conf/config.schema.json || -L $root/conf/config.schema.json ]]; then
+        [[ -v 'files[conf/config.schema.json]' ]] ||
+            sspp_die 'The configuration schema is missing from the release checksum manifest.'
+    fi
     if [[ -e $root/deploy/restart/agent.py || -L $root/deploy/restart/agent.py ]]; then
         [[ -v 'files[deploy/restart/agent.py]' ]] || sspp_die 'The restart agent is missing from the release checksum manifest.'
     fi
@@ -262,6 +274,11 @@ sspp_stage_release() (
             deploy/linux/fetch-docker.sh deploy/linux/docker-dependencies.tsv \
             deploy/linux/docker-license-sources.tsv; do
             install -D -m 0644 -- "$package/$before" "$stage/$before" || exit 1
+        done
+        for before in conf/config.en.yaml.example conf/config.schema.json; do
+            if [[ -f $package/$before ]]; then
+                install -D -m 0644 -- "$package/$before" "$stage/$before" || exit 1
+            fi
         done
         for before in "$package"/deploy/linux/docker-licenses/*.txt; do
             [[ -f $before ]] || continue
@@ -373,7 +390,7 @@ sspp_activate_release() {
 }
 
 sspp_compose_base() (
-    local release=$1 template=$2 project=$3
+    local release=$1 template=$2 project=$3 unit dropin
     local -a files=(-f "$release/deploy/linux/$template")
     shift 3
     sspp_runtime
@@ -390,6 +407,12 @@ sspp_compose_base() (
         sspp_managed_file "$SSPP_RESTART_OVERLAY" 0077
         files+=(-f "$SSPP_RESTART_OVERLAY")
         export SSPP_RESTART_DIR
+        if sspp_release_has_file_agent "$release" && unit=$(sspp_restart_unit_name); then
+            dropin=$(sspp_restart_file_dropin_path "$unit")
+            if [[ -f $dropin && ! -L $dropin && ! -L ${dropin%/*} ]] && sspp_file_mode_enabled; then
+                export SSPP_RUNTIME_RESTART_SOCKET=/run/sspp-restart/control.sock
+            fi
+        fi
     fi
     sspp_check_project_owner "$project" || return
     docker compose --project-directory "$SSPP_PREFIX" --project-name "$project" --env-file /dev/null \
@@ -448,11 +471,38 @@ sspp_restart_unit_name() {
     systemd-escape --path --template=sspp-restart@.service -- "$SSPP_PREFIX"
 }
 
+sspp_restart_file_dropin_path() {
+    printf '%s/%s.d/10-sspp-file-config.conf\n' "${SSPP_SYSTEMD_UNITS:-/etc/systemd/system}" "$1"
+}
+
+sspp_file_mode_enabled() {
+    local -A mode_env
+    sspp_managed_file "$SSPP_ENV_FILE" 0077
+    sspp_read_env "$SSPP_ENV_FILE" mode_env
+    [[ ${mode_env[SSPP_FILE_CONFIG]:-0} == 1 && ${mode_env[SSPP_MANAGED_CONFIG]:-0} != 1 ]]
+}
+
+sspp_release_has_file_agent() {
+    [[ -f $1/deploy/restart/agent.py && ! -L $1/deploy/restart/agent.py &&
+        -f $1/deploy/restart/file_agent.py && ! -L $1/deploy/restart/file_agent.py ]] &&
+        grep -qxF 'sspp_restart_file_dropin() {' "$1/deploy/linux/sspp"
+}
+
 sspp_restart_agent_sync() {
-    local release=$1 unit action=restart
+    local release=$1 unit dropin action=restart
     [[ -n ${SSPP_RESTART_OVERLAY:-} && -f $SSPP_RESTART_OVERLAY ]] || return 0
+    [[ ${SSPP_LC_AGENT_PAUSED:-no} != yes ]] || return 0
     [[ -f $release/deploy/restart/agent.py ]] || action=stop
-    if ! unit=$(sspp_restart_unit_name) || ! systemctl "$action" "$unit"; then
+    if ! unit=$(sspp_restart_unit_name); then
+        sspp_note 'Could not locate the optional restart agent. Check restart-control status.'
+        return
+    fi
+    dropin=$(sspp_restart_file_dropin_path "$unit")
+    if [[ -f $dropin && ! -L $dropin && ! -L ${dropin%/*} ]] &&
+        ! { sspp_release_has_file_agent "$release" && sspp_file_mode_enabled; }; then
+        action=stop
+    fi
+    if ! systemctl "$action" "$unit"; then
         sspp_note 'Could not update the optional restart agent. Check restart-control status.'
     fi
 }

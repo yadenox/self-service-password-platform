@@ -1,0 +1,18 @@
+{
+  "field.login.labels.directory.group": "登录方式",
+  "field.login.labels.directory.help": "留空使用「企业账号登录」。",
+  "field.login.labels.directory.label": "企业账号登录按钮文字",
+  "field.login.order.group": "登录方式",
+  "field.login.order.help": "每行填写一个标识。未列出的方式按默认顺序排列。可选值为 {choices}。本地管理员入口始终排在最后。",
+  "field.login.order.label": "其他方式的显示顺序",
+  "field.login.primary.choice.auto": "自动选择",
+  "field.login.primary.choice.directory": "企业账号登录",
+  "field.login.primary.group": "登录方式",
+  "field.login.primary.help": "自动选择时优先展示企业单点登录。不可用的方式会自动跳过。",
+  "field.login.primary.label": "首选登录方式",
+  "field.login.show_local_admin.group": "登录方式",
+  "field.login.show_local_admin.help": "关闭后仍可通过 /console/login/ 登录管理台。",
+  "field.login.show_local_admin.label": "显示本地管理员登录入口",
+  "ui.login_button.label": "{provider}按钮文字",
+  "ui.login_button.help": "留空使用「{provider}」。"
+}

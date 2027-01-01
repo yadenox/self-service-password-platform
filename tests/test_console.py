@@ -245,6 +245,23 @@ class ConsoleTests(TestCase):
         self.assertContains(response, '无法保存审计记录')
         self.assertFalse(roles_for(self.other)[1])
 
+    def test_role_table_searches_only_authorized_local_accounts(self):
+        active = self.user_model.objects.create_user('find-active')
+        inactive = self.user_model.objects.create_user('find-inactive', is_active=False)
+        self.user_model.objects.create_user('find-no-role')
+        grant_role(active, 'auditor', 'staff')
+        grant_role(active, 'operator', 'staff')
+        grant_role(inactive, 'auditor', 'staff')
+        self.sign_in(self.admin)
+        response = self.client.get(reverse('console_roles'), {
+            'q': ' FIND-', 'status': 'active', 'role': 'auditor', 'token': 'ignored-secret',
+        })
+        self.assertEqual(response.status_code, 200)
+        page = response.context['page']
+        self.assertEqual([user.username for user in page], [active.username])
+        self.assertEqual(dict(page.query_fields), {'q': 'FIND-', 'status': 'active', 'role': 'auditor'})
+        self.assertNotContains(response, 'ignored-secret')
+
     @override_settings(APPROVALS_ENABLED=True, APPROVAL_REALMS=None)
     def test_review_filters_out_other_realms_and_rejects_self_approval(self):
         external = self.request_approval('branch', username='branch-employee')
@@ -275,6 +292,24 @@ class ConsoleTests(TestCase):
             self.assertRedirects(self.client.post(command), reverse('console_approvals'))
             target.refresh_from_db()
             self.assertEqual(status, target.status)
+
+    def test_approval_filters_keep_deep_links_and_the_reviewers_realm(self):
+        wanted = self.request_approval('staff', username='example-approved')
+        external = self.request_approval('branch', username='example-external')
+        for item in (wanted, external):
+            item.reviewer = self.reviewer
+            item.status = ApprovalRequest.Status.APPROVED
+            item.save(update_fields=('reviewer', 'status'))
+        self.sign_in(self.reviewer)
+        url = reverse('console_approvals')
+        filters = {'q': self.reviewer.username, 'operation': 'reset', 'status': 'approved'}
+        response = self.client.get(url, filters)
+        self.assertEqual([item.pk for item in response.context['page']], [wanted.pk])
+        response = self.client.get(url, {**filters, 'request': str(wanted.pk)})
+        self.assertEqual(dict(response.context['page'].table_query_fields), {'request': str(wanted.pk)})
+        self.assertNotContains(response, wanted.stable_id)
+        response = self.client.get(url, {**filters, 'request': str(external.pk)})
+        self.assertFalse(response.context['page'].object_list)
 
     def test_home_counts_only_visible_operations_in_selected_realm(self):
         grant_role(self.reviewer, 'auditor', 'branch')

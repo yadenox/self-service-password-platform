@@ -12,7 +12,7 @@ from apps.control.permissions import bootstrap_roles, grant_role
 from apps.control.config_models import ManagedConfigDraft, ManagedConfigVersion
 
 
-@override_settings(CONTROL_ENABLED=True, SSPP_FILE_CONFIG=True, SSPP_MANAGED_CONFIG=False,
+@override_settings(CONTROL_ENABLED=True, SSPP_FILE_CONFIG=True, SSPP_FILE_CONFIG_WRITE=True, SSPP_MANAGED_CONFIG=False,
                    CONSOLE_MFA_REQUIRED=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class FileConsoleTests(TestCase):
     def setUp(self):

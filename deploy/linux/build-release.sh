@@ -59,11 +59,11 @@ image_ref="^${image_path}(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}|@sha256:[a-f0-9]{64
     fail '镜像引用必须带有显式标签或 SHA-256 摘要。'
 
 [[ "$arch" == amd64 || "$arch" == arm64 ]] || fail '请选择 amd64 或 arm64。'
+command -v python3 >/dev/null || fail '验证发布内容需要 Python 3。'
 suffix=
 if $offline; then
     [[ -n "$dependency_dir" ]] || fail '离线包需要通过 --dependency-dir 提供 Docker 依赖。'
     command -v docker >/dev/null || fail '离线包需要可访问的 Docker。'
-    command -v python3 >/dev/null || fail '生成离线镜像摘要需要 Python 3。'
     suffix=-offline
 else
     [[ -z "$dependency_dir" ]] || fail '离线依赖目录仅在 --offline 时使用。'
@@ -103,7 +103,7 @@ make_inventory() {
 verify_digest() {
     local actual
     actual="$(sha256sum < "$1")"
-    [[ "${actual%% *}" == "$2" ]] || fail "离线依赖或许可证摘要不符：${1##*/}。"
+    [[ "${actual%% *}" == "$2" ]] || fail "归档文件摘要不符：${1##*/}。"
 }
 
 copy_docker_licenses() {
@@ -167,42 +167,70 @@ archive_images() {
 }
 
 copy_public_guides() {
-    local file
+    local file english_file directory
     local files=(
-        readme.md SECURITY.md docs/README.md docs/architecture.svg
-        docs/approvals.md docs/audit.md docs/branding.md docs/console.md docs/configuration-fields.md docs/deployment.md
-        docs/directory.md docs/doctor.md docs/employee.md docs/factors.md docs/file-config.md
-        docs/linux-install.md docs/lockout.md docs/managed-config.md docs/monitoring.md
-        docs/notifications.md docs/oidc.md docs/platform-integration.md docs/providers.md
+        readme.md README.zh-CN.md SECURITY.md SECURITY.en.md
+        docs/README.md docs/architecture.svg docs/en/architecture.svg
+        docs/approvals.md docs/audit.md docs/branding.md docs/cloud-sms.md docs/console.md docs/configuration-fields.md
+        docs/demo.md docs/deployment.md
+        docs/directory.md docs/doctor.md docs/employee.md docs/factors.md docs/file-config.md docs/global-channels.md
+        docs/graph-mail.md docs/http-sms.md
+        docs/internationalization.md docs/linux-install.md docs/lockout.md docs/managed-config.md docs/monitoring.md
+        docs/notifications.md docs/oidc.md docs/platform-integration.md docs/plugins.md docs/providers.md
         docs/platform-wework.md docs/platform-ding.md docs/platform-feishu.md
-        docs/realms.md docs/recovery.md docs/setup.md docs/upgrade.md
-        docs/screenshot/account-menu.png
-        docs/screenshot/approval.png docs/screenshot/change-password.png docs/screenshot/employee-desktop.png
-        docs/screenshot/employee-mobile.png docs/screenshot/home-desktop.png docs/screenshot/login.png
-        docs/screenshot/login-mobile.png docs/screenshot/management.png
-        docs/screenshot/recovery.png docs/screenshot/reset-password.png docs/screenshot/security.png
+        docs/radius.md docs/realms.md docs/recovery.md docs/regional-messaging.md docs/saml.md docs/setup.md
+        docs/sms-networks.md docs/teams-app.md docs/upgrade.md docs/workplace-approvals.md docs/workplace-signin.md
+        docs/en/screenshot/recovery-demo.mp4
+    )
+    local screenshots=(
+        account-menu.png approval.png change-password.png employee-desktop.png employee-mobile.png
+        home-desktop.png login.png login-mobile.png management.png realms.png recovery.png reset-password.png
+        security.png unlock.png
     )
     for file in "${files[@]}"; do
         copy_file "$repo/$file" "$stage/$file" 0644
+        if [[ "$file" == readme.md || "$file" == README.zh-CN.md ]]; then
+            # 产品介绍页仅随源码提供。
+            sed -Ei '\@^\[[^]]+\]\(website/index\.html(\?lang=zh-CN)?\)[[:space:]]*$@d' "$stage/$file"
+        fi
         if [[ "$file" == *.md ]]; then
             # 保留源码路径供查阅，安装包只携带公开手册。
             # shellcheck disable=SC2016
             sed -Ei 's@\[([^]]+)\]\((\.\./(apps|utils|tests)/[A-Za-z0-9_./-]+\.py)\)@\1（`\2`）@g' "$stage/$file"
         fi
+        if [[ "$file" == docs/*.md ]]; then
+            english_file="docs/en/${file#docs/}"
+            copy_file "$repo/$english_file" "$stage/$english_file" 0644
+            # shellcheck disable=SC2016
+            sed -Ei 's@\[([^]]+)\]\((\.\./\.\./(apps|utils|tests)/[A-Za-z0-9_./-]+\.py)\)@\1 (`\2`)@g' "$stage/$english_file"
+        fi
+    done
+    for directory in docs/screenshot docs/en/screenshot; do
+        for file in "${screenshots[@]}"; do
+            copy_file "$repo/$directory/$file" "$stage/$directory/$file" 0644
+        done
     done
 }
 
 build_linux() {
-    local file
+    local file digest examples
     for file in install.sh deploy/linux/sspp deploy/linux/fetch-docker.sh deploy/linux/lib/core.sh \
         deploy/linux/lib/dependencies.sh deploy/linux/lib/lifecycle.sh; do
         copy_file "$repo/$file" "$stage/$file" 0755
     done
-    for file in LICENSE .env.example conf/config.yaml.example deploy/linux/compose.yaml \
+    for file in LICENSE .env.example conf/config.yaml.example conf/config.en.yaml.example conf/config.schema.json \
+        deploy/linux/compose.yaml \
         deploy/linux/docker-dependencies.tsv deploy/linux/docker-license-sources.tsv \
-        deploy/linux/compose.setup.yaml deploy/linux/lib/lifecycle_state.py deploy/restart/agent.py deploy/restart/file_agent.py; do
+        deploy/linux/compose.setup.yaml deploy/linux/lib/lifecycle_state.py deploy/restart/agent.py deploy/restart/file_agent.py \
+        deploy/teams/build_app.py deploy/teams/color.png deploy/teams/outline.png; do
         copy_file "$repo/$file" "$stage/$file" 0644
     done
+    examples=$(cd -- "$repo" && python3 -B -m deploy.linux.plugin_examples) || fail '无法读取插件配置示例。'
+    while read -r file digest; do
+        [[ -n "$file" ]] || continue
+        copy_file "$repo/$file" "$stage/$file" 0644
+        verify_digest "$stage/$file" "$digest"
+    done <<< "$examples"
     copy_docker_licenses "$repo/deploy/linux/docker-licenses" "$stage/deploy/linux/docker-licenses"
     copy_public_guides
     if $offline; then

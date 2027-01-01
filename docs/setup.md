@@ -1,5 +1,7 @@
 # 首次安装向导
 
+**简体中文** · [English](en/setup.md) · [文档首页](README.md)
+
 首次部署时，可以从浏览器填写站点、单个 LDAP 目录和认证设置，预检通过后创建首个本地系统管理员。向导会下载 `config.yaml`，供正式应用使用。多目录域和高级恢复组合可在部署 YAML 中配置。已有管理数据库的部署沿用 YAML 和迁移流程。[多目录域](realms.md) · [独立账号恢复](recovery.md)
 
 | 部署环境 | 操作入口 |
@@ -27,6 +29,10 @@
 | 动态口令找回 | `SSPP_TOTP_FERNET_KEY`，使用独立的 Fernet 密钥。 |
 
 选用华为云时，将 `SSPP_SMS_PROVIDER` 设为 `huawei`，填写 `SSPP_SMS_HUAWEI_APP_KEY`、`SSPP_SMS_HUAWEI_APP_SECRET`、`SSPP_SMS_HUAWEI_SENDER` 和 `SSPP_SMS_HUAWEI_TEMPLATE_ID`。`SSPP_SMS_HUAWEI_API_URL` 可指定短信应用的 HTTPS 接入地址，由应用拼接发送路径。省略时沿用配置模板的地址。短信应用要求传签名时，设置 `SSPP_SMS_HUAWEI_SIGNATURE`。[短信提供商](providers.md#短信提供商)
+
+### 自定义认证插件的部署变量
+
+在应用和向导使用的构建中安装同一个认证插件，再为两者提供相同的部署变量。向导沿用插件已有的环境变量声明。对于没有单独声明变量名的 Schema 字段，使用 `SSPP_AUTH_<插件 ID>_<相对字段路径>`，转成大写并将点和连字符换为下划线。例如，`oauth_providers.example.client_secret` 对应 `SSPP_AUTH_EXAMPLE_CLIENT_SECRET`。文本和密钥以环境变量引用写入 YAML，公开整数、布尔值和用逗号分隔的字符串列表按其类型写入。插件若需要复杂的必填值，由部署人员在 YAML 中配置。[认证插件规范](plugins.md#适配器与配置入口)
 
 ### 自定义短信服务商的参数类型
 
@@ -68,6 +74,10 @@
 
 ## 安装后
 
-确认一次性安装进程及其端口转发已关闭，再通过正式 HTTPS 入口进行业务验收。用获准的目录账号核对登录、当前密码改密及已启用的找回或解锁流程。向导生成的 YAML 启用配置中心，可从控制台调整受支持的设置。如需继续通过 YAML 管理，在部署环境显式设置 `SSPP_MANAGED_CONFIG=0`。[配置中心](managed-config.md) · [部署安全](../SECURITY.md)
+确认一次性安装进程及其端口转发已关闭，再通过正式 HTTPS 入口进行业务验收。用获准的目录账号核对登录、当前密码改密及已启用的找回或解锁流程。[部署安全](../SECURITY.md)
+
+向导生成的 `config.yaml` 启用管理控制台和原文件模式，设置 `control.file_config: true`、`control.managed_config: false`。系统管理员完成管理台验证后可在配置中心查看受支持的字段。使用通用 Compose 或原生 systemd 时，先配置宿主机文件代理，再在部署环境设置 `SSPP_FILE_CONFIG=1`，即可从控制台保存和应用。使用 Linux 安装包时，按安装指南核对文件代理状态。未授权写入或代理不可用时，配置中心提供只读字段视图。[原文件模式与宿主机代理](file-config.md) · [Linux 安装包](linux-install.md)
+
+手工从[应用配置样例](../conf/config.yaml.example)安装时，要使用管理控制台，请启用 `control.enabled`、配置管理数据库并完成迁移，再创建系统管理员。样例已设置 `control.file_config: true`。保留样例同目录的 `config.schema.json`，VS Code 的 YAML 扩展即可根据样例首行关联配置结构。[管理控制台](console.md)
 
 令牌过期且管理数据库仍为空时，可以重新启动一次性向导。若最后一次提交超时或没有收到下载，先核对管理数据库和管理员账号是否已经初始化。已有表的数据库会阻止向导再次初始化。此时保留数据库，用已备份的配置走正常的部署和迁移流程。激活码丢失或过期时，可通过受控运维命令为未绑定的管理员重新签发。[创建管理员并授权](console.md#创建管理员并授权)

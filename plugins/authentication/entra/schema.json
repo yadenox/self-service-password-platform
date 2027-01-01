@@ -1,0 +1,105 @@
+{
+  "id": "oauth_providers.entra",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "entra": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "client_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "directory_attribute": {
+                "type": "string"
+              },
+              "client_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.entra.tenant_id": {
+        "label": "租户 ID",
+        "kind": "text",
+        "group": "默认目录 · Microsoft Entra ID",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.entra.client_id": {
+        "label": "客户端 ID",
+        "kind": "text",
+        "group": "默认目录 · Microsoft Entra ID",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.entra.directory_attribute": {
+        "label": "目录绑定属性",
+        "kind": "text",
+        "group": "默认目录 · Microsoft Entra ID",
+        "help_text": "填写由目录管理员维护的专用属性。属性值为小写租户 GUID 和用户对象 GUID，以冒号分隔。",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "oauth_providers.entra.client_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · Microsoft Entra ID",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.entra.tenant_id",
+          "oauth_providers.entra.client_id",
+          "oauth_providers.entra.directory_attribute"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.entra",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.entra",
+    "order": 210,
+    "matches": [
+      "oauth_providers.entra",
+      "oauth.user_identifier_mapping.entra"
+    ],
+    "labelKey": "module.oauth_providers.entra",
+    "defaultRealm": true
+  }
+}

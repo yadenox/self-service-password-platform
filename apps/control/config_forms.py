@@ -1,12 +1,14 @@
 from types import SimpleNamespace
 
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 
 from utils.config.config_manager import ConfigurationError
 from utils.config.managed import normalize_editor_value, same_config_value
 from utils.config.recovery import recovery_policy
 
 from .config_store import SECRET_MASK
+from .config_text import field_choices, field_help, field_label
 from .forms import MAX_PASSWORD_LENGTH
 
 
@@ -15,7 +17,7 @@ SETTINGS_MODES = ('form', 'yaml', 'yaml-all')
 RESTART_ACTIONS = frozenset(('restart', 'publish_restart'))
 CONFIRMATION_ACTIONS = frozenset(('publish', 'rollback', 'yaml')) | RESTART_ACTIONS
 _RESERVED_CREDENTIAL_CODE = 'reserved_credential_mask'
-_RESERVED_CREDENTIAL_ERROR = '请输入实际密码或密钥。掩码为保留值。'
+_RESERVED_CREDENTIAL_ERROR = gettext_lazy('请输入实际密码或密钥。掩码为保留值。')
 
 
 class ConfigActionForm(forms.Form):
@@ -38,11 +40,11 @@ class ConfigActionForm(forms.Form):
         data = super().clean()
         action = data.get('action')
         if action != 'discard' and data.get('expected_version') is None:
-            self.add_error('expected_version', '缺少配置版本。')
+            self.add_error('expected_version', gettext('缺少配置版本。'))
         if action in ('discard', 'publish', 'publish_restart') and not data.get('draft_revision'):
-            self.add_error('draft_revision', '请先保存配置草稿。')
+            self.add_error('draft_revision', gettext('请先保存配置草稿。'))
         if action == 'rollback' and data.get('version') is None:
-            self.add_error('version', '请选择历史版本。')
+            self.add_error('version', gettext('请选择历史版本。'))
         return data
 
 
@@ -78,9 +80,9 @@ class LineListField(forms.CharField):
             try:
                 return [int(line) for line in lines]
             except ValueError:
-                raise forms.ValidationError('每行填写一个整数。') from None
+                raise forms.ValidationError(gettext('每行填写一个整数。')) from None
         if self.options and any(line not in self.options for line in lines):
-            raise forms.ValidationError('请填写字段列出的选项。')
+            raise forms.ValidationError(gettext('请填写字段列出的选项。'))
         return lines
 
 
@@ -102,7 +104,7 @@ class RecoveryPolicyField(forms.CharField):
         try:
             recovery_policy('reset', config=policy)
         except ConfigurationError:
-            raise forms.ValidationError('请检查验证方式及组合是否重复。') from None
+            raise forms.ValidationError(gettext('请检查验证方式及组合是否重复。')) from None
         return groups
 
 
@@ -112,26 +114,26 @@ def _reject_credential_mask(value):
 
 
 def _field(item):
-    options = {'label': item['label'], 'help_text': item['help_text'], 'required': False}
+    options = {'label': field_label(item), 'help_text': field_help(item), 'required': False}
     kind = item['kind']
     if item['secret']:
-        options['help_text'] = item['help_text'] or '保持空白以沿用现有值。'
+        options['help_text'] = options['help_text'] or gettext('保持空白以沿用现有值。')
         return forms.CharField(
             **options, max_length=item['max_length'], strip=False, validators=[_reject_credential_mask],
             widget=forms.PasswordInput(render_value=False, attrs={
-                'autocomplete': 'new-password', 'placeholder': '已配置' if item['configured'] else '未配置',
+                'autocomplete': 'new-password', 'placeholder': gettext('已配置') if item['configured'] else gettext('未配置'),
             }),
         )
     if kind == 'boolean':
-        choices = (('True', '启用'), ('False', '停用'))
+        choices = (('True', gettext('启用')), ('False', gettext('停用')))
         if item['value'] is None:
-            choices = (('', '沿用现有设置'), *choices)
+            choices = (('', gettext('沿用现有设置')), *choices)
         return forms.TypedChoiceField(**options, choices=choices,
                                       coerce=lambda value: value == 'True')
     if kind == 'choice':
-        choices = item['choices']
+        choices = field_choices(item)
         if item['value'] is None and not any(value == '' for value, _ in choices):
-            label = '沿用现有标题' if item['path'].endswith('branding.title_mode') else '沿用现有设置'
+            label = gettext('沿用现有标题') if item['path'].endswith('branding.title_mode') else gettext('沿用现有设置')
             choices = (('', label), *choices)
         return forms.TypedChoiceField(**options, choices=choices,
                                       coerce={str(value): value for value, _ in choices}.__getitem__)
@@ -139,14 +141,14 @@ def _field(item):
         return forms.IntegerField(**options, min_value=item['min_value'], max_value=item['max_value'])
     if kind in ('string_list', 'integer_list', 'choices'):
         codes = tuple(value for value, _ in item['choices'])
-        hints = [options['help_text'], '每行一项，按填写顺序保存。']
+        hints = [options['help_text'], gettext('每行一项，按填写顺序保存。')]
         if codes:
-            hints.append('可填写 ' + '、'.join(codes) + '。')
+            hints.append(gettext('可填写 %(choices)s。') % {'choices': gettext('、').join(codes)})
         options['help_text'] = ' '.join(filter(None, hints))
         return LineListField(**options, integers=kind == 'integer_list', options=codes,
                              preserve_whitespace=item.get('preserve_whitespace', False))
     if kind == 'json' and item.get('editor') == 'recovery_policy':
-        options['help_text'] = (
+        options['help_text'] = gettext(
             '每行填写一组，同组用 + 连接。第一行写 email + totp，第二行写 passkey，即可任选一组验证。'
             '可用方式有 email（邮件）、sms（短信）、totp（动态口令）、recovery_code（恢复码）'
             '和 passkey（通行密钥）。留空关闭该操作的独立找回。'
@@ -169,8 +171,8 @@ class ManagedSettingsForm(forms.Form):
     def error_message(self):
         if any(self.has_error(path, _RESERVED_CREDENTIAL_CODE) for path in self.errors):
             return _RESERVED_CREDENTIAL_ERROR
-        labels = '、'.join(field.label for path, field in self.fields.items() if path in self.errors)
-        return f'请检查{labels}的格式。' if labels else ''
+        labels = gettext('、').join(field.label for path, field in self.fields.items() if path in self.errors)
+        return gettext('请检查%(fields)s的格式。') % {'fields': labels} if labels else ''
 
     def changes(self):
         changes = {}

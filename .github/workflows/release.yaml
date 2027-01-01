@@ -134,7 +134,9 @@ jobs:
 
           app="$(cat "$payload/app-image")"
           proxy="$(cat "$payload/proxy-image")"
+          inventory="$(python3 -B -m tests.lab.check_app_image --provider-inventory)"
           docker run --rm -i --network none --read-only --tmpfs /tmp --cap-drop ALL \
+            --env "SSPP_IMAGE_PROVIDER_INVENTORY=$inventory" \
             "$app" python - < tests/lab/check_app_image.py
           bash deploy/linux/fetch-docker.sh --arch "$BUILD_ARCH" --output "$deps"
           for flavor in online offline; do

@@ -1,0 +1,112 @@
+{
+  "id": "email",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "object",
+            "properties": {
+              "from_email": {
+                "type": "string",
+                "maxLength": 254,
+                "default": "webmaster@localhost"
+              },
+              "host_user": {
+                "type": "string",
+                "maxLength": 256,
+                "default": ""
+              },
+              "host_password": {
+                "type": "string",
+                "maxLength": 1024,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "host": {
+                "type": "string",
+                "default": "localhost"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "use_tls": {
+                "type": "boolean",
+                "default": false
+              },
+              "use_ssl": {
+                "type": "boolean",
+                "default": false
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300,
+                "default": 10
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.email.from_email": {
+        "label": "发件邮箱",
+        "kind": "text",
+        "group": "邮件与 SMTP",
+        "runtime_validation": true
+      },
+      "notifications.email.host_user": {
+        "label": "SMTP 登录账号",
+        "kind": "text",
+        "group": "邮件与 SMTP",
+        "runtime_validation": true
+      },
+      "notifications.email.host_password": {
+        "label": "SMTP 密码",
+        "kind": "text",
+        "group": "邮件与 SMTP",
+        "help_text": "用于替换现有凭据。保存后仅显示是否已配置。",
+        "secret": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      },
+      "notifications.email.host": {
+        "label": "SMTP 服务器",
+        "kind": "text",
+        "group": "邮件与 SMTP",
+        "help_text": "切换投递目标时须同时更新已有的 SMTP 密码。",
+        "runtime_validation": true
+      },
+      "notifications.email.port": {
+        "label": "SMTP 端口",
+        "kind": "integer",
+        "group": "邮件与 SMTP",
+        "dynamic_default": true
+      },
+      "notifications.email.use_tls": {
+        "label": "STARTTLS",
+        "kind": "boolean",
+        "group": "邮件与 SMTP"
+      },
+      "notifications.email.use_ssl": {
+        "label": "隐式 TLS",
+        "kind": "boolean",
+        "group": "邮件与 SMTP"
+      },
+      "notifications.email.timeout": {
+        "label": "SMTP 超时（秒）",
+        "kind": "integer",
+        "group": "邮件与 SMTP"
+      }
+    }
+  }
+}

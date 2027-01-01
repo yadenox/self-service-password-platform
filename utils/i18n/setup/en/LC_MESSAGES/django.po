@@ -1,0 +1,821 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Self-Service Password Platform\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/setup/templates/setup/activation_help.html:3
+msgid "激活凭证遗失或过期"
+msgstr "Lost or expired activation code"
+
+#: apps/setup/templates/setup/activation_help.html:4
+msgid "确认管理员已创建且尚未绑定身份验证器后，在正式部署的受控终端重新签发凭证。"
+msgstr ""
+"Confirm that the administrator was created and has yet to enroll an authenticator. Then issue a "
+"new code from a trusted terminal on the production deployment."
+
+#: apps/setup/templates/setup/activation_help.html:5
+msgctxt "setup command placeholder"
+msgid "管理员账号"
+msgstr "ADMIN_USERNAME"
+
+#: apps/setup/templates/setup/base.html:15 apps/setup/templates/setup/base.html:8
+msgid "密码自助服务"
+msgstr "Password Self-Service"
+
+#: apps/setup/templates/setup/base.html:16 apps/setup/templates/setup/base.html:8
+msgid "首次安装"
+msgstr "Initial setup"
+
+#: apps/setup/bootstrap.py:24
+msgid "配置或管理员账号格式不正确。"
+msgstr "The configuration or administrator username is invalid."
+
+#: apps/setup/bootstrap.py:25
+msgid "请输入符合管理控制台密码策略的 12 至 1024 个字符。"
+msgstr ""
+"Enter a password of 12 to 1024 characters that meets the management console password policy."
+
+#: apps/setup/bootstrap.py:26
+msgid "生产预检未通过，请核对配置和目录连接。"
+msgstr "Production preflight checks failed. Verify the configuration and directory connection."
+
+#: apps/setup/bootstrap.py:27
+msgid "目标数据库已有部署数据，无法通过向导初始化。"
+msgstr ""
+"The target database already contains deployment data. The wizard can only initialize a new "
+"database."
+
+#: apps/setup/bootstrap.py:28
+msgid "目标数据库正在初始化，请先核对现有任务。"
+msgstr "The target database is already being initialized. Check the running task first."
+
+#: apps/setup/bootstrap.py:29
+msgid "数据库初始化失败，请先核对数据库状态。"
+msgstr "Database initialization failed. Check the database status first."
+
+#: apps/setup/bootstrap.py:30
+msgid "无法确认初始化结果。请先核对数据库和管理员账号，再决定如何处理。"
+msgstr ""
+"The wizard could not confirm whether initialization completed. Check the database and "
+"administrator account before proceeding."
+
+#: apps/setup/templates/setup/complete.html:3 apps/setup/templates/setup/complete.html:7
+msgid "保存管理员激活凭证"
+msgstr "Save the administrator activation code"
+
+#: apps/setup/templates/setup/complete.html:8
+#, python-format
+msgid "管理员 <strong>%(administrator)s</strong> 已创建。激活凭证只展示一次，请先保存到密码管理器。"
+msgstr ""
+"Administrator <strong>%(administrator)s</strong> was created. This is the only time the activation"
+" code is displayed. Save it in a password manager."
+
+#: apps/setup/templates/setup/complete.html:9
+msgid "管理员激活凭证"
+msgstr "Administrator activation code"
+
+#: apps/setup/templates/setup/complete.html:11
+msgid "下载配置文件，使用安装时提供的部署凭据启动正式服务。"
+msgstr ""
+"Download the configuration file and start the production service with the deployment credentials "
+"you supplied during setup."
+
+#: apps/setup/templates/setup/complete.html:12
+msgid "在 30 分钟内登录控制台，输入激活凭证并绑定身份验证器。"
+msgstr ""
+"Within 30 minutes, sign in to the management console, enter the activation code, and enroll an "
+"authenticator."
+
+#: apps/setup/templates/setup/complete.html:13
+msgid "保存控制台提供的恢复码。完成绑定后可以进入配置中心。"
+msgstr ""
+"Save the recovery codes from the management console. Open Configuration Center after enrollment is"
+" complete."
+
+#: apps/setup/templates/setup/complete.html:16
+msgid "下载 config.yaml"
+msgstr "Download config.yaml"
+
+#: apps/setup/templates/setup/unlock.html:3 apps/setup/templates/setup/unlock.html:5
+msgid "进入安装向导"
+msgstr "Open the setup wizard"
+
+#: apps/setup/templates/setup/unlock.html:6
+msgid "从运行安装向导的环境中读取一次性令牌。令牌有效期为 30 分钟。"
+msgstr ""
+"Read the one-time token from the environment where the wizard is running. The token expires after "
+"30 minutes."
+
+#: apps/setup/templates/setup/unlock.html:13
+msgid "一次性令牌"
+msgstr "One-time token"
+
+#: apps/setup/templates/setup/unlock.html:17
+msgid "开始安装"
+msgstr "Start setup"
+
+#: apps/setup/views.py:20
+msgid "站点"
+msgstr "Site"
+
+#: apps/setup/templates/setup/wizard.html:25 apps/setup/views.py:20
+msgid "站点地址"
+msgstr "Site address"
+
+#: apps/setup/views.py:21
+msgid "设置员工访问密码自助服务时使用的 HTTPS 地址。"
+msgstr "Set the HTTPS address employees will use to access Password Self-Service."
+
+#: apps/setup/views.py:22
+msgid "目录"
+msgstr "Directory"
+
+#: apps/setup/views.py:22
+msgid "连接目录"
+msgstr "Connect to the directory"
+
+#: apps/setup/views.py:23
+msgid "指定员工所在的目录范围。服务账号凭据由部署环境提供。"
+msgstr ""
+"Specify the directory scope for employees. The deployment environment supplies the service account"
+" credentials."
+
+#: apps/setup/views.py:24
+msgid "认证"
+msgstr "Authentication"
+
+#: apps/setup/views.py:24
+msgid "选择认证方式"
+msgstr "Choose authentication methods"
+
+#: apps/setup/views.py:25
+msgid "选择员工登录及找回密码时可以使用的方式。"
+msgstr "Choose which methods employees can use to sign in and recover their password."
+
+#: apps/setup/views.py:26
+msgid "指定首个管理员"
+msgstr "Set up the first administrator"
+
+#: apps/setup/views.py:26
+msgid "管理员"
+msgstr "Administrator"
+
+#: apps/setup/views.py:27
+msgid "填写本地管理员账号。预检通过后再设置密码。"
+msgstr ""
+"Enter the username for the local administrator. Set the password after the preflight checks pass."
+
+#: apps/setup/views.py:28
+msgid "预检"
+msgstr "Preflight"
+
+#: apps/setup/views.py:28
+msgid "预检与初始化"
+msgstr "Preflight and initialization"
+
+#: apps/setup/views.py:29
+msgid "预检通过后，备份配置并创建首个管理员。"
+msgstr ""
+"After the preflight checks pass, back up the configuration and create the first administrator."
+
+#: apps/setup/views.py:35
+msgid "管理员密码"
+msgstr "Administrator password"
+
+#: apps/setup/views.py:37
+msgid "至少 12 个字符。"
+msgstr "Use at least 12 characters."
+
+#: apps/setup/views.py:40
+msgid "确认管理员密码"
+msgstr "Confirm administrator password"
+
+#: apps/setup/views.py:47
+msgid "两次输入的密码不一致。"
+msgstr "The passwords do not match."
+
+#: apps/setup/views.py:52
+msgid "无法继续"
+msgstr "Unable to continue"
+
+#: apps/setup/views.py:53
+msgid "请在本机重新打开安装向导。"
+msgstr "Reopen the setup wizard on this machine."
+
+#: apps/setup/views.py:65
+msgid "页面不存在"
+msgstr "Page not found"
+
+#: apps/setup/views.py:69
+msgid "安装向导暂时无法处理请求。请检查本机进程后重试。"
+msgstr "The setup wizard could not process this request. Check the local process and try again."
+
+#: apps/setup/views.py:73
+msgid "请从当前浏览器重新打开向导，再提交表单。"
+msgstr "Reopen the wizard in this browser and submit the form again."
+
+#: apps/setup/views.py:73
+msgid "请求已失效"
+msgstr "Request expired"
+
+#: apps/setup/views.py:96
+msgid "Django 签名密钥"
+msgstr "Django signing key"
+
+#: apps/setup/views.py:96 apps/setup/wizard.py:592
+msgid "目录服务账号"
+msgstr "Directory service account"
+
+#: apps/setup/views.py:97
+msgid "目录服务密码"
+msgstr "Directory service account password"
+
+#: apps/setup/views.py:100
+msgid "数据库密码"
+msgstr "Database password"
+
+#: apps/setup/views.py:100
+msgid "数据库账号"
+msgstr "Database username"
+
+#: apps/setup/views.py:102
+msgid "配置无效"
+msgstr "Invalid configuration"
+
+#: apps/setup/views.py:103
+msgid "单实例内存"
+msgstr "Single-instance in-memory cache"
+
+#: apps/setup/views.py:124
+msgid "目录账号"
+msgstr "Directory account"
+
+#: apps/setup/views.py:129 apps/setup/views.py:139
+msgid "、"
+msgstr ", "
+
+#: apps/setup/views.py:130 apps/setup/views.py:131
+msgid "未设置在线验证"
+msgstr "No online verification configured"
+
+#: apps/setup/views.py:180
+msgid "预检无法完成，请核对部署环境中的配置和凭据。"
+msgstr ""
+"The preflight checks could not finish. Verify the configuration and credentials in the deployment "
+"environment."
+
+#: apps/setup/views.py:217
+msgid "请先通过预检。"
+msgstr "Complete the preflight checks before proceeding."
+
+#: apps/setup/views.py:222
+msgid "无法生成配置，请重新预检。"
+msgstr "Unable to generate the configuration. Run the preflight checks again."
+
+#: apps/setup/views.py:225
+msgid "配置已有变化，请重新预检。"
+msgstr "The configuration has changed. Run the preflight checks again."
+
+#: apps/setup/views.py:232
+msgid "当前请求已失效，或正在初始化。"
+msgstr "The request has expired or initialization is already in progress."
+
+#: apps/setup/views.py:245 apps/setup/views.py:253
+msgid "初始化已停止"
+msgstr "Initialization stopped"
+
+#: apps/setup/views.py:253
+msgid "初始化结果无法确认。请先核对管理数据库。"
+msgstr ""
+"The wizard could not confirm whether initialization completed. Check the management database "
+"first."
+
+#: apps/setup/views.py:265
+msgid "安装会话已结束"
+msgstr "The setup session has ended"
+
+#: apps/setup/views.py:270
+msgid "令牌不正确、已过期或已使用。"
+msgstr "The token is incorrect, expired, or already used."
+
+#: apps/setup/views.py:270
+msgid "尝试次数过多，请稍后再试。"
+msgstr "Too many attempts. Try again later."
+
+#: apps/setup/views.py:284
+msgid "安装进度已有变化，请在当前步骤继续。"
+msgstr "Setup has moved to another step. Continue from the current step."
+
+#: apps/setup/views.py:303
+msgid "无法识别此表单操作。"
+msgstr "Unrecognized form action."
+
+#: apps/setup/templates/setup/wizard.html:7
+msgid "安装进度"
+msgstr "Setup progress"
+
+#: apps/setup/templates/setup/wizard.html:12
+msgid "，已完成"
+msgstr ", complete"
+
+#: apps/setup/templates/setup/wizard.html:26 apps/setup/wizard.py:135
+msgid "目录类型"
+msgstr "Directory type"
+
+#: apps/setup/templates/setup/wizard.html:27
+msgid "员工登录"
+msgstr "Employee sign-in"
+
+#: apps/setup/templates/setup/wizard.html:28
+msgid "找回密码"
+msgstr "Reset password"
+
+#: apps/setup/templates/setup/wizard.html:29
+msgid "解锁账号"
+msgstr "Unlock account"
+
+#: apps/setup/templates/setup/wizard.html:30
+msgid "首个管理员"
+msgstr "First administrator"
+
+#: apps/setup/templates/setup/wizard.html:33
+msgid "预检结果"
+msgstr "Preflight results"
+
+#: apps/setup/templates/setup/wizard.html:38
+msgctxt "setup preflight result"
+msgid "未通过"
+msgstr "Failed"
+
+#: apps/setup/templates/setup/wizard.html:38
+msgctxt "setup preflight result"
+msgid "通过"
+msgstr "Passed"
+
+#: apps/setup/templates/setup/wizard.html:47
+msgid "备份 config.yaml"
+msgstr "Back up config.yaml"
+
+#: apps/setup/templates/setup/wizard.html:48
+msgid "可先保存此文件。配置中的凭据由部署环境提供。"
+msgstr ""
+"You can save this file now. The deployment environment supplies credentials for the configuration."
+
+#: apps/setup/templates/setup/wizard.html:55
+msgid "完成页只显示一次管理员激活凭证，并提供配置下载。"
+msgstr ""
+"The completion page displays the administrator activation code once and provides a configuration "
+"download."
+
+#: apps/setup/templates/setup/wizard.html:56
+msgid "正在初始化管理数据库，请保留此页面。"
+msgstr "Initializing the management database. Keep this page open."
+
+#: apps/setup/templates/setup/wizard.html:57
+msgid "初始化并生成激活凭证"
+msgstr "Initialize and generate activation code"
+
+#: apps/setup/templates/setup/wizard.html:63 apps/setup/templates/setup/wizard.html:87
+msgid "上一步"
+msgstr "Back"
+
+#: apps/setup/templates/setup/wizard.html:65
+msgid "运行预检"
+msgstr "Run preflight checks"
+
+#: apps/setup/templates/setup/wizard.html:65
+msgid "重新预检"
+msgstr "Run preflight checks again"
+
+#: apps/setup/templates/setup/wizard.html:71
+msgid "部署环境"
+msgstr "Deployment environment"
+
+#: apps/setup/templates/setup/wizard.html:73
+msgid "管理数据库"
+msgstr "Management database"
+
+#: apps/setup/templates/setup/wizard.html:74
+msgid "缓存"
+msgstr "Cache"
+
+#: apps/setup/templates/setup/wizard.html:77
+msgid "已提供"
+msgstr "Provided"
+
+#: apps/setup/templates/setup/wizard.html:77
+msgid "缺失"
+msgstr "Missing"
+
+#: apps/setup/templates/setup/wizard.html:88
+msgid "下一步"
+msgstr "Next"
+
+#: apps/setup/wizard.py:29
+msgid "短信"
+msgstr "SMS"
+
+#: apps/setup/wizard.py:29
+msgid "身份验证器（TOTP）"
+msgstr "Authenticator (TOTP)"
+
+#: apps/setup/wizard.py:29
+msgid "邮箱"
+msgstr "Email"
+
+#: apps/setup/wizard.py:30
+msgid "恢复码"
+msgstr "Recovery codes"
+
+#: apps/setup/wizard.py:30
+msgid "通行密钥（Passkey）"
+msgstr "Passkey"
+
+#: apps/setup/wizard.py:72
+msgid "无法读取部署变量。"
+msgstr "Unable to read deployment variables."
+
+#: apps/setup/wizard.py:86
+msgid "向导字段包含无效字符。"
+msgstr "A setup field contains invalid characters."
+
+#: apps/setup/wizard.py:89
+msgid "请填写所有必填字段。"
+msgstr "Complete all required fields."
+
+#: apps/setup/wizard.py:105
+msgid "请填写 HTTPS 来源，只包含主机名和可选端口。"
+msgstr "Enter an HTTPS origin with a host name and optional port."
+
+#: apps/setup/wizard.py:113
+msgid "请填写有效的完整 DN。"
+msgstr "Enter a valid full DN."
+
+#: apps/setup/wizard.py:126
+msgid "公开 HTTPS 地址"
+msgstr "Public HTTPS address"
+
+#: apps/setup/wizard.py:127
+msgid "填写员工访问的地址，例如 https://password.example.com。"
+msgstr "Enter the address employees will use, for example https://password.example.com."
+
+#: apps/setup/wizard.py:136
+msgid "主机名须与 LDAPS 证书匹配。"
+msgstr "The host name must match the LDAPS certificate."
+
+#: apps/setup/wizard.py:136
+msgid "主目录主机名或 IP"
+msgstr "Primary directory host name or IP address"
+
+#: apps/setup/wizard.py:137
+msgid "LDAPS 端口"
+msgstr "LDAPS port"
+
+#: apps/setup/wizard.py:138
+msgid "员工查询范围（Base DN）"
+msgstr "Employee search scope (Base DN)"
+
+#: apps/setup/wizard.py:140
+msgid "允许的员工 OU"
+msgstr "Allowed employee OUs"
+
+#: apps/setup/wizard.py:141
+msgid "每行填写一个 Base DN 下的完整 OU DN。留空时使用员工 Base DN。"
+msgstr ""
+"Enter one full OU DN under the Base DN per line. Leave this blank to use the employee Base DN."
+
+#: apps/setup/wizard.py:144
+msgid "排除的员工 OU"
+msgstr "Excluded employee OUs"
+
+#: apps/setup/wizard.py:145
+msgid "每行填写一个 Base DN 下的完整 OU DN。排除范围优先。"
+msgstr "Enter one full OU DN under the Base DN per line. Exclusions take precedence."
+
+#: apps/setup/wizard.py:148
+msgid "允许的员工组"
+msgstr "Allowed employee groups"
+
+#: apps/setup/wizard.py:149
+msgid "每行填写一个完整组 DN。员工须直接属于其中任一组，留空时不限组。"
+msgstr ""
+"Enter one full group DN per line. Employees must be direct members of at least one listed group. "
+"Leave this blank to allow any group."
+
+#: apps/setup/wizard.py:151
+msgid "目录域名"
+msgstr "Directory domain name"
+
+#: apps/setup/wizard.py:153
+msgid "目录绑定方式"
+msgstr "Directory bind method"
+
+#: apps/setup/wizard.py:154
+msgid "按目录类型使用默认方式"
+msgstr "Use the default for this directory type"
+
+#: apps/setup/wizard.py:157
+msgid "OpenLDAP 组查询范围（Base DN）"
+msgstr "OpenLDAP group search scope (Base DN)"
+
+#: apps/setup/wizard.py:158
+msgid "使用组条目反查成员时填写。留空时读取员工目录条目和服务账号条目的 memberOf。"
+msgstr ""
+"Set this when resolving membership from group entries. If blank, the application reads memberOf "
+"from employee and service account directory entries."
+
+#: apps/setup/wizard.py:162
+msgid "OpenLDAP 禁用状态"
+msgstr "OpenLDAP account disable rule"
+
+#: apps/setup/wizard.py:163
+msgid "请选择"
+msgstr "Select an option"
+
+#: apps/setup/wizard.py:163
+msgid "账户过期（shadowExpire）"
+msgstr "Account expiration (shadowExpire)"
+
+#: apps/setup/wizard.py:164 apps/setup/wizard.py:168
+msgid "自定义禁用属性"
+msgstr "Custom account disable attribute"
+
+#: apps/setup/wizard.py:164
+msgid "账户禁用（nsAccountLock）"
+msgstr "Account disabled (nsAccountLock)"
+
+#: apps/setup/wizard.py:165
+msgid "按目录实际生效的禁用规则选择。应用会拒绝为已禁用员工写入目录。"
+msgstr ""
+"Select the rule your directory uses to mark accounts as disabled. The application blocks directory"
+" writes for disabled employees."
+
+#: apps/setup/wizard.py:172
+msgid "自定义禁用值"
+msgstr "Custom account disable values"
+
+#: apps/setup/wizard.py:173
+msgid "用逗号分隔；任一值匹配时判定账户已禁用。"
+msgstr "Separate values with commas. A match on any value marks the account as disabled."
+
+#: apps/setup/wizard.py:196
+msgid "允许员工用目录账号登录"
+msgstr "Allow employees to sign in with a directory account"
+
+#: apps/setup/wizard.py:198
+msgid "外部认证入口"
+msgstr "External authentication providers"
+
+#: apps/setup/wizard.py:201
+msgid "找回密码验证方式"
+msgstr "Password reset verification methods"
+
+#: apps/setup/wizard.py:203
+msgid "解锁账号验证方式"
+msgstr "Account unlock verification methods"
+
+#: apps/setup/wizard.py:214
+msgid "首个管理员账号"
+msgstr "First administrator username"
+
+#: apps/setup/wizard.py:226
+msgid "请完成向导中的必填步骤。"
+msgstr "Complete the required steps in the setup wizard."
+
+#: apps/setup/wizard.py:236
+msgid "端口必须在 1 到 65535 之间。"
+msgstr "The port must be between 1 and 65535."
+
+#: apps/setup/wizard.py:243
+msgid "请核对员工 OU 和允许组的范围。"
+msgstr "Check the employee OU and allowed group scope."
+
+#: apps/setup/wizard.py:249
+msgid "请逐行填写完整 DN。"
+msgstr "Enter one full DN per line."
+
+#: apps/setup/wizard.py:264
+msgid "请选择目录类型。"
+msgstr "Select a directory type."
+
+#: apps/setup/wizard.py:267
+msgid "目录类型与绑定方式不匹配。"
+msgstr "The bind method is incompatible with the directory type."
+
+#: apps/setup/wizard.py:272
+msgid "请核对主目录主机名和当前目录类型要求的域名。"
+msgstr "Check the primary directory host name and the domain name required for this directory type."
+
+#: apps/setup/wizard.py:290
+msgid "请填写有效的 LDAP 禁用属性名。"
+msgstr "Enter a valid LDAP account disable attribute name."
+
+#: apps/setup/wizard.py:293
+msgid "请填写表示账号已禁用的目录属性值。"
+msgstr "Enter the directory attribute values that indicate a disabled account."
+
+#: apps/setup/wizard.py:295
+msgid "请为 OpenLDAP 选择实际生效的账号禁用规则。"
+msgstr "Select the account disable rule in use on your OpenLDAP directory."
+
+#: apps/setup/wizard.py:302
+msgid "请选择向导支持的认证和验证方式。"
+msgstr "Select authentication and verification methods supported by the wizard."
+
+#: apps/setup/wizard.py:304
+msgid "每个认证或验证方式只能选择一次。"
+msgstr "Select each authentication or verification method only once."
+
+#: apps/setup/wizard.py:331
+#, python-format
+msgid "请将 %(name)s 设为 true 或 false。"
+msgstr "Set %(name)s to true or false."
+
+#: apps/setup/wizard.py:337
+msgid "SSPP_DB_ENGINE 仅支持 sqlite 或 postgresql。"
+msgstr "Set SSPP_DB_ENGINE to sqlite or postgresql."
+
+#: apps/setup/wizard.py:341
+msgid "SQLite 的 SSPP_DB_NAME 必须是数据库文件的绝对路径。"
+msgstr "For SQLite, SSPP_DB_NAME must be the absolute path to the database file."
+
+#: apps/setup/wizard.py:369
+msgid "OIDC_ALLOWED_EMAIL_DOMAINS 只接受逗号分隔的完整邮箱域名。"
+msgstr "Enter full email domains in OIDC_ALLOWED_EMAIL_DOMAINS, separated by commas."
+
+#: apps/setup/wizard.py:380
+#, python-format
+msgid "请在部署 YAML 中填写复杂配置项 %(path)s。"
+msgstr "Set the complex configuration field %(path)s in the deployment YAML."
+
+#: apps/setup/wizard.py:385
+#, python-format
+msgid "请填写 %(variable)s。"
+msgstr "Set %(variable)s."
+
+#: apps/setup/wizard.py:392
+#, python-format
+msgid "请将 %(variable)s 设为整数。"
+msgstr "Set %(variable)s to an integer."
+
+#: apps/setup/wizard.py:394
+#, python-format
+msgid "请检查 %(variable)s 的取值范围。"
+msgstr "Check the allowed range for %(variable)s."
+
+#: apps/setup/wizard.py:417
+msgid "请用 SSPP_SMS_PROVIDER 选择支持短信找回的已安装服务商。"
+msgstr "Set SSPP_SMS_PROVIDER to an installed provider that supports recovery by SMS."
+
+#: apps/setup/wizard.py:433
+msgid "请先完成向导。"
+msgstr "Complete the setup wizard first."
+
+#: apps/setup/wizard.py:437
+msgid "向导填写的公开地址必须与部署变量 HOME_URL 一致。"
+msgstr "The public address entered in the wizard must match the HOME_URL deployment variable."
+
+#: apps/setup/wizard.py:482
+msgid "生成的配置超过安装向导的大小限制。"
+msgstr "The generated configuration exceeds the setup wizard's size limit."
+
+#: apps/setup/wizard.py:488 apps/setup/wizard.py:490
+msgid "请使用向导生成的配置。"
+msgstr "Use the configuration generated by the setup wizard."
+
+#: apps/setup/wizard.py:508
+msgid "配置与向导生成的版本不一致，请重新生成。"
+msgstr "The configuration differs from the version generated by the wizard. Generate it again."
+
+#: apps/setup/wizard.py:525
+msgid "无法读取 OpenLDAP schema。"
+msgstr "Unable to read the OpenLDAP schema."
+
+#: apps/setup/wizard.py:549 apps/setup/wizard.py:563 apps/setup/wizard.py:566
+#: apps/setup/wizard.py:568
+msgid "生产配置"
+msgstr "Production configuration"
+
+#: apps/setup/wizard.py:549
+#, python-format
+msgid "请设置部署变量 %(variables)s。"
+msgstr "Set %(variables)s in the deployment environment."
+
+#: apps/setup/wizard.py:563
+#, python-format
+msgid "请核对配置项 %(field)s 及其对应的部署变量。"
+msgstr "Check the configuration field %(field)s and its deployment variables."
+
+#: apps/setup/wizard.py:566
+msgid "请核对向导设置和部署变量，再重新生成配置。"
+msgstr "Check the wizard settings and deployment variables, then generate the configuration again."
+
+#: apps/setup/wizard.py:568
+msgid "已通过生产配置校验。"
+msgstr "Production configuration validation passed."
+
+#: apps/setup/wizard.py:579 apps/setup/wizard.py:581
+msgid "主目录 LDAPS"
+msgstr "Primary directory LDAPS"
+
+#: apps/setup/wizard.py:579
+msgid "无法从主目录读取员工查询基准条目。"
+msgstr "Unable to read the employee search base entry from the primary directory."
+
+#: apps/setup/wizard.py:581
+msgid "已验证服务器证书、服务账号绑定和员工查询范围。"
+msgstr "Verified the server certificate, service account bind, and employee search scope."
+
+#: apps/setup/wizard.py:586 apps/setup/wizard.py:589 apps/setup/wizard.py:596
+msgid "OpenLDAP 属性"
+msgstr "OpenLDAP attributes"
+
+#: apps/setup/wizard.py:586
+#, python-format
+msgid "目录 schema 缺少属性 %(attributes)s。"
+msgstr "The directory schema lacks the attributes %(attributes)s."
+
+#: apps/setup/wizard.py:589
+msgid "目录 schema 包含员工查询和账号状态所需的属性。"
+msgstr ""
+"The directory schema contains the attributes needed for employee searches and account status "
+"checks."
+
+#: apps/setup/wizard.py:593
+msgid "已通过服务账号安全检查。"
+msgstr "The directory service account passed the security checks."
+
+#: apps/setup/wizard.py:593
+msgid "服务账号未通过安全检查，请核对账号和组成员权限。"
+msgstr ""
+"The directory service account failed the security checks. Review the account and permissions "
+"granted by group membership."
+
+#: apps/setup/wizard.py:596
+msgid "无法读取目录 schema，请检查服务账号的读取权限。"
+msgstr "Unable to read the directory schema. Check the service account's read permissions."
+
+#: apps/setup/wizard.py:598
+msgid "主目录预检"
+msgstr "Primary directory preflight checks"
+
+#: apps/setup/wizard.py:598
+msgid "请检查 LDAPS 连接、服务器证书及服务账号的读取权限。"
+msgstr "Check the LDAPS connection, server certificate, and service account read permissions."
+
+#: utils/config/ldap_scope.py:72
+msgid "每个条目都需要填写有效的完整 DN。"
+msgstr "Enter a valid full DN for each item."
+
+#: utils/config/ldap_scope.py:74
+msgid "DN 中不能使用通配符。"
+msgstr "Wildcards are prohibited in DNs."
+
+#: utils/config/ldap_scope.py:76
+msgid "请填写包含上级路径的完整组 DN。"
+msgstr "Enter a full group DN including its parent path."
+
+#: utils/config/ldap_scope.py:78
+msgid "每个 OU 必须位于当前目录域的 ldap.base_dn 范围内。"
+msgstr "Each OU must be within ldap.base_dn for the current directory realm."
+
+#: utils/config/ldap_scope.py:80
+msgid "每个 OU 必须属于员工 Base DN 所在的 AD 域。"
+msgstr "Each OU must belong to the same AD domain as the employee Base DN."
+
+#: utils/config/ldap_scope.py:82
+msgid "列表中的 DN 不能重复。"
+msgstr "Each DN in the list must be unique."
+
+#: utils/config/ldap_scope.py:90
+msgid "此项仅包含 allowed_ous、excluded_ous 和 allowed_groups 三种列表。"
+msgstr "This setting accepts only the allowed_ous, excluded_ous, and allowed_groups lists."
+
+#: utils/config/ldap_scope.py:93
+msgid "请填写完整 DN 的列表。"
+msgstr "Enter a list of full DNs."
+
+#: utils/config/ldap_scope.py:100
+msgid "配置目录范围时，请填写有效的员工 Base DN。"
+msgstr "Enter a valid employee Base DN when configuring directory scope."
+
+#: utils/config/login.py:31
+msgid "请保留至少一种员工登录方式。"
+msgstr "Keep at least one employee sign-in method available."
+
+#: utils/oauth/providers/wework_provider.py:166 utils/oauth/providers/wework_provider.py:56
+msgid "企业微信"
+msgstr "WeCom"
+
+#: utils/oauth/providers/ding_provider.py:170 utils/oauth/providers/ding_provider.py:203
+msgid "钉钉"
+msgstr "DingTalk"
+
+#: utils/oauth/providers/feishu_provider.py:110 utils/oauth/providers/feishu_provider.py:142
+msgid "飞书"
+msgstr "Feishu"

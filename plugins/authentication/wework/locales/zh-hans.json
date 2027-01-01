@@ -1,0 +1,23 @@
+{
+  "field.oauth.user_identifier_mapping.wework.fallback.group": "默认目录 · 企业微信",
+  "field.oauth.user_identifier_mapping.wework.fallback.label": "目录身份备用字段",
+  "field.oauth.user_identifier_mapping.wework.primary.group": "默认目录 · 企业微信",
+  "field.oauth.user_identifier_mapping.wework.primary.label": "目录身份匹配字段",
+  "field.oauth_providers.wework.agent_id.group": "默认目录 · 企业微信",
+  "field.oauth_providers.wework.agent_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.wework.agent_id.label": "应用 AgentId",
+  "field.oauth_providers.wework.agent_secret.group": "默认目录 · 企业微信",
+  "field.oauth_providers.wework.agent_secret.help": "更换应用标识时请同时更新密钥。",
+  "field.oauth_providers.wework.agent_secret.label": "替换应用密钥",
+  "field.oauth_providers.wework.corp_id.group": "默认目录 · 企业微信",
+  "field.oauth_providers.wework.corp_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.wework.corp_id.label": "企业 ID",
+  "field.oauth_providers.wework.scope.choice.snsapi_base": "静默授权",
+  "field.oauth_providers.wework.scope.choice.snsapi_privateinfo": "私密授权",
+  "field.oauth_providers.wework.scope.group": "默认目录 · 企业微信",
+  "field.oauth_providers.wework.scope.help": "静默授权须使用 userid，备用字段须为空。",
+  "field.oauth_providers.wework.scope.label": "网页授权模式",
+  "field.oauth_providers.wework.trust_userid_mapping.group": "默认目录 · 企业微信",
+  "field.oauth_providers.wework.trust_userid_mapping.label": "确认 UserID 与目录登录名一一对应",
+  "module.oauth_providers.wework": "企业微信"
+}

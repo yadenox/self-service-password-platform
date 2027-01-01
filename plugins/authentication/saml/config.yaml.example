@@ -1,0 +1,14 @@
+auth:
+  providers: [saml]
+
+oauth:
+  home_url: https://password.example.invalid
+
+oauth_providers:
+  saml:
+    idp_entity_id: https://identity.example.invalid/saml
+    idp_sso_url: https://identity.example.invalid/sso
+    sp_entity_id: urn:example:password-service
+    idp_signing_certificates:
+      - '${SAML_IDP_SIGNING_CERTIFICATE}'
+    directory_attribute: employeeNumber

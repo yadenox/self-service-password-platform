@@ -1,13 +1,14 @@
 {% extends "control/base.html" %}
-{% load tz %}
+{% load i18n tz %}
 
-{% block title %}审计事件{% endblock %}
+{% block title %}{% translate '审计事件' %}{% endblock %}
 
 {% block content %}
-<header class="page-heading"><h1>审计事件</h1></header>
+<header class="page-heading"><h1>{% translate '审计事件' %}</h1></header>
 <div class="stack">
-    <section class="panel" aria-label="筛选审计事件">
+    <section class="panel" aria-label="{% translate '筛选审计事件' %}">
         <form method="get" class="stack">
+            {% if page %}<input type="hidden" name="per_page" value="{{ page.paginator.per_page }}">{% endif %}
             <div class="form-grid">
                 {% for field in filters %}
                 <div class="field">
@@ -18,10 +19,10 @@
                 {% endfor %}
             </div>
             <div class="row-actions">
-                <button type="submit">筛选</button>
-                <a href="{% url 'console_audit' %}">清除筛选</a>
+                <button type="submit">{% translate '筛选' %}</button>
+                <a href="{% url 'console_audit' %}">{% translate '清除筛选' %}</a>
                 {% if page is not None %}
-                <button type="submit" form="audit-export" class="quiet">导出 CSV</button>
+                <button type="submit" form="audit-export" class="quiet">{% translate '导出 CSV' %}</button>
                 {% endif %}
             </div>
         </form>
@@ -36,18 +37,19 @@
     </section>
 
     {% if page is not None %}
-    <div class="table-wrap" role="region" aria-label="审计事件列表" tabindex="0">
+    {% include 'control/table_start.html' with page=page %}
+    <div class="table-wrap" role="region" aria-label="{% translate '审计事件列表' %}" tabindex="0">
         <table>
             <thead>
                 <tr>
-                    <th scope="col">时间（UTC）</th>
-                    <th scope="col">事件</th>
-                    <th scope="col">操作或方式</th>
-                    <th scope="col">结果</th>
-                    <th scope="col">原因</th>
-                    <th scope="col">事件 ID</th>
-                    <th scope="col">账号摘要</th>
-                    <th scope="col">目标摘要</th>
+                    <th scope="col">{% translate '时间（UTC）' %}</th>
+                    <th scope="col">{% translate '事件' %}</th>
+                    <th scope="col">{% translate '操作或方式' %}</th>
+                    <th scope="col">{% translate '结果' %}</th>
+                    <th scope="col">{% translate '原因' %}</th>
+                    <th scope="col">{% translate '事件 ID' %}</th>
+                    <th scope="col">{% translate '账号摘要' %}</th>
+                    <th scope="col">{% translate '目标摘要' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -63,23 +65,13 @@
                     <td><code>{{ row.event.target_id|default:"—" }}</code></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="8">当前目录域没有符合条件的事件。</td></tr>
+                <tr><td colspan="8">{% translate '当前目录域没有符合条件的事件。' %}</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 
-    {% if page.has_other_pages %}
-    <nav class="pagination" aria-label="审计事件分页">
-        {% if page.has_previous %}
-        <a href="?page={{ page.previous_page_number }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}">上一页</a>
-        {% endif %}
-        <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
-        {% if page.has_next %}
-        <a href="?page={{ page.next_page_number }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}">下一页</a>
-        {% endif %}
-    </nav>
-    {% endif %}
+    {% include 'control/table_end.html' with page=page %}
     {% endif %}
 </div>
 {% endblock %}

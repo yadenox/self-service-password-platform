@@ -1,0 +1,123 @@
+{
+  "id": "notifications.office.whatsapp",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "waba_id": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "default": ""
+                  },
+                  "phone_number_id": {
+                    "type": "string",
+                    "maxLength": 25,
+                    "default": ""
+                  },
+                  "api_version": {
+                    "type": "string",
+                    "maxLength": 8,
+                    "default": "v27.0"
+                  },
+                  "access_token": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "templates": {}
+                },
+                "required": [
+                  "waba_id",
+                  "phone_number_id",
+                  "api_version",
+                  "access_token",
+                  "templates"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.whatsapp.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "runtime_validation": true
+      },
+      "notifications.office.whatsapp.waba_id": {
+        "label": "WhatsApp Business 账号 ID",
+        "kind": "text",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.whatsapp.phone_number_id": {
+        "label": "WhatsApp Business 发送号码 ID",
+        "kind": "text",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.whatsapp.api_version": {
+        "label": "WhatsApp Graph API 版本",
+        "kind": "text",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.whatsapp.access_token": {
+        "label": "WhatsApp Business 系统用户令牌",
+        "kind": "text",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.whatsapp.waba_id",
+          "notifications.office.whatsapp.phone_number_id"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      },
+      "notifications.office.whatsapp.templates": {
+        "label": "WhatsApp 通知模板",
+        "kind": "json",
+        "group": "办公消息 · WhatsApp Business (whatsapp)",
+        "help_text": "为各通知场景填写已批准的 Utility 模板名称和语言。",
+        "yaml_first": true,
+        "runtime_validation": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.whatsapp",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.whatsapp",
+    "order": 190,
+    "matches": [
+      "notifications.office.whatsapp"
+    ],
+    "labelKey": "module.notifications.office.whatsapp"
+  }
+}

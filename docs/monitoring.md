@@ -1,5 +1,7 @@
 # Prometheus 监控
 
+**简体中文** · [English](en/monitoring.md) · [文档首页](README.md)
+
 应用默认关闭 `/metrics`。需要采集时，在应用 YAML 启用指标，并为应用和 Prometheus 配置同一个独立令牌。令牌至少 32 字符，使用 Bearer 令牌格式。
 
 ```yaml

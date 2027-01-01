@@ -1,0 +1,37 @@
+{
+  "id": "mfa.radius",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "mfa": {
+        "type": "object",
+        "properties": {
+          "radius": {
+            "type": "object",
+            "properties": {
+              "enabled": {"type": "boolean"},
+              "host": {"type": "string"},
+              "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+              "secret": {"type": "string", "writeOnly": true},
+              "nas_identifier": {"type": "string"},
+              "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 5}
+            },
+            "if": {
+              "properties": {"enabled": {"const": true}},
+              "required": ["enabled"]
+            },
+            "then": {
+              "required": ["host", "secret"],
+              "properties": {
+                "host": {"format": "ipv4"},
+                "secret": {"pattern": "^[!-~]{32,128}$"},
+                "nas_identifier": {"pattern": "^[A-Za-z0-9._-]{1,64}$"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

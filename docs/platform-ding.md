@@ -1,5 +1,7 @@
 # 接入钉钉
 
+**简体中文** · [English](en/platform-ding.md) · [文档首页](README.md)
+
 将员工访问的 HTTPS 来源设为 `oauth.home_url`。本页以 `https://pwd.example.com` 为例。工作台打开的是钉钉 H5 微应用，员工授权由客户端 SDK 发起。[入口和回调](platform-integration.md#配置入口和回调) · [多目录域](realms.md)
 
 ## 配置企业应用
@@ -36,7 +38,7 @@ oauth_providers:
     app_secret: '${DING_APP_SECRET}'
 ```
 
-同一目录域新增钉钉时，将 `ding` 追加到已有 `auth.providers`，保留其他平台的配置。使用配置中心时，在主配置中找到目标目录域的 `oauth_providers.ding`，填写企业 ID、AgentId 和 AppKey，在「更新凭据」填写 AppSecret。已有凭据且应用未变时可留空。凭据齐全后启用钉钉入口，发布并重启。[配置中心](managed-config.md)
+同一目录域新增钉钉时，将 `ding` 追加到已有 `auth.providers`，保留其他平台的配置。使用[原文件模式](file-config.md)时，将上述凭据的环境变量引用直接填入 `config.yaml`。在旧版数据库托管模式下，从配置中心的主配置找到目标目录域的 `oauth_providers.ding`，填写企业 ID、AgentId 和 AppKey，在「更新凭据」填写 AppSecret。已有凭据且应用未变时可留空。凭据齐全后启用钉钉入口，发布并重启。[配置中心](managed-config.md)
 
 ## 验证接入
 

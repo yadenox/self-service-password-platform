@@ -1,17 +1,18 @@
 {% extends 'control/base.html' %}
-{% block title %}查看模拟验证码{% endblock %}
+{% load i18n %}
+{% block title %}{% translate '查看模拟验证码' %}{% endblock %}
 {% block content %}
 <header class="page-heading">
-    <h1>查看模拟验证码</h1>
+    <h1>{% translate '查看模拟验证码' %}</h1>
 </header>
-<section class="panel stack" aria-label="模拟验证码">
+<section class="panel stack" aria-label="{% translate '模拟验证码' %}">
     {% if error %}
     <p role="alert">{{ error }}</p>
     {% else %}
-    <p>接收账号 {{ message.recipient }}</p>
+    <p>{% blocktranslate with recipient=message.recipient %}接收账号 {{ recipient }}{% endblocktranslate %}</p>
     <p><output class="mock-code">{{ message.code }}</output></p>
-    <p>有效期至 <time datetime="{{ message.expires_at|date:'c' }}">{{ message.expires_at|date:'Y-m-d H:i:s' }}</time></p>
+    <p>{% translate '有效期至' %} <time datetime="{{ message.expires_at|date:'c' }}">{{ message.expires_at|date:'Y-m-d H:i:s' }}</time></p>
     {% endif %}
-    <div class="row-actions"><a class="button quiet" href="{% url 'console_testing' %}">返回模拟收件箱</a></div>
+    <div class="row-actions"><a class="button quiet" href="{% url 'console_testing' %}">{% translate '返回模拟收件箱' %}</a></div>
 </section>
 {% endblock %}

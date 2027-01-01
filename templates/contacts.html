@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block paneltitle %}备用联系方式{% endblock %}
+{% block paneltitle %}{% translate '备用联系方式' %}{% endblock %}
 
 {% block middleblock %}
 {% if error %}<p class="form-result" role="alert">{{ error }}</p>{% endif %}
@@ -15,23 +16,23 @@
             <input type="hidden" name="challenge" value="{{ challenge.id }}">
             {% if challenge.old_required %}
                 <div class="form-field">
-                    <label class="form-label" for="old-code">原联系方式验证码</label>
+                    <label class="form-label" for="old-code">{% translate '原联系方式验证码' %}</label>
                     <input id="old-code" name="old_code" class="form-input" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
                 </div>
             {% endif %}
             {% if challenge.new_required %}
                 <div class="form-field">
-                    <label class="form-label" for="new-code">新联系方式验证码</label>
+                    <label class="form-label" for="new-code">{% translate '新联系方式验证码' %}</label>
                     <input id="new-code" name="new_code" class="form-input" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
                 </div>
             {% endif %}
             <div class="service-actions">
-                <button type="submit" class="service-button primary">确认变更</button>
-                <a class="service-button secondary" href="{% url 'personal_recovery_contacts' %}">返回联系方式</a>
+                <button type="submit" class="service-button primary">{% translate '确认变更' %}</button>
+                <a class="service-button secondary" href="{% url 'personal_recovery_contacts' %}">{% translate '返回联系方式' %}</a>
             </div>
         </form>
     {% else %}
-        <p class="section-note">设置备用联系方式时需要输入当前密码。更新或删除时，还需验证原联系方式。</p>
+        <p class="section-note">{% translate '设置备用联系方式时需要输入当前密码。更新或删除时，还需验证原联系方式。' %}</p>
         {% for channel in channels %}
             <section class="dashboard-section" aria-labelledby="contact-{{ channel.id }}">
                 <h2 id="contact-{{ channel.id }}">{{ channel.label }}</h2>
@@ -41,11 +42,11 @@
                     <input type="hidden" name="action" value="start">
                     <input type="hidden" name="channel" value="{{ channel.id }}">
                     <div class="form-field">
-                        <label class="form-label" for="password-{{ channel.id }}">当前密码</label>
+                        <label class="form-label" for="password-{{ channel.id }}">{% translate '当前密码' %}</label>
                         <input id="password-{{ channel.id }}" type="password" name="password" class="form-input" autocomplete="current-password" maxlength="1024" required>
                     </div>
                     <div class="form-field">
-                        <label class="form-label" for="address-{{ channel.id }}">新{{ channel.label }}</label>
+                        <label class="form-label" for="address-{{ channel.id }}">{% if channel.id == 'email' %}{% translate '新备用邮箱' %}{% else %}{% translate '新备用手机号' %}{% endif %}</label>
                         {% if channel.id == 'email' %}
                             <input id="address-{{ channel.id }}" type="email" name="address" class="form-input" autocomplete="email" maxlength="254">
                         {% else %}
@@ -53,9 +54,9 @@
                         {% endif %}
                     </div>
                     <div class="service-actions">
-                        <button type="submit" name="operation" value="save" class="service-button primary">{% if channel.masked %}更新{% else %}绑定{% endif %}</button>
+                        <button type="submit" name="operation" value="save" class="service-button primary">{% if channel.masked %}{% translate '更新' %}{% else %}{% translate '绑定' %}{% endif %}</button>
                         {% if channel.masked %}
-                            <button type="submit" name="operation" value="delete" class="service-button secondary" formnovalidate>删除</button>
+                            <button type="submit" name="operation" value="delete" class="service-button secondary" formnovalidate>{% translate '删除' %}</button>
                         {% endif %}
                     </div>
                 </form>
@@ -66,8 +67,8 @@
 
 {% url 'security' as security_url %}
 {% if security_url %}
-<nav class="employee-nav" aria-label="安全中心">
-    <a class="service-button secondary" href="{{ security_url }}">返回安全中心</a>
+<nav class="employee-nav" aria-label="{% translate '安全中心' %}">
+    <a class="service-button secondary" href="{{ security_url }}">{% translate '返回安全中心' %}</a>
 </nav>
 {% endif %}
 {% endblock %}

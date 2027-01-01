@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const app = window.SSPPApp;
 
     function initTotp(panel, credentialForm, isClosed, expire) {
@@ -46,7 +48,7 @@
         }
 
         function showPending(seconds, hasSecret) {
-            showState('confirm', '等待绑定确认');
+            showState('confirm', t('等待绑定确认', 'Waiting for enrollment confirmation'));
             pending.hidden = hasSecret;
             provisioning.hidden = !hasSecret;
             if (seconds > 0) {
@@ -57,41 +59,41 @@
 
         function finishExpiry() {
             clearProvisioning();
-            showState('start', '尚未绑定');
-            app.showResult(result, '设置密钥已过期，请重新生成。', false);
+            showState('start', t('尚未绑定', 'Not enrolled'));
+            app.showResult(result, t('设置密钥已过期，请重新生成。', 'The setup key expired. Generate a new one.'), false);
         }
 
         async function refresh(manual = false) {
             clearProvisioning();
             for (const details of [adminRecovery, ...boundActions]) details.open = false;
             refreshButton.hidden = true;
-            showState('', '正在查询状态…');
-            const {response} = await app.request(panel.dataset.url, null, 'GET', manual ? '正在查询验证器状态…' : null);
+            showState('', t('正在查询状态…', 'Checking status…'));
+            const {response} = await app.request(panel.dataset.url, null, 'GET', manual ? t('正在查询验证器状态…', 'Checking authenticator status…') : null);
             if (isClosed() || leaving) return;
             if (app.authorizationEnded(response)) {
                 expire();
                 return;
             }
             if (!response || !response.success || !response.data) {
-                showState('', '状态暂不可用');
+                showState('', t('状态暂不可用', 'Status unavailable'));
                 refreshButton.hidden = false;
                 return;
             }
 
             const data = response.data;
             if (!data.enabled) {
-                showState('', '未启用');
+                showState('', t('未启用', 'Disabled'));
                 return;
             }
             if (data.enrolled) {
                 const recoveryAvailable = data.recovery_code_available === true;
                 personalRecovery.hidden = !recoveryAvailable;
                 unavailableRecovery.hidden = recoveryAvailable;
-                showState('revoke', '已绑定');
+                showState('revoke', t('已绑定', 'Enrolled'));
             } else if (data.enrollment_pending) {
                 showPending(data.enrollment_remaining_seconds, false);
             } else {
-                showState('start', '尚未绑定');
+                showState('start', t('尚未绑定', 'Not enrolled'));
             }
         }
 
@@ -157,7 +159,7 @@
                     if (['TOTP_ENROLLMENT_PENDING', 'TOTP_ALREADY_ENROLLED', 'TOTP_ENROLLMENT_EXPIRED'].includes(code)) {
                         refresh();
                     }
-                    const message = (response && response.message) || '请求结果暂不可用，请重新查询验证器状态。';
+                    const message = (response && response.message) || t('请求结果暂不可用，请重新查询验证器状态。', 'Could not confirm the result. Check the authenticator status again.');
                     app.showResult(result, message, false);
                     if (!response) refreshButton.hidden = false;
                     return;
@@ -179,7 +181,7 @@
                     return;
                 }
 
-                app.showResult(result, action === 'confirm' ? '验证器已绑定。' : '验证器已解绑。', true);
+                app.showResult(result, action === 'confirm' ? t('验证器已绑定。', 'Authenticator enrolled.') : t('验证器已解绑。', 'Authenticator removed.'), true);
                 refresh();
             });
         }

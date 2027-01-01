@@ -1,0 +1,80 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "network": {
+        "type": "object",
+        "properties": {
+          "proxy": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Enable network proxy",
+                "type": "boolean"
+              },
+              "http_proxy": {
+                "title": "HTTP proxy URL",
+                "type": "string",
+                "writeOnly": true
+              },
+              "https_proxy": {
+                "title": "HTTPS proxy URL",
+                "type": "string",
+                "writeOnly": true
+              },
+              "no_proxy": {
+                "title": "Legacy proxy exclusions",
+                "type": "string"
+              },
+              "proxy_password": {
+                "title": "Proxy password",
+                "type": "string",
+                "writeOnly": true
+              },
+              "proxy_username": {
+                "title": "Proxy user",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "network.proxy.enabled": {
+        "label": "启用网络代理",
+        "label_en": "Enable network proxy",
+        "secret": false
+      },
+      "network.proxy.http_proxy": {
+        "label": "HTTP 代理地址",
+        "label_en": "HTTP proxy URL",
+        "secret": true
+      },
+      "network.proxy.https_proxy": {
+        "label": "HTTPS 代理地址",
+        "label_en": "HTTPS proxy URL",
+        "secret": true
+      },
+      "network.proxy.no_proxy": {
+        "label": "旧版代理例外地址",
+        "label_en": "Legacy proxy exclusions",
+        "secret": false
+      },
+      "network.proxy.proxy_password": {
+        "label": "代理密码",
+        "label_en": "Proxy password",
+        "secret": true
+      },
+      "network.proxy.proxy_username": {
+        "label": "代理账号",
+        "label_en": "Proxy user",
+        "secret": false
+      }
+    }
+  }
+}

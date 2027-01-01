@@ -1,0 +1,18 @@
+{
+  "field.sms.huawei.api_url.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.api_url.help": "Update the existing credentials when changing the SMS target.",
+  "field.sms.huawei.api_url.label": "SMS HTTPS endpoint",
+  "field.sms.huawei.app_key.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.app_key.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.huawei.app_key.label": "APP Key",
+  "field.sms.huawei.app_secret.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.app_secret.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.huawei.app_secret.label": "APP Secret",
+  "field.sms.huawei.sender.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.sender.label": "SMS sender number",
+  "field.sms.huawei.signature.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.signature.label": "SMS signature",
+  "field.sms.huawei.template_id.group": "SMS service · Huawei Cloud",
+  "field.sms.huawei.template_id.label": "SMS template IDs",
+  "module.sms.huawei": "Huawei Cloud"
+}

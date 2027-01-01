@@ -17,17 +17,43 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -B -m tests.offline
-      - name: Check editor behavior and local configuration exclusions
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r requirements.txt polib==1.2.0
+      - name: Check the schema editor build and browser behavior
+        working-directory: frontend
         run: |
-          node --test tests/lab/config_document.mjs tests/lab/file_config.mjs tests/lab/loading.mjs
-          for file in conf/config.yaml conf/config.yaml.bak conf/backups/copy.yaml conf/backups/.apply.json; do
+          npm ci --ignore-scripts
+          npm run check
+          npx playwright install --with-deps chromium
+          npm test
+          node ../tests/lab/schema_form_browser.mjs
+      - name: Check translation catalogs
+        run: python -B -m utils.i18n.compile_catalogs --check
+      - name: Check installed plugins
+        run: python -B manage.py check_plugins
+      - name: Check configuration schema translations and IDE export
+        run: |
+          python -B -c 'from utils.config.schema_i18n import check_locale_coverage; check_locale_coverage()'
+          python -B -m tests.lab.export_schema --check
+      - name: Run offline tests and the third-party plugin lifecycle
+        run: python -B -m tests.offline
+      - name: Check JavaScript behavior and local configuration exclusions
+        run: |
+          node --test tests/lab/config_document.mjs tests/lab/file_config.mjs \
+            tests/lab/loading.mjs tests/lab/i18n.mjs
+          for file in conf/config.yaml conf/config.yaml.bak conf/config.en.yaml conf/config.en.yaml.bak \
+            conf/backups/copy.yaml conf/backups/.apply.json; do
             git check-ignore --no-index -q "$file"
           done
           # Older Git versions count a negated pattern as a check-ignore match.
-          GIT_INDEX_FILE="$RUNNER_TEMP/empty-index" git ls-files --others --exclude-standard -- conf/config.yaml.example |
-            grep -Fx conf/config.yaml.example
+          for template in conf/config.yaml.example conf/config.en.yaml.example; do
+            GIT_INDEX_FILE="$RUNNER_TEMP/empty-index" git ls-files --others --exclude-standard -- "$template" |
+              grep -Fx "$template"
+          done
       - name: Verify Linux installer contents and documentation links
         run: |
           bash deploy/linux/build-release.sh --version v0.0.0 --arch amd64 \
@@ -44,7 +70,21 @@ jobs:
       - run: docker compose --env-file .env.example -f docker-compose.setup.yaml config --quiet
         env:
           ENV_FILE: .env.example
-      - run: docker build --target app -t sspp-app:ci .
+      - name: Build the application image with local configuration fixtures
+        run: |
+          fixtures=(conf/config.yaml conf/config.yaml.bak conf/backups/.apply.json
+            conf/schemas/config.yaml conf/schemas/backups/copy.json)
+          for manifest in plugins/*/*/manifest.json; do
+            if [[ -f "$manifest" ]]; then
+              plugin_dir=${manifest%/*}
+              fixtures+=("$plugin_dir/ci-config.yaml.example" "$plugin_dir/test_ci_packaging.py")
+              break
+            fi
+          done
+          mkdir -p conf/backups conf/schemas/backups
+          trap 'rm -f -- "${fixtures[@]}"' EXIT
+          touch "${fixtures[@]}"
+          docker build --target app -t sspp-app:ci .
       - name: Exercise file-agent recovery with isolated Linux file ownership
         run: |
           docker run --rm --user 0:0 --network none --read-only --tmpfs /tmp:rw,mode=1777 \
@@ -53,7 +93,9 @@ jobs:
             -B -m django test tests.test_file_agent --settings=tests.settings --noinput
       - name: Check the built application image
         run: |
+          inventory=$(python3 -B -m tests.lab.check_app_image --provider-inventory)
           docker run --rm -i --network none --read-only --tmpfs /tmp --cap-drop ALL \
+            --env "SSPP_IMAGE_PROVIDER_INVENTORY=$inventory" \
             sspp-app:ci python - < tests/lab/check_app_image.py
       - run: docker build --target proxy -t sspp-proxy:ci .
       - name: Verify proxy responses with an isolated upstream

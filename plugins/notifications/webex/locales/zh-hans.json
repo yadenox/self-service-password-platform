@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.webex.bot_person_id.group": "办公消息 · Webex (webex)",
+  "field.notifications.office.webex.bot_person_id.label": "Webex 机器人的 Person ID",
+  "field.notifications.office.webex.bot_token.group": "办公消息 · Webex (webex)",
+  "field.notifications.office.webex.bot_token.label": "Webex 机器人访问令牌",
+  "field.notifications.office.webex.org_id.group": "办公消息 · Webex (webex)",
+  "field.notifications.office.webex.org_id.label": "Webex 组织 ID",
+  "field.notifications.office.webex.recipient_attribute.group": "办公消息 · Webex (webex)",
+  "field.notifications.office.webex.recipient_attribute.label": "目录收件人属性",
+  "module.notifications.office.webex": "Webex"
+}

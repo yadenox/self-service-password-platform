@@ -1,0 +1,115 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "密码自助服务"
+msgstr "Password Self-Service"
+
+msgid "账号自助服务"
+msgstr "Account Self-Service"
+
+msgid "管理控制台"
+msgstr "Management Console"
+
+msgid "跳到主要内容"
+msgstr "Skip to main content"
+
+msgid "站点帮助与会话"
+msgstr "Help and session"
+
+msgid "帮助"
+msgstr "Help"
+
+msgid "登录"
+msgstr "Sign in"
+
+msgid "员工服务"
+msgstr "Employee services"
+
+msgid "菜单"
+msgstr "Menu"
+
+msgid "目录账号"
+msgstr "Directory account"
+
+msgid "账号安全"
+msgstr "Account security"
+
+msgid "修改登录密码"
+msgstr "Change sign-in password"
+
+msgid "退出"
+msgstr "Sign out"
+
+msgid "技术支持"
+msgstr "Technical support"
+
+msgid "切换语言"
+msgstr "Switch language"
+
+msgid "请选择有效的语言并重试。"
+msgstr "Select a supported language and try again."
+
+msgid "无法返回当前页，请刷新后重试。"
+msgstr "Refresh the current page and try switching languages again."
+
+msgid "继续通过 Microsoft Entra ID 登录。"
+msgstr "Continue with Microsoft Entra ID."
+
+msgid "在浏览器中打开"
+msgstr "Open in browser"
+
+msgid "不支持状态查询"
+msgstr "Delivery status lookup is unavailable"
+
+#: config/error_views.py
+msgid "请求有误"
+msgstr "Invalid request"
+
+#: config/error_views.py
+msgid "请返回后重试。"
+msgstr "Go back and try again."
+
+#: config/error_views.py
+msgid "无法访问此页面"
+msgstr "Access denied"
+
+#: config/error_views.py
+msgid "当前请求无法访问此页面。"
+msgstr "You don't have access to this page."
+
+#: config/error_views.py
+msgid "页面不存在"
+msgstr "Page not found"
+
+#: config/error_views.py
+msgid "请检查页面地址，或返回入口。"
+msgstr "Check the address or use the link below."
+
+#: config/error_views.py
+msgid "服务暂时不可用"
+msgstr "Service temporarily unavailable"
+
+#: config/error_views.py
+msgid "请稍后重试。"
+msgstr "Try again later."
+
+#: config/error_views.py
+msgid "请求验证未通过"
+msgstr "Could not complete the request"
+
+#: config/error_views.py
+msgid "请重新打开页面后再试。"
+msgstr "Reopen the page and try again."
+
+#: config/error_views.py
+msgid "返回首页"
+msgstr "Back to home"
+
+#: config/error_views.py
+msgid "返回控制台登录"
+msgstr "Back to console sign-in"

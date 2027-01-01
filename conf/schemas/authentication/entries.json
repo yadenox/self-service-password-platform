@@ -1,0 +1,50 @@
+{
+  "id": "auth",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "auth": {
+        "type": "object",
+        "properties": {
+          "directory_login": {
+            "type": "boolean"
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "auth.directory_login": {
+        "label": "使用目录账号登录",
+        "kind": "boolean",
+        "group": "默认目录 · 认证入口",
+        "dynamic_default": true
+      },
+      "auth.providers": {
+        "label": "外部认证入口",
+        "kind": "choices",
+        "group": "默认目录 · 认证入口",
+        "help_text": "先补齐平台配置和凭据，再启用入口。",
+        "runtime_validation": true,
+        "dynamic_default": true,
+        "dynamic_choices": true,
+        "dynamic_help": true,
+        "ui:widget": "multiSelect",
+        "ui:options": {
+          "searchable": true,
+          "clearable": true,
+          "showSelectedTags": true
+        }
+      }
+    }
+  }
+}

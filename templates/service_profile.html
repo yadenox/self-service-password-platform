@@ -1,3 +1,4 @@
+{% load i18n %}
 <section class="employee-profile center-private" aria-labelledby="my-account-heading">
     <div class="employee-profile-identity">
         <div class="employee-identity-details">
@@ -8,7 +9,7 @@
             {% endif %}
             {% if employee_provider and employee_display.show_login_method != False %}
             <p class="employee-method">
-                {% if provider == 'recovery' %}已验证身份{% else %}已通过{{ employee_provider }}登录{% endif %}
+                {% if provider == 'recovery' %}{% translate '已验证身份' %}{% else %}{% blocktranslate with provider_label=employee_provider %}已通过{{ provider_label }}登录{% endblocktranslate %}{% endif %}
             </p>
             {% endif %}
         </div>
@@ -16,7 +17,7 @@
     {% if can_operate.query %}
     <div class="employee-profile-directory">
         {% include 'service_status.html' with profile_status=True %}
-        <p class="employee-health-notice" hidden>请联系 IT 服务台恢复账号访问。</p>
+        <p class="employee-health-notice" hidden>{% translate '请联系 IT 服务台恢复账号访问。' %}</p>
     </div>
     {% endif %}
 </section>

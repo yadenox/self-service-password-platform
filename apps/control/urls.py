@@ -2,6 +2,7 @@ from django.urls import include, path
 
 from . import account_diagnostics, config_views, deployment_yaml, directory_login, integrations, mfa_views, views
 from .config_directory import check_directory
+from .plugin_views import plugin_inventory
 
 
 urlpatterns = [
@@ -20,6 +21,7 @@ urlpatterns = [
     path('settings/deployment-yaml/', deployment_yaml.deployment_yaml, name='console_deployment_yaml'),
     path('branding/', config_views.branding_settings, name='console_branding'),
     path('integrations/', integrations.app_integrations, name='console_integrations'),
+    path('integrations/plugins/', plugin_inventory, name='console_plugins'),
     path('integrations/<str:provider>/check/', integrations.check_integration, name='console_integration_check'),
     path('config/directory-check/', check_directory, name='console_config_directory_check'),
     path('config/restart-status/', config_views.restart_status, name='console_restart_status'),

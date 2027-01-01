@@ -1,0 +1,16 @@
+{
+  "apiVersion": 1,
+  "id": "oidc",
+  "kind": "authentication",
+  "version": "1.0.0",
+  "capabilities": [
+    "login"
+  ],
+  "deploymentPatch": {
+    "issuer": "origin",
+    "client_id": "identifier",
+    "client_secret": null,
+    "ca_certs_file": null,
+    "backchannel_origin": null
+  }
+}

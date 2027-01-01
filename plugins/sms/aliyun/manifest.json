@@ -1,0 +1,13 @@
+{
+  "apiVersion": 1,
+  "id": "aliyun",
+  "kind": "sms",
+  "version": "1.0.0",
+  "deploymentPatch": null,
+  "capabilities": [
+    "verification",
+    "recovery",
+    "expiry",
+    "contact_notice"
+  ]
+}

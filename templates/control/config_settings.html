@@ -1,6 +1,6 @@
 {% extends 'control/base.html' %}
-{% load static l10n %}
-{% block title %}{% if brand_editor and editor_mode != 'yaml' %}品牌与界面{% else %}配置中心{% endif %}{% endblock %}
+{% load i18n static l10n %}
+{% block title %}{% if brand_editor and editor_mode != 'yaml' %}{% translate '品牌与界面' %}{% else %}{% translate '配置中心' %}{% endif %}{% endblock %}
 {% block stylesheet %}
 {% if editor_mode == 'yaml' %}<link rel="stylesheet" href="{% static 'css/yaml-editor.css' %}?v=2">{% endif %}
 <link rel="stylesheet" href="{% static 'css/config-settings.css' %}?v=9">
@@ -13,44 +13,44 @@
 {% with current_mode=settings_mode|default:'form' %}
 <header class="page-heading config-heading">
     {% if brand_editor and editor_mode != 'yaml' %}
-    <h1>品牌与界面</h1>
-    <p>编辑员工界面，保存草稿后核对差异，确认发布并重启服务。</p>
+    <h1>{% translate '品牌与界面' %}</h1>
+    <p>{% translate '编辑员工界面，保存草稿后核对差异，确认发布并重启服务。' %}</p>
     {% else %}
-    <h1>配置中心</h1>
-    <p>编辑配置并保存草稿，核对差异后再发布。</p>
+    <h1>{% translate '配置中心' %}</h1>
+    <p>{% translate '编辑配置并保存草稿，核对差异后再发布。' %}</p>
     {% endif %}
 </header>
 
 {% if error %}<p class="config-feedback" role="alert">{{ error }}</p>{% endif %}
 {% if notice %}<p class="config-feedback config-success" role="status">{{ notice }}</p>{% endif %}
-{% if diff_is_preview %}<p class="config-feedback config-success" role="status">预览已生成。<a href="#config-diff">查看差异</a></p>{% endif %}
+{% if diff_is_preview %}<p class="config-feedback config-success" role="status">{% blocktranslate %}预览已生成。<a href="#config-diff">查看差异</a>{% endblocktranslate %}</p>{% endif %}
 {% if draft_invalid %}
 <div class="config-feedback config-failure" role="alert">
-    <p>{{ draft_conflict_message }} <a href="#config-draft-discard">前往撤回草稿</a></p>
+    <p>{{ draft_conflict_message }} <a href="#config-draft-discard">{% translate '前往撤回草稿' %}</a></p>
     {% if draft_checks %}{% include 'control/config_compatibility_checks.html' with checks=draft_checks only %}{% endif %}
-    <p>升级涉及字段改名时，可在同时声明新旧字段的过渡版本用 <code>managed_config_migrate</code> 迁移已发布配置。</p>
+    <p>{% blocktranslate %}升级涉及字段改名时，可在同时声明新旧字段的过渡版本用 <code>managed_config_migrate</code> 迁移已发布配置。{% endblocktranslate %}</p>
 </div>
 {% endif %}
 
 {% if groups %}
-<dl class="config-version-strip" aria-label="配置版本状态">
+<dl class="config-version-strip" aria-label="{% translate '配置版本状态' %}">
     <div class="panel config-version-card">
-        <dt>Web 运行版本</dt>
-        <dd><code>{{ running_version|default:'启动 YAML' }}</code></dd>
+        <dt>{% translate 'Web 运行版本' %}</dt>
+        <dd><code>{{ running_version|default:_('启动 YAML') }}</code></dd>
     </div>
     <div class="panel config-version-card">
-        <dt>已发布版本</dt>
-        <dd><code>{{ published_version|default:'启动 YAML' }}</code>
-            {% if published_version and published_source == 'yaml' %}<span class="tag">YAML 基线</span>{% endif %}
-            {% if restart_pending %}<span class="tag caution">待重启</span>{% else %}<span class="tag positive">Web 已生效</span>{% endif %}
+        <dt>{% translate '已发布版本' %}</dt>
+        <dd><code>{{ published_version|default:_('启动 YAML') }}</code>
+            {% if published_version and published_source == 'yaml' %}<span class="tag">{% translate 'YAML 基线' %}</span>{% endif %}
+            {% if restart_pending %}<span class="tag caution">{% translate '待重启' %}</span>{% else %}<span class="tag positive">{% translate 'Web 已生效' %}</span>{% endif %}
         </dd>
     </div>
     <div class="panel config-version-card">
-        <dt>我的草稿</dt>
-        <dd>{% if draft_invalid %}待撤回{% elif draft_exists %}已保存{% else %}暂无{% endif %}</dd>
+        <dt>{% translate '我的草稿' %}</dt>
+        <dd>{% if draft_invalid %}{% translate '待撤回' %}{% elif draft_exists %}{% translate '已保存' %}{% else %}{% translate '暂无' %}{% endif %}</dd>
     </div>
 </dl>
-{% if notice_jobs_url %}<p class="config-editor-note"><a href="{{ notice_jobs_url }}">查看通知任务状态</a></p>{% endif %}
+{% if notice_jobs_url %}<p class="config-editor-note"><a href="{{ notice_jobs_url }}">{% translate '查看通知任务状态' %}</a></p>{% endif %}
 
 {% include 'control/config_restart.html' %}
 <div class="config-layout">
@@ -58,44 +58,44 @@
     <aside class="panel config-sidebar document-sidebar">
         {% if document_tools %}
         <div id="document-nav" hidden>
-            <h2>配置目录</h2>
-            <input id="document-search" type="search" aria-label="搜索配置目录" placeholder="搜索键名或中文名称" autocomplete="off">
-            <nav id="document-tree" aria-label="按 YAML 定位"></nav>
+            <h2>{% translate '配置目录' %}</h2>
+            <input id="document-search" type="search" aria-label="{% translate '搜索配置目录' %}" placeholder="{% translate '搜索键名或中文名称' %}" autocomplete="off">
+            <nav id="document-tree" aria-label="{% translate '按 YAML 定位' %}"></nav>
         </div>
         {% endif %}
-        {% if brand_editor %}<a href="{{ settings_url }}">返回配置中心</a>{% endif %}
-        {% if yaml_secret_fields %}<a href="#document-credentials" id="credentials-link">更新凭据</a>{% endif %}
-        {% if show_directory_check %}<a href="#config-directory-check-heading">目录连接检查</a>{% endif %}
-        {% for brand in brand_links %}<a href="{{ settings_url }}?group={{ brand.id|urlencode }}&amp;mode=form">{{ brand.label }}预览</a>{% endfor %}
-        {% if module_catalog %}<a href="#config-module-catalog">查看扩展状态</a>{% endif %}
-        {% if deployment_yaml_url and request.console_mfa_required %}<a href="{{ deployment_yaml_url }}">部署变更工具</a>{% endif %}
+        {% if brand_editor %}<a href="{{ settings_url }}">{% translate '返回配置中心' %}</a>{% endif %}
+        {% if yaml_secret_fields %}<a href="#document-credentials" id="credentials-link">{% translate '更新凭据' %}</a>{% endif %}
+        {% if show_directory_check %}<a href="#config-directory-check-heading">{% translate '目录连接检查' %}</a>{% endif %}
+        {% for brand in brand_links %}<a href="{{ settings_url }}?group={{ brand.id|urlencode }}&amp;mode=form">{% blocktranslate with label=brand.label %}{{ label }}预览{% endblocktranslate %}</a>{% endfor %}
+        {% if module_catalog %}<a href="#config-module-catalog">{% translate '查看扩展状态' %}</a>{% endif %}
+        {% if deployment_yaml_url and request.console_mfa_required %}<a href="{{ deployment_yaml_url }}">{% translate '部署变更工具' %}</a>{% endif %}
     </aside>
     {% else %}
     <aside class="panel config-sidebar" aria-labelledby="config-module-heading" data-config-module-sidebar>
-        <h2 id="config-module-heading">配置模块</h2>
+        <h2 id="config-module-heading">{% translate '配置模块' %}</h2>
         <form class="config-module-picker" method="get" action="{{ settings_url }}">
             {% if current_mode != 'form' %}<input type="hidden" name="mode" value="yaml">{% endif %}
-            <label class="config-visually-hidden" for="config-group-picker">配置模块</label>
+            <label class="config-visually-hidden" for="config-group-picker">{% translate '配置模块' %}</label>
             <select id="config-group-picker" name="group">
                 {% for module in groups %}
                 <option value="{{ module.id }}"{% if module.yaml_first %} data-yaml-first{% endif %}{% if module.id == group %} selected{% endif %}>{{ module.label }}</option>
                 {% endfor %}
             </select>
-            <button class="quiet" type="submit">打开</button>
+            <button class="quiet" type="submit">{% translate '打开' %}</button>
         </form>
         <div class="config-module-search field" data-config-module-search hidden>
             {% if realm_options|length > 1 %}
-            <label for="config-realm-filter">目录范围</label>
+            <label for="config-realm-filter">{% translate '目录范围' %}</label>
             <select id="config-realm-filter" aria-controls="config-module-list">
-                <option value="">全部目录</option>
-                <option value="*">全局设置</option>
+                <option value="">{% translate '全部目录' %}</option>
+                <option value="*">{% translate '全局设置' %}</option>
                 {% for key, label in realm_options.items %}<option value="{{ key }}">{{ label }} · {{ key }}</option>{% endfor %}
             </select>
             {% endif %}
-            <label for="config-group-search">搜索模块或字段</label>
+            <label for="config-group-search">{% translate '搜索模块或字段' %}</label>
             <input type="search" id="config-group-search" aria-controls="config-module-list" autocomplete="off">
         </div>
-        <nav class="config-modules" id="config-module-list" aria-label="配置模块">
+        <nav class="config-modules" id="config-module-list" aria-label="{% translate '配置模块' %}">
             {% for section in group_sections %}
                 <div class="config-module-group" data-config-module-group data-realm="{{ section.realm_id }}">
                     <h3>{{ section.label }}{% if section.realm %} · {{ section.realm }}{% endif %}</h3>
@@ -105,12 +105,12 @@
                 </div>
             {% endfor %}
         </nav>
-        <p class="config-module-empty" data-config-module-empty role="status" hidden>没有匹配的模块。</p>
-        {% if module_catalog %}<a class="config-catalog-link" href="#config-module-catalog">查看扩展状态</a>{% endif %}
+        <p class="config-module-empty" data-config-module-empty role="status" hidden>{% translate '没有匹配的模块。' %}</p>
+        {% if module_catalog %}<a class="config-catalog-link" href="#config-module-catalog">{% translate '查看扩展状态' %}</a>{% endif %}
         <details class="config-advanced"{% if yaml_scope == 'all' %} open{% endif %}>
-            <summary>高级工具</summary>
-            <a href="{{ settings_url }}?group={{ group|urlencode }}&amp;mode=yaml-all">全部配置</a>
-            {% if deployment_yaml_url and request.console_mfa_required %}<a href="{{ deployment_yaml_url }}">部署变更工具</a>{% endif %}
+            <summary>{% translate '高级工具' %}</summary>
+            <a href="{{ settings_url }}?group={{ group|urlencode }}&amp;mode=yaml-all">{% translate '全部配置' %}</a>
+            {% if deployment_yaml_url and request.console_mfa_required %}<a href="{{ deployment_yaml_url }}">{% translate '部署变更工具' %}</a>{% endif %}
         </details>
     </aside>
 
@@ -122,21 +122,22 @@
         {% endif %}
         <section class="panel config-section" aria-labelledby="config-editor-heading">
             <header class="config-section-header">
-                <h2 id="config-editor-heading">{% if yaml_scope == 'all' and editor_mode == 'yaml' %}主配置{% else %}{{ group_label }}{% endif %}</h2>
+                <h2 id="config-editor-heading">{% if yaml_scope == 'all' and editor_mode == 'yaml' %}{% translate '主配置' %}{% else %}{{ group_label }}{% endif %}</h2>
+                {% if uses_graph_email %}<p class="config-editor-note">{% translate '邮件通过 Microsoft Graph 投递。发送邮箱与应用凭据由部署配置管理。' %}</p>{% endif %}
             </header>
-            <nav class="config-editor-modes" aria-label="配置工具">
+            <nav class="config-editor-modes" aria-label="{% translate '配置工具' %}">
                 {% if current_mode != 'yaml-all' %}
-                <a href="{{ settings_url }}">返回主配置</a>
+                <a href="{{ settings_url }}">{% translate '返回主配置' %}</a>
                 {% if brand_group and not brand_editor %}
-                <a href="{{ settings_url }}?group={{ group|urlencode }}&amp;mode=form">预览品牌与界面</a>
+                <a href="{{ settings_url }}?group={{ group|urlencode }}&amp;mode=form">{% translate '预览品牌与界面' %}</a>
                 {% endif %}
                 {% endif %}
-                <a href="#config-diff">查看差异</a>
-                <a href="#config-history">版本历史</a>
+                <a href="#config-diff">{% translate '查看差异' %}</a>
+                <a href="#config-history">{% translate '版本历史' %}</a>
             </nav>
             {% if unmanaged_providers.rejected %}
             <div class="config-unmanaged" role="alert">
-                <p>以下登录模块未加载，请修正声明后重新部署。</p>
+                <p>{% translate '以下登录模块未加载，请修正声明后重新部署。' %}</p>
                 <ul>{% for name, reason in unmanaged_providers.rejected.items %}
                     <li><code>{{ name }}</code> · {{ reason }}</li>
                 {% endfor %}</ul>
@@ -144,7 +145,7 @@
             {% endif %}
             {% if unmanaged_providers.rejected_sms %}
             <div class="config-unmanaged" role="alert">
-                <p>以下短信模块未加载，请修正后重新部署。</p>
+                <p>{% translate '以下短信模块未加载，请修正后重新部署。' %}</p>
                 <ul>{% for name, reason in unmanaged_providers.rejected_sms.items %}
                     <li><code>{{ name }}</code> · {{ reason }}</li>
                 {% endfor %}</ul>
@@ -152,7 +153,7 @@
             {% endif %}
             {% if unmanaged_providers.rejected_office %}
             <div class="config-unmanaged" role="alert">
-                <p>以下办公消息模块未加载，请修正后重新部署。</p>
+                <p>{% translate '以下办公消息模块未加载，请修正后重新部署。' %}</p>
                 <ul>{% for name, reason in unmanaged_providers.rejected_office.items %}
                     <li><code>{{ name }}</code> · {{ reason }}</li>
                 {% endfor %}</ul>
@@ -160,15 +161,15 @@
             {% endif %}
             {% if unmanaged_providers.oauth or unmanaged_providers.sms %}
             <div class="config-unmanaged">
-                <p>以下服务商未声明可托管字段。请联系部署人员维护。</p>
+                <p>{% translate '以下服务商未声明可托管字段。请联系部署人员维护。' %}</p>
                 <ul>
-                    {% if unmanaged_providers.oauth %}<li>办公平台登录 · {{ unmanaged_providers.oauth|join:'、' }}</li>{% endif %}
-                    {% if unmanaged_providers.sms %}<li>短信 · {{ unmanaged_providers.sms|join:'、' }}</li>{% endif %}
+                    {% if unmanaged_providers.oauth %}<li>{% blocktranslate with providers=unmanaged_providers.oauth|join:_('、') %}办公平台登录 · {{ providers }}{% endblocktranslate %}</li>{% endif %}
+                    {% if unmanaged_providers.sms %}<li>{% blocktranslate with providers=unmanaged_providers.sms|join:_('、') %}短信 · {{ providers }}{% endblocktranslate %}</li>{% endif %}
                 </ul>
             </div>
             {% endif %}
             {% if draft_invalid %}
-            <p class="config-editor-note">当前显示已发布配置。<a href="#config-draft-discard">撤回旧草稿</a>后可继续编辑。</p>
+            <p class="config-editor-note">{% blocktranslate %}当前显示已发布配置。<a href="#config-draft-discard">撤回旧草稿</a>后可继续编辑。{% endblocktranslate %}</p>
             {% elif editor_mode == 'yaml' %}
             {% if current_mode == 'yaml' and yaml_available or current_mode == 'yaml-all' and yaml_all_available %}
             <form class="config-editor config-yaml-editor console-form-step" method="post" action="{{ settings_url }}">
@@ -184,29 +185,29 @@
                 {% endif %}
                 {% endif %}
                 <div class="field config-yaml-field">
-                    <label for="config-yaml-draft">配置 YAML</label>
-                    <p class="field-hint" id="config-yaml-hint">{% if draft_exists and not draft_stale %}正在编辑我的草稿。{% elif diff_is_preview %}正在预览修改。{% elif yaml_text %}已载入公开配置。{% else %}本模块还没有显式填写的公开参数。{% endif %}{% if yaml_scope == 'all' %}可直接编辑公开配置与注释。删除覆盖项会恢复启动值或默认值。启动文件中的原有项请直接修改，不能删行清除。{% else %}可以编辑注释，省略字段会保留原值。{% endif %}{% if yaml_example %}新增参数可参考下方示例。{% endif %}{% if yaml_secret_fields %}请在下方单独更新凭据。{% endif %}</p>
-                    {% if error and unsaved_changes %}<p class="field-hint">{% if yaml_retained_edits %}编辑区保留了通过字段校验的配置。请修正错误后再提交。{% else %}编辑区显示已保存的配置。请修正刚才提交的 YAML 后再试。{% endif %}</p>{% endif %}
+                    <label for="config-yaml-draft">{% translate '配置 YAML' %}</label>
+                    <p class="field-hint" id="config-yaml-hint">{% if draft_exists and not draft_stale %}{% translate '正在编辑我的草稿。' %}{% elif diff_is_preview %}{% translate '正在预览修改。' %}{% elif yaml_text %}{% translate '已载入公开配置。' %}{% else %}{% translate '本模块还没有显式填写的公开参数。' %}{% endif %}{% if yaml_scope == 'all' %}{% translate '可直接编辑公开配置与注释。删除覆盖项会恢复启动值或默认值。启动文件中的原有项请直接修改，不能删行清除。' %}{% else %}{% translate '可以编辑注释，省略字段会保留原值。' %}{% endif %}{% if yaml_example %}{% translate '新增参数可参考下方示例。' %}{% endif %}{% if yaml_secret_fields %}{% translate '请在下方单独更新凭据。' %}{% endif %}</p>
+                    {% if error and unsaved_changes %}<p class="field-hint">{% if yaml_retained_edits %}{% translate '编辑区保留了通过字段校验的配置。请修正错误后再提交。' %}{% else %}{% translate '编辑区显示已保存的配置。请修正刚才提交的 YAML 后再试。' %}{% endif %}</p>{% endif %}
                     {% if yaml_example %}
                     <details class="ui-disclosure"{% if not yaml_text %} open{% endif %}>
-                        <summary>查看配置示例</summary>
+                        <summary>{% translate '查看配置示例' %}</summary>
                         <pre class="config-locked config-yaml-example">{{ yaml_example }}</pre>
                     </details>
                     {% endif %}
-                    <textarea id="config-yaml-draft" placeholder="在这里输入 YAML，示例不会自动保存。" name="yaml_text" rows="15" spellcheck="false" autocomplete="off"
+                    <textarea id="config-yaml-draft" placeholder="{% translate '在这里输入 YAML，示例不会自动保存。' %}" name="yaml_text" rows="15" spellcheck="false" autocomplete="off"
                               autocapitalize="off" aria-describedby="config-yaml-hint" wrap="off">
 {{ yaml_text }}</textarea>
                 </div>
                 {% if directory_targets %}
                 <details class="config-yaml-credentials">
-                    <summary>可用目录连接组合</summary>
+                    <summary>{% translate '可用目录连接组合' %}</summary>
                     {% for item in read_only_fields %}{% if item.path == ldap_prefix|add:"ldap.managed_targets" %}<pre class="config-locked">{{ item.display }}</pre>{% endif %}{% endfor %}
                 </details>
                 {% endif %}
                 {% if yaml_restore_paths %}
                 <details class="config-yaml-credentials">
-                    <summary>按字段沿用部署配置</summary>
-                    <p class="field-hint">勾选后保存草稿即可撤销该字段的覆盖。请保留原值或省略此行，预览差异后再发布。</p>
+                    <summary>{% translate '按字段沿用部署配置' %}</summary>
+                    <p class="field-hint">{% translate '勾选后保存草稿即可撤销该字段的覆盖。请保留原值或省略此行，预览差异后再发布。' %}</p>
                     {% for path in yaml_restore_paths %}
                     <label class="config-restore-option"><input type="checkbox" name="restore-{{ path }}" value="on"{% if path in yaml_removed %} checked{% endif %}> <code>{{ path }}</code></label>
                     {% endfor %}
@@ -214,18 +215,18 @@
                 {% endif %}
                 {% if yaml_secret_fields %}
                 <details class="config-yaml-credentials" id="document-credentials">
-                    <summary>更新凭据{% if yaml_secret_fields|length == 1 %} · {% if yaml_secret_fields.0.configured %}已配置{% else %}未配置{% endif %}{% endif %}</summary>
-                    <p class="config-editor-note">留空保留现有值。若同时切换服务账号或应用，可在这里补填新密码或密钥。</p>
+                    <summary>{% translate '更新凭据' %}{% if yaml_secret_fields|length == 1 %} · {% if yaml_secret_fields.0.configured %}{% translate '已配置' %}{% else %}{% translate '未配置' %}{% endif %}{% endif %}</summary>
+                    <p class="config-editor-note">{% translate '留空保留现有值。若同时切换服务账号或应用，可在这里补填新密码或密钥。' %}</p>
                     {% if yaml_scope == 'all' %}
-                    <input type="search" id="credential-search" aria-label="搜索凭据" placeholder="搜索目录、应用或凭据名称" autocomplete="off" hidden>
-                    <p id="credential-empty" role="status" hidden>没有匹配的凭据。</p>
+                    <input type="search" id="credential-search" aria-label="{% translate '搜索凭据' %}" placeholder="{% translate '搜索目录、应用或凭据名称' %}" autocomplete="off" hidden>
+                    <p id="credential-empty" role="status" hidden>{% translate '没有匹配的凭据。' %}</p>
                     {% endif %}
                     <div class="config-fields">
                         {% for item in yaml_secret_fields %}
                         {% if yaml_scope == 'all' %}{% ifchanged item.group %}<h3 class="credential-heading">{{ item.group }}</h3>{% endifchanged %}{% endif %}
                         <div class="field config-field" data-credential="{{ item.group }} {{ item.label }} {{ item.path }}">
                             <label for="config-yaml-credential-{{ forloop.counter }}">{{ item.label }}</label>
-                            <p class="field-hint" id="config-yaml-credential-{{ forloop.counter }}-hint">{{ item.group }} · {% if item.configured %}已配置{% else %}未配置{% endif %}</p>
+                            <p class="field-hint" id="config-yaml-credential-{{ forloop.counter }}-hint">{{ item.group }} · {% if item.configured %}{% translate '已配置' %}{% else %}{% translate '未配置' %}{% endif %}{% if item.help_text %}<br>{{ item.help_text }}{% endif %}</p>
                             <input type="password" id="config-yaml-credential-{{ forloop.counter }}" name="{{ item.name }}"
                                    {% if item.max_length %} maxlength="{{ item.max_length }}"{% endif %} autocomplete="new-password"
                                    aria-describedby="config-yaml-credential-{{ forloop.counter }}-hint">
@@ -235,16 +236,16 @@
                 </details>
                 {% endif %}
                 <div class="console-form-actions">
-                    <button type="submit" data-loading-message="正在保存草稿…" name="action" value="save">保存草稿</button>
-                    <button type="submit" class="quiet" data-loading-message="正在比较配置…" name="action" value="preview">预览差异</button>
+                    <button type="submit" data-loading-message="{% translate '正在保存草稿…' %}" name="action" value="save">{% translate '保存草稿' %}</button>
+                    <button type="submit" class="quiet" data-loading-message="{% translate '正在比较配置…' %}" name="action" value="preview">{% translate '预览差异' %}</button>
                 </div>
             </form>
             {% else %}
-            <p class="config-editor-note">此模块由部署配置管理。</p>
+            <p class="config-editor-note">{% translate '此模块由部署配置管理。' %}</p>
             <pre class="config-locked">{{ yaml_text }}</pre>
             {% endif %}
             {% elif editable_fields %}
-            <p class="config-editor-note">此表单编辑托管覆盖。选择「沿用 YAML」可撤销相应字段的托管覆盖。</p>
+            <p class="config-editor-note">{% translate '此表单编辑托管覆盖。选择「沿用 YAML」可撤销相应字段的托管覆盖。' %}</p>
             <form class="config-editor console-form-step" method="post" action="{{ settings_url }}"{% if brand_editor %} id="brand-editor-form"{% endif %}>
                 {% csrf_token %}
                 <input type="hidden" name="group" value="{{ group }}">
@@ -269,9 +270,9 @@
                     </div>
                 {% endif %}
                 <div class="console-form-actions">
-                    <button type="submit" data-loading-message="正在保存草稿…" name="action" value="save">保存草稿</button>
-                    <button type="submit" class="quiet" data-loading-message="正在比较配置…" name="action" value="preview">预览差异</button>
-                    {% if brand_editor %}<a class="button quiet brand-preview-jump" href="#brand-preview">查看即时预览</a>{% endif %}
+                    <button type="submit" data-loading-message="{% translate '正在保存草稿…' %}" name="action" value="save">{% translate '保存草稿' %}</button>
+                    <button type="submit" class="quiet" data-loading-message="{% translate '正在比较配置…' %}" name="action" value="preview">{% translate '预览差异' %}</button>
+                    {% if brand_editor %}<a class="button quiet brand-preview-jump" href="#brand-preview">{% translate '查看即时预览' %}</a>{% endif %}
                 </div>
             </form>
             {% endif %}
@@ -284,29 +285,29 @@
         {% if directory_check_url and show_directory_check %}
         <section class="panel config-section" aria-labelledby="config-directory-check-heading">
             <header class="config-section-header">
-                <h2 id="config-directory-check-heading">目录连接检查</h2>
+                <h2 id="config-directory-check-heading">{% translate '目录连接检查' %}</h2>
                 {% if yaml_scope == 'all' and directory_links|length > 1 %}
                 {% for directory in directory_links %}<a href="?mode=yaml-all&amp;group={{ directory.id|urlencode }}#config-directory-check-heading">{{ directory.label }}</a> {% endfor %}
                 {% endif %}
-                <p>检查运行目录的连接、员工查询基准和服务账号组{% if directory_check_label == 'default' %}（默认目录）{% elif directory_check_label %}（{{ directory_check_label }}）{% endif %}。</p>
+                <p>{% translate '检查运行目录的连接、员工查询基准和服务账号组' %}{% if directory_check_label == 'default' %}{% translate '（默认目录）' %}{% elif directory_check_label %}{% blocktranslate %}（{{ directory_check_label }}）{% endblocktranslate %}{% endif %}{% translate '。' %}</p>
             </header>
             <form class="config-directory-check" method="post" action="{{ directory_check_url }}" data-config-directory-check>
                 {% csrf_token %}
                 {% if directory_check_realm %}<input type="hidden" name="realm" value="{{ directory_check_realm }}">{% endif %}
-                <button class="quiet" type="submit">检查当前连接</button>
+                <button class="quiet" type="submit">{% translate '检查当前连接' %}</button>
                 <p class="config-feedback" role="status" hidden></p>
             </form>
             {% if draft_exists and not draft_stale and draft_revision and not diff_is_preview and not unsaved_changes %}
             <div class="config-draft-check">
-                <h3>已保存草稿</h3>
-                <p class="config-editor-note">单独验证草稿中的目录配置。检查结果不会发布或重启服务。</p>
+                <h3>{% translate '已保存草稿' %}</h3>
+                <p class="config-editor-note">{% translate '单独验证草稿中的目录配置。检查结果不会发布或重启服务。' %}</p>
                 <form class="config-directory-check" method="post" action="{{ directory_check_url }}" data-config-directory-check data-config-check-draft>
                     {% csrf_token %}
                     <input type="hidden" name="mode" value="draft">
                     <input type="hidden" name="realm" value="{{ directory_check_realm }}">
                     <input type="hidden" name="draft_token" value="{{ draft_revision }}">
                     <input type="hidden" name="expected_version" value="{{ expected_version|default_if_none:'' }}">
-                    <button class="quiet" type="submit">验证草稿连接</button>
+                    <button class="quiet" type="submit">{% translate '验证草稿连接' %}</button>
                     <p class="config-feedback" role="status" hidden></p>
                 </form>
             </div>
@@ -316,60 +317,60 @@
 
         <section class="panel config-section" id="config-diff" aria-labelledby="config-diff-heading">
             <header class="config-section-header">
-                <h2 id="config-diff-heading">{% if has_selected_version %}历史版本对比{% elif diff_is_preview %}本次预览{% else %}草稿差异{% endif %}</h2>
-                {% if has_selected_version %}<p>对比当前发布版本与 <code>{{ selected_version|default:'启动 YAML' }}</code>。</p>{% endif %}
-                {% if diff_is_preview and yaml_removed %}<p>将撤销以下覆盖项，恢复启动值或默认值。</p>
+                <h2 id="config-diff-heading">{% if has_selected_version %}{% translate '历史版本对比' %}{% elif diff_is_preview %}{% translate '本次预览' %}{% else %}{% translate '草稿差异' %}{% endif %}</h2>
+                {% if has_selected_version %}<p>{% blocktranslate with version=selected_version|default:_('启动 YAML') %}对比当前发布版本与 <code>{{ version }}</code>。{% endblocktranslate %}</p>{% endif %}
+                {% if diff_is_preview and yaml_removed %}<p>{% translate '将撤销以下覆盖项，恢复启动值或默认值。' %}</p>
                 <ul>{% for path in yaml_removed %}<li><code>{{ path }}</code></li>{% endfor %}</ul>{% endif %}
-                {% if diff_is_preview %}<p>如本次预览包含密码或密钥变更，保存时请重新填写。</p>{% endif %}
+                {% if diff_is_preview %}<p>{% translate '如本次预览包含密码或密钥变更，保存时请重新填写。' %}</p>{% endif %}
             </header>
             {% if comparison_checks %}
             <div class="config-feedback config-failure" role="alert">
-                <p>此版本与当前部署不兼容，无法对比或回滚。</p>
+                <p>{% translate '此版本与当前部署不兼容，无法对比或回滚。' %}</p>
                 {% include 'control/config_compatibility_checks.html' with checks=comparison_checks only %}
             </div>
             {% elif text_only %}
-            <p>仅 YAML 注释或排版有变化，配置值相同。{% if restart_pending %}此前发布的配置仍待重启。{% else %}无需重启。{% endif %}</p>
+            <p>{% translate '仅 YAML 注释或排版有变化，配置值相同。' %}{% if restart_pending %}{% translate '此前发布的配置仍待重启。' %}{% else %}{% translate '无需重启。' %}{% endif %}</p>
             {% elif diff %}
                 {% if has_selected_version %}
-                {% include 'control/config_diff_rows.html' with rows=diff before_label='当前发布' after_label='历史版本' only %}
+                {% include 'control/config_diff_rows.html' with rows=diff before_label=_('当前发布') after_label=_('历史版本') only %}
                 {% else %}
-                {% include 'control/config_diff_rows.html' with rows=diff before_label='当前发布' after_label='变更后' only %}
+                {% include 'control/config_diff_rows.html' with rows=diff before_label=_('当前发布') after_label=_('变更后') only %}
                 {% endif %}
             {% else %}
-            <p>{% if has_selected_version %}两个版本的配置一致。{% elif diff_is_preview %}本次没有需要发布的改动。{% elif error and draft_exists %}草稿已保存，刷新页面可查看差异。{% elif not draft_stale %}暂无草稿改动。{% endif %}</p>
+            <p>{% if has_selected_version %}{% translate '两个版本的配置一致。' %}{% elif diff_is_preview %}{% translate '本次没有需要发布的改动。' %}{% elif error and draft_exists %}{% translate '草稿已保存，刷新页面可查看差异。' %}{% elif not draft_stale %}{% translate '暂无草稿改动。' %}{% endif %}</p>
             {% endif %}
             {% if oauth_callback_changes %}
-            <h3>授权回调变更</h3>
-            <p>生效前请核对受影响平台登记的回调地址。</p>
-            {% include 'control/oauth_callback_changes.html' with changes=oauth_callback_changes before_label='当前发布回调' only %}
+            <h3>{% translate '授权回调变更' %}</h3>
+            <p>{% translate '生效前请核对受影响平台登记的回调地址。' %}</p>
+            {% include 'control/oauth_callback_changes.html' with changes=oauth_callback_changes before_label=_('当前发布回调') only %}
             {% endif %}
             {% if diff_is_preview or has_selected_version %}
             <div class="config-decisions">
-                <a class="button quiet" href="{{ settings_url }}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}#config-diff">返回草稿差异</a>
+                <a class="button quiet" href="{{ settings_url }}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}#config-diff">{% translate '返回草稿差异' %}</a>
             </div>
             {% endif %}
             {% if draft_invalid or draft_exists and not diff_is_preview and not has_selected_version %}
             <div class="config-decisions">
                 {% if can_publish %}
                 {% if text_only %}
-                {% include 'control/config_publish_form.html' with operation='publish' disclosure='确认发布' submit_label='发布草稿' prompt='本次只更新 YAML 注释或排版，保留当前运行状态。' form_id='publish-confirmation' %}
+                {% include 'control/config_publish_form.html' with operation='publish' disclosure=_('确认发布') submit_label=_('发布草稿') prompt=_('本次只更新 YAML 注释或排版，保留当前运行状态。') form_id='publish-confirmation' %}
                 {% else %}
-                {% include 'control/config_publish_form.html' with operation='publish' disclosure='确认发布' submit_label='发布草稿' prompt='这次发布包含草稿中所有分组的改动。服务重启后会加载已发布版本。' form_id='publish-confirmation' %}
+                {% include 'control/config_publish_form.html' with operation='publish' disclosure=_('确认发布') submit_label=_('发布草稿') prompt=_('这次发布包含草稿中所有分组的改动。服务重启后会加载已发布版本。') form_id='publish-confirmation' %}
                 {% if restart_available %}
-                {% include 'control/config_publish_form.html' with operation='publish_restart' disclosure='发布并重启' submit_label='发布并重启' prompt='系统会发布草稿中所有分组的改动并重启服务。员工入口和管理台会短暂中断，恢复后可在此核对 Web 运行版本。' form_id='publish-restart-confirmation' restart_action=True %}
+                {% include 'control/config_publish_form.html' with operation='publish_restart' disclosure=_('发布并重启') submit_label=_('发布并重启') prompt=_('系统会发布草稿中所有分组的改动并重启服务。员工入口和管理台会短暂中断，恢复后可在此核对 Web 运行版本。') form_id='publish-restart-confirmation' restart_action=True %}
                 {% endif %}
                 {% endif %}
                 {% elif draft_stale and not draft_invalid %}
-                <p class="config-feedback config-pending">发布版本已变化，请撤回草稿并基于当前版本重新编辑。</p>
+                <p class="config-feedback config-pending">{% translate '发布版本已变化，请撤回草稿并基于当前版本重新编辑。' %}</p>
                 {% endif %}
                 <details class="config-confirmation config-discard" id="config-draft-discard"{% if draft_invalid %} open{% endif %}>
-                    <summary>撤回草稿</summary>
+                    <summary>{% translate '撤回草稿' %}</summary>
                     <form method="post" action="{% url 'console_settings' %}">
                         {% csrf_token %}
                         <input type="hidden" name="group" value="{{ group }}">
                         <input type="hidden" name="mode" value="{{ current_mode }}">
                         <input type="hidden" name="draft_revision" value="{{ draft_revision|default_if_none:'' }}">
-                        <button class="quiet" type="submit" name="action" value="discard">确认撤回</button>
+                        <button class="quiet" type="submit" name="action" value="discard">{% translate '确认撤回' %}</button>
                     </form>
                 </details>
             </div>
@@ -379,15 +380,15 @@
         {% if module_catalog %}
         <section class="panel config-section" id="config-module-catalog" aria-labelledby="config-module-catalog-heading">
             <header class="config-section-header">
-                <h2 id="config-module-catalog-heading">扩展状态</h2>
-                <p>根据部署配置与已发布版本检查已交付的扩展。移除前可预演受影响的配置。</p>
+                <h2 id="config-module-catalog-heading">{% translate '扩展状态' %}</h2>
+                <p>{% translate '根据部署配置与已发布版本检查已交付的扩展。移除前可预演受影响的配置。' %}</p>
             </header>
             {% if retirement %}{% include 'control/config_retirement_preview.html' with retirement=retirement only %}{% endif %}
             <ul class="config-catalog-list">
                 {% for item in module_catalog %}
                 <li>
                     <div><strong>{{ item.label }}</strong> <code>{{ item.id }}</code> <span class="tag">{{ item.status }}</span></div>
-                    {% if item.version %}<div class="field-hint">版本 {{ item.version }}</div>{% endif %}
+                    {% if item.version %}<div class="field-hint">{% blocktranslate with version=item.version %}版本 {{ version }}{% endblocktranslate %}</div>{% endif %}
                     {% for module in item.groups %}
                         {% if yaml_scope == 'all' %}<span>{{ module.label }}</span>{% else %}{% include 'control/config_settings_module.html' %}{% endif %}
                     {% endfor %}
@@ -402,7 +403,7 @@
                         <input type="hidden" name="mode" value="{{ current_mode }}">
                         <input type="hidden" name="retire" value="{{ item.id }}">
                         <input type="hidden" name="retire_version" value="{{ published_version|unlocalize }}">
-                        <button type="submit" class="quiet" aria-label="预演移除 {{ item.label }}">预演移除</button>
+                        <button type="submit" class="quiet" aria-label="{% blocktranslate with label=item.label %}预演移除 {{ label }}{% endblocktranslate %}">{% translate '预演移除' %}</button>
                     </form>
                     {% endif %}
                 </li>
@@ -413,8 +414,8 @@
 
         <section class="panel config-section" id="config-history" aria-labelledby="config-history-heading">
             <header class="config-section-header">
-                <h2 id="config-history-heading">版本历史</h2>
-                <p>可以选择历史版本回滚，也可重新发布部署时的 YAML 基线。</p>
+                <h2 id="config-history-heading">{% translate '版本历史' %}</h2>
+                <p>{% translate '可以选择历史版本回滚，也可重新发布部署时的 YAML 基线。' %}</p>
             </header>
             {% if versions %}
             <ul class="config-history">
@@ -422,13 +423,13 @@
                 <li class="config-history-row"{% if record.version == published_version %} id="config-published-version"{% endif %}>
                     <div>
                         <strong><code>{{ record.version }}</code></strong>
-                        {% if record.version == published_version %}<span class="tag">当前发布</span>{% endif %}
-                        {% if record.version == running_version %}<span class="tag positive">正在运行</span>{% endif %}
-                        {% if record.compatibility_checks %}<span class="tag caution">不可回滚</span>{% endif %}
+                        {% if record.version == published_version %}<span class="tag">{% translate '当前发布' %}</span>{% endif %}
+                        {% if record.version == running_version %}<span class="tag positive">{% translate '正在运行' %}</span>{% endif %}
+                        {% if record.compatibility_checks %}<span class="tag caution">{% translate '不可回滚' %}</span>{% endif %}
                         <p class="config-history-meta">
                             {% if record.created_at %}<time>{{ record.created_at }}</time>{% endif %}
-                            {% if record.actor_id %}<span>管理员 {{ record.actor_id }}</span>{% endif %}
-                            {% if record.restored_from == 0 %}<span>恢复 YAML 基线</span>{% elif record.restored_from %}<span>回滚自 {{ record.restored_from }}</span>{% endif %}
+                            {% if record.actor_id %}<span>{% blocktranslate with actor_id=record.actor_id %}管理员 {{ actor_id }}{% endblocktranslate %}</span>{% endif %}
+                            {% if record.restored_from == 0 %}<span>{% translate '恢复 YAML 基线' %}</span>{% elif record.restored_from %}<span>{% blocktranslate with version=record.restored_from %}回滚自 {{ version }}{% endblocktranslate %}</span>{% endif %}
                         </p>
                         {% if record.compatibility_checks %}
                         {% include 'control/config_compatibility_checks.html' with checks=record.compatibility_checks only %}
@@ -436,11 +437,11 @@
                     </div>
                     {% if record.version != published_version and not record.compatibility_checks %}
                     <div class="config-history-actions">
-                        <a class="button quiet" href="{{ settings_url }}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}&amp;version={{ record.version|urlencode }}#config-diff">查看差异</a>
+                        <a class="button quiet" href="{{ settings_url }}?group={{ group|urlencode }}{% if current_mode != 'form' %}&amp;mode={{ current_mode }}{% endif %}&amp;version={{ record.version|urlencode }}#config-diff">{% translate '查看差异' %}</a>
                         {% if record.can_rollback %}
                         {% with version_text=record.version|stringformat:'s' %}
                         {% with rollback_id='rollback-confirmation-'|add:version_text %}
-                        {% include 'control/config_publish_form.html' with operation='rollback' disclosure='回滚此版本' submit_label='确认回滚' prompt='回滚会将此版本的设置发布，服务重启后生效。' form_id=rollback_id target_version=record.version %}
+                        {% include 'control/config_publish_form.html' with operation='rollback' disclosure=_('回滚此版本') submit_label=_('确认回滚') prompt=_('回滚会将此版本的设置发布，服务重启后生效。') form_id=rollback_id target_version=record.version %}
                         {% endwith %}
                         {% endwith %}
                         {% endif %}
@@ -450,10 +451,10 @@
                 {% endfor %}
             </ul>
             {% else %}
-            <p>暂无已发布的管理配置版本。</p>
+            <p>{% translate '暂无已发布的管理配置版本。' %}</p>
             {% endif %}
             {% if published_version %}<div class="config-decisions">
-                {% include 'control/config_publish_form.html' with operation='yaml' disclosure='恢复 YAML 基线' submit_label='确认恢复 YAML 基线' prompt='恢复后，服务将在下次重启时使用部署配置文件中的设置。' form_id='yaml-confirmation' %}
+                {% include 'control/config_publish_form.html' with operation='yaml' disclosure=_('恢复 YAML 基线') submit_label=_('确认恢复 YAML 基线') prompt=_('恢复后，服务将在下次重启时使用部署配置文件中的设置。') form_id='yaml-confirmation' %}
             </div>{% endif %}
         </section>
     </div>
@@ -462,8 +463,8 @@
 {% endwith %}
 {% endblock %}
 {% block scripts %}
-{% if document_tools %}<script defer src="{% static 'js/config-document.js' %}?v=3"></script>{% endif %}
-{% if editor_mode == 'yaml' %}<script defer src="{% static 'js/yaml-editor.js' %}?v=3"></script>{% endif %}
-{% if groups %}<script defer src="{% static 'js/config-settings.js' %}?v=7"></script>{% endif %}
-{% if brand_editor and editor_mode != 'yaml' %}<script defer src="{% static 'js/brand-preview.js' %}"></script>{% endif %}
+{% if document_tools %}<script defer src="{% static 'js/config-document.js' %}?v=4"></script>{% endif %}
+{% if editor_mode == 'yaml' %}<script defer src="{% static 'js/yaml-editor.js' %}?v=4"></script>{% endif %}
+{% if groups %}<script defer src="{% static 'js/config-settings.js' %}?v=8"></script>{% endif %}
+{% if brand_editor and editor_mode != 'yaml' %}<script defer src="{% static 'js/brand-preview.js' %}?v=1"></script>{% endif %}
 {% endblock %}

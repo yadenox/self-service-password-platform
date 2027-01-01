@@ -1,0 +1,7 @@
+notifications:
+  office:
+    larksuite:
+      recipient_attribute: 'officeLarkOpenId'
+      tenant_key: 'lark-tenant-id'
+      app_id: 'cli_0123456789abcdef'
+      app_secret: '${SSPP_LARK_NOTICE_APP_SECRET}'

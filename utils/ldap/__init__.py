@@ -6,7 +6,6 @@ LDAP抽象层模块
 
 from .errors import LDAPErrorCode, LDAPException
 from .adapter import LDAPAdapter
-from .factory import LDAPFactory
 
 __all__ = [
     'LDAPErrorCode',
@@ -14,3 +13,11 @@ __all__ = [
     'LDAPAdapter',
     'LDAPFactory'
 ]
+
+
+def __getattr__(name):
+    if name == 'LDAPFactory':
+        from .factory import LDAPFactory
+
+        return LDAPFactory
+    raise AttributeError(name)

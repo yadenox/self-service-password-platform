@@ -1,12 +1,14 @@
+from django.utils.translation import gettext_lazy
+
 from utils.config.recovery import recovery_policy as recovery_groups
 
 
 METHOD_LABELS = {
-    'email': '邮箱验证码',
-    'sms': '短信验证码',
-    'totp': '验证器动态码',
-    'recovery_code': '备用恢复码',
-    'passkey': '通行密钥',
+    'email': gettext_lazy('邮箱验证码'),
+    'sms': gettext_lazy('短信验证码'),
+    'totp': gettext_lazy('验证器动态码'),
+    'recovery_code': gettext_lazy('备用恢复码'),
+    'passkey': gettext_lazy('通行密钥'),
 }
 
 

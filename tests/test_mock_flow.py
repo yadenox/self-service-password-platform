@@ -82,7 +82,7 @@ class MockRecoveryFlowTests(TestCase):
         data["realms"] = {
             realm: {
                 "label": realm, "providers": [], "directory_login": True,
-                "ldap": {**ldap, "host": f"{realm}.directory.invalid"},
+                "ldap": {**deepcopy(ldap), "host": f"{realm}.directory.invalid"},
             }
             for realm in self.stable_ids
         }

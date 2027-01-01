@@ -1,0 +1,9 @@
+# Merge the radius block into mfa in the deployment YAML.
+mfa:
+  radius:
+    enabled: false
+    host: '${SSPP_RADIUS_HOST}'
+    port: 1812
+    secret: '${SSPP_RADIUS_SECRET}'
+    nas_identifier: sspp
+    timeout_seconds: 3

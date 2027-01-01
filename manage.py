@@ -5,8 +5,13 @@ import sys
 
 if __name__ == '__main__':
     is_doctor = sys.argv[1:2] == ['doctor']
-    if is_doctor:
+    is_plugin_check = sys.argv[1:2] == ['check_plugins']
+    if is_doctor or is_plugin_check:
         sys.dont_write_bytecode = True
+    if is_plugin_check:
+        from utils.plugin_check import prepare_plugin_check_cli
+
+        prepare_plugin_check_cli()
     try:
         from django.apps import apps
         from django.conf import settings
@@ -19,7 +24,7 @@ if __name__ == '__main__':
             "forget to activate a virtual environment?"
         ) from exc
 
-    if is_doctor:
+    if is_doctor or is_plugin_check:
         # Preflight must run before production settings validate the configuration.
         settings.configure(INSTALLED_APPS=['apps.password_manager'])
     else:
@@ -27,9 +32,9 @@ if __name__ == '__main__':
 
     class ConfigManagementUtility(ManagementUtility):
         bootstrap_commands = frozenset({
-            'doctor', 'dbshell', 'migrate', 'makemigrations', 'showmigrations', 'sqlmigrate',
+            'doctor', 'check_plugins', 'dbshell', 'migrate', 'makemigrations', 'showmigrations', 'sqlmigrate',
             'managed_config_status', 'managed_config_rollback', 'managed_config_preflight', 'managed_config_retire',
-            'managed_config_migrate', 'merge_deployment_changes', 'console_restart', 'help',
+            'managed_config_migrate', 'managed_config_export', 'merge_deployment_changes', 'console_restart', 'help',
         })
 
         def fetch_command(self, subcommand):

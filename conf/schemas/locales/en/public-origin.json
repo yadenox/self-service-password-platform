@@ -1,0 +1,11 @@
+{
+  "field.app.allowed_hosts.group": "Site URLs and callbacks",
+  "field.app.allowed_hosts.help": "Include the public origin hostname without its port.",
+  "field.app.allowed_hosts.label": "Allowed site hostnames",
+  "field.oauth.home_url.group": "Site URLs and callbacks",
+  "field.oauth.home_url.label": "Public application origin",
+  "field.oauth.redirect_url_prefix.choice.resetPassword": "Reset password",
+  "field.oauth.redirect_url_prefix.choice.unlockAccount": "Unlock account",
+  "field.oauth.redirect_url_prefix.group": "Site URLs and callbacks",
+  "field.oauth.redirect_url_prefix.label": "External authentication callback path"
+}

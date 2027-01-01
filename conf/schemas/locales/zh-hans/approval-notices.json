@@ -1,0 +1,8 @@
+{
+  "field.notifications.approvals.channels.group": "审批通知",
+  "field.notifications.approvals.channels.help": "选择已安装且支持审批通知的渠道。留空关闭审批通知。",
+  "field.notifications.approvals.channels.label": "审批通知渠道",
+  "field.notifications.approvals.reviewers.group": "审批通知",
+  "field.notifications.approvals.reviewers.help": "填写本目录域已有审批权限的目录登录名，最多三名。每行填写一项。",
+  "field.notifications.approvals.reviewers.label": "审批通知接收人"
+}

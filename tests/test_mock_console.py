@@ -79,6 +79,50 @@ class MockConsoleTests(TestCase):
         self.assertEqual(self.client.post(reverse('console_realm'), {'realm': 'office'}).status_code, 302)
         self.assertEqual(self.client.get(self.index).status_code, 404)
 
+    def test_inbox_pagination_keeps_reveal_on_post_and_drops_untrusted_query_fields(self):
+        self.sign_in(self.tester)
+        self.client.post(reverse('console_realm'), {'realm': 'staff'})
+        messages = [{**self.metadata, 'id': f'123-{number}-123456abcdef1234', 'recipient': f'Masked {number:02}'}
+                    for number in range(12)]
+        with patch('apps.control.mock_inbox.list_messages', return_value=messages):
+            first = self.client.get(self.index, {'password': 'query-credential', 'realm': 'branch'})
+            self.assertContains(first, 'Masked 00')
+            self.assertNotContains(first, 'Masked 11')
+            self.assertNotContains(first, 'query-credential')
+            page = first.context['page']
+            self.assertEqual(page.query_fields, [])
+            self.assertEqual(page.next_url, '?page=2')
+            second = self.client.get(self.index + page.next_url)
+            action = reverse('console_testing_reveal', args=(messages[-1]['id'],))
+            self.assertContains(second, f'action="{action}"')
+            self.assertContains(second, 'Masked 11')
+            self.assertNotContains(second, 'Masked 00')
+            self.assertNotContains(second, self.code)
+        with patch('apps.control.mock_inbox.get_message',
+                   return_value={**messages[-1], 'code': self.code}) as lookup:
+            result = self.client.post(action, {'password': self.password})
+            self.assertContains(result, self.code)
+            lookup.assert_called_once_with('staff', messages[-1]['id'], tester=self.tester)
+
+    def test_inbox_search_and_filters_use_only_masked_metadata(self):
+        self.sign_in(self.tester)
+        self.client.post(reverse('console_realm'), {'realm': 'staff'})
+        messages = [
+            {**self.metadata, 'recipient': 'Masked receiver', 'channel': 'sms', 'purpose': 'unlock',
+             'status': 'delivered', 'code': self.code},
+            {**self.metadata, 'recipient': 'Masked receiver', 'channel': 'email', 'purpose': 'reset',
+             'status': 'failed'},
+        ]
+        with patch('apps.control.mock_inbox.list_messages', return_value=messages):
+            response = self.client.get(self.index, {
+                'q': 'MASKED', 'channel': 'sms', 'purpose': 'unlock', 'status': 'delivered',
+            })
+            self.assertEqual(response.context['page'].paginator.count, 1)
+            self.assertContains(response, 'Masked receiver')
+            self.assertNotContains(response, self.code)
+            response = self.client.get(self.index, {'q': self.code})
+            self.assertEqual(response.context['page'].paginator.count, 0)
+
     def test_feature_disabled_hides_menu_and_roles_and_denies_old_console_session(self):
         self.sign_in(self.tester)
         self.client.post(reverse('console_realm'), {'realm': 'staff'})

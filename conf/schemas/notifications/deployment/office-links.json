@@ -1,0 +1,37 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "office_links": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Enable office account linking",
+            "type": "boolean"
+          },
+          "fernet_key": {
+            "title": "Office account link encryption key",
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "office_links.enabled": {
+        "label": "启用办公账号关联",
+        "label_en": "Enable office account linking",
+        "secret": false
+      },
+      "office_links.fernet_key": {
+        "label": "办公账号关联加密密钥",
+        "label_en": "Office account link encryption key",
+        "secret": true
+      }
+    }
+  }
+}

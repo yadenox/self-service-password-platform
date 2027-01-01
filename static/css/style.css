@@ -574,6 +574,7 @@ a {
     font: inherit;
     font-size: 0.93rem;
     font-weight: 650;
+    overflow-wrap: anywhere;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -954,6 +955,21 @@ a {
         gap: 0.5rem;
     }
 
+    .header-inner:has(.employee-account-menu:not([hidden])) {
+        flex-wrap: wrap;
+    }
+
+    .header-inner:has(.employee-account-menu:not([hidden])) > .brand-link {
+        flex: 1 0 min(100%, 16rem);
+    }
+
+    .header-nav:has(.employee-account-menu:not([hidden])) {
+        max-width: 100%;
+        margin-inline-start: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
     .brand-link {
         gap: 0.5rem;
         font-size: 0.9rem;
@@ -987,5 +1003,15 @@ a {
 
     .login-page .service-card {
         padding: 1rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .sms-input {
+        flex-wrap: wrap;
+    }
+
+    .sms-input .form-input {
+        flex-basis: 10rem;
     }
 }

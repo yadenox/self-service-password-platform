@@ -1,0 +1,46 @@
+.plugin-detail-trigger > summary {
+    color: var(--brand-accent-ink);
+    overflow-wrap: anywhere;
+}
+
+.plugin-detail-trigger > summary:hover {
+    text-decoration: underline;
+}
+
+.plugin-detail {
+    font-weight: normal;
+    text-align: start;
+}
+
+.plugin-detail h3 {
+    margin: 0 0 .65rem;
+    color: var(--brand-muted);
+    font-size: .9rem;
+}
+
+.plugin-detail dl {
+    margin: 0 0 1rem;
+}
+
+.plugin-detail dl > div {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: .75rem;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--brand-border);
+}
+
+.plugin-detail dt {
+    color: var(--brand-muted);
+    font-weight: 600;
+}
+
+.plugin-detail dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.plugin-detail dd p {
+    margin: 0;
+}

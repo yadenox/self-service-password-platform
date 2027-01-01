@@ -1,0 +1,151 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "mock": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "object",
+            "properties": {
+              "delay_seconds": {
+                "title": "Simulated email delivery delay in seconds",
+                "type": "number",
+                "minimum": 0
+              },
+              "enabled": {
+                "title": "Enable simulated email",
+                "type": "boolean"
+              },
+              "failure_rate": {
+                "title": "Simulated email failure rate",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "enabled": {
+            "title": "Enable simulated delivery",
+            "type": "boolean"
+          },
+          "inbox": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Enable simulated inbox",
+                "type": "boolean"
+              },
+              "retention_minutes": {
+                "title": "Simulated inbox retention in minutes",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            }
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "allowed_groups": {
+                "title": "Groups allowed to use simulated delivery",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "allowed_realms": {
+                "title": "Directory realms allowed to use simulated delivery",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "sms": {
+            "type": "object",
+            "properties": {
+              "delay_seconds": {
+                "title": "Simulated SMS delivery delay in seconds",
+                "type": "number",
+                "minimum": 0
+              },
+              "enabled": {
+                "title": "Enable simulated SMS",
+                "type": "boolean"
+              },
+              "failure_rate": {
+                "title": "Simulated SMS failure rate",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "mock.email.delay_seconds": {
+        "label": "模拟邮件投递延迟秒数",
+        "label_en": "Simulated email delivery delay in seconds",
+        "secret": false
+      },
+      "mock.email.enabled": {
+        "label": "模拟邮件启用",
+        "label_en": "Enable simulated email",
+        "secret": false
+      },
+      "mock.email.failure_rate": {
+        "label": "模拟邮件失败比例",
+        "label_en": "Simulated email failure rate",
+        "secret": false
+      },
+      "mock.enabled": {
+        "label": "启用模拟投递",
+        "label_en": "Enable simulated delivery",
+        "secret": false
+      },
+      "mock.inbox.enabled": {
+        "label": "启用模拟收件箱",
+        "label_en": "Enable simulated inbox",
+        "secret": false
+      },
+      "mock.inbox.retention_minutes": {
+        "label": "模拟收件箱保留分钟数",
+        "label_en": "Simulated inbox retention in minutes",
+        "secret": false
+      },
+      "mock.scope.allowed_groups": {
+        "label": "允许模拟投递的组",
+        "label_en": "Groups allowed to use simulated delivery",
+        "secret": false
+      },
+      "mock.scope.allowed_realms": {
+        "label": "允许模拟投递的目录域",
+        "label_en": "Directory realms allowed to use simulated delivery",
+        "secret": false
+      },
+      "mock.sms.delay_seconds": {
+        "label": "模拟短信投递延迟秒数",
+        "label_en": "Simulated SMS delivery delay in seconds",
+        "secret": false
+      },
+      "mock.sms.enabled": {
+        "label": "模拟短信启用",
+        "label_en": "Enable simulated SMS",
+        "secret": false
+      },
+      "mock.sms.failure_rate": {
+        "label": "模拟短信失败比例",
+        "label_en": "Simulated SMS failure rate",
+        "secret": false
+      }
+    }
+  }
+}

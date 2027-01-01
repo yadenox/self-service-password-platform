@@ -1,0 +1,8 @@
+# Merge these settings into the application's configuration.
+sms:
+  provider: twilio
+  twilio:
+    account_sid: '${SSPP_SMS_TWILIO_ACCOUNT_SID}'
+    api_key_sid: '${SSPP_SMS_TWILIO_API_KEY_SID}'
+    api_key_secret: '${SSPP_SMS_TWILIO_API_KEY_SECRET}'
+    messaging_service_sid: '${SSPP_SMS_TWILIO_MESSAGING_SERVICE_SID}'

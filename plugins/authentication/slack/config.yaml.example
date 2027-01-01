@@ -1,0 +1,7 @@
+oauth_providers:
+  slack:
+    workspace_id: '${SLACK_SIGNIN_WORKSPACE_ID}'
+    client_id: '${SLACK_SIGNIN_CLIENT_ID}'
+    client_secret: '${SLACK_SIGNIN_CLIENT_SECRET}'
+    # Use a dedicated, administrator-managed LDAP attribute.
+    directory_attribute: '${SLACK_SIGNIN_DIRECTORY_ATTRIBUTE}'

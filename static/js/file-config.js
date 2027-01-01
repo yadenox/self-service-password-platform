@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const byId = id => document.getElementById(id);
     const form = byId('file-editor');
     if (form) {
@@ -16,13 +18,13 @@
         function requireLogin() {
             needsToken = true;
             reauth.hidden = false;
-            notify('请在新标签页验证身份，然后回到此页重试。编辑内容已保留。');
+            notify(t('请在新标签页验证身份，然后回到此页重试。编辑内容已保留。', 'Verify your identity in a new tab, then return here and try again. Your edits are still in the editor.'));
         }
         byId('file-preview')?.focus();
         editor.addEventListener('input', () => {
             if (byId('file-preview')) {
                 result.replaceChildren();
-                byId('section-result').textContent = '内容已改变，请重新预览。';
+                byId('section-result').textContent = t('内容已改变，请重新预览。', 'The content has changed. Preview it again.');
             }
             feedback.hidden = reauth.hidden = true;
         });
@@ -45,7 +47,7 @@
                     if (!auth.ok) return requireLogin();
                     const {actor, token} = await auth.json();
                     if (!token || actor !== form.dataset.actor) {
-                        return notify('当前管理员已改变，请使用原账号重新登录。编辑内容已保留。');
+                        return notify(t('当前管理员已改变，请使用原账号重新登录。编辑内容已保留。', 'The administrator account has changed. Sign in as the original administrator. Your edits are still in the editor.'));
                     }
                     for (const field of document.querySelectorAll('input[name="csrfmiddlewaretoken"]')) {
                         field.value = token;
@@ -61,7 +63,7 @@
                 });
                 if ([401, 403].includes(response.status) || response.type === 'opaqueredirect') return requireLogin();
                 if (response.status === 413) {
-                    notify('请求超过网关大小限制。请检查文件大小，编辑内容已保留。');
+                    notify(t('请求超过网关大小限制。请检查文件大小，编辑内容已保留。', 'The request exceeded the gateway size limit. Check the file size. Your edits are still in the editor.'));
                     return;
                 }
                 const data = await response.json();
@@ -77,12 +79,12 @@
                     result.innerHTML = data.preview;
                 } else {
                     if (response.status === 409 || action !== 'apply') result.replaceChildren();
-                    notify(data.error || data.notice || '请求未完成，编辑内容已保留。', response.ok);
+                    notify(data.error || data.notice || t('请求未完成，编辑内容已保留。', 'The request did not complete. Your edits are still in the editor.'), response.ok);
                 }
             } catch {
                 notify(action === 'apply'
-                    ? '暂时无法确认提交结果。编辑内容已保留，请先在新标签页核对配置状态。'
-                    : '请求未完成，编辑内容已保留。请稍后重试。');
+                    ? t('暂时无法确认提交结果。编辑内容已保留，请先在新标签页核对配置状态。', 'Could not confirm the submission result. Your edits are still in the editor. Check the configuration status in a new tab before retrying.')
+                    : t('请求未完成，编辑内容已保留。请稍后重试。', 'The request did not complete. Your edits are still in the editor. Try again in a moment.'));
             } finally {
                 sending = editor.readOnly = false;
                 finish?.();
@@ -105,11 +107,11 @@
                 if (result.id !== job.dataset.id || !['applying', 'recovering'].includes(result.state)) {
                     return location.replace(job.dataset.url);
                 }
-                if (result.state === 'recovering') job.textContent = '正在恢复原配置，请稍候。';
+                if (result.state === 'recovering') job.textContent = t('正在恢复原配置，请稍候。', 'Restoring the previous configuration…');
             }
         } catch { /* Requests can fail during the restart. */ }
         if (Date.now() < end) setTimeout(refresh, 2500);
-        else job.textContent = '暂时无法确认服务状态，请刷新页面或在部署端检查。';
+        else job.textContent = t('暂时无法确认服务状态，请刷新页面或在部署端检查。', 'Could not confirm the service status. Refresh this page or check the deployment.');
     }
     setTimeout(refresh, 2000);
 })();

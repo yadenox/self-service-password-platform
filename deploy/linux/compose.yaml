@@ -25,6 +25,7 @@ services:
       TRUST_PROXY_HEADERS: "true"
       ENABLE_HTTPS: "true"
       SSPP_DEPLOYMENT_KIND: linux
+      SSPP_RESTART_SOCKET: ${SSPP_RUNTIME_RESTART_SOCKET:-}
     networks:
       default:
         aliases: [password-self-service]

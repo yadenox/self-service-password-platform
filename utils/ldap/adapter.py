@@ -28,6 +28,9 @@ from utils.logger_factory import get_logger
 
 logger = get_logger(__name__)
 ACCOUNT_NOT_LOCKED_MESSAGE = "账号当前未锁定"
+_GUID = r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+_FEDERATED_ID = re.compile(rf'{_GUID}:{_GUID}')
+_NAMESPACED_FEDERATED_ID = re.compile(r'(?P<namespace>[a-z][a-z0-9_]{0,31}):[A-Za-z0-9_-]+:[A-Za-z0-9_-]+')
 
 
 class _InitialNetworkFailure(Exception):
@@ -470,6 +473,53 @@ class LDAPAdapter(ABC):
         self._identity = identity
         return identity.copy()
 
+    def resolve_federated_identity(self, attribute: str, external_id: str, *, namespace: str | None = None) -> Dict:
+        """Bind a directory account through one verified external identifier."""
+        self._require_primary()
+        if not isinstance(attribute, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9-]{0,63}', attribute):
+            raise self._error(LDAPErrorCode.CONFIGURATION_ERROR, '联合身份的目录属性名无效')
+        if not isinstance(external_id, str) or len(external_id) > 256:
+            raise self._error(LDAPErrorCode.INVALID_PARAMETER, '联合身份标识格式无效')
+        if namespace is None:
+            valid = _FEDERATED_ID.fullmatch(external_id) is not None
+        else:
+            match = _NAMESPACED_FEDERATED_ID.fullmatch(external_id)
+            valid = match is not None and namespace != 'entra' and match['namespace'] == namespace
+        if not valid:
+            raise self._error(LDAPErrorCode.INVALID_PARAMETER, '联合身份标识格式无效')
+        try:
+            base = self._dn_key(self.base_dn)
+        except ValueError:
+            raise self._error(LDAPErrorCode.CONFIGURATION_ERROR, '联合身份需要有效的目录搜索范围') from None
+
+        # Check uniqueness across the realm, including excluded employee OUs.
+        escaped_id = LDAPEscape.escape_filter_value(external_id)
+        attributes = list(dict.fromkeys([self.username_attr, self.stable_id_attr, attribute]))
+        entries = self._search_entries(self.base_dn, f'({attribute}={escaped_id})', attributes, size_limit=2)
+        if not entries:
+            raise self._error(LDAPErrorCode.ACCOUNT_NOT_FOUND)
+        if len(entries) != 1:
+            raise self._error(LDAPErrorCode.SEARCH_FAILED, '联合身份对应多个目录对象')
+
+        entry = entries[0]
+        try:
+            candidate = self._entry_identity(entry)
+            candidate_dn = self._dn_key(candidate['dn'])
+        except (TypeError, ValueError):
+            raise self._error(LDAPErrorCode.SEARCH_FAILED, '无法确认联合身份对应的目录对象') from None
+        expected = external_id.encode('ascii')
+        if (not _within(candidate_dn, base)
+                or self._one_value(entry, attribute, raw=True, required=True) != expected):
+            raise self._error(LDAPErrorCode.SEARCH_FAILED, '无法确认联合身份对应的目录对象')
+
+        # Re-read the account using the existing scope, eligibility and binding checks.
+        verified, identity, _ = self._target(candidate['username'], [attribute])
+        if (identity['stable_id'] != candidate['stable_id'] or self._dn_key(identity['dn']) != candidate_dn
+                or self._one_value(verified, attribute, raw=True, required=True) != expected):
+            raise self._error(LDAPErrorCode.SEARCH_FAILED, '联合身份对应的目录对象已变化')
+        self._identity = identity
+        return identity.copy()
+
     def resolve_active_identity(self, username: str) -> Dict:
         """Bind a scoped primary-directory identity with a confirmed unlocked state."""
         self._require_primary()
@@ -512,11 +562,15 @@ class LDAPAdapter(ABC):
             raise self._error(LDAPErrorCode.SEARCH_FAILED, "无法确认预留联系方式")
 
         if phone:
-            if not re.fullmatch(r'[0-9]{11}', address):
+            if not re.fullmatch(r'(?:[0-9]{11}|\+[1-9][0-9]{1,14})', address):
                 raise self._error(LDAPErrorCode.SEARCH_FAILED, "无法确认预留联系方式")
+            digits = address.removeprefix('+')
+            if re.fullmatch(r'861[0-9]{10}', digits):
+                # Catch numbers still recorded in mainland China national format.
+                digits = digits[2:]
             # Directory string equality may retain spaces and separators. Require
             # the digit sequence to select only the bound entry even across formats.
-            search_filter = f'({attribute}=*{"*".join(address)}*)'
+            search_filter = f'({attribute}=*{"*".join(digits)}*)'
         else:
             filters = ''.join(
                 f'({attribute}={LDAPEscape.escape_filter_value(equivalent)})'

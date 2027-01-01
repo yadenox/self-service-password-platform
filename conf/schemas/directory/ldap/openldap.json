@@ -1,0 +1,107 @@
+{
+  "id": "ldap",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ldap": {
+        "type": "object",
+        "properties": {
+          "openldap": {
+            "type": "object",
+            "properties": {
+              "authentication": {
+                "type": "string",
+                "default": "simple"
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "validate": {
+                    "type": "string",
+                    "default": "required"
+                  },
+                  "validate_hostname": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "ca_certs_file": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "ca_certs_path": {
+                    "type": "string",
+                    "default": ""
+                  },
+                  "version": {
+                    "type": "string",
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "ldap.openldap.authentication": {
+        "label": "目录绑定方式",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      },
+      "ldap.openldap.tls.validate": {
+        "label": "目录证书验证",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      },
+      "ldap.openldap.tls.validate_hostname": {
+        "label": "验证目录主机名",
+        "kind": "boolean",
+        "group": "默认目录 · 连接设置",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      },
+      "ldap.openldap.tls.ca_certs_file": {
+        "label": "目录 CA 文件",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      },
+      "ldap.openldap.tls.ca_certs_path": {
+        "label": "目录 CA 目录",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      },
+      "ldap.openldap.tls.version": {
+        "label": "目录 TLS 版本",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      }
+    }
+  }
+}

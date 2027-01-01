@@ -1,0 +1,18 @@
+{
+  "field.sms.sinch.app_id.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.app_id.label": "Sinch Conversation App ID",
+  "field.sms.sinch.key_id.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.key_id.label": "Sinch Access Key ID",
+  "field.sms.sinch.key_secret.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.key_secret.label": "Sinch Access Key Secret",
+  "field.sms.sinch.project_id.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.project_id.label": "Sinch Project ID",
+  "field.sms.sinch.region.choice.br": "Brazil",
+  "field.sms.sinch.region.choice.eu": "EU",
+  "field.sms.sinch.region.choice.us": "US",
+  "field.sms.sinch.region.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.region.label": "Sinch Region",
+  "field.sms.sinch.sender.group": "Sinch (sms.sinch)",
+  "field.sms.sinch.sender.label": "Sinch SMS Sender",
+  "module.sms.sinch": "Sinch"
+}

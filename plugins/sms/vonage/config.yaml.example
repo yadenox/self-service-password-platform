@@ -1,0 +1,7 @@
+sms:
+  provider: vonage
+  vonage:
+    region: global  # Select global, eu, us, or ap.
+    sender: ''  # Registered sender ID or number.
+    api_key: '${SSPP_SMS_VONAGE_API_KEY}'
+    api_secret: '${SSPP_SMS_VONAGE_API_SECRET}'

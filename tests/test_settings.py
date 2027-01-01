@@ -264,7 +264,10 @@ class RuntimeSettingsTests(SimpleTestCase):
 
     def test_managed_config_uses_yaml_unless_the_deployment_overrides_it(self):
         control = self.data["control"]
-        self.assertTrue(control["managed_config"])
+        self.assertIs(control["managed_config"], False)
+        self.assertIs(control["file_config"], True)
+        del control["file_config"]
+        control["managed_config"] = True
         self.assertFalse(self.runtime()["SSPP_MANAGED_CONFIG"])
         self.assert_invalid("SSPP_MANAGED_CONFIG", {"SSPP_MANAGED_CONFIG": "1"})
         control.update(enabled=True, database={"engine": "sqlite", "name": "file-for-runtime-test.sqlite3"})
@@ -310,6 +313,24 @@ class RuntimeSettingsTests(SimpleTestCase):
         self.data["cache"]["redis"]["url"] = "redis://cache.example.invalid:6379/1"
         self.assertEqual(self.runtime()["PASSWORD_EXPIRY_REMINDER_DAYS"], [7, 3, 1])
 
+    def test_expiry_startup_without_office_notification_plugins(self):
+        notifications = self.data["notifications"]
+        expiry = notifications["expiry"]
+        self.data["cache"].update(backend="redis")
+        self.data["cache"]["redis"]["url"] = "redis://cache.example.invalid:6379/1"
+        expiry["schedule"]["realms"] = ["default"]
+        with patch("apps.password_manager.office_notifications.office_message_adapters", return_value={}):
+            self.assertFalse(self.runtime()["PASSWORD_EXPIRY_REMINDERS_ENABLED"])
+            expiry["channel_priority"] = ["email", "sms", "wework", "ding", "feishu"]
+            self.assertFalse(self.runtime()["PASSWORD_EXPIRY_REMINDERS_ENABLED"])
+            office_expiry = notifications.setdefault("office", {}).setdefault("expiry", {})
+            for switch in (expiry, expiry["sms"], office_expiry, expiry["schedule"]):
+                with patch.dict(switch, enabled=True):
+                    self.assert_invalid("notifications.expiry.channel_priority")
+            expiry["channel_priority"] = ["sms", "email"]
+            expiry["enabled"] = True
+            self.assertTrue(self.runtime()["PASSWORD_EXPIRY_REMINDERS_ENABLED"])
+
     def test_expiry_sms_requires_unique_templates_and_directory_contact_at_startup(self):
         expiry = self.data["notifications"]["expiry"]
         sms = expiry["sms"]
@@ -354,6 +375,14 @@ class RuntimeSettingsTests(SimpleTestCase):
             self.data["notifications"]["security"], enabled="true",
         ):
             self.assert_invalid("notifications.security.enabled")
+
+    def test_dormant_office_plugins_validate_per_realm_options(self):
+        providers = self.data['oauth_providers']
+        with patch.dict(self.data['auth'], providers=[], directory_login=True):
+            with patch.dict(providers['wework'], trust_userid_mapping='invalid'):
+                self.assert_invalid('oauth_providers.wework.trust_userid_mapping')
+            with patch.dict(providers['feishu'], tenant_key='invalid tenant'):
+                self.assert_invalid('oauth_providers.feishu.tenant_key')
 
     def test_metrics_token_uses_environment_key_and_bearer_format(self):
         self.data["monitoring"]["metrics"]["enabled"] = True

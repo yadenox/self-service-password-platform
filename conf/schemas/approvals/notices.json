@@ -1,0 +1,58 @@
+{
+  "id": "approval-notices",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "approvals": {
+            "type": "object",
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,31}(?![\\s\\S])"
+                },
+                "uniqueItems": true,
+                "default": []
+              },
+              "reviewers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                "default": []
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.approvals.channels": {
+        "label": "审批通知渠道",
+        "kind": "choices",
+        "group": "审批通知",
+        "dynamic_choices": true,
+        "help_text": "选择已安装且支持审批通知的渠道。留空关闭审批通知。",
+        "ui:widget": "checkboxes",
+        "ui:options": {
+          "inline": true
+        }
+      },
+      "notifications.approvals.reviewers": {
+        "label": "审批通知接收人",
+        "kind": "string_list",
+        "group": "审批通知",
+        "help_text": "填写本目录域已有审批权限的目录登录名，最多三名。每行填写一项。",
+        "runtime_validation": true
+      }
+    }
+  }
+}

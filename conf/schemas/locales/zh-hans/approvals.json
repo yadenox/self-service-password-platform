@@ -1,0 +1,12 @@
+{
+  "field.approvals.enabled.group": "审批",
+  "field.approvals.enabled.label": "启用操作审批",
+  "field.approvals.operations.choice.reset": "重置密码",
+  "field.approvals.operations.choice.unlock": "解锁账号",
+  "field.approvals.operations.group": "审批",
+  "field.approvals.operations.label": "需要审批的操作",
+  "field.approvals.realms.group": "审批",
+  "field.approvals.realms.label": "启用审批的目录域",
+  "field.approvals.ttl_seconds.group": "审批",
+  "field.approvals.ttl_seconds.label": "审批有效期（秒）"
+}

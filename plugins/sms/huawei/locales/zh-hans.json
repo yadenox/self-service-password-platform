@@ -1,0 +1,18 @@
+{
+  "field.sms.huawei.api_url.group": "短信服务 · 华为云",
+  "field.sms.huawei.api_url.help": "切换短信目标时请同步更新已有凭据。",
+  "field.sms.huawei.api_url.label": "短信 HTTPS 接入地址",
+  "field.sms.huawei.app_key.group": "短信服务 · 华为云",
+  "field.sms.huawei.app_key.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.huawei.app_key.label": "APP Key",
+  "field.sms.huawei.app_secret.group": "短信服务 · 华为云",
+  "field.sms.huawei.app_secret.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.huawei.app_secret.label": "APP Secret",
+  "field.sms.huawei.sender.group": "短信服务 · 华为云",
+  "field.sms.huawei.sender.label": "短信通道号",
+  "field.sms.huawei.signature.group": "短信服务 · 华为云",
+  "field.sms.huawei.signature.label": "短信签名",
+  "field.sms.huawei.template_id.group": "短信服务 · 华为云",
+  "field.sms.huawei.template_id.label": "短信模板 ID",
+  "module.sms.huawei": "华为云"
+}

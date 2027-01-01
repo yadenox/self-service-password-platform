@@ -1,0 +1,30 @@
+{
+  "id": "ldap.openldap",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ldap": {
+        "type": "object",
+        "properties": {
+          "openldap": {
+            "type": "object",
+            "title": "OpenLDAP",
+            "properties": {
+              "account_status": {
+                "type": "object",
+                "properties": {
+                  "lock_detection": { "type": "array" }
+                }
+              },
+              "ppolicy": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {}
+  }
+}

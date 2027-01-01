@@ -1,34 +1,35 @@
+{% load i18n %}
 <section class="config-retire-preview" id="config-module-retirement" aria-labelledby="config-module-retirement-heading" tabindex="-1">
-    <h3 id="config-module-retirement-heading">移除预演{% if retirement.module %} · {{ retirement.module }}{% endif %}</h3>
+    <h3 id="config-module-retirement-heading">{% translate '移除预演' %}{% if retirement.module %} · {{ retirement.module }}{% endif %}</h3>
     {% if retirement.error %}
     <p role="status">{{ retirement.error }}</p>
     {% else %}
-    <p>检查版本 <code>{{ retirement.published_version }}</code>。{% if retirement.ready_to_remove %}
-        当前部署和已发布版本可以移除此扩展。请核对受影响的草稿和历史版本。
-        {% else %}请先处理仍引用此扩展的配置或依赖。{% endif %}</p>
+    <p>{% blocktranslate with version=retirement.published_version %}检查版本 <code>{{ version }}</code>。{% endblocktranslate %}{% if retirement.ready_to_remove %}
+        {% translate '当前部署和已发布版本可以移除此扩展。请核对受影响的草稿和历史版本。' %}
+        {% else %}{% translate '请先处理仍引用此扩展的配置或依赖。' %}{% endif %}</p>
     <dl class="config-retire-details">
-        <dt>已发布的托管覆盖</dt>
+        <dt>{% translate '已发布的托管覆盖' %}</dt>
         <dd>{% if retirement.affected_paths %}
             <ul>{% for path in retirement.affected_paths %}<li><code>{{ path }}</code></li>{% endfor %}</ul>
-            {% else %}无{% endif %}</dd>
-        <dt>部署 YAML</dt>
+            {% else %}{% translate '无' %}{% endif %}</dd>
+        <dt>{% translate '部署 YAML' %}</dt>
         <dd>{% if retirement.deployment_paths %}
             <ul>{% for path in retirement.deployment_paths %}<li><code>{{ path }}</code></li>{% endfor %}</ul>
-            {% else %}无引用{% endif %}</dd>
-        <dt>仍在使用此扩展的模块</dt>
-        <dd>{% if retirement.required_by %}{{ retirement.required_by|join:'、' }}{% else %}无{% endif %}</dd>
-        <dt>草稿</dt>
-        <dd>{{ retirement.affected_drafts }} 份受影响{% if retirement.unverified_drafts %}，{{ retirement.unverified_drafts }} 份无法核对{% endif %}</dd>
-        <dt>受影响的历史版本</dt>
-        <dd>{% firstof retirement.affected_versions|join:'、' '无' %}{% if retirement.unverified_versions %}
-            。无法核对 {{ retirement.unverified_versions|join:'、' }}{% endif %}</dd>
+            {% else %}{% translate '无引用' %}{% endif %}</dd>
+        <dt>{% translate '仍在使用此扩展的模块' %}</dt>
+        <dd>{% if retirement.required_by %}{{ retirement.required_by|join:_('、') }}{% else %}{% translate '无' %}{% endif %}</dd>
+        <dt>{% translate '草稿' %}</dt>
+        <dd>{% blocktranslate with count=retirement.affected_drafts %}{{ count }} 份受影响{% endblocktranslate %}{% if retirement.unverified_drafts %}{% blocktranslate with count=retirement.unverified_drafts %}，{{ count }} 份无法核对{% endblocktranslate %}{% endif %}</dd>
+        <dt>{% translate '受影响的历史版本' %}</dt>
+        <dd>{% firstof retirement.affected_versions|join:_('、') _('无') %}{% if retirement.unverified_versions %}
+            {% blocktranslate with versions=retirement.unverified_versions|join:_('、') %}。无法核对 {{ versions }}{% endblocktranslate %}{% endif %}</dd>
         {% if retirement.blocking_checks %}
-        <dt>需要核对的配置</dt>
+        <dt>{% translate '需要核对的配置' %}</dt>
         <dd><ul>{% for check in retirement.blocking_checks %}
             <li>{% if check.path %}<code>{{ check.path }}</code> {% endif %}{{ check.message }}</li>
             {% endfor %}</ul></dd>
         {% endif %}
     </dl>
-    <p class="config-editor-note">请由部署人员清理配置并用候选版本执行兼容性检查，再部署移除该扩展。</p>
+    <p class="config-editor-note">{% translate '请由部署人员清理配置并用候选版本执行兼容性检查，再部署移除该扩展。' %}</p>
     {% endif %}
 </section>

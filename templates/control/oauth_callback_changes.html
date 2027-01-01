@@ -1,12 +1,13 @@
+{% load i18n %}
 <div class="stack">
     {% for change in changes %}
     <div>
         <strong>{% if change.realm %}{{ change.realm }} · {% endif %}{{ change.provider }}</strong>
         <dl>
-            <dt>{{ before_label|default:'当前回调' }}</dt>
-            <dd>{% if change.before %}<code>{{ change.before }}</code>{% else %}未启用{% endif %}</dd>
-            <dt>变更后回调</dt>
-            <dd>{% if change.after %}<code>{{ change.after }}</code>{% else %}停用{% endif %}</dd>
+            <dt>{{ before_label|default:_('当前回调') }}</dt>
+            <dd>{% if change.before %}<code>{{ change.before }}</code>{% else %}{% translate '未启用' %}{% endif %}</dd>
+            <dt>{% translate '变更后回调' %}</dt>
+            <dd>{% if change.after %}<code>{{ change.after }}</code>{% else %}{% translate '停用' %}{% endif %}</dd>
         </dl>
     </div>
     {% endfor %}

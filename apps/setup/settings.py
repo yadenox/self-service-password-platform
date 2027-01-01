@@ -1,6 +1,8 @@
 import secrets
 from pathlib import Path
 
+from utils.i18n import LANGUAGES, LOCALE_PATHS
+
 
 BASE_DIR = Path(__file__).resolve().parent
 SECRET_KEY = secrets.token_urlsafe(48)
@@ -11,12 +13,17 @@ INSTALLED_APPS = []
 MIDDLEWARE = [
     'apps.setup.middleware.setup_response',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
 ]
 TEMPLATES = [{
     'BACKEND': 'django.template.backends.django.DjangoTemplates',
-    'DIRS': [BASE_DIR / 'templates'],
+    'DIRS': [BASE_DIR / 'templates', BASE_DIR.parents[1] / 'templates'],
     'APP_DIRS': False,
+    'OPTIONS': {
+        'context_processors': ['django.template.context_processors.request'],
+        'libraries': {'language_selector': 'utils.i18n.templatetags.language_selector'},
+    },
 }]
 CACHES = {'default': {
     'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
@@ -35,4 +42,5 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 128
 DATA_UPLOAD_MAX_NUMBER_FILES = 0
 LANGUAGE_CODE = 'zh-hans'
+LANGUAGE_COOKIE_NAME = 'sspp_setup_language'
 USE_TZ = True

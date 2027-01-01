@@ -1,97 +1,108 @@
 # Self-Service Password Platform
 
-账号自助服务平台帮助员工修改、重置 Active Directory（AD）或 OpenLDAP 账号密码。只接入目录就能使用 Web 登录和当前密码改密。忘记密码或账号锁定时，员工可按组织开放的方式验证本人，在目录能力和策略允许的范围内重置密码或解锁。钉钉、企业微信、飞书和 OpenID Connect（OIDC）可作为可选认证入口。
+[简体中文](README.zh-CN.md) · **English**
 
-## 系统架构
+A self-hosted portal for IT teams that manage Active Directory (AD) or OpenLDAP. Employees can change their password or verify their identity to reset a forgotten password or unlock an account where directory capabilities and policy allow. Self-service helps reduce routine help desk tickets. Configure employee scope, sign-in methods, and recovery policies per directory realm, with optional OpenID Connect (OIDC) sign-in.
 
-员工门户和管理控制台共用一个 Django 应用。平台负责核验身份、检查操作权限和记录结果，员工账号与密码由所在的企业目录管理。
+[Try the local demo (source checkout required)](docs/en/demo.md) · [Deploy on Linux](docs/en/linux-install.md) · [Deploy with Docker Compose](docs/en/deployment.md) · [Security](SECURITY.en.md)
 
-![平台架构图。员工和管理员经 Nginx、Gunicorn 访问 Django，应用按目录域执行策略，通过适配器连接企业目录、身份提供方和消息服务。](docs/architecture.svg)
+For production, serve the portal over HTTPS and verify certificates and hostnames on LDAPS connections. Give directory service accounts only the permissions needed for the enabled operations. Set recovery policies and rate limits before opening access, require approval for operations that need review, and enable auditing so outcomes can be traced.
 
-- **按目录域划分账号范围。** 每个域可以连接不同的目录，分别设置员工搜索范围、认证入口和找回策略。员工登录成功后，进入管理台还需要明确授权和独立验证。
-- **按能力接入外部服务。** 应用启动时发现随镜像交付的适配器。管理员可以在配置中心补入模块声明的示例，按需启用登录、短信或办公消息。
-- **由宿主机应用配置。** 原文件模式下，管理员在网页上编辑 `config.yaml` 并预览差异。受限代理负责备份、替换文件和重启服务，Web 容器无需访问 Docker 套接字。
+[Watch the account recovery demo](docs/en/screenshot/recovery-demo.mp4) · [Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
 
-[查看架构大图](docs/architecture.svg) · [以密码重置为例了解处理流程](docs/README.md#一次密码重置如何完成) · [接入新模块](docs/providers.md)
+[Product overview (HTML)](website/index.html)
 
-## 访问入口
+## Architecture
 
-| 入口 | 用途 |
+The employee portal and the management console run in the same Django application. The platform verifies identities, checks permissions, and records outcomes. The enterprise directory manages employee accounts and passwords.
+
+![Platform architecture. Employees and administrators reach Django through Nginx and Gunicorn. The application enforces policy by directory realm and uses adapters to connect to enterprise directories, identity providers, and messaging services.](docs/en/architecture.svg)
+
+- **Scope accounts by directory realm.** Each realm can use a different directory and define its own employee search scope, sign-in methods, and recovery policies. Signed-in employees need an explicit role grant and separate verification to enter the management console.
+- **Connect external services as needed.** The application discovers adapters shipped with the image. Field declarations supply form labels and validation. Administrators can also insert a module's example in the YAML editor.
+- **Keep configuration in YAML.** The application loads `config.yaml` and resolves its environment variable references at startup. Where the host file agent is enabled, administrators can edit the same file through a form or the YAML editor. The agent backs up and replaces the file and restarts the service. The web container requires no Docker socket.
+
+[Open the architecture diagram](docs/en/architecture.svg) · [Follow a password reset](docs/en/README.md#how-a-password-reset-works) · [Plugin development](docs/en/plugins.md)
+
+## Access points
+
+| Path | Purpose |
 | --- | --- |
-| `/`、`/login` | 员工使用企业账号或单点登录。本地管理员可在「其他登录方式」下切换到「本地管理员登录」。[调整登录方式](docs/console.md#设置登录方式) |
-| `/changePassword` | 使用当前目录密码修改密码。 |
-| `/forgotPassword`、`/recover?operation=unlock` | 使用所在目录域启用的恢复方式验证身份，再重置密码或解锁。 |
-| `/serviceCenter`、`/security`、`/history` | 查看本人账号状态、管理安全方式和查看本人操作记录。可用项目取决于部署配置。 |
-| `/console/` | 获明确授权的员工从账号菜单进入，完成独立的管理台多因素验证后按角色工作。本地管理员直接打开 [管理台登录页](docs/console.md#激活和恢复管理员登录) `/console/login/`。 |
-| `/console/settings/` | 系统管理员在[原文件模式](docs/file-config.md)下编辑配置、预览差异、备份和回档。仍使用数据库托管的部署见[旧版配置管理](docs/managed-config.md)。 |
-| `/console/notifications/` | 使用配置中心的系统管理员查看通知配置、预演和投递结果。 |
+| `/`, `/login` | Employees use their enterprise account or single sign-on. Local administrators can choose **Local administrator login** (本地管理员登录) under **Other sign-in methods** (其他登录方式). [Set up sign-in methods](docs/en/console.md#configure-sign-in-methods) |
+| `/changePassword` | Change a password using the current directory password. |
+| `/forgotPassword`, `/recover?operation=unlock` | Verify your identity using a recovery method enabled for your directory realm, then reset your password or unlock your account. |
+| `/serviceCenter`, `/security`, `/history` | View your account status, manage security methods, and review your activity. Available features depend on deployment settings. |
+| `/integrations/teams/` | Open the employee portal from a Teams personal tab using the realm's Entra sign-in. [Teams app package](docs/en/teams-app.md) |
+| `/console/` | Authorized employees open the console from the account menu, complete separate console multifactor verification, and work within their assigned roles. Local administrators open the [console login page](docs/en/console.md#activate-and-recover-administrator-sign-in) at `/console/login/`. |
+| `/console/settings/` | System administrators can view available configuration. With file editing enabled, they can change settings through forms or YAML, preview diffs, and restore file backups. [Edit config.yaml](docs/en/file-config.md) |
+| `/console/notifications/` | System administrators using the Configuration Center can review notification settings, run previews, and view delivery results. |
 
-[文档首页](docs/README.md) · [员工使用说明](docs/employee.md) · [安全说明](SECURITY.md)
+[Documentation](docs/en/README.md) · [Employee guide](docs/en/employee.md) · [Security](SECURITY.en.md)
 
-## 选择部署方式
+## Choose a deployment method
 
-| 场景 | 部署方式 |
+| Scenario | Deployment method |
 | --- | --- |
-| 在 Linux 单机安装与维护 | 使用 Linux 安装包加载应用与代理镜像，通过向导或现成 YAML 初始化，使用 `sspp` 管理服务、备份及版本切换。[Linux 安装包](docs/linux-install.md) |
-| 单台主机或希望直接从源码部署 | 使用 Docker Compose 构建应用和 Nginx 镜像，可通过向导生成配置或直接维护 YAML。[Compose 部署](docs/deployment.md) |
-| 升级已有部署 | 先备份部署配置和管理数据，再检查目标版本的回调、迁移及已发布配置兼容性。[升级与回退](docs/upgrade.md) |
+| Install and maintain the platform on one Linux host | Use the Linux package to load the application and Nginx reverse proxy images. Start with the setup wizard or an existing YAML file, then use `sspp` to manage services, backups, and version changes. [Linux installation package](docs/en/linux-install.md) |
+| Deploy on one host or build directly from source | Use Docker Compose to build the application and Nginx images. Generate configuration with the wizard or maintain the YAML directly. [Deploy with Docker Compose](docs/en/deployment.md) |
+| Upgrade an existing deployment | Back up deployment settings and management data. Check the target version before cutover. Deployments with database overrides can rehearse exporting their effective configuration to YAML. [Upgrade and rollback](docs/en/upgrade.md) · [Migrate database overrides](docs/en/file-config.md#switch-from-database-overlay-mode) |
 
-开始前准备员工访问的 HTTPS 地址和证书、目录的 LDAPS 地址和信任链，以及专用目录服务账号。选用外部认证时，再准备相应的企业应用或 OIDC 客户端。
+Before you start, prepare the HTTPS address and certificate employees will use, the directory's LDAPS address and trust chain, and a dedicated directory service account. If you use external authentication, prepare the corresponding enterprise application or OIDC client.
 
-### 用向导首次安装
+### First-time setup with the wizard
 
-安装向导在本机受限端口运行。按页面填写站点、目录和认证参数，通过只读 LDAP 预检后创建首个本地系统管理员。保存一次性管理员激活码和引用环境变量的 `config.yaml`，再按所选部署方式启动应用并完成管理员验证器绑定。[首次安装向导](docs/setup.md)
+The setup wizard runs on a restricted local port. Enter the site, directory, and authentication settings, then create the first local system administrator after the read-only LDAP preflight check passes. Save the one-time administrator activation code and the `config.yaml` file that references environment variables. Start the application using your chosen deployment method and enroll the administrator's authenticator. [First-time setup wizard](docs/en/setup.md)
 
-### Docker Compose 使用 YAML 安装
+### Install with Docker Compose and YAML
 
-在支持 `docker compose up --wait` 的主机上，进入源码根目录。首次安装时从模板准备配置。
+On a host that supports `docker compose up --wait`, open the source repository root. For a first-time installation, create configuration files from the templates.
 
 ```bash
-# 在项目根目录创建仅当前用户可读的初始配置。
+# In the project root, create initial config files with permissions restricted to the current user.
 umask 077
 cp .env.example .env
-cp conf/config.yaml.example conf/config.yaml
+cp conf/config.en.yaml.example conf/config.yaml
 ```
 
-1. 在 `.env` 设置 `HOME_URL` 为员工实际访问的 HTTPS 来源。需要从其他主机访问时，将 `HOST_IP` 改为对应的网卡地址。若使用非默认 HTTPS 端口，同时填写 `HOME_URL` 中的端口和 `HOST_HTTPS_PORT`。
-2. 在 `conf/config.yaml` 填写目录、认证入口和账号映射。使用 `openssl rand -hex 32` 生成 Django 签名密钥，将结果写入 `.env` 的 `DJANGO_SECRET_KEY`。目录密码及平台密钥通过模板中的环境变量注入。[应用配置模板](conf/config.yaml.example)
-3. 将 HTTPS 证书和私钥放入 `run/nginx/certs/`，核对 `.env` 中的文件名。目录使用私有 CA 时，将 CA 文件放入 `run/ldap/certs/`，在应用 YAML 中引用容器内的 `/run/sspp/ldap-ca/` 路径。按部署指南设置配置、证书和私钥的读取权限。[配置路径与文件权限](docs/deployment.md)
+1. In `.env`, set `HOME_URL` to the actual HTTPS origin employees will use. To allow access from other hosts, set `HOST_IP` to the address of the appropriate network interface. If HTTPS uses a non-default port, include it in `HOME_URL` and set `HOST_HTTPS_PORT` to that port.
+2. In `conf/config.yaml`, enter the directory, sign-in methods, and account mapping. Use `openssl rand -hex 32` to generate a Django signing key, then set `DJANGO_SECRET_KEY` in `.env` to the result. The template injects the directory password and platform secrets through environment variables. [Application configuration template](conf/config.en.yaml.example)
+3. Put the HTTPS certificate and private key in `run/nginx/certs/` and check the filenames in `.env`. If the directory uses a private CA, put the CA file in `run/ldap/certs/` and reference it in the application YAML under the container path `/run/sspp/ldap-ca/`. Set read permissions for configuration files, certificates, and private keys as described in the deployment guide. [Configuration paths and file permissions](docs/en/deployment.md)
 
-构建应用并运行只读预检。
+Build the application and run a read-only preflight check.
 
 ```bash
-# 核对 Compose 配置，构建应用镜像，再静态检查部署 YAML。
+# Validate the Compose configuration, build the application image, and check the deployment YAML.
 docker compose config --quiet
 docker compose build password-self-service
 docker compose run --rm --no-deps password-self-service python manage.py doctor
 ```
 
-启用了管理数据库时，完成数据库迁移后再启动服务。[管理数据库与迁移](docs/console.md#启用和迁移)
+If the management database is enabled, complete its migrations before starting the service. [Management database and migrations](docs/en/console.md#enable-the-console-and-run-migrations)
 
 ```bash
-# 完成所需的数据库迁移后启动服务，并查看服务状态。
+# Start the services after any required database migrations and check their status.
 docker compose up -d --build --wait
 docker compose ps
 ```
 
-用配置中的 HTTPS 地址访问 `/healthz`。返回 `{"status": "ok"}` 后，打开首页核对工具和认证入口，再用获准的账号验证目录读写。[部署预检](docs/doctor.md)
+Open `/healthz` at the configured HTTPS address. Once it returns `{"status": "ok"}`, open the home page to verify the tools and sign-in methods. Then use an approved account to verify directory reads and writes. [Deployment preflight checks](docs/en/doctor.md)
 
-## 配置目录与身份
+## Configure directories and identity
 
-### 接入 LDAP 目录
+### Connect an LDAP directory
 
-在 `ldap` 下设置目录类型、LDAPS 地址、员工搜索基准 `base_dn` 和服务账号凭据。目录登录及当前密码改密会验证员工自己的目录凭据。重置和解锁的写入使用受委派服务账号。为服务账号限定员工 OU 或子树，只授予启用功能所需的权限。生产配置要求校验证书及主机名，并在启动时严格检查服务账号权限。
+Under `ldap`, set the directory type, LDAPS address, employee search base `base_dn`, and service account credentials. Signing in to the directory and changing a password with the current password verify each employee's own directory credentials. Password resets and account unlocks use a delegated service account for writes. Restrict the service account to employee OUs or subtrees and grant only the permissions needed for the enabled features. Production deployments require certificate and hostname verification and strict service account permission checks at startup.
 
-| 目录 | 配置要点 |
+| Directory | Configuration details |
 | --- | --- |
-| Active Directory | `ldap.type` 设为 `ad`，默认使用 `ntlm`，也支持 `simple`。AD NTLM 在满足客户端条件时自动启用 LDAPS 通道绑定。目录对象使用 `objectGUID` 复核。[通道绑定配置](docs/directory.md#ad-ntlm-通道绑定) |
-| OpenLDAP | `ldap.type` 设为 `openldap`，使用 `simple`。目录对象使用 `entryUUID` 复核。按实际 schema、ppolicy 和 ACL 配置锁定检测、密码修改和解锁权限。无锁定规则的域可保留改密和重置。[账号解锁能力](docs/directory.md#账号解锁能力) |
+| Active Directory | Set `ldap.type` to `ad`. The default is `ntlm`, and `simple` is also supported. AD NTLM automatically enables LDAPS channel binding when the client meets the requirements. The platform checks directory objects using `objectGUID`. [Configure channel binding](docs/en/directory.md#ad-ntlm-channel-binding) |
+| OpenLDAP | Set `ldap.type` to `openldap` and use `simple`. The platform checks directory objects using `entryUUID`. Configure lockout detection, password changes, and unlock permissions according to the directory schema, ppolicy, and ACLs. A realm without lockout rules can still support password changes and resets. [Account unlock capabilities](docs/en/directory.md#account-unlock-support) |
 
-多个员工 OU 可以共用一个目录域。用 `ldap.scope` 指定允许或排除的 OU，也可以要求员工直接属于指定组中的任一组。部署运维员可在获授权的目录域检查单个账号的准入结果。[目录连接与员工范围](docs/directory.md) · [账号诊断](docs/console.md#账号诊断)
+Multiple employee OUs can share a directory realm. Use `ldap.scope` to allow or exclude specific OUs. You can also require employees to be direct members of at least one of the specified groups. Deployment operators can check whether an individual account is in scope within their authorized directory realms. [Directory connections and employee scope](docs/en/directory.md) · [Account diagnostics](docs/en/console.md#account-diagnostics)
 
-### 使用纯 Web 入口
+### Use web-only sign-in
 
-在单目录部署中可使用下面的配置。已有配置中的 `auth.provider` 需留空或移除。
+Use the following settings for a single-directory deployment. Leave the legacy `auth.provider` setting empty or remove it from the existing configuration.
 
 ```yaml
 auth:
@@ -99,68 +110,73 @@ auth:
   directory_login: true
 ```
 
-当前域没有外部认证入口时，`directory_login` 缺省为 `true`。配置了外部入口时缺省为 `false`，可以显式开启目录登录。`oauth.home_url` 仍用来设置站点的 HTTPS 公开来源。持有目录登录会话的员工可以查看和管理本人账号，重置与解锁仍需完成相应的恢复流程。[多目录域](docs/realms.md) · [独立账号恢复](docs/recovery.md)
+If the realm has no external sign-in methods, `directory_login` defaults to `true`. If you configure external sign-in, it defaults to `false` and you can explicitly enable directory login. Use `oauth.home_url` to set the site's public HTTPS origin. Employees with a directory login session can view and manage their own accounts. A password reset or account unlock still requires the corresponding recovery flow. [Multiple directory realms](docs/en/realms.md) · [Standalone account recovery](docs/en/recovery.md)
 
-### 接入办公平台
+### Connect workplace platforms
 
-通过 `auth.providers` 启用 `ding`、`wework`、`feishu` 或 `oidc`，在 `oauth_providers` 中填写对应凭据。多目录使用 `realms` 分别指定目录、凭据和认证入口。[办公平台入口与回调](docs/platform-integration.md) · [企业微信](docs/platform-wework.md) · [钉钉](docs/platform-ding.md) · [飞书](docs/platform-feishu.md) · [OIDC 与 Dex](docs/oidc.md)
+Enable `ding`, `wework`, `feishu`, `larksuite`, `oidc`, or `entra` under `auth.providers` and enter the corresponding configuration under `oauth_providers`. For multiple directories, use `realms` to configure a directory, credentials, and sign-in methods for each realm. Microsoft Entra ID requires app assignment and a dedicated directory attribute for employee sign-in. [Workplace sign-in and callbacks](docs/en/platform-integration.md) · [WeCom](docs/en/platform-wework.md) · [DingTalk](docs/en/platform-ding.md) · [Feishu](docs/en/platform-feishu.md) · [Lark](docs/en/platform-feishu.md#set-up-lark-international) · [OIDC and Dex](docs/en/oidc.md) · [Microsoft Entra ID](docs/en/oidc.md#microsoft-entra-id)
 
-- 在 `oauth.home_url` 填写员工访问的 HTTPS 来源，`oauth.redirect_url_prefix` 选择 `/resetPassword` 或 `/unlockAccount`。平台后台登记的地址须与实际回调精确匹配。
-- 单目录只启用一种原有办公平台时，可登记 `https://pwd.example.com/resetPassword`。多目录、当前域开放多个入口或使用 OIDC 时，回调包含固定的 `entry`，例如 `https://pwd.example.com/resetPassword?entry=employees.wework`。未配置命名目录域的 OIDC 入口使用 `entry=default.oidc`。
-- 增减目录域或认证入口之前，核对受影响平台的新旧回调地址并完成登记。受信任的自有认证适配器可用通用员工入口，回调按域和提供商区分。[多目录域](docs/realms.md#登记并分发入口) · [提供商扩展](docs/providers.md)
-- 选择企业管理且唯一的身份字段。使用邮箱映射时，应用按前缀查找唯一登录名，再核对目录对象的完整 `mail`。将备用字段限制在已确认能唯一映射到员工账号的范围内。
+Configure `slack` or `lineworks` with an authorized workspace or tenant for employee sign-in. To use a SAML 2.0 identity provider, enable `saml` and register the realm's dedicated callback. For Teams, configure Entra employee sign-in before installing the personal app package. [Slack and LINE WORKS sign-in](docs/en/workplace-signin.md) · [SAML 2.0](docs/en/saml.md) · [Teams app package](docs/en/teams-app.md)
 
-## 功能与启用条件
+- Set `oauth.home_url` to the HTTPS origin that employees use. Set `oauth.redirect_url_prefix` to `/resetPassword` or `/unlockAccount`. The address registered in the provider's admin interface must exactly match the callback the application uses.
+- If a single directory uses one legacy workplace platform, you can register `https://pwd.example.com/resetPassword`. With multiple directories, multiple sign-in methods in one realm, or a provider such as OIDC, Lark, or Entra, the callback includes a fixed `entry`, for example `https://pwd.example.com/resetPassword?entry=employees.wework`. Without a named realm, OIDC uses `entry=default.oidc` and Entra uses `entry=default.entra`.
+- Before adding or removing a directory realm or sign-in method, check the old and new callback addresses for each affected platform and register the addresses as required. Trusted custom authentication adapters can use the generic employee entry point, with callbacks distinguished by realm and provider. [Multiple directory realms](docs/en/realms.md#register-and-share-entry-points) · [Provider extensions](docs/en/providers.md)
+- Choose a unique identity field controlled by the organization. For email mapping, the application looks up a unique login name using the email prefix, then verifies the directory object's full `mail` value. Use fallback fields only where they are known to map uniquely to employee accounts.
 
-单实例单工作进程可使用 `memory` 缓存。多进程或多实例使用共享 Redis 保存会话、一次性授权和限流状态。启用管理数据库时，单实例可选 SQLite，多实例使用 PostgreSQL。
+## Features and requirements
 
-| 需求 | 配置与操作 |
+A single instance with one worker process can use the `memory` cache. Deployments with multiple processes or instances use shared Redis for sessions, one-time authorizations, and rate-limit state. When the management database is enabled, a single instance may use SQLite. Use PostgreSQL for multiple instances.
+
+| Feature | Configuration and operation |
 | --- | --- |
-| 忘记密码或账号锁定时独立恢复 | 配置 `recovery.reset` 或 `recovery.unlock`。两项默认关闭，可按操作选择一组或多组验证方式。[恢复渠道和策略](docs/recovery.md) |
-| 增加员工身份验证 | 按需开启短信、邮件验证码或 TOTP。员工 TOTP 需要管理数据库和独立的加密密钥。[二次验证与恢复](docs/factors.md) |
-| 保护管理控制台 | 启用管理数据库，显式为目录账号或组授予角色。员工认证本身不授予管理权限。管理员须用一次性激活码绑定独立的管理台验证器。保留可用的本地应急管理员。[授权与管理台登录](docs/console.md#授权目录账号或组) |
-| 审批重置或解锁 | 启用管理数据库及 `approvals.enabled`，设置适用的操作和目录域。审批员须在该域获 `approver` 角色，并使用可复核的本人目录身份。[审批](docs/approvals.md) |
-| 查看操作记录与锁定趋势 | 启用控制台和管理数据库，按职责分配角色。审计支持按目录域查询和 CSV 导出，锁定分析基于导入的目录事件。[管理控制台](docs/console.md) · [审计](docs/audit.md) · [锁定分析](docs/lockout.md) |
-| 从控制台管理配置 | [原文件模式](docs/file-config.md)直接维护部署使用的 config.yaml，支持预览、备份、重启和回档。已有数据库版本的部署请先完成迁移。[旧版配置管理](docs/managed-config.md) |
-| 发送账号通知和密码提醒 | 操作及安全方式变更可使用邮件或办公平台。密码到期前和过期后的提醒还可使用短信，正式调度依赖共享 Redis。通知中心提供预演、受控测试和投递记录。审计 Webhook 使用独立的投递任务。[通知与 Webhook](docs/notifications.md) |
-| 采集运行指标 | 启用 `/metrics`，在受控网络中用独立 Bearer 令牌采集。[Prometheus](docs/monitoring.md) |
-| 使用组织品牌与支持信息 | 设置站点名称、标识、主题色与支持联系方式，可按目录域覆盖。[品牌配置](docs/branding.md) |
+| Standalone recovery for forgotten passwords and locked accounts | Configure `recovery.reset` or `recovery.unlock`. Both are disabled by default. Choose one or more sets of verification methods for each operation. [Recovery channels and policies](docs/en/recovery.md) |
+| Additional employee verification | Enable SMS, email, or TOTP as needed. RADIUS OTP can add a check after external sign-in for password reset or account unlock. Employee TOTP requires a management database and a dedicated encryption key. [Verification methods](docs/en/factors.md) · [SMS providers](docs/en/providers.md#sms-providers) · [RADIUS OTP](docs/en/radius.md) |
+| Management console access | Enable the management database and explicitly grant roles to directory accounts or groups. Employee authentication alone grants no console privileges. Administrators must enroll a separate console authenticator using a one-time activation code. Keep a local emergency administrator account available. [Role grants and console sign-in](docs/en/console.md#grant-roles-to-directory-accounts-or-groups) |
+| Approvals for password resets or unlocks | Enable the management database and `approvals.enabled`, then choose the operations and directory realms that require approval. Approvers must hold the `approver` role in that realm and use their own verifiable directory identity. Teams and Slack can send approval cards that link to the management console. [Approvals](docs/en/approvals.md) · [Approval cards](docs/en/workplace-approvals.md) |
+| Activity records and lockout trends | Enable the console and management database, then assign roles by responsibility. Audit records can be filtered by directory realm and exported as CSV. Lockout analysis uses imported directory events. [Management console](docs/en/console.md) · [Audit](docs/en/audit.md) · [Lockout analysis](docs/en/lockout.md) |
+| Configuration from the console | The form and YAML editor use the same `config.yaml`. A configured host agent applies changes after a preview, keeps backups, and can restore a previous file. [File configuration](docs/en/file-config.md) · [Legacy database configuration](docs/en/managed-config.md) |
+| Account notifications and password reminders | Send notifications through configured email and workplace channels. Email supports SMTP and Microsoft Graph. SMS reminders require a provider with expiry support. Scheduled delivery requires shared Redis. The notification center provides previews, controlled tests, and delivery records. Audit webhooks use a separate delivery task. [Notifications and webhooks](docs/en/notifications.md) · [Microsoft Graph mail](docs/en/graph-mail.md) · [Workplace channels](docs/en/notifications.md#standalone-office-messaging-channels) |
+| Operational metrics | Enable `/metrics` and collect metrics using a dedicated Bearer token on a restricted network. [Prometheus](docs/en/monitoring.md) |
+| Organization branding and support information | Set the site name, logo, theme color, and support contacts. Each directory realm can override these settings. [Branding](docs/en/branding.md) |
 
-正式开放前，按启用的目录域和认证入口核对本人改密、重置、解锁及状态查询。若应用报告写入结果未知，先核对目录审计，再决定后续操作。[部署安全与异常处置](SECURITY.md)
+Before opening access, verify password changes, password resets, account unlocks, and account status checks across the enabled directory realms and sign-in methods. If the application reports an unknown write outcome, check the directory audit records before taking further action. [Deployment security and incident handling](SECURITY.en.md)
 
-自定义配置模块、目录适配器、认证和短信提供商及消息渠道的接入方式见[扩展开发指南](docs/providers.md)。
+For plugin layout, configuration, translations, and installation, see the [plugin development specification](docs/en/plugins.md). The [provider guide](docs/en/providers.md) covers adapter behavior and compatibility with existing integrations.
 
-## 界面预览
+## Interface preview
 
-![员工门户首页](docs/screenshot/home-desktop.png)
+![Employee portal home page](docs/en/screenshot/home-desktop.png)
 
 <details>
-<summary>查看员工登录、服务中心、改密与恢复界面</summary>
+<summary>Employee sign-in, service center, password changes, recovery, and unlock</summary>
 
-![员工账号登录桌面界面](docs/screenshot/login.png)
+![Employee sign-in on desktop](docs/en/screenshot/login.png)
 
-![员工服务中心桌面界面](docs/screenshot/employee-desktop.png)
+![Employee service center on desktop](docs/en/screenshot/employee-desktop.png)
 
-![桌面修改密码](docs/screenshot/change-password.png)
+![Change password on desktop](docs/en/screenshot/change-password.png)
 
-<img src="docs/screenshot/login-mobile.png" alt="移动端员工账号登录" width="310">
-<img src="docs/screenshot/employee-mobile.png" alt="移动端员工服务中心" width="310">
-<img src="docs/screenshot/reset-password.png" alt="移动端重置密码" width="310">
+<img src="docs/en/screenshot/login-mobile.png" alt="Employee sign-in on mobile" width="310">
+<img src="docs/en/screenshot/employee-mobile.png" alt="Employee service center on mobile" width="310">
+<img src="docs/en/screenshot/reset-password.png" alt="Reset a password on mobile" width="310">
 
-<img src="docs/screenshot/recovery.png" alt="移动端选择恢复验证方式" width="310">
-<img src="docs/screenshot/security.png" alt="移动端个人安全中心" width="310">
+<img src="docs/en/screenshot/recovery.png" alt="Select a recovery verification method on mobile" width="310">
+<img src="docs/en/screenshot/unlock.png" alt="Select a verification method for account unlock on mobile" width="310">
+<img src="docs/en/screenshot/security.png" alt="Personal security center on mobile" width="310">
 
 </details>
 
 <details>
-<summary>查看管理控制台与审批</summary>
+<summary>Management console, directory realms, and approvals</summary>
 
-![管理控制台概览](docs/screenshot/management.png)
+![Management console overview](docs/en/screenshot/management.png)
 
-![管理控制台审批界面](docs/screenshot/approval.png)
+![Directory realm connection settings in Configuration Center](docs/en/screenshot/realms.png)
+
+![Approvals in the management console](docs/en/screenshot/approval.png)
 
 </details>
 
-## 许可证
+## License
 
-项目采用 [Apache-2.0](LICENSE) 许可。随项目分发的第三方组件和素材适用各自的许可与版权声明。
+This project is licensed under [Apache-2.0](LICENSE). Third-party components and assets distributed with the project are subject to their respective licenses and copyright notices.

@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="data-table-panel">
+    {% if page.search_param or page.table_filters %}
+    <form method="get" action="{{ page.form_path }}" class="data-table-toolbar">
+        {% for name, value in page.table_query_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <div class="data-table-filters">
+            {% if page.search_param %}
+            <label class="data-table-search">
+                <span>{% translate '搜索' %}</span>
+                <input type="search" name="{{ page.search_param }}" value="{{ page.search_value }}" maxlength="{{ page.search_max_length }}"{% if page.search_placeholder %} placeholder="{{ page.search_placeholder }}"{% endif %}>
+            </label>
+            {% endif %}
+            {% for name, label, options, selected in page.table_filters %}
+            <label class="data-table-filter">
+                <span>{{ label }}</span>
+                <select name="{{ name }}">
+                    <option value="">{% translate '全部' %}</option>
+                    {% for option, caption in options %}<option value="{{ option }}"{% if option == selected %} selected{% endif %}>{{ caption }}</option>{% endfor %}
+                </select>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="data-table-actions">
+            <button type="submit" class="quiet">{% translate '筛选' %}</button>
+            {% if page.table_clear_url %}<a class="data-table-clear" href="{{ page.table_clear_url }}">{% translate '清除筛选' %}</a>{% endif %}
+        </div>
+    </form>
+    {% endif %}
+    {% if page.has_other_pages or page.size_options %}
+    {% include 'control/pagination.html' with pagination_position='top' %}
+    {% endif %}

@@ -1,0 +1,18 @@
+{
+  "field.sms.tencent.region.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.region.help": "Update the existing credentials when changing the SMS target.",
+  "field.sms.tencent.region.label": "SMS region",
+  "field.sms.tencent.sdk_app_id.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.sdk_app_id.label": "SMS app ID",
+  "field.sms.tencent.secret_id.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.secret_id.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.tencent.secret_id.label": "SecretId",
+  "field.sms.tencent.secret_key.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.secret_key.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.tencent.secret_key.label": "SecretKey",
+  "field.sms.tencent.sign_name.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.sign_name.label": "SMS signature",
+  "field.sms.tencent.template_id.group": "SMS service · Tencent Cloud",
+  "field.sms.tencent.template_id.label": "SMS template IDs",
+  "module.sms.tencent": "Tencent Cloud"
+}

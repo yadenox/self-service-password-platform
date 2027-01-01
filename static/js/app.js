@@ -1,6 +1,9 @@
 (() => {
     'use strict';
 
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+    const locale = globalThis.SSPPI18n?.locale ?? 'zh-CN';
+
     const formSelector = '#changePasswordForm, #resetPasswordForm, #unlockAccountForm';
     const credentialNames = ['username', 'code', 'csrfmiddlewaretoken'];
     const millisecondsPerDay = 24 * 60 * 60 * 1000;
@@ -9,12 +12,12 @@
         'AUTH_EXPIRED', 'UNAUTHORIZED', 'SESSION_EXPIRED', 'DIRECTORY_IDENTITY_CHANGED',
     ]);
     const approvalLabels = new Map([
-        ['pending', '审批中。通过后可继续操作。'],
-        ['approved', '审批已通过。'],
-        ['denied', '审批未通过。'],
-        ['revoked', '审批已撤销。'],
-        ['expired', '审批已过期。'],
-        ['consumed', '审批已使用。'],
+        ['pending', t('审批中。通过后可继续操作。', 'Approval pending. You can continue once it is approved.')],
+        ['approved', t('审批已通过。', 'Request approved.')],
+        ['denied', t('审批未通过。', 'Request denied.')],
+        ['revoked', t('审批已撤销。', 'Approval revoked.')],
+        ['expired', t('审批已过期。', 'Approval expired.')],
+        ['consumed', t('审批已使用。', 'Approval already used.')],
     ]);
 
     function onReady(init) {
@@ -28,7 +31,7 @@
     async function request(url, data = null, method = 'GET', message = null) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 30000);
-        const finish = (message || method === 'POST') && window.SSPPLoading?.begin(message || '正在提交…');
+        const finish = (message || method === 'POST') && window.SSPPLoading?.begin(message || t('正在提交…', 'Submitting…'));
         let status = 0;
         try {
             if (!url) return {response: null, status};
@@ -90,6 +93,21 @@
         if (!response || !response.success || !response.data) return;
 
         const policy = response.data;
+        if (locale === 'en') {
+            if (!Number.isInteger(policy.min_length) || !Number.isInteger(policy.max_length)) return;
+            const components = [
+                ['require_uppercase', 'uppercase letters'],
+                ['require_lowercase', 'lowercase letters'],
+                ['require_digits', 'numbers'],
+                ['require_special_chars', 'special characters'],
+            ].filter(([key]) => policy[key] === true).map(([, label]) => label);
+            const length = policy.min_length === policy.max_length
+                ? String(policy.min_length) : `${policy.min_length}–${policy.max_length}`;
+            const requirements = components.length
+                ? ` and include ${new Intl.ListFormat(locale).format(components)}` : '';
+            element.textContent = `Use ${length} characters${requirements}.`;
+            return;
+        }
         if (policy.length_hint && Array.isArray(policy.requirements)) {
             const components = policy.requirements.map(requirement => requirement.replace(/^包含/, ''));
             const requirements = components.length ? '，并包含' + components.join('、') : '';
@@ -104,7 +122,7 @@
     }
 
     function formatExpiry(date, useCalendarDate = false) {
-        return date.toLocaleString('zh-CN', {
+        return date.toLocaleString(locale, {
             year: 'numeric', month: useCalendarDate ? 'long' : '2-digit', day: useCalendarDate ? 'numeric' : '2-digit',
             hour: '2-digit', minute: '2-digit', hour12: false,
         });
@@ -112,12 +130,12 @@
 
     function expiryText(data) {
         const date = expiryDate(data);
-        if (date) return formatExpiry(date) + (data.password_expired === true ? '（已过期）' : '');
-        if (data.password_expired === true) return '已过期';
+        if (date) return formatExpiry(date) + (data.password_expired === true ? t('（已过期）', ' (expired)') : '');
+        if (data.password_expired === true) return t('已过期', 'Expired');
         if (data.password_expiry_known === true && data.password_expired === false && data.password_expires_at == null) {
-            return '无固定到期时间';
+            return t('无固定到期时间', 'No fixed expiration');
         }
-        return '暂不可用';
+        return t('暂不可用', 'Unavailable');
     }
 
     function renderProfileStatus(element, data) {
@@ -128,23 +146,23 @@
         const passwordExpired = data.password_expired === true || (remaining !== null && remaining <= 0);
         const dueSoon = !passwordExpired && days !== null && days <= expiryWarningDays;
         const problems = [
-            [data.disabled, '已禁用'],
-            [data.account_expired, '账号已过期'],
-            [data.locked, '已锁定'],
+            [data.disabled, t('已禁用', 'Disabled')],
+            [data.account_expired, t('账号已过期', 'Account expired')],
+            [data.locked, t('已锁定', 'Locked')],
         ];
         const confirmed = problems.filter(([value]) => value === true).map(([, label]) => label);
-        if (passwordExpired) confirmed.push('密码已过期');
+        if (passwordExpired) confirmed.push(t('密码已过期', 'Password expired'));
         if (confirmed.length) {
             status.textContent = confirmed.join(' · ');
             status.dataset.tone = 'danger';
         } else if (data.lock_status_supported === false && data.disabled === false && data.account_expired === false) {
-            status.textContent = '目录未提供锁定状态';
+            status.textContent = t('目录未提供锁定状态', 'The directory does not report lock status');
             status.dataset.tone = 'muted';
         } else if (problems.every(([value]) => value === false)) {
-            status.textContent = '正常';
+            status.textContent = t('正常', 'Active');
             status.dataset.tone = 'good';
         } else {
-            status.textContent = '暂不可用';
+            status.textContent = t('暂不可用', 'Unavailable');
             status.dataset.tone = 'muted';
         }
 
@@ -152,13 +170,14 @@
         const expiryLabel = element.querySelector('.expiry-label');
         const caption = element.querySelector('.expiry-caption');
         if (date) {
-            expiryLabel.textContent = '密码有效期至';
+            expiryLabel.textContent = t('密码有效期至', 'Password expires');
             expiry.textContent = formatExpiry(date, true);
             if (passwordExpired) {
-                caption.textContent = '已过期';
+                caption.textContent = t('已过期', 'Expired');
                 caption.dataset.tone = 'danger';
             } else {
-                caption.textContent = (dueSoon ? '即将到期 · ' : '') + '剩余 ' + days + ' 天';
+                const warning = dueSoon ? t('即将到期 · ', 'Expiring soon · ') : '';
+                caption.textContent = warning + t(`剩余 ${days} 天`, `${days} ${days === 1 ? 'day' : 'days'} remaining`);
                 caption.dataset.tone = dueSoon ? 'warning' : 'muted';
             }
             caption.hidden = false;
@@ -200,28 +219,30 @@
     function operationMessage(response, operation) {
         const data = response.data || {};
         if (response.error_code === 'WRITE_RESULT_UNKNOWN') {
-            return '暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。';
+            return t('暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。', 'Could not confirm the result. Check with your administrator before proceeding.');
         }
         if (response.success && operation === 'reset') {
-            if (data.unlock_status === 'unlocked') return '密码已重置，账号已解锁。';
-            if (data.unlock_status === 'not_locked') return '密码已重置，账号未锁定。';
+            if (data.unlock_status === 'unlocked') return t('密码已重置，账号已解锁。', 'Your password was reset and your account was unlocked.');
+            if (data.unlock_status === 'not_locked') return t('密码已重置，账号未锁定。', 'Your password was reset. Your account is unlocked.');
             if (data.unlock_status === 'failed' || data.unlock_failed) {
-                return '密码已重置，账号解锁失败。请重新验证身份后解锁账号，或联系管理员。';
+                return t('密码已重置，账号解锁失败。请重新验证身份后解锁账号，或联系管理员。',
+                    'Your password was reset. Your account could not be unlocked. Verify your identity again to unlock it or contact your administrator.');
             }
             if (data.unlock_status === 'unknown') {
-                return '密码已重置，暂时无法确认解锁结果。请向管理员核实账号状态。';
+                return t('密码已重置，暂时无法确认解锁结果。请向管理员核实账号状态。', 'Your password was reset. Check with your administrator to confirm whether your account was unlocked.');
             }
             if (data.unlock_status === 'approval_required') {
-                return '密码已重置。如需解锁账号，请在员工服务中心申请审批。';
+                return t('密码已重置。如需解锁账号，请在员工服务中心申请审批。',
+                    'Your password was reset. To unlock your account, request approval in the service center.');
             }
             if (data.unlock_status === 'recovery_required') {
-                return '密码已重置。如需解锁，请单独验证身份后解锁。';
+                return t('密码已重置。如需解锁，请单独验证身份后解锁。', 'Your password was reset. Verify your identity separately to unlock your account.');
             }
         }
         if (response.success && operation === 'unlock' && data.unlock_status === 'not_locked') {
-            return '账号未锁定，可以继续使用原密码。';
+            return t('账号未锁定，可以继续使用原密码。', 'Your account is unlocked. You can keep using your current password.');
         }
-        return response.message || (response.success ? '操作成功。' : '操作失败。');
+        return response.message || (response.success ? t('操作成功。', 'Action completed.') : t('操作失败。', 'The action failed.'));
     }
 
     function authorizationEnded(response) {
@@ -262,10 +283,10 @@
             renderProfileStatus(element, data);
             renderDirectoryLabels(element.closest('.employee-profile'), data);
         } else {
-            let lock = '暂不可用';
-            if (data.lock_status_supported === false) lock = '目录未提供锁定状态';
-            if (data.locked === true) lock = '已锁定';
-            if (data.locked === false) lock = '未锁定';
+            let lock = t('暂不可用', 'Unavailable');
+            if (data.lock_status_supported === false) lock = t('目录未提供锁定状态', 'The directory does not report lock status');
+            if (data.locked === true) lock = t('已锁定', 'Locked');
+            if (data.locked === false) lock = t('未锁定', 'Unlocked');
             element.querySelector('.lock-state').textContent = lock;
             element.querySelector('.expiry-state').textContent = expiryText(data);
             renderDirectoryLabels(document.querySelector('[data-grant-identity]'), data);
@@ -299,7 +320,7 @@
             refresh.disabled = false;
             apply.disabled = false;
             if (!response || !response.success || !response.data) {
-                statusText.textContent = (response && response.message) || '暂时无法确认审批进度，请刷新查询。';
+                statusText.textContent = (response && response.message) || t('暂时无法确认审批进度，请刷新查询。', 'Could not confirm approval status. Refresh to check again.');
                 if (method === 'POST') apply.hidden = true;
                 return;
             }
@@ -307,13 +328,14 @@
             const approval = response.data.approval;
             const state = approval && approval.status;
             const active = state === 'pending' || state === 'approved';
-            let message = approvalLabels.get(state) || '请先申请审批。';
+            let message = approvalLabels.get(state) || t('请先申请审批。', 'Request approval first.');
             if (active && approval.expires_at) {
                 const expires = new Date(approval.expires_at);
                 if (!Number.isNaN(expires.getTime())) {
-                    message += '有效至 ' + expires.toLocaleString('zh-CN', {
+                    const date = expires.toLocaleString(locale, {
                         month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
-                    }) + '。';
+                    });
+                    message += t(`有效至 ${date}。`, ` Valid until ${date}.`);
                 }
             }
 
@@ -322,8 +344,8 @@
             if (state === 'approved') id.value = approval.id;
         }
 
-        apply.addEventListener('click', () => load('POST', '正在申请审批…'));
-        refresh.addEventListener('click', () => load('GET', '正在查询审批进度…'));
+        apply.addEventListener('click', () => load('POST', t('正在申请审批…', 'Requesting approval…')));
+        refresh.addEventListener('click', () => load('GET', t('正在查询审批进度…', 'Checking approval status…')));
         load('GET');
         return () => load('GET');
     }
@@ -348,7 +370,7 @@
             verify() {
                 const fields = credentials(form);
                 fields.set(input.name, input.value);
-                return request(element.dataset.verifyUrl, fields, 'POST', '正在验证身份…');
+                return request(element.dataset.verifyUrl, fields, 'POST', t('正在验证身份…', 'Verifying your identity…'));
             },
             complete() {
                 factor.verified = true;
@@ -356,7 +378,7 @@
                 input.value = '';
                 input.required = false;
                 inputGroup.hidden = true;
-                showStatus('验证已通过。');
+                showStatus(t('验证已通过。', 'Verification complete.'));
             },
             reset() {
                 clearTimeout(timer);
@@ -383,7 +405,7 @@
             clearTimeout(timer);
             function update() {
                 const remaining = Math.max(0, Math.ceil((nextSend - Date.now()) / 1000));
-                send.textContent = remaining ? remaining + ' 秒后重发' : label;
+                send.textContent = remaining ? t(`${remaining} 秒后重发`, `Resend in ${remaining}s`) : label;
                 send.disabled = remaining > 0;
                 if (remaining) timer = setTimeout(update, 1000);
             }
@@ -395,8 +417,8 @@
                 if (isClosed() || isBusy()) return;
                 setBusy(true);
                 send.disabled = true;
-                send.textContent = '正在发送…';
-                const {response} = await request(send.dataset.url, credentials(form), 'POST', '正在发送验证码…');
+                send.textContent = t('正在发送…', 'Sending…');
+                const {response} = await request(send.dataset.url, credentials(form), 'POST', t('正在发送验证码…', 'Sending the verification code…'));
                 if (isClosed()) return;
                 setBusy(false);
                 if (authorizationEnded(response)) {
@@ -411,13 +433,15 @@
                     if (data.code_type === 'numeric') input.inputMode = 'numeric';
                     if (Number.isInteger(data.code_length) && data.code_length > 0) input.maxLength = data.code_length;
                     const target = data.mobile || data.email;
-                    showStatus(target ? '验证码已发送至 ' + target + '。' : '验证码已发送。');
+                    showStatus(target
+                        ? t(`验证码已发送至 ${target}。`, `Verification code sent to ${target}.`)
+                        : t('验证码已发送。', 'Verification code sent.'));
                     input.focus();
                 } else if (response && ['SMS_ALREADY_VERIFIED', 'EMAIL_ALREADY_VERIFIED'].includes(response.error_code)) {
                     factor.complete();
                     return;
                 } else {
-                    showStatus((response && response.message) || '暂时无法确认验证码是否发出。');
+                    showStatus((response && response.message) || t('暂时无法确认验证码是否发出。', 'Could not confirm whether the verification code was sent.'));
                 }
                 countdown(data.wait_seconds || (response && response.success ? 60 : 0));
             });
@@ -479,7 +503,7 @@
             // Once submitted, the write result takes precedence over parallel status reads.
             if (!ended && !writing) {
                 expireAccountMenu();
-                finish('认证已失效，请重新验证身份。', false, true);
+                finish(t('认证已失效，请重新验证身份。', 'Your verification has expired. Verify your identity again.'), false, true);
             }
         }
 
@@ -492,12 +516,16 @@
             const fields = new URLSearchParams(new FormData(form));
             for (const input of form.querySelectorAll('.factor-challenge input[name]')) fields.delete(input.name);
             writing = true;
-            const prompt = {unlock: '正在解锁账号…', reset: '正在重置密码…', change: '正在修改密码…'};
+            const prompt = {
+                unlock: t('正在解锁账号…', 'Unlocking your account…'),
+                reset: t('正在重置密码…', 'Resetting your password…'),
+                change: t('正在修改密码…', 'Changing your password…'),
+            };
             const {response} = await request(form.action, fields, 'POST', prompt[operation]);
             writing = false;
             setBusy(false);
             if (!response || typeof response.success !== 'boolean') {
-                finish('暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。', false, false);
+                finish(t('暂时无法确认操作结果。请先向管理员核实结果，再进行后续操作。', 'Could not confirm the result. Check with your administrator before proceeding.'), false, false);
                 return;
             }
 
@@ -532,21 +560,21 @@
             event.preventDefault();
             if (busy || ended) return;
             if (confirm && newPassword.value !== confirm.value) {
-                confirm.setCustomValidity('两次输入的密码不一致。');
+                confirm.setCustomValidity(t('两次输入的密码不一致。', 'The passwords do not match.'));
                 confirm.reportValidity();
                 return;
             }
             if (old && old.value === newPassword.value) {
-                newPassword.setCustomValidity('请输入与旧密码不同的新密码。');
+                newPassword.setCustomValidity(t('请输入与旧密码不同的新密码。', 'Choose a password that differs from your current password.'));
                 newPassword.reportValidity();
                 return;
             }
             if (approval && !approval.querySelector('[name="approval_id"]').value) {
-                showResult(result, '请先申请审批，审批通过后再提交。', false);
+                showResult(result, t('请先申请审批，审批通过后再提交。', 'Request approval and wait for it before submitting.'), false);
                 return;
             }
             if (factors.some(factor => !factor.verified && !factor.sent)) {
-                showResult(result, '请先获取短信或邮件验证码。', false);
+                showResult(result, t('请先获取短信或邮件验证码。', 'Request a verification code by text or email first.'), false);
                 return;
             }
 
@@ -562,7 +590,7 @@
                 }
                 setBusy(false);
                 if (authorizationEnded(response)) expire();
-                else showResult(result, (response && response.message) || '暂时无法验证验证码，请稍后再试。', false);
+                else showResult(result, (response && response.message) || t('暂时无法验证验证码，请稍后再试。', 'Could not verify the code. Try again in a moment.'), false);
                 return;
             }
             await submitWrite();
@@ -603,7 +631,7 @@
 
             function setVisible(visible) {
                 input.type = visible ? 'text' : 'password';
-                button.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+                button.setAttribute('aria-label', visible ? t('隐藏密码', 'Hide password') : t('显示密码', 'Show password'));
                 button.querySelector('[data-password-hidden-icon]').toggleAttribute('hidden', visible);
                 button.querySelector('[data-password-visible-icon]').toggleAttribute('hidden', !visible);
             }

@@ -1,0 +1,132 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "control": {
+        "type": "object",
+        "properties": {
+          "audit_retention_days": {
+            "title": "Audit retention in days",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "database": {
+            "type": "object",
+            "properties": {
+              "engine": {
+                "title": "Management database engine",
+                "type": "string"
+              },
+              "host": {
+                "title": "PostgreSQL host",
+                "type": "string"
+              },
+              "name": {
+                "title": "Management database file or name",
+                "type": "string"
+              },
+              "password": {
+                "title": "PostgreSQL password",
+                "type": "string",
+                "writeOnly": true
+              },
+              "port": {
+                "title": "PostgreSQL port",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "sslmode": {
+                "title": "PostgreSQL TLS mode",
+                "type": "string"
+              },
+              "sslrootcert": {
+                "title": "PostgreSQL CA file",
+                "type": "string"
+              },
+              "user": {
+                "title": "PostgreSQL user",
+                "type": "string"
+              }
+            }
+          },
+          "enabled": {
+            "title": "Enable management database",
+            "type": "boolean"
+          },
+          "managed_config": {
+            "title": "Enable database configuration overrides",
+            "type": "boolean"
+          },
+          "file_config": {
+            "type": "boolean",
+            "title": "Show native file configuration",
+            "description": "Show deployment configuration in Configuration Center. Saving requires SSPP_FILE_CONFIG=1 and the host agent."
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "control.audit_retention_days": {
+        "label": "审计保留天数",
+        "label_en": "Audit retention in days",
+        "secret": false
+      },
+      "control.database.engine": {
+        "label": "管理数据库引擎",
+        "label_en": "Management database engine",
+        "secret": false
+      },
+      "control.database.host": {
+        "label": "PostgreSQL 主机",
+        "label_en": "PostgreSQL host",
+        "secret": false
+      },
+      "control.database.name": {
+        "label": "管理数据库文件或名称",
+        "label_en": "Management database file or name",
+        "secret": false
+      },
+      "control.database.password": {
+        "label": "PostgreSQL 密码",
+        "label_en": "PostgreSQL password",
+        "secret": true
+      },
+      "control.database.port": {
+        "label": "PostgreSQL 端口",
+        "label_en": "PostgreSQL port",
+        "secret": false
+      },
+      "control.database.sslmode": {
+        "label": "PostgreSQL TLS 模式",
+        "label_en": "PostgreSQL TLS mode",
+        "secret": false
+      },
+      "control.database.sslrootcert": {
+        "label": "PostgreSQL CA 文件",
+        "label_en": "PostgreSQL CA file",
+        "secret": false
+      },
+      "control.database.user": {
+        "label": "PostgreSQL 账号",
+        "label_en": "PostgreSQL user",
+        "secret": false
+      },
+      "control.enabled": {
+        "label": "启用管理数据库",
+        "label_en": "Enable management database",
+        "secret": false
+      },
+      "control.managed_config": {
+        "label": "启用数据库配置覆盖",
+        "label_en": "Enable database configuration overrides",
+        "secret": false
+      }
+    }
+  }
+}

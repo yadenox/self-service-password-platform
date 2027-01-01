@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.core.exceptions import DisallowedHost
+from django.utils.translation import override
 
 from .views import failure
 
@@ -8,7 +10,8 @@ def setup_response(get_response):
         try:
             request.get_host()
         except DisallowedHost:
-            response = failure(request, status=400)
+            with override(settings.LANGUAGE_CODE):
+                response = failure(request, status=400)
         else:
             response = get_response(request)
         response['Cache-Control'] = 'no-store, no-cache, max-age=0, must-revalidate, private'

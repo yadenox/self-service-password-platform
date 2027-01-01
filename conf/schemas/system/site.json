@@ -1,0 +1,351 @@
+{
+  "id": "appearance",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "\\S"
+          },
+          "landing_page": {
+            "type": "string",
+            "enum": [
+              "index",
+              "auth"
+            ],
+            "default": "index"
+          },
+          "auto_redirect_in_office_clients": {
+            "type": "boolean",
+            "default": true
+          },
+          "auto_redirect_in_mobile": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "branding": {
+        "type": "object",
+        "properties": {
+          "title_mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "service",
+              "domain",
+              "organization",
+              "custom"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "support": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 32
+              }
+            }
+          },
+          "footer": {
+            "type": "object",
+            "properties": {
+              "copyright": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          },
+          "logo": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "favicon": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "primary_color": {
+                "type": "string",
+                "maxLength": 7,
+                "pattern": "^(?:#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)?$"
+              },
+              "background_color": {
+                "type": "string",
+                "maxLength": 7,
+                "pattern": "^(?:#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)?$"
+              },
+              "border_radius": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 48,
+                "default": 8
+              }
+            }
+          },
+          "account": {
+            "type": "object",
+            "properties": {
+              "domain_display": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "always",
+                  "never"
+                ],
+                "default": "auto"
+              },
+              "username_format": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "username",
+                  "domain_username",
+                  "upn"
+                ],
+                "default": "auto"
+              },
+              "display_name": {
+                "type": "boolean",
+                "default": true
+              },
+              "show_login_method": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "office_client": {
+            "type": "object",
+            "properties": {
+              "show_switch_account": {
+                "type": "boolean",
+                "default": false
+              },
+              "show_logout": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "app.title": {
+        "label": "站点标题",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "沿用旧版标题方式时使用。",
+        "runtime_validation": true
+      },
+      "app.landing_page": {
+        "label": "首页入口",
+        "kind": "choice",
+        "group": "站点与品牌",
+        "choices": [
+          [
+            "index",
+            "站点首页"
+          ],
+          [
+            "auth",
+            "登录入口"
+          ]
+        ]
+      },
+      "app.auto_redirect_in_office_clients": {
+        "label": "办公客户端自动进入外部登录",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      },
+      "app.auto_redirect_in_mobile": {
+        "label": "移动端从首页进入外部登录",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      },
+      "branding.title_mode": {
+        "label": "标题方式",
+        "kind": "choice",
+        "group": "站点与品牌",
+        "choices": [
+          [
+            "auto",
+            "自动"
+          ],
+          [
+            "service",
+            "仅服务名称"
+          ],
+          [
+            "domain",
+            "目录域和服务名称"
+          ],
+          [
+            "organization",
+            "组织和服务名称"
+          ],
+          [
+            "custom",
+            "自定义标题"
+          ]
+        ]
+      },
+      "branding.name": {
+        "label": "服务名称",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "选择自定义标题时，在此填写完整标题。其他方式下，留空使用默认服务名称。"
+      },
+      "branding.organization": {
+        "label": "组织名称",
+        "kind": "text",
+        "group": "站点与品牌"
+      },
+      "branding.support.name": {
+        "label": "支持团队名称",
+        "kind": "text",
+        "group": "站点与品牌"
+      },
+      "branding.support.email": {
+        "label": "支持邮箱",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "填写可向员工公开的支持联系方式。",
+        "runtime_validation": true
+      },
+      "branding.support.phone": {
+        "label": "支持电话",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "填写可向员工公开的支持联系方式。",
+        "runtime_validation": true
+      },
+      "branding.footer.copyright": {
+        "label": "页脚版权文字",
+        "kind": "text",
+        "group": "站点与品牌"
+      },
+      "branding.logo": {
+        "label": "Logo",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "填写部署在本站静态目录中的图片路径，例如 /static/img/company-logo.png。",
+        "runtime_validation": true
+      },
+      "branding.favicon": {
+        "label": "站点图标",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "填写部署在本站静态目录中的图片路径，例如 /static/img/company-logo.png。",
+        "runtime_validation": true
+      },
+      "branding.theme.primary_color": {
+        "label": "主色",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "使用十六进制颜色，例如 #1559cc。",
+        "runtime_validation": true
+      },
+      "branding.theme.background_color": {
+        "label": "背景色",
+        "kind": "text",
+        "group": "站点与品牌",
+        "help_text": "使用十六进制颜色，例如 #1559cc。",
+        "runtime_validation": true
+      },
+      "branding.theme.border_radius": {
+        "label": "圆角像素",
+        "kind": "integer",
+        "group": "站点与品牌"
+      },
+      "branding.account.domain_display": {
+        "label": "目录域显示",
+        "kind": "choice",
+        "group": "站点与品牌",
+        "choices": [
+          [
+            "auto",
+            "自动"
+          ],
+          [
+            "always",
+            "总是显示"
+          ],
+          [
+            "never",
+            "隐藏"
+          ]
+        ]
+      },
+      "branding.account.username_format": {
+        "label": "用户名格式",
+        "kind": "choice",
+        "group": "站点与品牌",
+        "choices": [
+          [
+            "auto",
+            "自动"
+          ],
+          [
+            "username",
+            "用户名"
+          ],
+          [
+            "domain_username",
+            "域\\用户名"
+          ],
+          [
+            "upn",
+            "用户名@域"
+          ]
+        ]
+      },
+      "branding.account.display_name": {
+        "label": "显示员工姓名",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      },
+      "branding.account.show_login_method": {
+        "label": "显示登录方式",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      },
+      "branding.office_client.show_switch_account": {
+        "label": "在办公客户端显示切换账号",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      },
+      "branding.office_client.show_logout": {
+        "label": "在办公客户端显示退出登录",
+        "kind": "boolean",
+        "group": "站点与品牌"
+      }
+    }
+  }
+}

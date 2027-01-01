@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.ding.recipient_attribute.group": "办公消息 · 钉钉 (ding)",
+  "field.notifications.office.ding.recipient_attribute.label": "目录收件人属性",
+  "module.notifications.office.ding": "钉钉"
+}

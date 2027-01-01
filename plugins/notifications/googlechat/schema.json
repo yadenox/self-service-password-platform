@@ -1,0 +1,100 @@
+{
+  "id": "notifications.office.googlechat",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "googlechat": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "workspace_domain_id": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "default": ""
+                  },
+                  "service_account_email": {
+                    "type": "string",
+                    "maxLength": 155,
+                    "default": ""
+                  },
+                  "service_account_key": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "workspace_domain_id",
+                  "service_account_email",
+                  "service_account_key"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.googlechat.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · Google Chat (googlechat)",
+        "runtime_validation": true
+      },
+      "notifications.office.googlechat.workspace_domain_id": {
+        "label": "Google Workspace 域 ID",
+        "kind": "text",
+        "group": "办公消息 · Google Chat (googlechat)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.googlechat.service_account_email": {
+        "label": "Google Chat 服务账号邮箱",
+        "kind": "text",
+        "group": "办公消息 · Google Chat (googlechat)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.googlechat.service_account_key": {
+        "label": "Google Chat 服务账号密钥 JSON",
+        "kind": "text",
+        "group": "办公消息 · Google Chat (googlechat)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.googlechat.workspace_domain_id",
+          "notifications.office.googlechat.service_account_email"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.googlechat",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.googlechat",
+    "order": 120,
+    "matches": [
+      "notifications.office.googlechat"
+    ],
+    "labelKey": "module.notifications.office.googlechat"
+  }
+}

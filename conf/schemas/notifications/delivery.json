@@ -1,0 +1,254 @@
+{
+  "id": "notifications",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          },
+          "expiry": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "base_dn": {
+                "type": "string",
+                "default": ""
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 365
+                },
+                "default": [
+                  7,
+                  3,
+                  1
+                ],
+                "maxItems": 366
+              },
+              "expired_days": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 365
+                },
+                "default": [],
+                "maxItems": 366
+              },
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "priority"
+                ],
+                "default": "all"
+              },
+              "channel_priority": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "sms": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              },
+              "schedule": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "time": {
+                    "type": "string",
+                    "default": "09:00"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "default": "Asia/Shanghai"
+                  },
+                  "realms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "default": [],
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          },
+          "office": {
+            "type": "object",
+            "properties": {
+              "operations": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              },
+              "expiry": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          },
+          "security": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.operations.enabled": {
+        "label": "操作邮件",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.expiry.enabled": {
+        "label": "到期提醒邮件",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.office.operations.enabled": {
+        "label": "办公平台操作消息",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.office.expiry.enabled": {
+        "label": "办公平台到期提醒",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.expiry.base_dn": {
+        "label": "到期提醒查询基准 DN",
+        "kind": "text",
+        "group": "通知开关与提醒",
+        "help_text": "查询范围须在对应目录的员工查询基准 DN 内。",
+        "runtime_validation": true
+      },
+      "notifications.expiry.days": {
+        "label": "到期提醒天数",
+        "kind": "integer_list",
+        "group": "通知开关与提醒",
+        "help_text": "按应用时区的自然日计算，0 代表到期当天。",
+        "runtime_validation": true
+      },
+      "notifications.expiry.expired_days": {
+        "label": "过期提醒天数",
+        "kind": "integer_list",
+        "group": "通知开关与提醒",
+        "help_text": "按应用时区的自然日计算。0 代表到期当天的过期时段，留空关闭过期提醒。",
+        "runtime_validation": true
+      },
+      "notifications.expiry.strategy": {
+        "label": "投递策略",
+        "kind": "choice",
+        "group": "通知开关与提醒",
+        "choices": [
+          [
+            "all",
+            "同时发送"
+          ],
+          [
+            "priority",
+            "优先渠道"
+          ]
+        ],
+        "help_text": "优先渠道明确拒绝后可尝试下一渠道。投递结果未知时停止尝试。"
+      },
+      "notifications.expiry.channel_priority": {
+        "label": "渠道优先顺序",
+        "kind": "string_list",
+        "group": "通知开关与提醒",
+        "help_text": "依次填写支持到期提醒的渠道标识。省略的渠道按默认顺序排在最后。",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "notifications.expiry.sms.enabled": {
+        "label": "密码到期提醒短信",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.security.enabled": {
+        "label": "验证方式变更通知",
+        "kind": "boolean",
+        "group": "通知开关与提醒",
+        "help_text": "使用已启用的密码操作通知邮件与办公平台渠道。"
+      },
+      "notifications.expiry.schedule.enabled": {
+        "label": "定时发送到期提醒",
+        "kind": "boolean",
+        "group": "通知开关与提醒"
+      },
+      "notifications.expiry.schedule.time": {
+        "label": "定时发送时间",
+        "kind": "text",
+        "group": "通知开关与提醒",
+        "visibleWhen": {
+          "path": "notifications.expiry.schedule.enabled",
+          "equals": true
+        }
+      },
+      "notifications.expiry.schedule.timezone": {
+        "label": "调度时区",
+        "kind": "text",
+        "group": "通知开关与提醒",
+        "visibleWhen": {
+          "path": "notifications.expiry.schedule.enabled",
+          "equals": true
+        }
+      },
+      "notifications.expiry.schedule.realms": {
+        "label": "定时发送目录域",
+        "kind": "string_list",
+        "group": "通知开关与提醒",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "notifications.expiry.schedule.enabled",
+          "equals": true
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,9 @@
+{% load i18n %}
 <div class="center-expired" hidden>
-    <p class="form-result" role="status">登录已失效，请重新验证身份。</p>
+    <p class="form-result" role="status">{% translate '登录已失效，请重新验证身份。' %}</p>
     {% if reauthorize_url or employee_links.center_reauthorize_url %}
-    <a class="service-button primary" href="{% firstof reauthorize_url employee_links.center_reauthorize_url %}">重新登录</a>
+    <a class="service-button primary" href="{% firstof reauthorize_url employee_links.center_reauthorize_url %}">{% translate '重新登录' %}</a>
     {% else %}
-    <a class="service-button primary" href="{% url 'serviceCenter' %}">返回服务中心</a>
+    <a class="service-button primary" href="{% url 'serviceCenter' %}">{% translate '返回服务中心' %}</a>
     {% endif %}
 </div>

@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "密码自助服务"
+msgstr "パスワードセルフサービス"
+
+msgid "账号自助服务"
+msgstr "アカウントセルフサービス"
+
+msgid "跳到主要内容"
+msgstr "メインコンテンツへ移動"
+
+msgid "切换语言"
+msgstr "言語の切り替え"
+
+msgid "站点帮助与会话"
+msgstr "ヘルプとセッション"
+
+msgid "帮助"
+msgstr "ヘルプ"
+
+msgid "登录"
+msgstr "ログイン"
+
+msgid "退出"
+msgstr "ログアウト"
+
+msgid "忘记密码"
+msgstr "パスワードを忘れた場合"
+
+msgid "修改密码"
+msgstr "パスワードを変更"
+
+msgid "账号解锁"
+msgstr "アカウントのロック解除"
+
+msgid "员工服务"
+msgstr "従業員向けサービス"
+
+msgid "管理控制台"
+msgstr "管理コンソール"
+
+msgid "菜单"
+msgstr "メニュー"
+
+msgid "概览"
+msgstr "概要"
+
+msgid "管理概览"
+msgstr "管理概要"
+
+msgid "运维"
+msgstr "運用"
+
+msgid "平台设置"
+msgstr "プラットフォーム設定"
+
+msgid "插件管理"
+msgstr "プラグイン管理"
+
+msgid "诊断"
+msgstr "診断"
+
+msgid "配置中心"
+msgstr "設定センター"
+
+msgid "配置目录"
+msgstr "設定一覧"
+
+msgid "配置字段"
+msgstr "設定項目"
+
+msgid "搜索名称或配置键"
+msgstr "名前または設定キーで検索"
+
+msgid "预览差异"
+msgstr "差分をプレビュー"
+
+msgid "首次安装"
+msgstr "初期セットアップ"
+
+msgid "进入安装向导"
+msgstr "セットアップウィザードを開く"
+
+msgid "从运行安装向导的环境中读取一次性令牌。令牌有效期为 30 分钟。"
+msgstr "セットアップウィザードを実行している環境から、ワンタイムトークンを取得してください。有効期限は30分です。"
+
+msgid "一次性令牌"
+msgstr "ワンタイムトークン"
+
+msgid "开始安装"
+msgstr "セットアップを開始"
+
+msgid "请选择有效的语言并重试。"
+msgstr "対応している言語を選択して、もう一度お試しください。"
+
+msgid "无法返回当前页，请刷新后重试。"
+msgstr "ページを再読み込みして、もう一度お試しください。"

@@ -1,0 +1,196 @@
+{
+  "id": "sms.huawei",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "huawei": {
+            "type": "object",
+            "properties": {
+              "api_url": {
+                "type": "string",
+                "default": "https://smsapi.cn-north-4.myhuaweicloud.com:443"
+              },
+              "app_key": {
+                "type": "string",
+                "maxLength": 1024,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "app_secret": {
+                "type": "string",
+                "maxLength": 1024,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "signature": {
+                "type": "string",
+                "maxLength": 128,
+                "default": ""
+              },
+              "sender": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|\\+[0-9]{1,127}))?(?![\\s\\S])"
+              },
+              "template_id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|\\+[0-9]{1,127}))?(?![\\s\\S])",
+                    "maxLength": 128,
+                    "default": ""
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ]
+              }
+            },
+            "title": "华为云",
+            "required": [
+              "app_key",
+              "app_secret",
+              "sender"
+            ],
+            "allOf": [
+              {
+                "properties": {
+                  "sender": {
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.huawei.api_url": {
+        "label": "短信 HTTPS 接入地址",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "help_text": "切换短信目标时请同步更新已有凭据。",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        }
+      },
+      "sms.huawei.app_key": {
+        "label": "APP Key",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "help_text": "用于替换现有凭据。保存后仅显示是否已配置。",
+        "secret": true,
+        "credential_targets": [
+          "sms.huawei.api_url",
+          "sms.huawei.sender"
+        ],
+        "allow_default_target": true,
+        "runtime_validation": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        }
+      },
+      "sms.huawei.app_secret": {
+        "label": "APP Secret",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "help_text": "用于替换现有凭据。保存后仅显示是否已配置。",
+        "secret": true,
+        "credential_targets": [
+          "sms.huawei.api_url",
+          "sms.huawei.app_key",
+          "sms.huawei.sender"
+        ],
+        "allow_default_target": true,
+        "runtime_validation": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        }
+      },
+      "sms.huawei.signature": {
+        "label": "短信签名",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        }
+      },
+      "sms.huawei.sender": {
+        "label": "短信通道号",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        }
+      },
+      "sms.huawei.template_id": {
+        "label": "短信模板 ID",
+        "kind": "text",
+        "group": "短信服务 · 华为云",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "huawei"
+        },
+        "dynamic_kind": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "sms.huawei",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.huawei",
+    "order": 390,
+    "matches": [
+      "sms.huawei"
+    ],
+    "labelKey": "module.sms.huawei"
+  },
+  "provider": {
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "labelKey": "module.sms.huawei",
+    "credential_targets": [
+      "api_url",
+      "sender"
+    ],
+    "verification_template_field": "template_id",
+    "setup_fields": [
+      "app_key",
+      "app_secret",
+      "sender",
+      "template_id",
+      "signature",
+      "api_url"
+    ],
+    "optional_setup_fields": [
+      "signature",
+      "api_url"
+    ]
+  }
+}

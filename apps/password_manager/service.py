@@ -1,16 +1,18 @@
 from urllib.parse import urlencode
 
+from django.utils.translation import gettext, gettext_lazy
 from django.conf import settings
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from apps.password_manager.branding import employee_display_context
+from apps.password_manager.branding import employee_display_context, employee_site_title
 from apps.password_manager.navigation import employee_links, employee_realm_label
 from apps.password_manager.oauth_entry import visible_login_providers
 from apps.password_manager.response_handler import SessionManager
 from utils.config import get_config
+from utils.config.provider_locale import authentication_label
 from utils.config.realms import current_realm, directory_login_enabled, enabled_providers, realm_names, use_realm
 from utils.oauth import OAuthFactory
 
@@ -19,7 +21,11 @@ _EMPLOYEE_CAPABILITIES = ('reset', 'unlock', 'query', 'manage_factors')
 
 
 def employee_provider_label(provider):
-    return {'directory': '账号密码', 'recovery': '账号找回'}.get(provider) or OAuthFactory.login_label(provider)
+    if provider == 'directory':
+        return gettext('账号密码')
+    if provider == 'recovery':
+        return gettext('账号找回')
+    return authentication_label(provider, OAuthFactory.login_label(provider))
 
 
 def login_label(provider, fallback):
@@ -50,7 +56,7 @@ def ordered_methods(methods, *, select_primary=True):
 
 
 def employee_methods(groups, *, options, password_url, multiple=False, select_primary=True,
-                     password_label='企业账号登录'):
+                     password_label=gettext_lazy('企业账号登录')):
     methods = []
     label = login_label('directory', password_label)
     here = current_realm()
@@ -120,7 +126,7 @@ def employee_account_menu_context(request, grant, display):
                 if channels:
                     password_url += '&method=directory'
                 channels = ordered_methods([
-                    {'provider': 'directory', 'label': login_label('directory', '账号密码'), 'url': password_url},
+                    {'provider': 'directory', 'label': login_label('directory', gettext('账号密码')), 'url': password_url},
                     *channels,
                 ])
             if channels:
@@ -139,7 +145,7 @@ def employee_identity_context(authorization):
 
     provider = authorization.get('provider', '') if authorization else ''
     return {
-        'global_title': get_config().get('app.title', '账号自助服务'),
+        'global_title': employee_site_title(),
         'authenticated': bool(authorization),
         'provider': provider,
         'employee_provider': employee_provider_label(provider),
@@ -167,6 +173,7 @@ def employee_operation_context(operation, *, request=None, username=None, grant=
         'multiple_realms': len(realm_names()) > 1,
         'needs_email_factor': 'email' in factors,
         'needs_totp_factor': 'totp' in factors,
+        'needs_radius_factor': request is not None and 'radius' in factors,
         'verified_factors': verified,
         'approval_required': approval_required(operation),
         'employee_operation': operation,
@@ -212,7 +219,7 @@ def service_center(request):
             return reverse('login') + ('?method=directory' if groups else '')
 
         methods = employee_methods(groups, options=options, password_url=password_url, multiple=multiple_realms,
-                                   password_label='账号密码登录')
+                                   password_label=gettext('账号密码登录'))
         if methods:
             context.update(entry_primary=methods[0], entry_others=methods[1:], mixed_methods=bool(groups and options))
     return render(request, 'service_center.html', context)

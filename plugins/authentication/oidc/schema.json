@@ -1,0 +1,180 @@
+{
+  "id": "oauth_providers.oidc",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "oidc": {
+            "type": "object",
+            "properties": {
+              "issuer": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "client_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "console_login": {
+                "type": "boolean",
+                "default": false
+              },
+              "backchannel_origin": {
+                "type": "string"
+              },
+              "ca_certs_file": {
+                "type": "string"
+              },
+              "allowed_email_domains": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)+$"
+                }
+              },
+              "tenant_claim": {
+                "type": "string"
+              },
+              "tenant_value": {
+                "type": "string"
+              },
+              "token_endpoint_auth_method": {
+                "type": "string"
+              },
+              "client_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.oidc.issuer": {
+        "label": "发行者 URL",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.oidc.client_id": {
+        "label": "客户端 ID",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.oidc.console_login": {
+        "label": "允许通过 OIDC 验证目录管理员身份",
+        "kind": "boolean",
+        "group": "默认目录 · OIDC",
+        "help_text": "仅适用于已授权的目录管理员，须重新登录并完成多因素验证。目录匹配使用已验证的邮箱。",
+        "yaml_first": true
+      },
+      "oauth_providers.oidc.backchannel_origin": {
+        "label": "后端 HTTPS 来源",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "oauth_providers.oidc.ca_certs_file": {
+        "label": "OIDC CA 文件",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "yaml_first": true
+      },
+      "oauth_providers.oidc.allowed_email_domains": {
+        "label": "信任的邮箱域",
+        "kind": "string_list",
+        "group": "默认目录 · OIDC",
+        "yaml_first": true,
+        "ui:widget": "tags"
+      },
+      "oauth_providers.oidc.tenant_claim": {
+        "label": "租户声明",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "yaml_first": true
+      },
+      "oauth_providers.oidc.tenant_value": {
+        "label": "租户标识",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "yaml_first": true
+      },
+      "oauth_providers.oidc.token_endpoint_auth_method": {
+        "label": "令牌端点认证方式",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "help_text": "可选 client_secret_basic 或 client_secret_post。",
+        "yaml_first": true
+      },
+      "oauth_providers.oidc.client_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · OIDC",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.oidc.issuer",
+          "oauth_providers.oidc.client_id",
+          "oauth_providers.oidc.backchannel_origin",
+          "oauth_providers.oidc.tenant_claim",
+          "oauth_providers.oidc.tenant_value",
+          "oauth_providers.oidc.token_endpoint_auth_method"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.oidc",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.oidc",
+    "order": 250,
+    "matches": [
+      "oauth_providers.oidc",
+      "oauth.user_identifier_mapping.oidc"
+    ],
+    "labelKey": "module.oauth_providers.oidc",
+    "defaultRealm": true
+  },
+  "provider": {
+    "setup": {
+      "allowed_email_domains": {
+        "lowercase": true
+      },
+      "ca_certs_file": {
+        "environment": "OIDC_CA_CERTS_FILE",
+        "writeWhenUnset": true
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "sms.bird",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "bird": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "enum": [
+                  "us1",
+                  "eu1"
+                ],
+                "default": "us1"
+              },
+              "sender": {
+                "type": "string",
+                "pattern": "^(?:\\+[1-9][0-9]{1,14}|[A-Za-z0-9](?:[A-Za-z0-9 ]{0,9}[A-Za-z0-9])?|[0-9]{1,15})(?![\\s\\S])"
+              },
+              "api_key": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^bk_(?:us1|eu1)_[A-Za-z0-9_-]{1,256}(?![\\s\\S])"
+              }
+            },
+            "title": "Bird",
+            "required": [
+              "sender",
+              "api_key"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.bird.region": {
+        "label": "Bird Region",
+        "kind": "choice",
+        "group": "Bird (sms.bird)",
+        "choices": [
+          [
+            "us1",
+            "US"
+          ],
+          [
+            "eu1",
+            "EU"
+          ]
+        ],
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "bird"
+        }
+      },
+      "sms.bird.sender": {
+        "label": "Bird Sender",
+        "kind": "text",
+        "group": "Bird (sms.bird)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "bird"
+        }
+      },
+      "sms.bird.api_key": {
+        "label": "Bird API Key",
+        "kind": "text",
+        "group": "Bird (sms.bird)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "bird"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "region",
+      "sender"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.bird",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.bird",
+    "order": 370,
+    "matches": [
+      "sms.bird"
+    ],
+    "labelKey": "module.sms.bird"
+  }
+}

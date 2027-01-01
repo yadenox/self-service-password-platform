@@ -1,6 +1,7 @@
 services:
   password-self-service:
     environment:
+      # File writes also require SSPP_FILE_CONFIG=1 in the deployment environment and the file-agent drop-in.
       SSPP_RESTART_SOCKET: /run/sspp-restart/control.sock
     volumes:
       - type: bind

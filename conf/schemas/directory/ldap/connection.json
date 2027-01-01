@@ -1,0 +1,229 @@
+{
+  "id": "ldap",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ldap": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "default": "ad"
+          },
+          "host": {
+            "type": "string",
+            "default": ""
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 636
+          },
+          "read_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "base_dn": {
+            "type": "string",
+            "default": ""
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "allowed_ous": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "excluded_ous": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "allowed_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              }
+            }
+          },
+          "search_filter": {
+            "type": "string",
+            "default": ""
+          },
+          "user_dn_template": {
+            "type": "string",
+            "default": ""
+          },
+          "login_user": {
+            "type": "string",
+            "default": ""
+          },
+          "use_ssl": {
+            "type": "boolean",
+            "default": true
+          },
+          "security": {
+            "type": "object",
+            "properties": {
+              "validate_permissions_on_startup": {
+                "type": "boolean",
+                "default": true
+              },
+              "validation_mode": {
+                "type": "string"
+              },
+              "service_account_base_dn": {
+                "type": "string",
+                "default": ""
+              },
+              "protected_users": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "protected_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              }
+            }
+          },
+          "domain": {
+            "type": "string",
+            "default": ""
+          },
+          "groups_base_dn": {
+            "type": "string",
+            "default": ""
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "ldap.type": {
+        "label": "目录类型",
+        "kind": "choice",
+        "group": "默认目录 · 连接设置",
+        "dynamic_choices": true
+      },
+      "ldap.host": {
+        "label": "主目录地址",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "help_text": "仅填主机名或 IP。",
+        "runtime_validation": true,
+        "dynamic_help": true
+      },
+      "ldap.port": {
+        "label": "目录端口",
+        "kind": "integer",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.read_hosts": {
+        "label": "只读副本",
+        "kind": "string_list",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.base_dn": {
+        "label": "员工查询及操作基准 DN",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true
+      },
+      "ldap.scope.allowed_ous": {
+        "label": "允许的员工 OU",
+        "kind": "string_list",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true,
+        "dynamic_help": true
+      },
+      "ldap.scope.excluded_ous": {
+        "label": "排除的员工 OU",
+        "kind": "string_list",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true,
+        "dynamic_help": true
+      },
+      "ldap.scope.allowed_groups": {
+        "label": "允许的员工组",
+        "kind": "string_list",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true,
+        "dynamic_help": true
+      },
+      "ldap.search_filter": {
+        "label": "员工查询过滤器",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true
+      },
+      "ldap.user_dn_template": {
+        "label": "员工 DN 核对模板",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "help_text": "使用 {username} 代表登录名，留空不校对。",
+        "runtime_validation": true
+      },
+      "ldap.login_user": {
+        "label": "服务账号",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "help_text": "切换目录或服务账号时，请在下方更新密码。"
+      },
+      "ldap.use_ssl": {
+        "label": "使用 LDAPS",
+        "kind": "boolean",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.security.validate_permissions_on_startup": {
+        "label": "启动时验证服务账号权限",
+        "kind": "boolean",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.security.validation_mode": {
+        "label": "启动权限验证模式",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "help_text": "strict、warning 或 disabled，生产环境须使用 strict。"
+      },
+      "ldap.security.service_account_base_dn": {
+        "label": "服务账号查询基准 DN",
+        "kind": "text",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.domain": {
+        "label": "目录域名",
+        "kind": "text",
+        "group": "默认目录 · 连接设置"
+      },
+      "ldap.groups_base_dn": {
+        "label": "组查询基准 DN",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "openldap"
+        }
+      }
+    }
+  }
+}

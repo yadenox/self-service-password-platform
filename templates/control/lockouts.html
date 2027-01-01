@@ -1,95 +1,101 @@
 {% extends 'control/base.html' %}
-{% block title %}账号锁定来源{% endblock %}
+{% load i18n %}
+{% block title %}{% translate '账号锁定来源' %}{% endblock %}
 {% block content %}
 <header class="page-heading">
-    <h1>账号锁定来源</h1>
-    <p>统计来自已导入的目录事件。日志记录的调用方可能是中转设备。</p>
+    <h1>{% translate '账号锁定来源' %}</h1>
+    <p>{% translate '统计来自已导入的目录事件。日志记录的调用方可能是中转设备。' %}</p>
 </header>
 <form method="get" class="panel stack">
     <div class="form-grid">
         <div class="field">
-            <label for="lockout-days">时间范围</label>
+            <label for="lockout-days">{% translate '时间范围' %}</label>
             <select name="days" id="lockout-days">
                 {% for days in day_options %}
-                <option value="{{ days }}"{% if filters.days == days %} selected{% endif %}>最近 {{ days }} 天</option>
+                <option value="{{ days }}"{% if filters.days == days %} selected{% endif %}>{% blocktranslate %}最近 {{ days }} 天{% endblocktranslate %}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="field">
-            <label for="lockout-account">账号代号</label>
+            <label for="lockout-account">{% translate '账号代号' %}</label>
             <input name="account" id="lockout-account" maxlength="64" value="{{ filters.account|default:'' }}">
         </div>
         <div class="field">
-            <label for="lockout-source">来源代号</label>
+            <label for="lockout-source">{% translate '来源代号' %}</label>
             <input name="source" id="lockout-source" maxlength="64" value="{{ filters.source|default:'' }}">
         </div>
         <div class="field">
-            <label for="lockout-availability">来源状态</label>
+            <label for="lockout-availability">{% translate '来源状态' %}</label>
             <select name="availability" id="lockout-availability">
-                <option value="">全部</option>
-                <option value="recorded"{% if filters.availability == 'recorded' %} selected{% endif %}>已记录</option>
-                <option value="missing"{% if filters.availability == 'missing' %} selected{% endif %}>缺失</option>
+                <option value="">{% translate '全部' %}</option>
+                <option value="recorded"{% if filters.availability == 'recorded' %} selected{% endif %}>{% translate '已记录' %}</option>
+                <option value="missing"{% if filters.availability == 'missing' %} selected{% endif %}>{% translate '缺失' %}</option>
             </select>
         </div>
     </div>
-    {% if invalid_filter %}<p role="alert">账号和来源代号请输入至少 16 位十六进制字符。</p>{% endif %}
-    <div class="row-actions"><button type="submit">筛选</button></div>
+    {% if invalid_filter %}<p role="alert">{% translate '账号和来源代号请输入至少 16 位十六进制字符。' %}</p>{% endif %}
+    <div class="row-actions"><button type="submit">{% translate '筛选' %}</button></div>
 </form>
 <div class="section-heading">
-    <h2>事件</h2>
-    <p>{{ page.paginator.count }} 条事件，{{ missing_count }} 条缺少来源</p>
+    <h2 id="lockout-events-heading">{% translate '事件' %}</h2>
+    <p>{% blocktranslate with total=page.paginator.count %}{{ total }} 条事件，{{ missing_count }} 条缺少来源{% endblocktranslate %}</p>
 </div>
-<div class="table-wrap" role="region" aria-label="锁定事件列表" tabindex="0">
+{% include 'control/table_start.html' with page=page pagination_heading='lockout-events-heading' %}
+<div class="table-wrap" role="region" aria-label="{% translate '锁定事件列表' %}" tabindex="0">
 <table>
-    <thead><tr><th scope="col">发生时间</th><th scope="col">目录类型</th><th scope="col">账号代号</th><th scope="col">来源代号</th></tr></thead>
+    <thead><tr><th scope="col">{% translate '发生时间' %}</th><th scope="col">{% translate '目录类型' %}</th><th scope="col">{% translate '账号代号' %}</th><th scope="col">{% translate '来源代号' %}</th></tr></thead>
     <tbody>
     {% for event in page %}
         <tr>
             <td>{{ event.occurred_at|date:'Y-m-d H:i:s T' }}</td>
             <td>{{ event.get_kind_display }}</td>
-            <td><a class="record-id" href="{% querystring account=event.account_key page=None %}">{{ event.account_key|slice:':16' }}</a></td>
-            <td>{% if event.source_key %}<a class="record-id" href="{% querystring source=event.source_key page=None %}">{{ event.source_key|slice:':16' }}</a>{% else %}来源缺失{% endif %}</td>
+            <td><a class="record-id" href="{% querystring filter_query account=event.account_key %}">{{ event.account_key|slice:':16' }}</a></td>
+            <td>{% if event.source_key %}<a class="record-id" href="{% querystring filter_query source=event.source_key %}">{{ event.source_key|slice:':16' }}</a>{% else %}{% translate '来源缺失' %}{% endif %}</td>
         </tr>
     {% empty %}
-        <tr><td colspan="4">当前条件下没有锁定事件。</td></tr>
+        <tr><td colspan="4">{% translate '当前条件下没有锁定事件。' %}</td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
-{% include 'control/pagination.html' %}
+{% include 'control/table_end.html' with page=page pagination_heading='lockout-events-heading' %}
 <div class="data-grid">
 <section aria-labelledby="daily-heading">
-<h2 id="daily-heading">每日事件数</h2>
+<h2 id="daily-heading">{% translate '每日事件数' %}</h2>
+{% include 'control/table_start.html' with page=dates pagination_heading='daily-heading' %}
 <div class="table-wrap" role="region" aria-labelledby="daily-heading" tabindex="0">
 <table>
-    <thead><tr><th scope="col">日期</th><th scope="col">事件数</th></tr></thead>
+    <thead><tr><th scope="col">{% translate '日期' %}</th><th scope="col">{% translate '事件数' %}</th></tr></thead>
     <tbody>
     {% for day in dates %}
         <tr><td>{{ day.day|date:'Y-m-d' }}</td><td>{{ day.total }}</td></tr>
     {% empty %}
-        <tr><td colspan="2">暂无数据。</td></tr>
+        <tr><td colspan="2">{% translate '暂无数据。' %}</td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
+{% include 'control/table_end.html' with page=dates pagination_heading='daily-heading' %}
 </section>
 <section aria-labelledby="repeat-heading">
-<div class="section-heading"><h2 id="repeat-heading">重复锁定</h2><p>按事件数列出前 20 个账号</p></div>
+<div class="section-heading"><h2 id="repeat-heading">{% translate '重复锁定' %}</h2><p>{% translate '按事件数列出前 20 个账号' %}</p></div>
+{% include 'control/table_start.html' with page=repeated pagination_heading='repeat-heading' %}
 <div class="table-wrap" role="region" aria-labelledby="repeat-heading" tabindex="0">
 <table>
-    <thead><tr><th scope="col">账号代号</th><th scope="col">事件数</th></tr></thead>
+    <thead><tr><th scope="col">{% translate '账号代号' %}</th><th scope="col">{% translate '事件数' %}</th></tr></thead>
     <tbody>
     {% for account in repeated %}
         <tr>
-            <td><a class="record-id" href="{% querystring account=account.account_key page=None %}">{{ account.account_key|slice:':16' }}</a></td>
+            <td><a class="record-id" href="{% querystring filter_query account=account.account_key %}">{{ account.account_key|slice:':16' }}</a></td>
             <td>{{ account.total }}</td>
         </tr>
     {% empty %}
-        <tr><td colspan="2">当前条件下没有重复锁定记录。</td></tr>
+        <tr><td colspan="2">{% translate '当前条件下没有重复锁定记录。' %}</td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
+{% include 'control/table_end.html' with page=repeated pagination_heading='repeat-heading' %}
 </section>
 </div>
 {% endblock %}

@@ -1,20 +1,20 @@
 {% extends 'control/base.html' %}
-{% load static %}
-{% block title %}验证管理台登录{% endblock %}
+{% load i18n static %}
+{% block title %}{% translate '验证管理台登录' %}{% endblock %}
 {% block content %}
 <section class="panel console-sign-in console-form-layout{% if passkey_available %} console-sign-in-wide{% endif %}" aria-labelledby="console-mfa-heading">
-    <header class="page-heading"><h1 id="console-mfa-heading">验证管理台登录</h1></header>
+    <header class="page-heading"><h1 id="console-mfa-heading">{% translate '验证管理台登录' %}</h1></header>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     <div class="console-form-step">
         <form id="console-challenge-form" method="post" action="{% url 'console_mfa_challenge' %}" class="stack">
             {% csrf_token %}
             {% include 'control/mfa_code_input.html' %}
         </form>
-        {% include 'control/mfa_form_actions.html' with form_id='console-challenge-form' submit_label='验证并登录' %}
+        {% include 'control/mfa_form_actions.html' with form_id='console-challenge-form' submit_label=_('验证并登录') %}
     </div>
     {% if passkey_available %}
     <p id="admin-passkey-status" role="alert" tabindex="-1" hidden></p>
     {% endif %}
 </section>
 {% endblock %}
-{% block scripts %}{% if passkey_available %}<script src="{% static 'js/admin-passkey.js' %}?v=1" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if passkey_available %}<script src="{% static 'js/admin-passkey.js' %}?v=2" defer></script>{% endif %}{% endblock %}

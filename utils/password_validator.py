@@ -117,57 +117,58 @@ class PasswordValidator:
         except (re.error, OverflowError, RecursionError):
             raise ConfigurationError('password_policy.forbidden_regex', '存在无法编译的正则表达式') from None
 
-    def validate(self, password: str) -> Tuple[bool, str]:
+    def validate(self, password: str, *, translate=str) -> Tuple[bool, str]:
         """
         验证密码
         
         Args:
             password: 待验证的密码
+            translate: 可选的展示文案翻译函数
             
         Returns:
             (是否有效, 错误消息)
         """
         # 检查长度
         if not password:
-            return False, "密码不能为空"
+            return False, translate("密码不能为空")
         
         if len(password) < self.policy.min_length:
-            return False, f"密码长度不能少于{self.policy.min_length}个字符"
+            return False, translate("密码长度不能少于%(length)s个字符") % {"length": self.policy.min_length}
         
         if len(password) > self.policy.max_length:
-            return False, f"密码长度不能超过{self.policy.max_length}个字符"
+            return False, translate("密码长度不能超过%(length)s个字符") % {"length": self.policy.max_length}
         
         # 检查必需字符类型
         errors = []
         
         if self.policy.require_uppercase and not re.search(r'[A-Z]', password):
-            errors.append("需包含大写字母")
+            errors.append(translate("需包含大写字母"))
         
         if self.policy.require_lowercase and not re.search(r'[a-z]', password):
-            errors.append("需包含小写字母")
+            errors.append(translate("需包含小写字母"))
         
         if self.policy.require_digits and not re.search(r'\d', password):
-            errors.append("需包含数字")
+            errors.append(translate("需包含数字"))
         
         if self.policy.require_special_chars and not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>?/\\|`~]', password):
-            errors.append("需包含特殊字符")
+            errors.append(translate("需包含特殊字符"))
         
         if errors:
-            return False, f"密码必须{' 、'.join(errors)}"
+            return False, translate("密码必须%(requirements)s") % {"requirements": translate(" 、").join(errors)}
         
         # 检查禁用模式
         for forbidden in self.policy.forbidden_patterns:
             if forbidden.lower() in password.lower():
-                return False, f"密码包含禁用词汇，请重新设置"
+                return False, translate("密码包含禁用词汇，请重新设置")
         
         # 检查弱密码字典
         if password.lower() in self._weak_passwords:
-            return False, f"密码过于简单或常见，请使用更复杂的密码"
+            return False, translate("密码过于简单或常见，请使用更复杂的密码")
         
         # 检查正则表达式规则
         for regex_pattern in self._compiled_regex:
             if regex_pattern.search(password):
-                return False, f"密码格式不符合安全要求，请重新设置"
+                return False, translate("密码格式不符合安全要求，请重新设置")
         
         return True, ""
 

@@ -53,7 +53,7 @@ class LinuxDeliveryTests(TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("unsafe", run.stderr)
 
-    def test_bundle_without_scheduler_files_retains_legacy_installer_compatibility(self):
+    def test_stage_release_preserves_verified_configuration_examples(self):
         legacy = (
             "VERSION", "release.env", "install.sh", ".env.example", "conf/config.yaml.example",
             "deploy/linux/sspp", "deploy/linux/compose.yaml", "deploy/linux/compose.setup.yaml",
@@ -62,17 +62,46 @@ class LinuxDeliveryTests(TestCase):
             "deploy/linux/docker-dependencies.tsv", "deploy/linux/docker-license-sources.tsv",
         )
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory) / "bundle"
             manifest = []
             for member in legacy:
                 fixture = root / member
                 fixture.parent.mkdir(parents=True, exist_ok=True)
-                content = f"legacy fixture for {member}\n".encode()
+                content = {
+                    "VERSION": b"v0.0.0\n",
+                    "release.env": b"APP_IMAGE=sspp:fixture\nPROXY_IMAGE=sspp-proxy:fixture\n",
+                }.get(member, f"legacy fixture for {member}\n".encode())
                 fixture.write_bytes(content)
                 manifest.append(f"{hashlib.sha256(content).hexdigest()}  {member}\n")
-            (root / "SHA256SUMS").write_text("".join(manifest), encoding="utf-8")
-            result = self.shell('sspp_verify_bundle "$1"', directory)
-        self.assertEqual(result.returncode, 0, result.stderr)
+            checksums = root / "SHA256SUMS"
+            checksums.write_text("".join(manifest), encoding="utf-8")
+            stage = '''
+                sspp_prepare_images() { :; }
+                SSPP_RELEASES=$2
+                mkdir -- "$SSPP_RELEASES"
+                sspp_stage_release "$1"
+            '''
+            english = "conf/config.en.yaml.example"
+            result = self.shell(stage, str(root), str(Path(directory) / "legacy"))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((Path(result.stdout.strip()) / english).exists())
+
+            example = b"# English example\napp: {}\n"
+            (root / english).write_bytes(example)
+            result = self.shell('sspp_verify_bundle "$1"', str(root))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("English configuration example is missing from the release checksum manifest", result.stderr)
+
+            manifest.append(f"{hashlib.sha256(example).hexdigest()}  {english}\n")
+            checksums.write_text("".join(manifest), encoding="utf-8")
+            result = self.shell(stage, str(root), str(Path(directory) / "current"))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((Path(result.stdout.strip()) / english).read_bytes(), example)
+
+            (root / english).write_bytes(example + b"# Modified after packaging\n")
+            result = self.shell('sspp_verify_bundle "$1"', str(root))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("release checksum verification failed", result.stderr)
 
     def test_start_migrates_only_a_configured_database(self):
         script = """
@@ -196,6 +225,84 @@ class LinuxDeliveryTests(TestCase):
                 self.assertNotEqual(run.returncode, 0)
                 self.assertEqual(run.stdout, "")
 
+    @skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root-only restart wrapper")
+    def test_file_agent_recreates_the_app_bind_mount_for_this_instance(self):
+        source = (ROOT / "deploy/linux/sspp").read_text(encoding="utf-8")
+        definitions = source[source.index("sspp_restart_unit() {"):source.index("\nargs=()")]
+        script = definitions + r'''
+            SSPP_SYSTEMD_UNITS=$1
+            SSPP_ENV_FILE=$1/deployment.env
+            SSPP_ACTIVE_RELEASE=release
+            SSPP_RESTART_OVERLAY=$1/overlay
+            sspp_restart_unit_name() { printf 'fixture-agent.service\n'; }
+            sspp_lock() { printf 'lock\n'; }
+            sspp_validate_config() { printf 'validate %s\n' "$1"; }
+            sspp_compose() {
+                if [[ $1 == ps ]]; then
+                    printf '%s\n' app expiry-scheduler proxy
+                else
+                    printf '%s\n' "$*"
+                fi
+            }
+            printf 'SSPP_FILE_CONFIG=1\n' > "$SSPP_ENV_FILE"
+            touch "$SSPP_RESTART_OVERLAY"
+            dropin=$(sspp_restart_file_dropin_path fixture-agent.service)
+            mkdir -- "${dropin%/*}"
+            sspp_restart_file_dropin > "$dropin"
+            chmod 0600 -- "$SSPP_ENV_FILE" "$SSPP_RESTART_OVERLAY"
+            sspp_restart_operation restart 0
+        '''
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.shell(script, directory)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "lock", "validate release",
+                "up -d --no-deps --no-build --pull never --force-recreate app expiry-scheduler",
+            ])
+
+    def test_wizard_auto_enables_file_mode_only_for_an_eligible_first_install(self):
+        source = (ROOT / "deploy/linux/sspp").read_text(encoding="utf-8")
+        definitions = source[source.index("sspp_setup_file_control() {"):source.index("sspp_copy_config() {")]
+        script = definitions + r'''
+            SSPP_CONFIG_DIR=$1
+            SSPP_ENV_FILE=$1/deployment.env
+            SSPP_SETUP_FILE_DEFAULT=$1/.setup-file-default
+            SSPP_RESTART_OVERLAY=$1/overlay
+            sspp_managed_file() { test -f "$1"; }
+            sspp_file_config_candidate() { [[ $2 == setup && $eligible == yes ]]; }
+            sspp_restart_enable() { printf 'Requested instance file agent\n'; [[ $agent == yes ]]; }
+            eligible=$2
+            agent=$3
+            sspp_setup_file_control "$1/release"
+        '''
+        for marker, env, eligible, agent, added in (
+            (None, "", "yes", "yes", False),
+            ("old", "", "yes", "yes", False),
+            ("new", "SSPP_FILE_CONFIG=0\n", "yes", "yes", False),
+            ("new", "SSPP_MANAGED_CONFIG=1\n", "yes", "yes", False),
+            ("new", "", "no", "yes", False),
+            ("new", "", "yes", "yes", True),
+            ("new", "", "yes", "no", True),
+        ):
+            with self.subTest(marker=marker, env=env, eligible=eligible, agent=agent), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "release").mkdir()
+                (root / "release/VERSION").write_text("new\n")
+                if marker is not None:
+                    (root / ".setup-file-default").write_text(f"{marker}\n")
+                deployment = root / "deployment.env"
+                original = f"DJANGO_SECRET_KEY=synthetic$fixture\n{env}"
+                deployment.write_text(original)
+                result = self.shell(script, directory, eligible, agent)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if added:
+                    self.assertEqual(result.stdout.splitlines(), ["Requested instance file agent"])
+                    self.assertEqual(deployment.read_text(), original + "\nSSPP_FILE_CONFIG=1\n")
+                    self.assertEqual("available read-only" in result.stderr, agent == "no")
+                else:
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(deployment.read_text(), original)
+
     @skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root-owned socket directory")
     def test_restart_overlay_is_only_for_supported_opted_in_releases(self):
         script = r'''
@@ -228,6 +335,111 @@ class LinuxDeliveryTests(TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual(run.stdout.splitlines().count(str(overlay)), 1)
             self.assertEqual(run.stdout.splitlines()[-4::2], ["restart", "stop"])
+
+    @skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root-owned socket directory")
+    def test_file_mode_socket_and_agent_are_scoped_to_current_release(self):
+        script = r'''
+            SSPP_PREFIX=$1
+            SSPP_PROJECT_NAME=fixture
+            sspp_layout
+            SSPP_SYSTEMD_UNITS=$1/system
+            sspp_runtime() { SSPP_RUNTIME_RESTART_SOCKET=; }
+            sspp_release_meta() { :; }
+            sspp_pin_offline_images() { :; }
+            sspp_check_project_owner() { :; }
+            sspp_restart_unit_name() { printf 'fixture-agent.service\n'; }
+            docker() { printf 'socket: %s\n' "$SSPP_RUNTIME_RESTART_SOCKET"; }
+            systemctl() { printf '%s %s\n' "$1" "$2"; }
+            sspp_release_compose "$1/new" config
+            sspp_release_compose "$1/old" config
+            sspp_restart_agent_sync "$1/new"
+            sspp_restart_agent_sync "$1/old"
+        '''
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for release in ("new", "old"):
+                (root / release / "deploy/restart").mkdir(parents=True)
+                (root / release / "deploy/restart/agent.py").touch()
+                (root / release / "deploy/restart/file_agent.py").touch()
+            (root / "new/deploy/linux").mkdir()
+            (root / "new/deploy/linux/sspp").write_text("sspp_restart_file_dropin() {\n")
+            (root / "old/deploy/linux").mkdir()
+            (root / "old/deploy/linux/sspp").touch()
+            (root / "run/restart").mkdir(parents=True, mode=0o750)
+            (root / "run/restart-compose.yaml").touch(mode=0o600)
+            (root / "config").mkdir()
+            (root / "config/.env").write_text("SSPP_FILE_CONFIG=1\n")
+            (root / "config/.env").chmod(0o600)
+            dropin = root / "system/fixture-agent.service.d/10-sspp-file-config.conf"
+            dropin.parent.mkdir(parents=True)
+            dropin.touch()
+            result = self.shell(script, directory)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "socket: /run/sspp-restart/control.sock", "socket: ",
+                "restart fixture-agent.service", "stop fixture-agent.service",
+            ])
+
+    @skipUnless(getattr(os, "geteuid", lambda: -1)() == 0, "Root-owned service fixture")
+    def test_enabling_file_mode_changes_only_the_selected_instance_service(self):
+        source = (ROOT / "deploy/linux/sspp").read_text(encoding="utf-8")
+        definitions = source[source.index("sspp_restart_unit() {"):source.index("\nargs=()")]
+        script = definitions + r'''
+            SSPP_PREFIX=$1
+            SSPP_PROJECT_NAME=fixture
+            sspp_layout
+            SSPP_SYSTEMD_UNITS=$1/system
+            SSPP_ACTIVE_RELEASE=$1/release
+            sspp_restart_unit_name() { printf 'sspp-restart@fixture.service\n'; }
+            sspp_restart_file_host() { :; }  # The temporary directory is outside production trust.
+            sspp_file_config_candidate() { [[ $2 == explicit ]]; }
+            systemctl() {
+                case $1 in
+                    show-environment|daemon-reload) return 0 ;;
+                    is-active) [[ -S $SSPP_RESTART_DIR/control.sock ]] ;;
+                    is-enabled) return 1 ;;
+                    enable|disable|stop) [[ ${*: -1} == sspp-restart@fixture.service ]] ;;
+                    restart)
+                        [[ $2 == sspp-restart@fixture.service ]] || return 1
+                        /usr/bin/python3 -c 'import socket, sys; s = socket.socket(socket.AF_UNIX); s.bind(sys.argv[1])' \
+                            "$SSPP_RESTART_DIR/control.sock" ;;
+                    *) return 1 ;;
+                esac
+            }
+            sspp_restart_enable ''
+        '''
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            service_path = root / "system/sspp-restart@.service"
+            other_dropin = root / "system/sspp-restart@other.service.d/10-sspp-file-config.conf"
+            other_dropin.parent.mkdir(parents=True)
+            other_contents = "[Service]\n# another deployment\n"
+            other_dropin.write_text(other_contents)
+            env = root / "config/.env"
+            env.parent.mkdir()
+            env.write_text("SSPP_FILE_CONFIG=1\n")
+            env.chmod(0o600)
+            agent = root / "release/deploy/restart/agent.py"
+            agent.parent.mkdir(parents=True)
+            agent.touch()
+            agent.with_name("file_agent.py").touch()
+            marker = root / "release/deploy/linux/sspp"
+            marker.parent.mkdir()
+            marker.write_text("sspp_restart_file_dropin() {\n")
+
+            result = self.shell(script, directory)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("--config-file", service_path.read_text())
+            dropin = root / "system/sspp-restart@fixture.service.d/10-sspp-file-config.conf"
+            self.assertIn('--config-file "%f/config/config.yaml"', dropin.read_text())
+            self.assertIn('--prefix "%f" restart-control operation', dropin.read_text())
+            self.assertEqual(other_dropin.read_text(), other_contents)
+
+            service_path.write_text("[Service]\n# custom template\n")
+            result = self.shell(script, directory)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("differs from the package template", result.stderr)
+            self.assertEqual(service_path.read_text(), "[Service]\n# custom template\n")
 
     def test_empty_ca_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

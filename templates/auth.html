@@ -1,22 +1,22 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block headerjs %}
 {% if oauth_config.frontend == 'ding_sdk' %}
 <script src="{% static 'js/dingtalk.open.js' %}"></script>
 {% endif %}
 {% endblock %}
-{% block paneltitle %}{% if auth_options %}选择登录方式{% else %}正在验证身份{% endif %}{% endblock %}
+{% block paneltitle %}{% if auth_options %}{% translate '选择登录方式' %}{% else %}{% translate '正在验证身份' %}{% endif %}{% endblock %}
 {% block middleblock %}
 {% if auth_options %}
     {% include 'service_entry_options.html' with realm_options=auth_options show_realm_labels=multiple_realms only %}
 {% elif oauth_config %}
-    <p class="auth-notice" id="auth-notice" role="status" hidden>正在打开登录页面…</p>
-    <button class="service-button secondary" type="button" id="auth-retry" hidden>重新验证</button>
+    <p class="auth-notice" id="auth-notice" role="status" hidden>{% translate '正在打开登录页面…' %}</p>
+    <button class="service-button secondary" type="button" id="auth-retry" hidden>{% translate '重新验证' %}</button>
     <noscript>
         {% if oauth_config.authorization_url %}
-        <a class="service-button primary" href="{{ oauth_config.authorization_url }}">继续验证身份</a>
+        <a class="service-button primary" href="{{ oauth_config.authorization_url }}">{% translate '继续验证身份' %}</a>
         {% else %}
-        <p class="auth-notice is-error">请在浏览器设置中启用网页脚本，刷新后继续验证身份。</p>
+        <p class="auth-notice is-error">{% translate '请在浏览器设置中启用网页脚本，刷新后继续验证身份。' %}</p>
         {% endif %}
     </noscript>
 {% endif %}
@@ -24,12 +24,16 @@
 {% block footerjs %}
 {% if oauth_config %}
 {{ oauth_config|json_script:"oauth-config" }}
+{% translate '登录页面加载超时，请重新验证。' as auth_timeout %}
+{% translate '无法打开登录页面，请重新验证。' as auth_open_error %}
+{% translate '请在钉钉客户端中打开此页面。' as auth_open_in_ding %}
+{% translate '未能在钉钉完成验证，请重试。' as auth_ding_error %}
 <script>
 (() => {
     const notice = document.getElementById('auth-notice');
     const retry = document.getElementById('auth-retry');
     let settled = false;
-    const timeout = window.setTimeout(() => fail('登录页面加载超时，请重新验证。'), 15000);
+    const timeout = window.setTimeout(() => fail('{{ auth_timeout|escapejs }}'), 15000);
 
     function fail(message) {
         if (settled) return;
@@ -53,13 +57,13 @@
             settled = true;
             window.clearTimeout(timeout);
         } catch {
-            fail('无法打开登录页面，请重新验证。');
+            fail('{{ auth_open_error|escapejs }}');
         }
     }
 
     function authenticateInDing(config) {
         if (typeof dd === 'undefined') {
-            fail('请在钉钉客户端中打开此页面。');
+            fail('{{ auth_open_in_ding|escapejs }}');
             return;
         }
         dd.ready(() => {
@@ -68,7 +72,7 @@
                 callback.searchParams.set('code', result.code);
                 callback.searchParams.set('state', config.state);
                 redirect(callback.href);
-            }).catch(() => fail('未能在钉钉完成验证，请重试。'));
+            }).catch(() => fail('{{ auth_ding_error|escapejs }}'));
         });
     }
 
@@ -82,7 +86,7 @@
             redirect(config.authorization_url);
         }
     } catch {
-        fail('无法打开登录页面，请重新验证。');
+        fail('{{ auth_open_error|escapejs }}');
     }
 })();
 </script>

@@ -32,7 +32,9 @@ COPY LICENSE /usr/share/licenses/self-service-password-platform/LICENSE
 COPY manage.py .
 COPY apps/ apps/
 COPY config/ config/
-COPY conf/logging_config.yaml conf/config.yaml.example conf/
+COPY conf/logging_config.yaml conf/config.yaml.example conf/config.en.yaml.example conf/config.schema.json conf/
+COPY conf/schemas/ conf/schemas/
+COPY plugins/ plugins/
 COPY utils/ utils/
 COPY templates/ templates/
 COPY static/ static/

@@ -1,0 +1,12 @@
+{
+  "field.approvals.enabled.group": "Approvals",
+  "field.approvals.enabled.label": "Enable operation approvals",
+  "field.approvals.operations.choice.reset": "Reset password",
+  "field.approvals.operations.choice.unlock": "Unlock account",
+  "field.approvals.operations.group": "Approvals",
+  "field.approvals.operations.label": "Operations requiring approval",
+  "field.approvals.realms.group": "Approvals",
+  "field.approvals.realms.label": "Directory realms requiring approval",
+  "field.approvals.ttl_seconds.group": "Approvals",
+  "field.approvals.ttl_seconds.label": "Approval lifetime (seconds)"
+}

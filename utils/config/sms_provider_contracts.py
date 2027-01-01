@@ -1,8 +1,7 @@
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, replace
-from functools import partial
 from inspect import signature
-from urllib.parse import urlsplit
 
 from utils.config.config_manager import ConfigurationError
 from utils.config.extensions import ConfigExtension, is_deferred_callback, provider_extensions
@@ -25,8 +24,18 @@ class SMSConfigExtension(ConfigExtension):
     connection_fields: tuple = ()
     text_labels: tuple[tuple[str, str], ...] = ()
     identifier_labels: tuple[tuple[str, str], ...] = ()
+    integer_identifiers: tuple[str, ...] = ()
     setup_fields: tuple[str, ...] = ()
     optional_setup_fields: tuple[str, ...] = ()
+    e164_numbers: bool = False
+    builtin_notice_templates: bool = False
+
+
+@dataclass(frozen=True, kw_only=True)
+class SchemaSMSConfigExtension(SMSConfigExtension):
+    read_values: Callable
+    validate_selection: Callable
+    project_fields: Callable
 
 
 def accepts_arguments(target, *args, **kwargs):
@@ -46,7 +55,7 @@ def sms_constructor_kwargs(provider, capability):
     return {}
 
 
-def _supports_capability(provider, capability):
+def _supports_capability(provider, capability, extension):
     if (is_deferred_callback(provider.validate_config)
             or not accepts_arguments(provider, **sms_constructor_kwargs(provider, capability))):
         return False
@@ -54,75 +63,24 @@ def _supports_capability(provider, capability):
         return accepts_arguments(getattr(provider, 'send_expiry_notice', None), None, '', template_id='', expires_at='')
     send = getattr(provider, 'send_verification_code', None)
     if capability == 'contact_notice':
+        if getattr(extension, 'builtin_notice_templates', False) is True:
+            return accepts_arguments(getattr(provider, 'send_contact_notice', None), None, '', template_id='', operation='')
         return accepts_arguments(send, None, '', '', template_id='')
     return accepts_arguments(send, None, mobile='', code='')
 
 
-def _validate_builtin(config, section_path, *, required, capability=None):
+def validate_required_sms_values(config, section_path, *, required, integer_identifiers=(), capability=None):
     for name in required:
         field = f'{section_path}.{name}'
         value = config.get(field)
-        if name == 'sdk_app_id' and type(value) is int and value > 0:
+        if name in integer_identifiers and type(value) is int and value > 0:
             continue
         if not isinstance(value, str) or not value.strip():
             raise ConfigurationError(field, '请填写短信服务商配置')
 
 
-def _region(value):
+def valid_sms_region(value):
     return bool(re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}', value))
-
-
-def valid_huawei_sms_endpoint(value):
-    if not isinstance(value, str) or any(ch.isspace() or ch in '\\?#' for ch in value):
-        return False
-    try:
-        endpoint = urlsplit(value)
-        return (endpoint.scheme == 'https' and bool(endpoint.hostname) and endpoint.username is None
-                and endpoint.password is None and endpoint.path in ('', '/') and not endpoint.query
-                and not endpoint.fragment and endpoint.port != 0)
-    except ValueError:
-        return False
-
-
-def _validate_huawei(config, section_path, *, capability=None):
-    _validate_builtin(config, section_path, required=('app_key', 'app_secret', 'sender'))
-    field = f'{section_path}.api_url'
-    if not valid_huawei_sms_endpoint(config.get(field, 'https://smsapi.cn-north-4.myhuaweicloud.com:443')):
-        raise ConfigurationError(field, '请填写短信应用的 HTTPS 接入地址')
-
-
-BUILTIN_SMS_EXTENSIONS = {
-    'aliyun': SMSConfigExtension(
-        '阿里云', fields=(), connection_fields=(('region_id', '短信地域 ID', _region),),
-        credential_targets=('region_id', 'access_key_id'),
-        secret_labels=(('access_key_id', 'AccessKey ID'), ('access_key_secret', 'AccessKey Secret')),
-        text_labels=(('sign_name', '短信签名'),),
-        identifier_labels=(('template_code', '短信模板代码'),),
-        validate=partial(_validate_builtin, required=('access_key_id', 'access_key_secret', 'sign_name')),
-        capabilities=_BUILTIN_CAPABILITIES, verification_template_field='template_code',
-        setup_fields=('access_key_id', 'access_key_secret', 'sign_name', 'template_code'),
-    ),
-    'tencent': SMSConfigExtension(
-        '腾讯云', fields=(), connection_fields=(('region', '短信地域', _region),),
-        credential_targets=('region', 'secret_id', 'sdk_app_id'),
-        secret_labels=(('secret_id', 'SecretId'), ('secret_key', 'SecretKey')),
-        text_labels=(('sign_name', '短信签名'),),
-        identifier_labels=(('sdk_app_id', '短信应用 ID'), ('template_id', '短信模板 ID')),
-        validate=partial(_validate_builtin, required=('secret_id', 'secret_key', 'sdk_app_id', 'sign_name')),
-        capabilities=_BUILTIN_CAPABILITIES, verification_template_field='template_id',
-        setup_fields=('secret_id', 'secret_key', 'sdk_app_id', 'sign_name', 'template_id'),
-    ),
-    'huawei': SMSConfigExtension(
-        '华为云', fields=(), connection_fields=(('api_url', '短信 HTTPS 接入地址', valid_huawei_sms_endpoint),),
-        credential_targets=('api_url', 'app_key', 'sender'), validate=_validate_huawei,
-        secret_labels=(('app_key', 'APP Key'), ('app_secret', 'APP Secret')),
-        text_labels=(('signature', '短信签名'),),
-        identifier_labels=(('sender', '短信通道号'), ('template_id', '短信模板 ID')),
-        capabilities=_BUILTIN_CAPABILITIES, verification_template_field='template_id',
-        setup_fields=('app_key', 'app_secret', 'sender', 'template_id', 'signature', 'api_url'),
-        optional_setup_fields=('signature', 'api_url'),
-    ),
-}
 
 
 def sms_provider_extensions():
@@ -134,7 +92,7 @@ def sms_provider_extensions():
             continue
         provider = SMSFactory._providers[name]
         supported = frozenset(capability for capability in extension.capabilities & _CAPABILITY_LABELS.keys()
-                              if _supports_capability(provider, capability))
+                              if _supports_capability(provider, capability, extension))
         if supported:
             result[name] = replace(extension, capabilities=supported)
     return result
@@ -182,6 +140,16 @@ def sms_provider_extension(name, capability=None):
     return extension
 
 
+def sms_uses_e164(config, capability):
+    extension = sms_provider_extension(config.get('sms.provider'), capability)
+    return isinstance(extension, SMSConfigExtension) and extension.e164_numbers is True
+
+
+def sms_uses_builtin_notice_templates(config, capability):
+    extension = sms_provider_extension(config.get('sms.provider'), capability)
+    return isinstance(extension, SMSConfigExtension) and extension.builtin_notice_templates is True
+
+
 def is_legacy_sms_provider(name):
     """Recognize an installed adapter that predates SMS configuration declarations."""
     from utils.sms.factory import SMSFactory
@@ -194,21 +162,48 @@ def validate_sms_provider(config, capability=None, *, provider_name=None):
     name = config.get('sms.provider') if provider_name is None else provider_name
     extension = sms_provider_extension(name, capability)
     if extension is None:
+        from utils.sms.factory import SMSFactory
+
+        if isinstance(name, str) and name in SMSFactory.rejected:
+            raise ConfigurationError('sms.provider', '所选短信服务商未能加载，请检查插件及其配置声明。')
         label = _CAPABILITY_LABELS.get(capability)
         message = f'请选择支持{label}的实际短信服务商' if label else '请选择实际短信服务商'
         raise ConfigurationError('sms.provider', message)
 
     path = f'sms.{name}'
-    if extension.validate is not None:
+    _validate_provider_values(config, path, extension, capability)
+    return extension
+
+
+def _validate_provider_values(config, path, extension, capability):
+    values = None
+    validate = (extension.validate_selection if capability is None and isinstance(extension, SchemaSMSConfigExtension)
+                else extension.validate)
+    if validate is not None:
         try:
-            extension.validate(config, path, capability=capability)
+            values = validate(config, path, capability=capability)
         except ConfigurationError:
             raise
         except Exception:
             raise ConfigurationError(path, '无法校验短信服务商配置。') from None
+    _validate_template(config, path, extension, capability)
+    return values
+
+
+def _validate_template(config, path, extension, capability):
     if capability in _OTP_CAPABILITIES and extension.verification_template_field:
         template_field = f'{path}.{extension.verification_template_field}'
         template = config.get(template_field)
         if (type(template) is not int or template <= 0) and (not isinstance(template, str) or not template.strip()):
             raise ConfigurationError(template_field, '请填写已审核的短信验证码模板')
-    return extension
+
+
+def sms_provider_values(config, name, *, path=None, capability=None):
+    """Read a schema-driven adapter's configuration and its public defaults."""
+    path = f'sms.{name}' if path is None else path
+    extension = sms_provider_extension(name, capability)
+    if not isinstance(extension, SchemaSMSConfigExtension):
+        raise ConfigurationError('sms.provider', '所选短信服务商未能加载，请检查插件及其配置声明。')
+    if capability is None:
+        return extension.read_values(config, path)
+    return _validate_provider_values(config, path, extension, capability)

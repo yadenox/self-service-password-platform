@@ -1,4 +1,5 @@
 from copy import deepcopy
+from datetime import timedelta
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
@@ -6,6 +7,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.control.audit_models import AuditEvent
 from apps.password_manager.response_handler import SessionManager
@@ -133,6 +135,41 @@ class EmployeePortalTests(TestCase):
         )
         self.assertNotContains(response, own_digest)
         self.assertNotContains(response, 'operator-only-data')
+
+    def test_history_pagination_keeps_the_recent_cap_and_ignores_identity_query(self):
+        self.assertEqual(self.sign_in().status_code, 302)
+        subject = _identity_digest('default', 'target', self.stable_id)
+        now = timezone.now()
+        AuditEvent.objects.bulk_create([
+            AuditEvent(event_id=uuid4(), realm='default', target_id=subject, kind='ldap_operation',
+                       created_at=now - timedelta(days=index + 1),
+                       data={'operation': 'change_password', 'status': 'success'})
+            for index in range(55)
+        ] + [
+            AuditEvent(event_id=uuid4(), realm='another-realm', target_id=subject, kind='ldap_operation',
+                       created_at=now, data={'operation': 'unlock_account', 'status': 'success'}),
+        ])
+        url = reverse('history')
+        response = self.browser.get(url, {
+            'page': 2, 'per_page': 25, 'realm': 'another-realm', 'token': 'query-credential',
+        })
+        self.assertEqual(response.status_code, 200)
+        page = response.context['page']
+        self.assertEqual((page.number, page.paginator.count), (2, 50))
+        self.assertEqual(len(response.context['entries']), 25)
+        self.assertTrue(all(entry['action'] == '修改密码' for entry in response.context['entries']))
+        self.assertFalse(page.has_next())
+        self.assertNotContains(response, 'query-credential')
+        self.assertNotContains(response, 'another-realm')
+        self.assertNotContains(response, subject)
+        response = self.browser.get(url, {'q': '修改密码', 'action': 'change_password', 'status': 'success'})
+        self.assertEqual(response.context['page'].paginator.count, 49)
+        self.assertEqual(dict(response.context['page'].query_fields), {
+            'q': '修改密码', 'action': 'change_password', 'status': 'success',
+        })
+        response = self.browser.get(url, {'q': '解锁账号', 'realm': 'another-realm'})
+        self.assertEqual(response.context['page'].paginator.count, 0)
+        self.assertContains(response, '当前条件下没有操作记录。')
 
     def test_get_and_failed_post_do_not_change_the_session_realm(self):
         base = self.config.to_dict()

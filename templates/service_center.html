@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static i18n %}
 {% block page_class %}{% if authenticated %}service-dashboard employee-center-page{% else %}service-sign-in-page{% endif %}{% endblock %}
-{% block page_heading %}{% if not authenticated %}<h1>员工服务中心</h1>{% endif %}{% endblock %}
+{% block page_heading %}{% if not authenticated %}<h1>{% translate '员工服务中心' %}</h1>{% endif %}{% endblock %}
 {% block headercss %}
 {% if authenticated %}<link rel="stylesheet" href="{% static 'css/employee-center.css' %}?v=3">{% endif %}
 {% if authenticated and totp_enabled %}<link rel="stylesheet" href="{% static 'css/totp.css' %}?v=2">{% endif %}
@@ -12,7 +12,7 @@
     {% include 'employee_session_expired.html' %}
     {% include 'service_profile.html' %}
     <section class="employee-actions{% if not employee_links.change %} center-private{% endif %}" aria-labelledby="actions-heading">
-        <h2 id="actions-heading">账号操作</h2>
+        <h2 id="actions-heading">{% translate '账号操作' %}</h2>
         <div class="employee-list dashboard-primary">
             {% include 'service_task.html' with link=employee_links.change icon='key' operation='change' %}
             {% include 'service_task.html' with link=employee_links.reset icon='recovery' operation='reset' %}
@@ -21,16 +21,17 @@
     </section>
     {% if employee_links.security or employee_links.history %}
     <section class="employee-actions center-private" aria-labelledby="security-heading">
-        <h2 id="security-heading">安全与记录</h2>
+        <h2 id="security-heading">{% translate '安全与记录' %}</h2>
         <div class="employee-list">
             {% include 'service_task.html' with link=employee_links.security icon='shield' %}
-            {% include 'service_task.html' with link=employee_links.history icon='history' description='查看登录和账号操作记录' %}
+            {% translate '查看登录和账号操作记录' as history_description %}
+            {% include 'service_task.html' with link=employee_links.history icon='history' description=history_description %}
         </div>
     </section>
     {% endif %}
     {% if approvals %}
     <section class="dashboard-section center-private" aria-labelledby="approval-heading">
-        <h2 id="approval-heading">审批进度</h2>
+        <h2 id="approval-heading">{% translate '审批进度' %}</h2>
         {% for operation in approvals %}
         {% include 'service_approvals.html' with employee_operation=operation %}
         {% endfor %}
@@ -40,7 +41,7 @@
     {% include 'service_totp.html' %}
     {% endif %}
     <div class="employee-center-footer">
-        <a href="{% url 'help_page' %}">需要帮助？</a>
+        <a href="{% url 'help_page' %}">{% translate '需要帮助？' %}</a>
     </div>
     <form class="center-credentials" hidden>
         {% csrf_token %}
@@ -51,15 +52,15 @@
 {% else %}
 <div class="service-entry-page">
     {% if entry_primary %}
-    <p class="section-note">登录后可查看本人账号状态和操作记录。</p>
+    <p class="section-note">{% translate '登录后可查看本人账号状态和操作记录。' %}</p>
     {% else %}
-    <p class="section-note">当前浏览器没有可用的登录方式。请从企业办公应用的工作台打开账号自助服务，或联系 IT 服务台。</p>
+    <p class="section-note">{% translate '当前浏览器没有可用的登录方式。请从企业办公应用的工作台打开账号自助服务，或联系 IT 服务台。' %}</p>
     {% endif %}
     {% if entry_primary %}
-    <div class="login-methods" role="group" aria-label="登录方式">
+    <div class="login-methods" role="group" aria-label="{% translate '登录方式' %}">
         {% include 'login_method.html' with item=entry_primary style='primary' only %}
         {% if entry_others %}
-        {% if mixed_methods %}<span class="login-method-divider">或使用其他方式登录</span>{% endif %}
+        {% if mixed_methods %}<span class="login-method-divider">{% translate '或使用其他方式登录' %}</span>{% endif %}
         <div class="login-provider-grid">
             {% for item in entry_others %}
                 {% include 'login_method.html' with item=item style='secondary' only %}
@@ -69,9 +70,9 @@
     </div>
     {% endif %}
     <div class="ui-action-group service-entry-assistance">
-        {% if employee_links.change %}<a href="{{ employee_links.change.url }}">使用当前密码修改密码</a>{% endif %}
+        {% if employee_links.change %}<a href="{{ employee_links.change.url }}">{% translate '使用当前密码修改密码' %}</a>{% endif %}
         <details class="ui-disclosure">
-            <summary>需要帮助？</summary>
+            <summary>{% translate '需要帮助？' %}</summary>
             {% include 'service_help.html' with compact=True %}
         </details>
     </div>
@@ -80,6 +81,6 @@
 {% endblock %}
 {% block footerjs %}
 {% if authenticated %}
-<script defer src="{% static 'js/service-center.js' %}?v=10"></script>
+<script defer src="{% static 'js/service-center.js' %}?v=11"></script>
 {% endif %}
 {% endblock %}

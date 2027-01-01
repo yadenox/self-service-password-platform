@@ -1,0 +1,20 @@
+sms:
+  provider: http
+  http:
+    endpoint: '${SSPP_SMS_HTTP_ENDPOINT}'
+    allow_private: false
+    auth_mode: '${SSPP_SMS_HTTP_AUTH_MODE:none}'
+    auth_endpoint: '${SSPP_SMS_HTTP_AUTH_ENDPOINT:}'
+    auth_username: '${SSPP_SMS_HTTP_AUTH_USERNAME:}'
+    auth_secret: '${SSPP_SMS_HTTP_AUTH_SECRET:}'
+    format: json
+    recipient_field: to
+    message_field: message
+    code_field: ''
+    kind_field: ''
+    expires_at_field: ''
+    operation_field: ''
+    static_fields: {}
+    success_status: 200
+    success_field: accepted
+    success_value: 'true'

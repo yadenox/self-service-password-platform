@@ -1,16 +1,18 @@
 """Prepare presentation-only data for the browser's local brand preview."""
 
+from django.utils.translation import gettext, gettext_lazy
+
 from utils.config.managed import describe_managed_fields
 from utils.config.realms import use_realm
 
 
 SITE_BRAND_GROUP = '站点与品牌'
 _SECTIONS = (
-    ('服务名称与组织', ('title_mode', 'name', 'organization')),
-    ('标识与主题', ('logo', 'favicon', 'theme.')),
-    ('账号展示', ('account.',)),
-    ('办公应用内设置', ('office_client.',)),
-    ('帮助与页脚', ('support.', 'footer.')),
+    (gettext_lazy('服务名称与组织'), ('title_mode', 'name', 'organization')),
+    (gettext_lazy('标识与主题'), ('logo', 'favicon', 'theme.')),
+    (gettext_lazy('账号展示'), ('account.',)),
+    (gettext_lazy('办公应用内设置'), ('office_client.',)),
+    (gettext_lazy('帮助与页脚'), ('support.', 'footer.')),
 )
 _PREVIEW_KEYS = frozenset({
     'title_mode', 'name', 'organization', 'logo', 'favicon', 'theme.primary_color', 'theme.background_color',
@@ -46,7 +48,7 @@ def _sections(edit_fields, prefix):
         else:
             other.append(row)
     if other:
-        groups['站点入口'] = other
+        groups[gettext('站点入口')] = other
     return [{'label': title, 'fields': rows} for title, rows in groups.items() if rows]
 
 

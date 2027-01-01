@@ -1,0 +1,101 @@
+{
+  "id": "sms.infobip",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "infobip": {
+            "type": "object",
+            "properties": {
+              "api_host": {
+                "type": "string",
+                "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.api(?:-[a-z0-9][a-z0-9-]{0,57})?\\.infobip\\.com(?![\\s\\S])"
+              },
+              "sender": {
+                "type": "string",
+                "pattern": "^(?:\\+[1-9][0-9]{1,14}|[A-Za-z0-9](?:[A-Za-z0-9 ]{0,9}[A-Za-z0-9])?|[0-9]{1,15})(?![\\s\\S])"
+              },
+              "api_key": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[!-~]{1,256}(?![\\s\\S])"
+              }
+            },
+            "title": "Infobip",
+            "required": [
+              "api_host",
+              "sender",
+              "api_key"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.infobip.api_host": {
+        "label": "Infobip API Host",
+        "kind": "text",
+        "group": "Infobip (sms.infobip)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "infobip"
+        }
+      },
+      "sms.infobip.sender": {
+        "label": "Infobip Sender",
+        "kind": "text",
+        "group": "Infobip (sms.infobip)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "infobip"
+        }
+      },
+      "sms.infobip.api_key": {
+        "label": "Infobip API Key",
+        "kind": "text",
+        "group": "Infobip (sms.infobip)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "infobip"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "api_host",
+      "sender"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.infobip",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.infobip",
+    "order": 400,
+    "matches": [
+      "sms.infobip"
+    ],
+    "labelKey": "module.sms.infobip"
+  }
+}

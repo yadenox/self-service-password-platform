@@ -1,0 +1,142 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "cache": {
+        "type": "object",
+        "properties": {
+          "backend": {
+            "title": "Cache backend",
+            "type": "string"
+          },
+          "database": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "title": "Cache database path",
+                "type": "string"
+              },
+              "table_name": {
+                "title": "Cache table",
+                "type": "string"
+              }
+            }
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "cull_frequency": {
+                "title": "File cache cull frequency",
+                "type": "integer",
+                "minimum": 0
+              },
+              "location": {
+                "title": "File cache directory",
+                "type": "string"
+              },
+              "max_entries": {
+                "title": "File cache entry limit",
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "key_prefix": {
+            "title": "Cache key prefix",
+            "type": "string"
+          },
+          "memory": {
+            "type": "object",
+            "properties": {
+              "cull_frequency": {
+                "title": "Memory cache cull frequency",
+                "type": "integer",
+                "minimum": 0
+              },
+              "location": {
+                "title": "Memory cache location",
+                "type": "string"
+              },
+              "max_entries": {
+                "title": "Memory cache entry limit",
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "redis": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "title": "Redis connection URL",
+                "type": "string",
+                "writeOnly": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "cache.backend": {
+        "label": "缓存后端",
+        "label_en": "Cache backend",
+        "secret": false
+      },
+      "cache.database.path": {
+        "label": "缓存数据库路径",
+        "label_en": "Cache database path",
+        "secret": false
+      },
+      "cache.database.table_name": {
+        "label": "缓存表名",
+        "label_en": "Cache table",
+        "secret": false
+      },
+      "cache.file.cull_frequency": {
+        "label": "文件缓存清理频率",
+        "label_en": "File cache cull frequency",
+        "secret": false
+      },
+      "cache.file.location": {
+        "label": "文件缓存目录",
+        "label_en": "File cache directory",
+        "secret": false
+      },
+      "cache.file.max_entries": {
+        "label": "文件缓存条目上限",
+        "label_en": "File cache entry limit",
+        "secret": false
+      },
+      "cache.key_prefix": {
+        "label": "缓存键前缀",
+        "label_en": "Cache key prefix",
+        "secret": false
+      },
+      "cache.memory.cull_frequency": {
+        "label": "内存缓存清理频率",
+        "label_en": "Memory cache cull frequency",
+        "secret": false
+      },
+      "cache.memory.location": {
+        "label": "内存缓存位置",
+        "label_en": "Memory cache location",
+        "secret": false
+      },
+      "cache.memory.max_entries": {
+        "label": "内存缓存条目上限",
+        "label_en": "Memory cache entry limit",
+        "secret": false
+      },
+      "cache.redis.url": {
+        "label": "Redis 连接地址",
+        "label_en": "Redis connection URL",
+        "secret": true
+      }
+    }
+  }
+}

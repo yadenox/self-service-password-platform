@@ -166,7 +166,31 @@ sspp_release_compose() {
     printf 'compose %s\n' "$*" >> "$SSPP_LC_TEST_TRACE"
 }
 sspp_activate_release() { printf 'active %s\n' "$1" >> "$SSPP_LC_TEST_TRACE"; }
-sspp_restart_agent_sync() { :; }
+sspp_restart_agent_sync() {
+    if [[ $FIXTURE_FILE_AGENT == yes && ${SSPP_LC_AGENT_PAUSED:-no} == no ]]; then
+        printf 'resume agent %s\n' "$1" >> "$SSPP_LC_TEST_TRACE"
+    fi
+}
+if [[ $FIXTURE_FILE_AGENT != no ]]; then
+    SSPP_CONFIG_DIR=$SSPP_PREFIX/config
+    SSPP_RESTART_OVERLAY=$SSPP_PREFIX/overlay
+    touch "$SSPP_RESTART_OVERLAY"
+    if [[ $FIXTURE_FILE_AGENT == busy ]]; then
+        mkdir -p -- "$SSPP_CONFIG_DIR/backups"
+        printf '{"state": "applying"}\n' > "$SSPP_CONFIG_DIR/backups/.apply.json"
+    fi
+    sspp_restart_unit_name() { printf 'fixture-agent.service\n'; }
+    sspp_restart_file_dropin_path() { printf '%s/dropin\n' "$SSPP_PREFIX"; }
+    sspp_restart_file_dropin() { printf '[Service]\n'; }
+    sspp_restart_file_dropin > "$SSPP_PREFIX/dropin"
+    systemctl() {
+        case $1 in
+            is-active) return 0 ;;
+            stop) printf 'pause agent %s\n' "$2" >> "$SSPP_LC_TEST_TRACE" ;;
+            *) return 1 ;;
+        esac
+    }
+fi
 sspp_start_impl() {
     printf 'start %s\n' "$*" >> "$SSPP_LC_TEST_TRACE"
     if [[ $1 == */new && $FAIL_START == yes ]]; then
@@ -193,13 +217,13 @@ sspp_lc_state() {
 @unittest.skipUnless(os.name == 'posix', 'Linux installation tests')
 class LifecycleCommandTests(unittest.TestCase):
     def invoke(self, *arguments, database='sqlite:control.sqlite3', fail='no', running='app proxy', preflight='yes',
-               invalid_current=False, archive_db=None, candidate_db=None):
+               invalid_current=False, archive_db=None, candidate_db=None, file_agent='no'):
         prefix = Path(self.enterContext(TemporaryDirectory()))
         arguments = tuple(str(prefix / value) if value == 'backup.tar.gz' else value for value in arguments)
         env = {**os.environ, 'LIFECYCLE': str(LIB / 'lifecycle.sh'), 'SSPP_PREFIX': str(prefix),
                'FIXTURE_DB': database, 'FAIL_START': fail, 'RUNNING_SERVICES': running, 'FAIL_PREFLIGHT': preflight,
                'INVALID_CURRENT': 'yes' if invalid_current else 'no', 'ARCHIVE_DB': archive_db or database,
-               'CANDIDATE_DB': candidate_db or database}
+               'CANDIDATE_DB': candidate_db or database, 'FIXTURE_FILE_AGENT': file_agent}
         result = subprocess.run(['bash', '-c', _CLI_FIXTURE, 'lifecycle-test', *arguments],
                                 env=env, text=True, capture_output=True, timeout=10)
         trace = prefix / 'trace'
@@ -214,6 +238,26 @@ class LifecycleCommandTests(unittest.TestCase):
         self.assertIn('stop proxy app\nsnapshot full\n', trace)
         self.assertIn('up -d --no-recreate --no-deps --no-build --pull never --wait --wait-timeout 120 app proxy\n', trace)
         self.assertNotIn('start ' + str(prefix), trace)
+
+    def test_file_agent_is_paused_during_snapshot_and_resumed_on_success_or_failure(self):
+        prefix, result, trace = self.invoke('sspp_backup', file_agent='yes')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(trace.splitlines()[0], 'pause agent fixture-agent.service')
+        self.assertIn('snapshot full', trace)
+        self.assertEqual(trace.splitlines()[-1], f'resume agent {prefix}/old')
+
+        prefix, result, trace = self.invoke('sspp_upgrade', 'fixture', preflight='initial', file_agent='yes')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(trace.splitlines(), [
+            'pause agent fixture-agent.service', f'preflight {prefix}/new upgrade initial',
+            f'resume agent {prefix}/old',
+        ])
+
+    def test_lifecycle_waits_for_incomplete_file_configuration_apply(self):
+        _, result, trace = self.invoke('sspp_backup', file_agent='busy')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('A file configuration apply or recovery is in progress', result.stderr)
+        self.assertEqual(trace, '')
 
     def test_backup_restarts_only_services_running_before_capture(self):
         for running in ('proxy', ''):

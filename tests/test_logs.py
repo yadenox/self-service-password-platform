@@ -160,6 +160,7 @@ class LoggingTests(SimpleTestCase):
     def test_default_configuration_routes_audit_to_a_dedicated_stream(self):
         script = """
 import logging
+import sys
 from django.conf import settings
 from utils.audit_logger import get_audit_logger
 from utils.logger_factory import setup_logging
@@ -169,6 +170,7 @@ setup_logging("conf/logging_config.yaml")
 logging.getLogger("app").info("checked request /auth?state=opaque-state")
 logging.getLogger("django.security.csrf").warning("CSRF check failed: request-context-secret")
 get_audit_logger().log_oauth_failure("ding", "INVALID_CODE", "session-secret")
+assert "utils.oauth.factory" not in sys.modules
 
 class BrokenStream:
     def write(self, value):
@@ -185,6 +187,7 @@ logging.getLogger("app").error("opaque fallback secret")
         self.assertIn("django.security.csrf HTTP request", result.stdout)
         self.assertNotIn("oauth_failure", result.stdout)
         self.assertIn('"event": "oauth_failure"', result.stderr)
+        self.assertIn('"provider": "unknown"', result.stderr)
         self.assertIn('"reason": "INVALID_CODE"', result.stderr)
         self.assertNotIn("checked request", result.stderr)
         for sensitive in ("opaque-state", "session-secret", "opaque fallback secret", "request-context-secret"):

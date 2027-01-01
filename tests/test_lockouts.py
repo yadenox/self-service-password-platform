@@ -226,6 +226,62 @@ class LockoutCommandAndConsoleTests(TestCase):
         self.assertContains(result, '0 条事件，0 条缺少来源')
         self.assertEqual(list(result.context['page']), [])
 
+    def test_summary_pages_keep_other_tables_and_safe_filters_independent(self):
+        self.login_console('analyst')
+        now = timezone.now()
+        source = 'f' * 64
+        LockoutEvent.objects.bulk_create([
+            LockoutEvent(realm='staff', kind='ad', occurred_at=now - timedelta(days=index),
+                         fingerprint=f'{index + 1:064x}', account_key=f'{index % 22:064x}', source_key=source)
+            for index in range(44)
+        ])
+        response = self.client.get(self.url, {
+            'days': 90, 'availability': 'recorded', 'source': source[:16], 'page': 2,
+            'per_page': 25, 'repeated_page': 2, 'password': 'query-credential',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page'].number, 2)
+        self.assertEqual(response.context['dates'].number, 1)
+        self.assertEqual(response.context['repeated'].number, 2)
+        self.assertEqual(response.context['repeated'].paginator.count, 20)
+        self.assertEqual(response.context['dates'].paginator.count, 44)
+        self.assertNotContains(response, 'query-credential')
+        next_dates = response.context['dates'].next_url
+        second = self.client.get(self.url + next_dates)
+        self.assertEqual(second.context['page'].number, 2)
+        self.assertEqual(second.context['page'].paginator.per_page, 25)
+        self.assertEqual(second.context['dates'].number, 2)
+        self.assertEqual(second.context['repeated'].number, 2)
+        self.assertEqual(second.context['filters'], {'days': 90, 'availability': 'recorded', 'source': source[:16]})
+
+    def test_table_searches_are_independent_and_use_only_displayed_fields(self):
+        self.login_console('analyst')
+        now = timezone.now()
+        account = 'a' * 16 + 'c' * 48
+        other_account = 'b' * 16 + 'd' * 48
+        fingerprint = 'e' * 64
+        with timezone.override('UTC'):
+            first = LockoutEvent.objects.create(realm='staff', kind='ad', occurred_at=now,
+                                                fingerprint=fingerprint, account_key=account)
+            second = LockoutEvent.objects.create(realm='staff', kind='ad', occurred_at=now - timedelta(days=1),
+                                                 fingerprint='1' * 64, account_key=account)
+            LockoutEvent.objects.create(realm='staff', kind='openldap', occurred_at=now,
+                                        fingerprint='2' * 64, account_key=other_account)
+            LockoutEvent.objects.create(realm='other', kind='ad', occurred_at=now,
+                                        fingerprint=fingerprint, account_key=account)
+            response = self.client.get(self.url, {
+                'events_q': 'Active Directory', 'events_kind': 'ad', 'dates_q': now.date().isoformat(),
+                'repeated_q': account[:16], 'dates_per_page': 25,
+            })
+            self.assertEqual(list(response.context['page']), [first, second])
+            self.assertEqual(list(response.context['dates']), [{'day': now.date(), 'total': 2}])
+            self.assertEqual(list(response.context['repeated']), [{'account_key': account, 'total': 2}])
+            self.assertIn('dates_q=', response.context['page'].table_clear_url)
+            self.assertIn('repeated_q=', response.context['page'].table_clear_url)
+            self.assertNotIn('events_q=', response.context['page'].table_clear_url)
+            for term in (fingerprint[:16], account[16:32]):
+                self.assertEqual(list(self.client.get(self.url, {'events_q': term}).context['page']), [])
+
     def test_console_non_analyst_and_disabled_console_cannot_read_events(self):
         self.assertRedirects(self.client.get(self.url), reverse('console_login'), fetch_redirect_response=False)
         self.login_console('auditor')

@@ -1,0 +1,16 @@
+{
+  "field.notifications.office.whatsapp.access_token.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.access_token.label": "WhatsApp Business 系统用户令牌",
+  "field.notifications.office.whatsapp.api_version.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.api_version.label": "WhatsApp Graph API 版本",
+  "field.notifications.office.whatsapp.phone_number_id.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.phone_number_id.label": "WhatsApp Business 发送号码 ID",
+  "field.notifications.office.whatsapp.recipient_attribute.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.whatsapp.templates.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.templates.help": "为各通知场景填写已批准的 Utility 模板名称和语言。",
+  "field.notifications.office.whatsapp.templates.label": "WhatsApp 通知模板",
+  "field.notifications.office.whatsapp.waba_id.group": "办公消息 · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.waba_id.label": "WhatsApp Business 账号 ID",
+  "module.notifications.office.whatsapp": "WhatsApp Business"
+}

@@ -7,12 +7,15 @@ from django.db import DatabaseError
 from django.http import HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 from redis.exceptions import RedisError
 
 from apps.password_manager.response_handler import SessionManager
+from utils.config import get_config
+from utils.config.login_trust import trusts_console_employee_grant
 from utils.config.realms import use_realm
 from utils.ldap.errors import LDAPException
 
@@ -21,7 +24,6 @@ from .permissions import console_session
 
 
 DIRECTORY_SESSION_KEY = 'console_directory_binding'
-_TRUSTED_PROVIDERS = frozenset(('directory', 'wework', 'ding', 'feishu'))
 
 
 @dataclass(frozen=True, repr=False)
@@ -39,17 +41,7 @@ def _trusted_grant(grant):
             and isinstance(grant, dict) and 'write_scope' not in grant and isinstance(grant.get('provider'), str)
             and all(isinstance(grant.get(key), str) and grant[key] for key in ('realm', 'username', 'stable_id'))):
         return False
-    if grant['provider'] == 'oidc':
-        from utils.config import get_config
-        from utils.config.login import oidc_console_scope
-
-        config = get_config()
-        if grant['realm'] not in config.realm_names():
-            return False
-        with use_realm(grant['realm']):
-            current = oidc_console_scope(config)
-            return current is not None and grant.get('oidc_console') == current
-    return grant['provider'] in _TRUSTED_PROVIDERS
+    return trusts_console_employee_grant(get_config(), grant)
 
 
 def directory_console_available(grant):
@@ -120,10 +112,10 @@ def console_employee(request):
     from .views import _credential_attempt_allowed
 
     if request.GET or request.FILES or set(request.POST) - {'csrfmiddlewaretoken'}:
-        return HttpResponseBadRequest('请使用员工账号中的管理台入口。')
+        return HttpResponseBadRequest(gettext('请使用员工账号中的管理台入口。'))
     employee = request.console_employee_identity
     if employee is None:
-        return HttpResponseForbidden('请使用已授权的员工账号登录。')
+        return HttpResponseForbidden(gettext('请使用已授权的员工账号登录。'))
 
     try:
         allowed, wait = _credential_attempt_allowed(
@@ -131,7 +123,7 @@ def console_employee(request):
         )
         if not allowed:
             response = render(request, 'control/login.html', {
-                'form': ConsoleLoginForm(), 'employee_error': '尝试次数过多，请稍后再试。',
+                'form': ConsoleLoginForm(), 'employee_error': gettext('尝试次数过多，请稍后再试。'),
             }, status=429)
             response['Retry-After'] = str(wait)
             return response
@@ -141,15 +133,15 @@ def console_employee(request):
             return redirect('console_home')
         principal = resolve_principal(employee.realm, employee.username, employee.stable_id, create=True)
         if principal is None:
-            return HttpResponseForbidden('请使用已授权的员工账号登录。')
+            return HttpResponseForbidden(gettext('请使用已授权的员工账号登录。'))
         system, realms, token = session_roles(principal)
         if not isinstance(token, str) or not token or not (system or realms):
-            return HttpResponseForbidden('请使用已授权的员工账号登录。')
+            return HttpResponseForbidden(gettext('请使用已授权的员工账号登录。'))
         enrolled = begin_pending_console_login(request, principal, directory_binding={
             'employee_proof': employee.proof, 'authorization': token,
         })
     except (ConsoleMFAError, DatabaseError, LDAPException, OSError, RedisError, RuntimeError, ValueError):
         return render(request, 'control/login.html', {
-            'form': ConsoleLoginForm(), 'employee_error': '员工账号暂时无法进入管理台，请稍后再试。',
+            'form': ConsoleLoginForm(), 'employee_error': gettext('员工账号暂时无法进入管理台，请稍后再试。'),
         }, status=503)
     return redirect('console_mfa_challenge' if enrolled else 'console_mfa_activate')

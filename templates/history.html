@@ -1,18 +1,21 @@
 {% extends 'base.html' %}
-{% block paneltitle %}我的操作记录{% endblock %}
+{% load i18n %}
+{% block paneltitle %}{% translate '我的操作记录' %}{% endblock %}
 {% block middleblock %}
 {% if history_error %}
 <p class="form-result" role="alert">{{ history_error }}</p>
 {% elif not history_available %}
-<p class="section-note">暂不提供操作记录。</p>
-{% elif entries %}
+<p class="section-note">{% translate '暂不提供操作记录。' %}</p>
+{% else %}
+{% include 'control/table_start.html' with page=page %}
+{% if entries %}
 <div class="table-scroll">
 <table class="service-table">
     <thead>
         <tr>
-            <th scope="col">时间</th>
-            <th scope="col">操作</th>
-            <th scope="col">结果</th>
+            <th scope="col">{% translate '时间' %}</th>
+            <th scope="col">{% translate '操作' %}</th>
+            <th scope="col">{% translate '结果' %}</th>
         </tr>
     </thead>
     <tbody>
@@ -26,7 +29,11 @@
     </tbody>
 </table>
 </div>
+{% elif history_filtered %}
+<p class="section-note">{% translate '当前条件下没有操作记录。' %}</p>
 {% else %}
-<p class="section-note">暂无本账号的操作记录。</p>
+<p class="section-note">{% translate '暂无本账号的操作记录。' %}</p>
+{% endif %}
+{% include 'control/table_end.html' with page=page %}
 {% endif %}
 {% endblock %}

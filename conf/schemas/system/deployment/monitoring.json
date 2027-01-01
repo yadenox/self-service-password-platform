@@ -1,0 +1,42 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "monitoring": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Enable metrics",
+                "type": "boolean"
+              },
+              "token": {
+                "title": "Metrics access token",
+                "type": "string",
+                "writeOnly": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "monitoring.metrics.enabled": {
+        "label": "启用监控指标",
+        "label_en": "Enable metrics",
+        "secret": false
+      },
+      "monitoring.metrics.token": {
+        "label": "监控指标访问令牌",
+        "label_en": "Metrics access token",
+        "secret": true
+      }
+    }
+  }
+}

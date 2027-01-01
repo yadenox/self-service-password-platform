@@ -1,5 +1,9 @@
 from copy import deepcopy
+import json
 import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
 from django.test import SimpleTestCase
@@ -71,7 +75,8 @@ class SetupWizardTests(SimpleTestCase):
         self.assertNotIn('dc=company', payload.lower())
         self.assertEqual(config['ldap']['security']['validation_mode'], 'strict')
         self.assertTrue(config['control']['enabled'])
-        self.assertTrue(config['control']['managed_config'])
+        self.assertIs(config['control']['file_config'], True)
+        self.assertIs(config['control']['managed_config'], False)
         self.assertEqual(config['control']['database'], {'engine': 'sqlite', 'name': '/var/lib/sspp/control.sqlite3'})
         self.assertNotIn(self.values['administrator']['username'], payload)
         for key in ('LDAP_LOGIN_USER', 'LDAP_LOGIN_PASSWORD', 'DJANGO_SECRET_KEY'):
@@ -105,6 +110,54 @@ class SetupWizardTests(SimpleTestCase):
         self.assertEqual(cfg.get('sms.fixture_sms.timeout'), 12)
         self.assertIs(cfg.get('sms.fixture_sms.retry'), False)
 
+    def test_authentication_plugin_setup_exports_declared_environment_fields(self):
+        from tests.test_authentication_plugins import ID, PROVIDER, SECTION, _schema
+        from utils import plugins
+        from utils.oauth.factory import OAuthFactory, _register_builtin_providers
+
+        base = Path(self.enterContext(TemporaryDirectory()))
+        location = base / 'authentication' / ID
+        location.mkdir(parents=True)
+        schema = _schema()
+        group = schema['dataSchema']['properties']['oauth_providers']['properties'][ID]
+        group['properties']['retry'] = {'type': 'boolean'}
+        group['required'].append('retry')
+        schema['uiSchema']['fields'][f'{SECTION}.retry'] = {'label': 'Retry', 'kind': 'boolean'}
+        (location / 'manifest.json').write_text(json.dumps({
+            'apiVersion': 1, 'id': ID, 'kind': 'authentication', 'version': '1.0.0', 'capabilities': ['login'],
+        }), encoding='utf-8')
+        (location / 'schema.json').write_text(json.dumps(schema), encoding='utf-8')
+        (location / 'provider.py').write_text(PROVIDER.replace(
+            "OAuthField('client_id', 'Client ID', application_id=True)",
+            "OAuthField('client_id', 'Client ID', 'FIXTURE_CLIENT_ID', application_id=True)",
+        ), encoding='utf-8')
+        self.enterContext(patch.dict(sys.modules))
+        self.enterContext(patch.dict(OAuthFactory._providers))
+        self.enterContext(patch.dict(OAuthFactory.rejected))
+        with patch.object(plugins, 'ROOT', base):
+            _register_builtin_providers()
+
+        prefix = 'SSPP_AUTH_SCHEMA_FIXTURE_'
+        self.environ.update({'FIXTURE_CLIENT_ID': 'wizard-client', prefix + 'REGION': 'north',
+                             prefix + 'CLIENT_SECRET': 'wizard-only-secret', prefix + 'RETRY': 'false',
+                             prefix + 'UNKNOWN': 'not-a-declared-field'})
+        self.values['authentication']['providers'] = [ID]
+        form = STEP_FORMS['authentication'](self.values['authentication'])
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertNotIn(prefix + 'UNKNOWN', deployment_environ(self.environ))
+
+        payload = build_config(self.values, self.environ)
+        self.assertEqual(yaml.safe_load(payload)['oauth_providers'][ID], {
+            'client_id': '${FIXTURE_CLIENT_ID}', 'client_secret': '${SSPP_AUTH_SCHEMA_FIXTURE_CLIENT_SECRET}',
+            'region': '${SSPP_AUTH_SCHEMA_FIXTURE_REGION}', 'retry': False,
+        })
+        self.assertNotIn(self.environ[prefix + 'CLIENT_SECRET'], payload)
+        checks = preflight(payload, self.environ)
+        self.assertTrue(all(item['ok'] for item in checks), checks)
+        invalid = preflight(payload, {**self.environ, prefix + 'REGION': 'unknown'})
+        self.assertFalse(invalid[0]['ok'])
+        self.assertEqual(invalid[0]['message_params']['field'], f'{SECTION}.region')
+
     def test_ad_defaults_and_explicit_simple_form(self):
         self.values['directory'].update(ldap_type='ad', host='Ad.Example.Invalid', domain='EXAMPLE')
         config = yaml.safe_load(build_config(self.values, self.environ))
@@ -125,7 +178,7 @@ class SetupWizardTests(SimpleTestCase):
             SSPP_DB_HOST='db.example.invalid', SSPP_DB_PORT='6543', SSPP_DB_SSLMODE='verify-full',
             REDIS_URL='redis://:cache-fixture-secret@redis.example.invalid/0', APP_REPLICAS='2', GUNICORN_WORKERS='2',
             OIDC_ISSUER='https://identity.example.invalid', OIDC_CLIENT_ID='sspp-fixture-client',
-            OIDC_CLIENT_SECRET='oidc-fixture-secret', OIDC_ALLOWED_EMAIL_DOMAINS='example.invalid, login.example.invalid',
+            OIDC_CLIENT_SECRET='oidc-fixture-secret', OIDC_ALLOWED_EMAIL_DOMAINS='Example.Invalid, login.example.invalid',
             SMTP_HOST='smtp.example.invalid', SMTP_USE_SSL='true', SMTP_USER='smtp-user', SMTP_PASSWORD='smtp-fixture-secret',
             SMTP_FROM_EMAIL='noreply@example.invalid', SSPP_RECOVERY_EMAIL_ATTRIBUTE='mail',
         )
@@ -137,6 +190,7 @@ class SetupWizardTests(SimpleTestCase):
         self.assertEqual(config['cache']['backend'], 'redis')
         self.assertEqual(config['oauth_providers']['oidc']['allowed_email_domains'], ['example.invalid', 'login.example.invalid'])
         self.assertEqual(config['oauth_providers']['oidc']['client_secret'], '${OIDC_CLIENT_SECRET}')
+        self.assertEqual(config['oauth_providers']['oidc']['ca_certs_file'], '${OIDC_CA_CERTS_FILE:}')
         self.assertEqual(config['recovery']['reset'], ['email'])
         self.assertEqual(config['recovery']['unlock'], ['passkey'])
         self.assertEqual(config['recovery']['directory']['email_attribute'], '${SSPP_RECOVERY_EMAIL_ATTRIBUTE}')
@@ -146,6 +200,21 @@ class SetupWizardTests(SimpleTestCase):
             self.assertNotIn(self.environ[key], payload)
         checks = preflight(payload, self.environ)
         self.assertTrue(all(item['ok'] for item in checks), checks)
+        with self.assertRaises(WizardError):
+            build_config(self.values, {**self.environ, 'OIDC_ALLOWED_EMAIL_DOMAINS': 'https://example.invalid'})
+
+    def test_lark_setup_uses_legacy_explicit_trust(self):
+        self.values['authentication']['providers'] = ['larksuite']
+        self.environ.update(LARKSUITE_APP_ID='lark-fixture', LARKSUITE_TENANT_KEY='fixture-tenant',
+                            LARKSUITE_APP_SECRET='lark-only-secret')
+        payload = build_config(self.values, self.environ)
+        self.assertIs(yaml.safe_load(payload)['oauth_providers']['larksuite']['trust_user_id_mapping'], False)
+        self.assertFalse(preflight(payload, self.environ)[0]['ok'])
+        self.environ['LARKSUITE_TRUST_USER_ID_MAPPING'] = 'true'
+        payload = build_config(self.values, self.environ)
+        self.assertIs(yaml.safe_load(payload)['oauth_providers']['larksuite']['trust_user_id_mapping'], True)
+        self.assertNotIn(self.environ['LARKSUITE_APP_SECRET'], payload)
+        self.assertTrue(all(item['ok'] for item in preflight(payload, self.environ)))
 
     def test_form_values_cannot_inject_references_or_disable_every_login_method(self):
         for step, field, value in (

@@ -4,6 +4,7 @@ import secrets
 import time
 from urllib.parse import urlencode
 
+from django.utils.translation import gettext, gettext_lazy
 from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -13,6 +14,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.password_manager.branding import employee_site_title
 from utils.audit_logger import get_audit_logger
 from utils.config import get_config
 from utils.config.realms import REALM_SESSION_KEY, current_realm, enabled_providers, realm_names
@@ -31,13 +33,13 @@ from .service import employee_provider_label, login_label, ordered_methods
 
 
 logger = get_logger(__name__)
-OPERATIONS = {'reset': ('找回密码', 'resetPassword'), 'unlock': ('解锁账号', 'unlockAccount')}
+OPERATIONS = {'reset': (gettext_lazy('找回密码'), 'resetPassword'), 'unlock': (gettext_lazy('解锁账号'), 'unlockAccount')}
 CHALLENGE_TTL = 600
 START_LIMITS = (20, 5, 4)
 VERIFY_LIMITS = (60, 12, 12)
-RETRY = '暂时无法继续验证，请重试或联系 IT 服务台。'
-EXPIRED = '本次验证已失效，请重新开始。'
-INVALID = '验证未通过，请核对后重试。'
+RETRY = gettext_lazy('暂时无法继续验证，请重试或联系 IT 服务台。')
+EXPIRED = gettext_lazy('本次验证已失效，请重新开始。')
+INVALID = gettext_lazy('验证未通过，请核对后重试。')
 
 
 class RecoveryUnavailable(Exception):
@@ -160,7 +162,7 @@ def _prepare_step(request, challenge, identity, *, send=True):
 
 def _render(request, context, *, status):
     return render(request, 'recovery.html', {
-        'global_title': get_config().get('app.title', '账号自助服务'),
+        'global_title': employee_site_title(),
         **context,
     }, status=status)
 
@@ -184,7 +186,7 @@ def _landing(request, operation, *, message=None, status=200):
             for name in realms if name != realm
         ],
         'groups': [
-            '、'.join(METHOD_LABELS[method] for method in group)
+            gettext('、').join(str(METHOD_LABELS[method]) for method in group)
             for group in groups
         ],
         'providers': ordered_methods([
@@ -199,7 +201,7 @@ def _landing(request, operation, *, message=None, status=200):
 def _verification(request, challenge=None, *, message=None, status=200):
     if challenge is None:
         return _render(request, {
-            'operation_label': '验证身份', 'message': message or EXPIRED, 'restart': True,
+            'operation_label': gettext('验证身份'), 'message': message or EXPIRED, 'restart': True,
         }, status=status)
     method = challenge['methods'][challenge['index']]
     return _render(request, {
@@ -246,14 +248,14 @@ def recover(request):
     names = request.POST.getlist('username')
     username = names[0].strip() if len(names) == 1 else ''
     if not username or len(username) > 100 or any(ord(character) < 32 for character in username):
-        return _landing(request, operation, message='请输入有效的企业账号。', status=400)
+        return _landing(request, operation, message=gettext('请输入有效的企业账号。'), status=400)
     try:
         if not cache_supports_atomic_operations():
             raise RecoveryUnavailable
         if not request.session.session_key:
             request.session.create()
         if not _rate_allowed(request, username):
-            return _landing(request, operation, message='操作过于频繁，请稍后再试。', status=429)
+            return _landing(request, operation, message=gettext('操作过于频繁，请稍后再试。'), status=429)
         browser = request.session.session_key
         with _browser_transaction(browser):
             methods = groups[int(index)]
@@ -295,7 +297,7 @@ def verify(request):
         if request.method == 'GET' or challenge is None:
             return _verification(request, challenge)
         if not _rate_allowed(request, challenge['account'], verifying=True):
-            return _verification(request, challenge, message='操作过于频繁，请稍后再试。', status=429)
+            return _verification(request, challenge, message=gettext('操作过于频繁，请稍后再试。'), status=429)
         with _browser_transaction(browser):
             current = _read_challenge(browser)
             step = request.POST.getlist('step')

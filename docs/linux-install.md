@@ -1,5 +1,7 @@
 # Linux 安装包
 
+**简体中文** · [English](en/linux-install.md) · [文档首页](README.md)
+
 Linux 安装包用于在单台主机运行应用和 HTTPS 反向代理。可以用首次安装向导创建本地系统管理员，也可以直接提供应用 YAML。Redis、外部 PostgreSQL、LDAP 和所需的认证或通知服务由部署环境提供。从源码构建请参考 Docker Compose 部署指南。[Docker Compose 部署](deployment.md)
 
 ## 准备主机和部署文件
@@ -59,11 +61,11 @@ sudo /opt/sspp/bin/sspp install --config /secure/path/config.yaml
 
 若向导已初始化 SQLite，安装器会拒绝再次启动向导。使用下载或备份的配置继续部署。
 
-向导生成的 YAML 默认启用配置中心。正式服务启动后，本地系统管理员可登录 `/console/settings/` 查看和发布配置。
+向导生成的 YAML 默认使用文件配置，管理数据库继续保存管理员、安全方式和审计等数据。用下载的 YAML 完成本次首次安装时，安装器默认授权当前实例使用文件代理。宿主机满足代理要求时，安装器自动启动代理。代理不可用时，本地系统管理员可以在 `/console/settings/` 只读查看配置。显式设置 `SSPP_FILE_CONFIG=0` 会关闭文件配置入口。
 
 ### 使用现成 YAML
 
-按应用配置模板填写 LDAP、认证入口、管理数据库和已有证书的容器内路径。保留独立的 YAML 和部署环境文件。
+复制[应用配置模板](../conf/config.yaml.example)，在副本中填写 LDAP、认证入口、管理数据库和已有证书的容器内路径。保留独立的 YAML 和部署环境文件。
 
 启用本地 SQLite 管理数据库时，将 `control.database.name` 指向 `/var/lib/sspp/control.sqlite3`，文件会保存在安装目录的 `data/` 下。改用 PostgreSQL 时，填写外部管理库的连接配置。私有数据库 CA 可放在安装目录的 `certs/ldap/`，在 `control.database.sslrootcert` 引用 `/run/sspp/ldap-ca/` 下的文件。
 
@@ -89,11 +91,15 @@ sudo bash ./install.sh --env /secure/path/deployment.env \
 | `config validate`、`config export` | 校验部署配置，或导出用于核对配置结构的脱敏摘要。恢复配置使用备份归档。 |
 | `uninstall` | 停止并移除服务，保留安装目录中的配置、数据、备份和已安装版本。若需要重新启用，从相应的解包目录运行 `install.sh` 并使用原安装目录。 |
 
-使用现成 YAML 安装或升级时，安装器保留原文件。旧 YAML 省略 `control.managed_config` 时仍直接使用 YAML。已启用管理数据库的实例可设置 `control.managed_config: true` 并运行 `sspp restart`。环境变量 `SSPP_MANAGED_CONFIG=0` 或 `1` 优先于 YAML，以便保留已有部署的设置或紧急恢复。发布和回滚后可运行 `sspp restart`，再核对控制台运行版本。[配置中心](managed-config.md)
+使用现成 YAML 安装或升级时，安装器沿用该实例的配置模式和环境设置。数据库覆盖模式下，`SSPP_MANAGED_CONFIG=0` 或 `1` 优先于 YAML。启用了数据库覆盖的旧实例需要先迁移已发布的配置，再授权代理写入文件。升级会保留旧模式，供运维人员选择切换时间。[从数据库覆盖模式切换](file-config.md#从数据库覆盖模式切换)
 
 ## 配置中心重启
 
-如果希望在 Linux 安装包部署的配置中心发起重启，由宿主机运维人员显式启用重启控制。默认关闭。宿主机需要 systemd 和 `/usr/bin/python3` 3.9 或更新版本。先确认基础配置可通过预检、业务服务已健康启动，再启用代理。
+### 文件配置读写
+
+宿主机代理只处理该安装目录中的 `config/config.yaml`。代理要求运行中的 systemd、`/usr/bin/python3` 3.9 或更新版本，以及由 root 管理且其他用户无法写入的安装路径和上级目录。安装器为当前实例生成服务配置，其余实例继续沿用各自的权限。
+
+对于现成 YAML 或首次安装时未启动代理的实例，确认 `control.enabled: true`，完成旧数据库覆盖迁移（如有），然后在安装目录的 `config/.env` 设置 `SSPP_FILE_CONFIG=1`。应用已健康运行时，执行以下命令。
 
 ```bash
 sudo /opt/sspp/bin/sspp doctor
@@ -101,13 +107,13 @@ sudo /opt/sspp/bin/sspp restart-control enable
 sudo /opt/sspp/bin/sspp restart-control status
 ```
 
-启用命令安装宿主机代理，在应用容器中只读挂载套接字目录，并重建当前运行的应用容器。状态为 `active` 后，从配置中心核对是否可以发起重启。如提示当前发行目录缺少代理，从**同一已安装版本**的原始展开包补齐。命令会校验包和已安装版本记录。
+启用命令在应用容器中只读挂载套接字目录，并重建当前运行的应用容器。`status` 显示 `active` 后，在配置中心核对表单和完整 YAML 是否可编辑。如提示当前发行目录缺少代理，从**同一已安装版本**的原始展开包补齐。命令会校验包和已安装版本记录。
 
 ```bash
 sudo /opt/sspp/bin/sspp restart-control enable --package /path/to/extracted-release
 ```
 
-配置发布后，按控制台提示确认重启并检查应用加载的版本。需要停止网页重启功能时，从宿主机执行以下命令。配置中心仍可发布与回滚，后续由运维人员执行 `sspp restart`。[重启应用使配置生效](managed-config.md#重启应用使配置生效)
+保存并应用时，代理在安装目录的 `config/backups/` 保留上一个文件，然后写入新配置并重建应用容器。预检、启动或健康检查失败时，代理会尝试恢复旧文件并重新启动。配置中心可查看应用结果，也可选择备份回档。需要停止网页写入和重启时，在宿主机停用代理。保留现有文件模式设置即可继续只读查看。运维人员仍可在宿主机编辑 YAML，预检后运行 `sspp restart`。[文件配置与回档](file-config.md)
 
 ```bash
 sudo /opt/sspp/bin/sspp restart-control disable
@@ -119,6 +125,10 @@ sudo /opt/sspp/bin/sspp restart-control disable
 sspp_restart_unit=$(systemd-escape --path --template=sspp-restart@.service -- /opt/sspp)
 sudo journalctl --unit "$sspp_restart_unit" --lines 100 --no-pager
 ```
+
+### 旧版数据库覆盖
+
+继续使用数据库覆盖的实例，可以用同一组 `restart-control` 命令启用或停用网页重启。保留原有数据库模式和 `SSPP_FILE_CONFIG` 设置。代理只负责重启，按配置中心的发布和回滚流程确认运行版本。停用后由运维人员运行 `sspp restart`。[重启应用使配置生效](managed-config.md#重启应用使配置生效)
 
 新发布使应用无法启动时，在安装目录的 `config/.env` 将 `SSPP_MANAGED_CONFIG` 设为 `0`，运行 `sspp doctor` 校验 YAML，再运行 `sspp restart` 恢复访问。该步骤保留数据库中的已发布版本。
 
@@ -197,6 +207,8 @@ sudo bash "$PACKAGE/deploy/linux/sspp" upgrade "$PACKAGE"
 ```bash
 sudo /opt/sspp/bin/sspp rollback v1.0.0
 ```
+
+备份、升级和恢复会在维护期间暂停当前实例已启用的文件代理。若控制台仍在应用或恢复文件，先等待结果再执行维护。切换到不支持 Linux 文件代理的旧版本时，代理保持停用，运维人员在宿主机维护配置。
 
 切换后核对 HTTPS 健康端点、已启用的员工认证入口和控制台。目录中已经发生的密码变更和锁定状态由目录流程处置。[升级验收与回退](upgrade.md)
 

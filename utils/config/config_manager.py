@@ -3,9 +3,10 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
-import yaml
+from django.views.decorators.debug import sensitive_variables
 
 from utils.config.realms import _active_realm, use_realm
+from utils.config.yaml_input import MAX_NATIVE_YAML_BYTES, ConfigYamlError, load_deployment_yaml, load_yaml_mapping
 
 
 _ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?\}")
@@ -36,24 +37,32 @@ class ConfigManager:
     def __init__(self):
         self._config = {}
 
+    @sensitive_variables()
     def load_config(self, config_file, environ=None):
+        from utils.config.schema_runtime import control_config_modes
+
         try:
             with Path(config_file).open(encoding="utf-8") as stream:
                 source = stream.read()
-                config = yaml.safe_load(source)
         except FileNotFoundError:
             raise ConfigurationError("configuration.file", "配置文件不存在") from None
         except (OSError, UnicodeError):
             raise ConfigurationError("configuration.file", "无法读取 UTF-8 配置文件") from None
-        except yaml.YAMLError as error:
-            mark = getattr(error, "problem_mark", None)
-            location = f"（第 {mark.line + 1} 行，第 {mark.column + 1} 列）" if mark else ""
-            raise ConfigurationError("configuration.yaml", f"YAML 语法无效{location}") from None
+        env = os.environ if environ is None else environ
+        candidate = ConfigManager()
+        try:
+            candidate._config = load_deployment_yaml(source)
+            native = control_config_modes(candidate, env)['SSPP_FILE_CONFIG']
+            if native:
+                candidate._config = load_yaml_mapping(source, max_bytes=MAX_NATIVE_YAML_BYTES)
+            candidate._config = _replace_env_vars(candidate._config, env)
+        except ConfigYamlError as error:
+            raise ConfigurationError("configuration.yaml", str(error)) from None
+        except RecursionError:
+            raise ConfigurationError("configuration.yaml", "YAML 结构超出限制，请缩小编辑范围。") from None
 
-        if not isinstance(config, dict):
-            raise ConfigurationError("configuration.yaml", "配置根节点必须为映射")
-        self._config = _replace_env_vars(config, os.environ if environ is None else environ)
-        self._yaml_source = source if len(source) <= 512 * 1024 else ''
+        self._config = candidate._config
+        self._yaml_source = source if native else ''
 
     def get(self, key_path, default=None):
         keys = key_path.split(".")
@@ -192,16 +201,14 @@ class ConfigManager:
         from utils.ldap.factory import LDAPFactory
 
         ldap_type = self.get("ldap.type", "ad")
-        adapter = LDAPFactory.adapter_type(ldap_type)
-        if adapter is None:
-            raise ConfigurationError("ldap.type", "请选择已安装的目录类型")
+        adapter = LDAPFactory.require_adapter_type(ldap_type)
         required = ["ldap.host"]
         if adapter.requires_domain:
             required.append("ldap.domain")
         for field in required:
             if not isinstance(self.get(field), str) or not self.get(field).strip():
                 raise ConfigurationError(field, "此项必须为非空字符串")
-        adapter.validate_configuration(self)
+        LDAPFactory.validate_configuration(ldap_type, self)
 
     def validate(self):
         from utils.oauth import OAuthFactory
@@ -268,8 +275,7 @@ def init_config(config_file, environ=None):
     candidate.load_config(config_file, environ)
     candidate.validate()
     _config_manager._config = candidate._config
-    env = os.environ if environ is None else environ
-    _config_manager._yaml_source = candidate._yaml_source if env.get("SSPP_FILE_CONFIG") == "1" else ""
+    _config_manager._yaml_source = candidate._yaml_source
     return _config_manager
 
 

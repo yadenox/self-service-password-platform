@@ -1,0 +1,6 @@
+{
+  "field.ldap.ad.channel_binding.group": "默认目录 · 连接设置",
+  "field.ldap.ad.channel_binding.help": "auto、required 或 disabled。",
+  "field.ldap.ad.channel_binding.label": "NTLM 通道绑定",
+  "module.ldap.ad": "Active Directory"
+}

@@ -1,4 +1,7 @@
 from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.conf import settings
@@ -6,9 +9,12 @@ from django.test import Client, RequestFactory, SimpleTestCase
 from django.urls import Resolver404, resolve, reverse
 
 from apps.password_manager import views
+from apps.password_manager.navigation import employee_navigation
 from apps.password_manager.response_handler import SessionManager
+from utils.auth_routes import auth_entry_route
 from utils.config import get_config
 from utils.config.realms import REALM_SESSION_KEY, use_realm
+from utils.oauth import OAuthFactory
 from utils.oauth.providers.oidc_provider import OIDCProvider
 
 
@@ -48,6 +54,9 @@ class WebRouteTests(SimpleTestCase):
                     route = resolve(path)
                     self.assertIs(route.func, views.auth)
                     self.assertEqual(route.kwargs, {"route_provider": provider})
+                    request = RequestFactory().get(path)
+                    request.resolver_match = route
+                    self.assertEqual(employee_navigation(request, {'center': {'route': 'serviceCenter'}}), [])
                     response = self.client.get(path, {"provider": provider})
                     self.assertRedirects(
                         response, f"{reverse('messages')}?result=INVALID_STATE", fetch_redirect_response=False,
@@ -55,6 +64,31 @@ class WebRouteTests(SimpleTestCase):
         select_provider.assert_not_called()
         with self.assertRaises(Resolver404):
             resolve("/auth/unconfigured")
+
+    def test_alias_remains_reserved_without_a_bundled_adapter(self):
+        self.config['auth'].update(provider='wework', providers=['wework'])
+        path = reverse('auth_wework')
+        invalid = f"{reverse('messages')}?result=INVALID_STATE"
+        with patch.dict(OAuthFactory._providers), patch.object(views, '_start_oauth') as start:
+            del OAuthFactory._providers['wework']
+            self.assertEqual(reverse('auth_wework'), path)
+            self.assertEqual(resolve(path).url_name, 'auth_wework')
+            self.assertEqual(auth_entry_route('wework'), ('auth', {'provider': 'wework'}))
+            self.assertRedirects(self.client.get(path), invalid, fetch_redirect_response=False)
+        start.assert_not_called()
+
+        adapter = OAuthFactory.provider_class('wework')
+        with TemporaryDirectory() as root:
+            substitute = replace(adapter.__plugin__, path=Path(root) / 'authentication' / 'wework')
+            with patch.object(adapter, '__plugin__', substitute), patch.object(views, '_start_oauth') as start:
+                self.assertEqual(auth_entry_route('wework'), ('auth', {'provider': 'wework'}))
+                self.assertRedirects(self.client.get(path), invalid, fetch_redirect_response=False)
+            start.assert_not_called()
+
+    def test_alias_link_generation_does_not_require_an_enabled_realm(self):
+        self.pure_web()
+        self.assertEqual(auth_entry_route('oidc'), ('auth_oidc', {}))
+        self.assertEqual(auth_entry_route('entra'), ('auth', {'provider': 'entra'}))
 
     def test_enabled_office_provider_works_without_oidc_on_both_routes(self):
         self.config["auth"].update(provider="wework", providers=["wework"])

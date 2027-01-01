@@ -1,12 +1,13 @@
 {% extends 'control/base.html' %}
+{% load i18n %}
 {% block content %}
 <header class="page-heading">
-    <h1>管理概览</h1>
-    {% if not request.console_realm %}<p>在权限管理中为控制台账号分配目录域角色。</p>{% endif %}
+    <h1>{% translate '管理概览' %}</h1>
+    {% if not request.console_realm %}<p>{% translate '在权限管理中为控制台账号分配目录域角色。' %}</p>{% endif %}
 </header>
 {% include 'control/config_mode_notice.html' %}
 {% if summaries %}
-<dl class="summary-grid" aria-label="当前目录域近况">
+<dl class="summary-grid" aria-label="{% translate '当前目录域近况' %}">
     {% for label, count in summaries %}
     <div class="panel summary-item"><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
     {% endfor %}
@@ -14,7 +15,7 @@
 {% endif %}
 <div class="card-grid">
     {% for view, label, description in cards %}
-    <a class="panel overview-card" href="{% url view %}">
+    <a class="panel overview-card" href="{% url view %}{% if view == 'console_settings' and request.console_file_config %}?mode=form{% endif %}">
         <h2>{{ label }}</h2>
         <p>{{ description }}</p>
         <span class="card-arrow" aria-hidden="true">→</span>

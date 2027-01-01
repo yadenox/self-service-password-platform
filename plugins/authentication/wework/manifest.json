@@ -1,0 +1,15 @@
+{
+  "apiVersion": 1,
+  "id": "wework",
+  "kind": "authentication",
+  "version": "1.0.0",
+  "capabilities": [
+    "login"
+  ],
+  "deploymentPatch": {
+    "corp_id": "identifier",
+    "agent_id": "identifier",
+    "agent_secret": null,
+    "scope": ["snsapi_base", "snsapi_privateinfo"]
+  }
+}

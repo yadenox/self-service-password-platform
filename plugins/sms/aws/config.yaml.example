@@ -1,0 +1,8 @@
+sms:
+  provider: aws
+  aws:
+    region: 'us-east-1'  # 使用发件资源所在的 AWS 短信区域。
+    origination_identity: ''  # 填写已开通的号码、发件 ID、号码池 ID 或 ARN。
+    access_key_id: ''  # 填写具有发送权限的 AWS 访问密钥 ID。
+    secret_access_key: '${SSPP_SMS_AWS_SECRET_ACCESS_KEY}'
+    session_token: '${SSPP_SMS_AWS_SESSION_TOKEN:}'

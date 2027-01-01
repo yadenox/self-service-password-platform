@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const overlay = document.getElementById('site-loading');
     if (!overlay) return;
     const label = overlay.querySelector('[role="status"]');
@@ -20,7 +22,7 @@
     }
 
     // Only foreground work joins the same 200 ms delay. Each caller owns its release.
-    function begin(message = '正在加载…') {
+    function begin(message = t('正在加载…', 'Loading…')) {
         function finish() {
             if (!pending.delete(finish)) return;
             if (pending.size) {
@@ -96,7 +98,7 @@
         const method = (attr('method') || 'get').toLowerCase();
         if (method === 'dialog' || !destination(attr('action') || location.href, attr('target'))) return;
         navigate(submitter?.dataset.loadingMessage || form.dataset.loadingMessage ||
-            (method === 'post' ? '正在提交…' : '正在加载…'));
+            (method === 'post' ? t('正在提交…', 'Submitting…') : t('正在加载…', 'Loading…')));
     });
     window.addEventListener('pagehide', reset);
     window.addEventListener('pageshow', event => { if (event.persisted) reset(); });

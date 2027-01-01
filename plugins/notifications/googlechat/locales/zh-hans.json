@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.googlechat.recipient_attribute.group": "办公消息 · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.googlechat.service_account_email.group": "办公消息 · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.service_account_email.label": "Google Chat 服务账号邮箱",
+  "field.notifications.office.googlechat.service_account_key.group": "办公消息 · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.service_account_key.label": "Google Chat 服务账号密钥 JSON",
+  "field.notifications.office.googlechat.workspace_domain_id.group": "办公消息 · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.workspace_domain_id.label": "Google Workspace 域 ID",
+  "module.notifications.office.googlechat": "Google Chat"
+}

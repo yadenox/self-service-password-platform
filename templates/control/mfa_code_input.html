@@ -1,5 +1,6 @@
+{% load i18n %}
 <div class="field">
-    <label for="console-verification-code">动态口令或恢复码</label>
+    <label for="console-verification-code">{% translate '动态口令或恢复码' %}</label>
     <input id="console-verification-code" name="code" type="password" autocomplete="one-time-code"
            maxlength="64" required>
 </div>

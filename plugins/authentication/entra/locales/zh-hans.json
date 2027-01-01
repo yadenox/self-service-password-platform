@@ -1,0 +1,15 @@
+{
+  "field.oauth_providers.entra.client_id.group": "默认目录 · Microsoft Entra ID",
+  "field.oauth_providers.entra.client_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.entra.client_id.label": "客户端 ID",
+  "field.oauth_providers.entra.client_secret.group": "默认目录 · Microsoft Entra ID",
+  "field.oauth_providers.entra.client_secret.help": "更换应用标识时请同时更新密钥。",
+  "field.oauth_providers.entra.client_secret.label": "替换应用密钥",
+  "field.oauth_providers.entra.directory_attribute.group": "默认目录 · Microsoft Entra ID",
+  "field.oauth_providers.entra.directory_attribute.help": "填写由目录管理员维护的专用属性。属性值为小写租户 GUID 和用户对象 GUID，以冒号分隔。",
+  "field.oauth_providers.entra.directory_attribute.label": "目录绑定属性",
+  "field.oauth_providers.entra.tenant_id.group": "默认目录 · Microsoft Entra ID",
+  "field.oauth_providers.entra.tenant_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.entra.tenant_id.label": "租户 ID",
+  "module.oauth_providers.entra": "Microsoft Entra ID"
+}

@@ -1,6 +1,10 @@
 # 文档首页
 
-账号自助服务平台为员工提供改密、找回密码和解锁服务。[部署与升级](#部署与升级) · [目录与员工入口](#目录与员工入口) · [控制台与日常运维](#控制台与日常运维)
+**简体中文** · [English](en/README.md)
+
+账号自助服务平台接入 Active Directory（AD）或 OpenLDAP，员工可按目录域策略自助改密、找回密码和解锁。[部署与升级](#部署与升级) · [目录与员工入口](#目录与员工入口) · [控制台与日常运维](#控制台与日常运维)
+
+[本地试用（需要检出源码）](demo.md) · [集成指南](#集成指南) · [界面语言](internationalization.md)
 
 ## 系统架构
 
@@ -20,7 +24,7 @@ Nginx 提供静态资源，将动态请求转给 Gunicorn。员工门户和管�
 
 ### 新模块如何接入
 
-以增加短信厂商为例。开发者按[扩展规范](providers.md)实现适配器，声明模块标识、支持的用途和配置字段，随镜像交付。启动时，`SMSFactory` 发现并注册适配器。管理员在「添加配置段」中补入示例，填写参数并通过 `sms.provider` 选择厂商，无需为它单独编写管理页面。企业应用登录由 `OAuthFactory` 注册，办公消息单独接入。
+以增加短信厂商为例。开发者在 `plugins/sms/<id>/` 声明支持的用途和配置字段，实现短信适配器，并把目录随受信任的应用构建一起交付。应用启动时识别插件。管理员在 `config.yaml` 中设置 `sms.provider`，可以通过配置中心编辑已声明、允许写入的字段。[插件开发规范](plugins.md) · [提供商接口](providers.md)
 
 图中紫色虚线对应[原文件模式](file-config.md)。管理员确认差异后，应用通过本机套接字请求受限代理备份并替换配置文件。服务重启后重新加载配置。若健康检查失败，代理会尝试恢复备份并再次重启。已有数据库托管版本的部署请先查看[迁移说明](file-config.md#从数据库覆盖模式切换)。
 
@@ -37,13 +41,24 @@ Nginx 提供静态资源，将动态请求转给 Gunicorn。员工门户和管�
 ## 目录与员工入口
 
 - [LDAP 连接与目录权限](directory.md) · [账号解锁能力](directory.md#账号解锁能力) · [多目录域](realms.md)
-- [办公平台入口和回调](platform-integration.md) · [企业微信](platform-wework.md) · [钉钉](platform-ding.md) · [飞书](platform-feishu.md) · [OIDC 与 Dex](oidc.md)
-- [员工使用说明](employee.md) · [独立账号恢复](recovery.md) · [二次验证与个人安全方式](factors.md) · [品牌配置](branding.md)
+- [办公平台入口和回调](platform-integration.md) · [企业微信](platform-wework.md) · [钉钉](platform-ding.md) · [飞书](platform-feishu.md) · [Lark 国际版](platform-feishu.md#接入-lark-国际版) · [OIDC 与 Dex](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
+- [员工使用说明](employee.md) · [独立账号恢复](recovery.md) · [Twilio 短信验证](recovery.md#使用-twilio-发送短信验证码) · [二次验证与个人安全方式](factors.md) · [品牌配置](branding.md)
+
+## 集成指南
+
+| 场景 | 文档 |
+| --- | --- |
+| 员工单点登录 | [SAML 2.0](saml.md) · [Slack 与 LINE WORKS 员工登录](workplace-signin.md) |
+| 外部登录后的附加验证 | [RADIUS OTP](radius.md) |
+| 短信验证码与提醒 | [AWS End User Messaging SMS 与 Azure Communication Services](cloud-sms.md) · [Vonage、Infobip、Sinch 与 Bird](sms-networks.md) · [HTTP 短信网关](http-sms.md) |
+| 邮件验证与通知 | [SMTP](notifications.md#邮件) · [Microsoft Graph 邮件](graph-mail.md) |
+| 办公平台个人通知 | [Teams、Slack、Google Chat 与 Lark](global-channels.md) · [LINE WORKS、Mattermost、Webex 与 WhatsApp](regional-messaging.md) · [Teams 应用包](teams-app.md) |
+| 在办公平台接收审批提醒 | [Teams 与 Slack 审批卡片](workplace-approvals.md) |
+| 开发插件或安装语言包 | [插件开发规范](plugins.md) · [国际化维护](internationalization.md) |
 
 ## 控制台与日常运维
 
-- [直接编辑 config.yaml、查看字段说明与回档](file-config.md) · [配置示例](../conf/config.yaml.example) · [旧版托管字段清单](configuration-fields.md)
-
-- [管理控制台、权限和管理员登录](console.md) · [配置来源、发布与回滚](managed-config.md) · [退役扩展模块](managed-config.md#退役扩展模块)
+- [用表单或 YAML 编辑配置、预览差异与回档](file-config.md) · [配置示例](../conf/config.yaml.example) · [配置项维护清单](configuration-fields.md)
+- [管理控制台、权限和管理员登录](console.md) · [旧版数据库配置](managed-config.md) · [迁移已发布的覆盖项](file-config.md#从数据库覆盖模式切换)
 - [审批](approvals.md) · [审计](audit.md) · [账号锁定分析](lockout.md)
 - [操作通知、密码到期提醒和 Webhook](notifications.md) · [监控](monitoring.md) · [提供商扩展](providers.md)

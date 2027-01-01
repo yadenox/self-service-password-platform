@@ -1,0 +1,9 @@
+sms:
+  provider: tencent
+  tencent:
+    region: ap-guangzhou  # 按短信应用所在地域填写，例如 ap-guangzhou。
+    sign_name: ''  # 填写审核通过的短信签名。
+    sdk_app_id: ''  # 短信应用 ID，例如 "1400000000"。
+    template_id: ''  # 验证码模板 ID，数字标识要加引号。
+    secret_id: '${SSPP_SMS_TENCENT_SECRET_ID}'
+    secret_key: '${SSPP_SMS_TENCENT_SECRET_KEY}'

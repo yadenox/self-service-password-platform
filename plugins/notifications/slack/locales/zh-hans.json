@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.slack.bot_token.group": "办公消息 · Slack (slack)",
+  "field.notifications.office.slack.bot_token.help": "填写安装到此 Slack 工作区的机器人令牌。切换工作区或轮换令牌时请同步更新。",
+  "field.notifications.office.slack.bot_token.label": "Slack Bot Token",
+  "field.notifications.office.slack.recipient_attribute.group": "办公消息 · Slack (slack)",
+  "field.notifications.office.slack.recipient_attribute.help": "填写 LDAP 属性名。该属性须包含员工在此 Slack 工作区中的成员 ID。",
+  "field.notifications.office.slack.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.slack.workspace_id.group": "办公消息 · Slack (slack)",
+  "field.notifications.office.slack.workspace_id.label": "Slack 工作区 ID",
+  "module.notifications.office.slack": "Slack"
+}
