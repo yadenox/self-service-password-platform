@@ -1,0 +1,795 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Self-Service Password Platform\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: templates/passkeys.html:26
+#, python-format
+msgid "%(created)s 添加"
+msgstr "Added %(created)s"
+
+#: templates/help.html:3 templates/recovery.html:43 templates/recovery.html:48
+#: templates/recovery.html:98 templates/service_help.html:2
+#: templates/service_totp.html:87
+msgid "IT 服务台"
+msgstr "IT help desk"
+
+#: templates/personal_codes.html:35
+msgid "个人安全"
+msgstr "Personal security"
+
+#: templates/employee_account_menu.html:12
+msgid "个人安全中心"
+msgstr "Security center"
+
+#: templates/index.html:33 templates/login.html:50 templates/recovery.html:66
+msgid "企业账号"
+msgstr "Work account"
+
+#: templates/recovery.html:22
+msgid "使用已为此账号登记的通行密钥。"
+msgstr "Use a passkey already registered for this account."
+
+#: templates/service_center.html:73
+msgid "使用当前密码修改密码"
+msgstr "Change your password using your current password"
+
+#: templates/service_totp.html:83
+msgid "使用恢复码解绑"
+msgstr "Remove using a recovery code"
+
+#: templates/service_totp.html:20
+msgid "使用管理员发放的恢复码"
+msgstr "Use a recovery code from an administrator"
+
+#: templates/recovery.html:23
+msgid "使用通行密钥验证"
+msgstr "Verify with a passkey"
+
+#: templates/personal_codes.html:8
+#, python-format
+msgid "保存这 %(count)s 个备用恢复码"
+msgid_plural "保存这 %(count)s 个备用恢复码"
+msgstr[0] "Save this recovery code"
+msgstr[1] "Save these %(count)s recovery codes"
+
+#: templates/index.html:3 templates/index.html:63
+msgid "修改密码"
+msgstr "Change password"
+
+#: templates/home.html:30 templates/login.html:77
+msgid "其他登录方式"
+msgstr "Other sign-in methods"
+
+#: templates/recovery.html:87
+msgid "其他身份验证方式"
+msgstr "Other ways to verify your identity"
+
+#: templates/security.html:16
+msgid "其他验证方式"
+msgstr "Other verification methods"
+
+#: templates/index.html:8
+msgid "切换目录"
+msgstr "Switch directory"
+
+#: templates/recovery.html:53
+msgid "切换组织"
+msgstr "Switch organization"
+
+#: templates/employee_account_menu.html:24
+#: templates/employee_account_menu.html:36
+msgid "切换账号"
+msgstr "Switch account"
+
+#: templates/contacts.html:59
+msgid "删除"
+msgstr "Remove"
+
+#: templates/service_approvals.html:8
+msgid "刷新进度"
+msgstr "Refresh status"
+
+#: templates/contacts.html:19
+msgid "原联系方式验证码"
+msgstr "Code sent to your current contact"
+
+#: templates/service_totp.html:55
+msgid "可使用验证器生成动态码。更换设备时，解绑后再绑定新设备。"
+msgstr ""
+"Use your authenticator to generate verification codes. When changing "
+"devices, remove your existing authenticator before setting up the new one."
+
+#: templates/service_totp.html:36
+msgid "可在本机打开验证器，也可手动添加密钥，类型选择「基于时间」。"
+msgstr ""
+"You can also open your authenticator on this device or enter the key "
+"manually using the time-based option."
+
+#: templates/service_totp.html:73
+msgid "可用当前密码和一枚已保存的备用恢复码解绑。该恢复码使用后失效。"
+msgstr ""
+"Enter your current password and a saved recovery code to remove your "
+"authenticator. You can use each code only once."
+
+#: templates/index.html:69 templates/reset_password.html:41
+#: templates/service_center.html:4 templates/unlock.html:26
+msgid "员工服务中心"
+msgstr "Service center"
+
+#: templates/service_totp.html:37
+msgid "在验证器中打开"
+msgstr "Open in authenticator"
+
+#: templates/service_totp.html:80
+msgid "备用恢复码"
+msgstr "Recovery code"
+
+#: templates/personal_codes.html:3 templates/security.html:19
+msgctxt "security settings"
+msgid "备用恢复码"
+msgstr "Recovery codes"
+
+#: templates/personal_codes.html:9
+msgid "备用恢复码只显示这一次，请妥善保存。每个码只能用一次。"
+msgstr ""
+"Save these recovery codes somewhere secure. They are shown only now, and "
+"each code can be used once."
+
+#: templates/contacts.html:4 templates/security.html:25
+msgid "备用联系方式"
+msgstr "Recovery contact details"
+
+#: templates/recovery.html:14
+msgid "如可使用此方式，验证码将发到已登记的邮箱或手机号。"
+msgstr ""
+"If this method is available, a code will be sent to the email address or "
+"mobile number on file."
+
+#: templates/service_totp.html:44
+msgid "如果已添加密钥，请输入验证器中的当前动态码。如果尚未添加，请等待本次设置过期后重新生成密钥。"
+msgstr ""
+"If you already added the key, enter the current code from your "
+"authenticator. Otherwise, wait for this setup to expire, then generate a new"
+" key."
+
+#: templates/service_center.html:24
+msgid "安全与记录"
+msgstr "Security and activity"
+
+#: templates/contacts.html:70 templates/security.html:4
+msgid "安全中心"
+msgstr "Security center"
+
+#: templates/service_totp.html:50
+msgid "完成绑定"
+msgstr "Finish setup"
+
+#: templates/service_center.html:34
+msgid "审批进度"
+msgstr "Approval status"
+
+#: templates/service_status.html:18
+msgid "密码到期"
+msgstr "Password expiration"
+
+#: templates/service_status.html:10
+msgid "密码有效期"
+msgstr "Password expiration"
+
+#: templates/passkeys.html:36
+msgid "尚未添加通行密钥。"
+msgstr "You have no passkeys yet."
+
+#: templates/passkeys.html:17
+msgid "已添加的通行密钥"
+msgstr "Your passkeys"
+
+#: templates/service_profile.html:12
+#, python-format
+msgid "已通过%(provider_label)s登录"
+msgstr "Signed in with %(provider_label)s"
+
+#: templates/service_profile.html:12
+msgid "已验证身份"
+msgstr "Identity verified"
+
+#: templates/home.html:12
+msgid "常用账号操作"
+msgstr "Common account actions"
+
+#: templates/service_task.html:6
+msgid "建议操作"
+msgstr "Suggested action"
+
+#: templates/contacts.html:45 templates/index.html:40 templates/login.html:55
+#: templates/passkeys.html:11 templates/passkeys.html:30
+#: templates/personal_codes.html:23 templates/service_totp.html:16
+#: templates/service_totp.html:60 templates/service_totp.html:76
+msgid "当前密码"
+msgstr "Current password"
+
+#: templates/service_center.html:57
+msgid "当前浏览器没有可用的登录方式。请从企业办公应用的工作台打开账号自助服务，或联系 IT 服务台。"
+msgstr ""
+"No sign-in methods are available in this browser. Open Account Self-Service "
+"from your workplace app's workspace, or contact the IT help desk."
+
+#: templates/index.html:6
+msgid "当前目录未启用自助改密。"
+msgstr "Self-service password changes are unavailable for this directory."
+
+#: templates/employee_operation_identity.html:3
+msgid "当前账号"
+msgstr "Current account"
+
+#: templates/service_status.html:2
+msgid "当前账号状态"
+msgstr "Current account status"
+
+#: templates/login_assistance.html:5
+msgid "忘记密码"
+msgstr "Forgot password"
+
+#: templates/history.html:3
+msgid "我的操作记录"
+msgstr "My activity history"
+
+#: templates/service_center.html:63
+msgid "或使用其他方式登录"
+msgstr "Or sign in another way"
+
+#: templates/index.html:20 templates/login.html:38
+msgid "所属组织"
+msgstr "Organization"
+
+#: templates/login.html:46
+#, python-format
+msgid "所属组织 · %(organization)s"
+msgstr "Organization · %(organization)s"
+
+#: templates/recovery.html:6
+#, python-format
+msgid "所属组织为 %(organization)s。"
+msgstr "Your organization is %(organization)s."
+
+#: templates/history.html:15
+msgid "操作"
+msgstr "Action"
+
+#: templates/messages.html:3
+msgid "操作结果"
+msgstr "Result"
+
+#: templates/employee_account_menu.html:15
+msgid "操作记录"
+msgstr "Activity history"
+
+#: templates/service_help.html:12 templates/service_totp.html:91
+#, python-format
+msgid "支持电话 %(phone)s"
+msgstr "Support phone %(phone)s"
+
+#: templates/service_help.html:16
+#, python-format
+msgid "收不到验证码、丢失验证器或账号已禁用时，请联系 %(support)s。"
+msgstr ""
+"Contact %(support)s if you cannot receive a verification code, have lost "
+"your authenticator, or have a disabled account."
+
+#: templates/service_help.html:8
+#, python-format
+msgid "收不到验证码、丢失验证器或账号已禁用时，请联系 %(support)s核验身份。请勿向他人提供密码、验证码或备用恢复码。"
+msgstr ""
+"If you cannot receive a verification code, have lost your authenticator, or "
+"have a disabled account, contact %(support)s to verify your identity. Keep "
+"your passwords, verification codes, and recovery codes private."
+
+#: templates/contacts.html:49
+msgid "新备用手机号"
+msgstr "New recovery mobile number"
+
+#: templates/contacts.html:49
+msgid "新备用邮箱"
+msgstr "New recovery email address"
+
+#: templates/index.html:47 templates/reset_password.html:16
+msgid "新密码"
+msgstr "New password"
+
+#: templates/contacts.html:25
+msgid "新联系方式验证码"
+msgstr "Code sent to your new contact"
+
+#: templates/service_totp.html:71
+msgid "无法使用验证器？"
+msgstr "Can't use your authenticator?"
+
+#: templates/auth.html:28
+msgid "无法打开登录页面，请重新验证。"
+msgstr "Could not open the sign-in page. Try verification again."
+
+#: templates/history.html:14
+msgid "时间"
+msgstr "Time"
+
+#: templates/login.html:22 templates/login.html:59
+msgid "显示密码"
+msgstr "Show password"
+
+#: templates/history.html:8
+msgid "暂不提供操作记录。"
+msgstr "Activity history is unavailable."
+
+#: templates/history.html:31
+msgid "暂无本账号的操作记录。"
+msgstr "This account has no activity history yet."
+
+#: templates/recovery.html:28
+msgid "暂时无法使用通行密钥验证，请重试或联系 IT 服务台。"
+msgstr ""
+"Passkey verification is temporarily unavailable. Try again or contact the IT"
+" help desk."
+
+#: templates/recovery.html:96
+msgid "暂时无法自助办理，请联系 IT 服务台。"
+msgstr "Self-service is currently unavailable. Contact the IT help desk."
+
+#: templates/security.html:31
+msgid "暂时没有可设置的验证方式。"
+msgstr "There are no verification methods to set up right now."
+
+#: templates/contacts.html:57
+msgid "更新"
+msgstr "Update"
+
+#: templates/auth.html:30
+msgid "未能在钉钉完成验证，请重试。"
+msgstr "DingTalk could not verify your identity. Try again."
+
+#: templates/login.html:13
+msgid "本地管理员账号"
+msgstr "Local administrator username"
+
+#: templates/recovery.html:79
+#, python-format
+msgid "本次需使用 %(methods)s 验证身份。无法验证时，请联系 IT 服务台。"
+msgstr ""
+"To verify your identity, use %(methods)s. If you cannot complete "
+"verification, contact the IT help desk."
+
+#: templates/service_help.html:17
+msgid "查看帮助"
+msgstr "View help"
+
+#: templates/home.html:9
+msgid "查看我的账号状态"
+msgstr "View my account status"
+
+#: templates/service_center.html:27
+msgid "查看登录和账号操作记录"
+msgstr "View sign-ins and account activity"
+
+#: templates/service_status.html:7 templates/service_status.html:12
+#: templates/service_status.html:17 templates/service_status.html:18
+msgid "查询中…"
+msgstr "Checking…"
+
+#: templates/index.html:62 templates/reset_password.html:35
+#: templates/unlock.html:20
+msgid "正在准备表单，请稍候。若一直无法提交，请刷新页面，或检查浏览器是否允许网页脚本。"
+msgstr ""
+"The form is loading. If you still cannot submit it, reload the page or check"
+" that JavaScript is enabled."
+
+#: templates/auth.html:13
+msgid "正在打开登录页面…"
+msgstr "Opening the sign-in page…"
+
+#: templates/service_approvals.html:4
+msgid "正在查询审批进度…"
+msgstr "Checking approval status…"
+
+#: templates/service_totp.html:6
+msgid "正在查询状态…"
+msgstr "Checking status…"
+
+#: templates/auth.html:8
+msgid "正在验证身份"
+msgstr "Verifying your identity"
+
+#: templates/login.html:10 templates/login.html:33
+msgid "正在验证身份…"
+msgstr "Verifying your identity…"
+
+#: templates/service_totp.html:35
+msgid "添加到验证器"
+msgstr "Add to authenticator"
+
+#: templates/passkeys.html:14
+msgid "添加通行密钥"
+msgstr "Add a passkey"
+
+#: templates/passkeys.html:6
+msgid "添加通行密钥后，可在找回密码或解锁账号时用此设备验证身份。"
+msgstr ""
+"Add a passkey to use this device to verify your identity when resetting your"
+" password or unlocking your account."
+
+#: templates/service_status.html:21
+msgid "状态来自只读副本，可能稍有延迟。"
+msgstr ""
+"Status comes from a read-only replica and may be slightly out of date."
+
+#: templates/personal_codes.html:32
+msgid "生成备用恢复码"
+msgstr "Generate recovery codes"
+
+#: templates/personal_codes.html:21
+msgid "生成新码后，之前未使用的备用恢复码将失效。"
+msgstr "Generating new codes invalidates any unused recovery codes."
+
+#: templates/service_totp.html:24
+msgid "生成设置密钥"
+msgstr "Generate setup key"
+
+#: templates/service_totp.html:32
+msgid "用于添加账号的验证器二维码"
+msgstr "QR code for adding your account to an authenticator"
+
+#: templates/service_totp.html:36
+msgid "用验证器扫描二维码。"
+msgstr "Use your authenticator to scan the QR code. "
+
+#: templates/service_approvals.html:7
+msgid "申请审批"
+msgstr "Request approval"
+
+#: templates/login.html:4 templates/login.html:67
+msgid "登录"
+msgstr "Sign in"
+
+#: templates/service_center.html:55
+msgid "登录后可查看本人账号状态和操作记录。"
+msgstr "Sign in to see your account status and activity history."
+
+#: templates/employee_session_expired.html:3
+msgid "登录已失效，请重新验证身份。"
+msgstr "Your session has expired. Verify your identity again."
+
+#: templates/service_center.html:60 templates/service_entry_options.html:3
+msgid "登录方式"
+msgstr "Sign-in methods"
+
+#: templates/login.html:30
+msgid "登录管理台"
+msgstr "Sign in to the management console"
+
+#: templates/auth.html:27
+msgid "登录页面加载超时，请重新验证。"
+msgstr "The sign-in page took too long to load. Try verification again."
+
+#: templates/service_factors.html:9
+msgid "短信验证码"
+msgstr "SMS verification code"
+
+#: templates/contacts.html:30
+msgid "确认变更"
+msgstr "Confirm change"
+
+#: templates/index.html:55 templates/reset_password.html:24
+msgid "确认新密码"
+msgstr "Confirm new password"
+
+#: templates/service_totp.html:67
+msgid "确认解绑"
+msgstr "Confirm removal"
+
+#: templates/passkeys.html:33
+msgid "移除所选通行密钥"
+msgstr "Remove selected passkey"
+
+#: templates/login.html:18
+msgid "管理台密码"
+msgstr "Management console password"
+
+#: templates/service_totp.html:21
+msgid "管理员恢复码"
+msgstr "Administrator-issued recovery code"
+
+#: templates/employee_account_menu.html:20
+msgid "管理控制台"
+msgstr "Management Console"
+
+#: templates/contacts.html:57
+msgid "绑定"
+msgstr "Add"
+
+#: templates/service_totp.html:13
+msgid "绑定后，可用验证器生成的动态码验证身份。"
+msgstr ""
+"After setup, use codes from your authenticator to verify your identity."
+
+#: templates/history.html:16
+msgid "结果"
+msgstr "Result"
+
+#: templates/service_help.html:11 templates/service_totp.html:90
+msgid "给技术支持发邮件"
+msgstr "Email technical support"
+
+#: templates/recovery.html:81
+msgid "继续"
+msgstr "Continue"
+
+#: templates/auth.html:17
+msgid "继续验证身份"
+msgstr "Continue verification"
+
+#: templates/service_totp.html:87
+#, python-format
+msgid "若手头没有恢复码，请联系 %(support)s核验身份。请勿向他人提供密码、验证码或备用恢复码。"
+msgstr ""
+"If you have no recovery codes, contact %(support)s to verify your identity. "
+"Keep your passwords, verification codes, and recovery codes private."
+
+#: templates/service_factors.html:14
+msgid "获取短信验证码"
+msgstr "Send SMS code"
+
+#: templates/service_factors.html:29
+msgid "获取邮件验证码"
+msgstr "Send email code"
+
+#: templates/service_totp.html:57
+msgid "解绑验证器"
+msgstr "Remove authenticator"
+
+#: templates/unlock.html:31
+msgid "解锁后，请继续使用原密码登录。"
+msgstr "After unlocking your account, sign in with your current password."
+
+#: templates/login_assistance.html:6 templates/unlock.html:3
+#: templates/unlock.html:21
+msgid "解锁账号"
+msgstr "Unlock account"
+
+#: templates/service_approvals.html:3
+msgid "解锁账号审批"
+msgstr "Account unlock approval"
+
+#: templates/contacts.html:35
+msgid "设置备用联系方式时需要输入当前密码。更新或删除时，还需验证原联系方式。"
+msgstr ""
+"Enter your current password to set up a recovery contact. To update or "
+"remove it, also verify your current contact details."
+
+#: templates/service_totp.html:38
+msgid "设置密钥"
+msgstr "Setup key"
+
+#: templates/service_factors.html:43
+msgid "设置验证器"
+msgstr "Set up authenticator"
+
+#: templates/recovery.html:96
+msgid "请从企业办公应用的工作台打开账号自助服务。"
+msgstr "Open Account Self-Service from your workplace app's workspace."
+
+#: templates/login.html:73
+msgid "请从企业办公应用的工作台打开账号自助服务，或联系 IT 服务台。"
+msgstr ""
+"Open Account Self-Service from your workplace app's workspace, or contact "
+"the IT help desk."
+
+#: templates/index.html:52 templates/reset_password.html:21
+msgid "请使用符合公司安全要求的新密码。"
+msgstr ""
+"Choose a new password that meets your organization's security requirements."
+
+#: templates/service_totp.html:10
+msgid "请启用 JavaScript 后管理验证器。"
+msgstr "Enable JavaScript to manage your authenticator."
+
+#: templates/service_totp.html:42
+msgid "请在密钥过期前完成绑定，关闭页面后无法再次查看密钥。"
+msgstr ""
+"Finish setup before the key expires. Once you close this page, you cannot "
+"view the key again."
+
+#: templates/passkeys.html:16
+msgid "请在浏览器设置中启用网页脚本后再管理通行密钥。"
+msgstr "Enable JavaScript in your browser settings to manage passkeys."
+
+#: templates/recovery.html:26
+msgid "请在浏览器设置中启用网页脚本后重试。"
+msgstr "Enable JavaScript in your browser settings, then try again."
+
+#: templates/auth.html:19
+msgid "请在浏览器设置中启用网页脚本，刷新后继续验证身份。"
+msgstr ""
+"Enable JavaScript in your browser settings, then reload the page to continue"
+" verification."
+
+#: templates/auth.html:29
+msgid "请在钉钉客户端中打开此页面。"
+msgstr "Open this page in the DingTalk app."
+
+#: templates/service_profile.html:20
+msgid "请联系 IT 服务台恢复账号访问。"
+msgstr "Contact the IT help desk to regain access to your account."
+
+#: templates/recovery.html:73
+msgid "请选择已设置的方式。每组中列出的验证均需完成。"
+msgstr ""
+"Choose a method you have already set up. Complete every check in the group "
+"you choose."
+
+#: templates/employee_account_menu.html:4
+msgid "账号"
+msgstr "Account"
+
+#: templates/service_center.html:15
+msgid "账号操作"
+msgstr "Account actions"
+
+#: templates/index.html:66 templates/reset_password.html:38
+#: templates/unlock.html:23
+msgid "账号服务"
+msgstr "Account services"
+
+#: templates/service_totp.html:86
+msgid "账号没有可用的备用恢复码。"
+msgstr "This account has no unused recovery codes."
+
+#: templates/service_status.html:6
+msgid "账号状态"
+msgstr "Account status"
+
+#: templates/home.html:7
+msgid "账号自助服务"
+msgstr "Account Self-Service"
+
+#: templates/service_factors.html:4
+msgid "身份验证"
+msgstr "Identity verification"
+
+#: templates/contacts.html:71 templates/passkeys.html:38
+#: templates/personal_codes.html:36
+msgid "返回安全中心"
+msgstr "Back to security center"
+
+#: templates/employee_session_expired.html:7 templates/help.html:7
+msgid "返回服务中心"
+msgstr "Back to service center"
+
+#: templates/contacts.html:31
+msgid "返回联系方式"
+msgstr "Back to contact details"
+
+#: templates/employee_account_menu.html:35
+msgid "返回账号菜单"
+msgstr "Back to account menu"
+
+#: templates/messages.html:9
+msgid "返回首页"
+msgstr "Back to home"
+
+#: templates/personal_codes.html:20
+#, python-format
+msgid "还剩 %(count)s 个备用恢复码。"
+msgid_plural "还剩 %(count)s 个备用恢复码。"
+msgstr[0] "You have %(count)s recovery code left."
+msgstr[1] "You have %(count)s recovery codes left."
+
+#: templates/employee_account_menu.html:29
+msgid "退出"
+msgstr "Sign out"
+
+#: templates/auth.html:8
+msgid "选择登录方式"
+msgstr "Choose a sign-in method"
+
+#: templates/passkeys.html:21
+msgid "选择要移除的通行密钥"
+msgstr "Passkey to remove"
+
+#: templates/passkeys.html:23
+msgid "选择通行密钥"
+msgstr "Select a passkey"
+
+#: templates/recovery.html:72
+msgid "选择验证方式"
+msgstr "Choose a verification method"
+
+#: templates/passkeys.html:3 templates/security.html:22
+msgctxt "security settings"
+msgid "通行密钥"
+msgstr "Passkeys"
+
+#: templates/service_help.html:5
+msgid "遇到问题"
+msgstr "Get help"
+
+#: templates/service_factors.html:24
+msgid "邮件验证码"
+msgstr "Email verification code"
+
+#: templates/recovery.html:42 templates/recovery.html:47
+msgid "重新开始"
+msgstr "Start over"
+
+#: templates/service_totp.html:9
+msgid "重新查询"
+msgstr "Check again"
+
+#: templates/employee_session_expired.html:5
+msgid "重新登录"
+msgstr "Sign in again"
+
+#: templates/auth.html:14
+msgid "重新验证"
+msgstr "Verify again"
+
+#: templates/reset_password.html:33 templates/unlock.html:18
+msgid "重新验证身份"
+msgstr "Verify your identity again"
+
+#: templates/reset_password.html:3 templates/reset_password.html:36
+msgid "重置密码"
+msgstr "Reset password"
+
+#: templates/service_approvals.html:3
+msgid "重置密码审批"
+msgstr "Password reset approval"
+
+#: templates/service_status.html:17
+msgid "锁定状态"
+msgstr "Lockout status"
+
+#: templates/service_center.html:44 templates/service_center.html:75
+msgid "需要帮助？"
+msgstr "Need help?"
+
+#: templates/recovery.html:37
+msgid "验证"
+msgstr "Verify"
+
+#: templates/service_totp.html:5
+msgid "验证器"
+msgstr "Authenticator"
+
+#: templates/personal_codes.html:28 templates/service_factors.html:39
+#: templates/service_totp.html:47 templates/service_totp.html:64
+msgid "验证器动态码"
+msgstr "Authenticator code"
+
+#: templates/recovery.html:61
+msgid "验证身份"
+msgstr "Verify your identity"
+
+#: templates/passkeys.html:26
+#, python-format
+msgid "，最近使用 %(used)s"
+msgstr ", last used %(used)s"
+
+#: templates/service_factors.html:53
+msgid "RADIUS 一次性验证码"
+msgstr "RADIUS one-time code"
+
+#: templates/service_factors.html:57
+msgid "请输入企业令牌生成的一次性验证码。"
+msgstr "Enter the one-time code from your corporate token."
+
+#: apps/password_manager/portal.py
+msgid "搜索操作或结果"
+msgstr "Search by action or result"
+
+#: templates/history.html
+msgid "当前条件下没有操作记录。"
+msgstr "No activity matches your filters."

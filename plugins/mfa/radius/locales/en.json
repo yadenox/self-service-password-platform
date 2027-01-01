@@ -1,0 +1,9 @@
+{
+  "module.mfa.radius": "RADIUS",
+  "field.mfa.radius.enabled.label": "Enable additional RADIUS verification",
+  "field.mfa.radius.host.label": "RADIUS host",
+  "field.mfa.radius.nas_identifier.label": "RADIUS NAS identifier",
+  "field.mfa.radius.port.label": "RADIUS UDP port",
+  "field.mfa.radius.secret.label": "RADIUS shared secret",
+  "field.mfa.radius.timeout_seconds.label": "RADIUS timeout in seconds"
+}

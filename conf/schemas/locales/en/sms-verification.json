@@ -1,0 +1,22 @@
+{
+  "field.sms.code.code_type.choice.alphanumeric": "Letters and digits",
+  "field.sms.code.code_type.choice.numeric": "Digits",
+  "field.sms.code.code_type.group": "SMS verification settings",
+  "field.sms.code.code_type.help": "Used for existing authentication flows. Match the character requirements of the approved SMS template.",
+  "field.sms.code.code_type.label": "SMS verification code format",
+  "field.sms.code.expire_seconds.group": "SMS verification settings",
+  "field.sms.code.expire_seconds.help": "Used for existing authentication flows. The current authorization's lifetime also applies.",
+  "field.sms.code.expire_seconds.label": "SMS verification code lifetime (seconds)",
+  "field.sms.code.length.group": "SMS verification settings",
+  "field.sms.code.length.help": "Used for existing authentication flows. Match the code length required by the approved SMS template.",
+  "field.sms.code.length.label": "SMS verification code length",
+  "field.sms.rate_limiting.same_mobile_daily_limit.group": "SMS verification settings",
+  "field.sms.rate_limiting.same_mobile_daily_limit.help": "Used for existing authentication flows. Send attempts are counted by calendar day in the application time zone.",
+  "field.sms.rate_limiting.same_mobile_daily_limit.label": "Daily send limit per mobile number",
+  "field.sms.rate_limiting.same_mobile_interval.group": "SMS verification settings",
+  "field.sms.rate_limiting.same_mobile_interval.help": "Used for existing authentication flows. Send attempts count toward this interval.",
+  "field.sms.rate_limiting.same_mobile_interval.label": "Send interval per mobile number (seconds)",
+  "field.sms.rate_limiting.verify_max_attempts.group": "SMS verification settings",
+  "field.sms.rate_limiting.verify_max_attempts.help": "Used for existing authentication flows. Request a new code after reaching the limit.",
+  "field.sms.rate_limiting.verify_max_attempts.label": "Maximum verification attempts per code"
+}

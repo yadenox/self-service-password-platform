@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.googlechat.recipient_attribute.group": "Workplace messages · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.googlechat.service_account_email.group": "Workplace messages · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.service_account_email.label": "Google Chat service account email",
+  "field.notifications.office.googlechat.service_account_key.group": "Workplace messages · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.service_account_key.label": "Google Chat service account JSON key",
+  "field.notifications.office.googlechat.workspace_domain_id.group": "Workplace messages · Google Chat (googlechat)",
+  "field.notifications.office.googlechat.workspace_domain_id.label": "Google Workspace domain ID",
+  "module.notifications.office.googlechat": "Google Chat"
+}

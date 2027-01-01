@@ -177,6 +177,7 @@ class ConsoleMFATests(TestCase):
         before = ConsoleMFA.objects.get(user=self.user).recovery_digests
         response = self.post(self.security_url, action='recovery_codes')
         self.assertContains(response, reverse('console_mfa_reauth'), status_code=403)
+        self.assertContains(response, f'最近 {mfa._FRESH_AGE // 60} 分钟内完成身份验证', status_code=403)
         self.assertEqual(ConsoleMFA.objects.get(user=self.user).recovery_digests, before)
         renewed = self.post(reverse('console_mfa_reauth'), code=pyotp.TOTP(secret).at(self.now))
         self.assertContains(renewed, '身份验证已完成')

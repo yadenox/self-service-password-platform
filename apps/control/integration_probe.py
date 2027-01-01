@@ -13,21 +13,8 @@ from requests.adapters import HTTPAdapter
 from utils.config.config_manager import ConfigManager
 from utils.proxy_manager import ProxyManager
 
+from .integration_plugins import ProbeDiagnostic, console_integration
 
-_ENDPOINTS = {
-    'wework': (
-        'GET', 'https://qyapi.weixin.qq.com/cgi-bin/gettoken',
-        {'corpid': 'corp_id', 'corpsecret': 'agent_secret'}, 'errcode', 'access_token',
-    ),
-    'ding': (
-        'GET', 'https://oapi.dingtalk.com/gettoken',
-        {'appkey': 'app_key', 'appsecret': 'app_secret'}, 'errcode', 'access_token',
-    ),
-    'feishu': (
-        'POST', 'https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal',
-        {'app_id': 'app_id', 'app_secret': 'app_secret'}, 'code', 'tenant_access_token',
-    ),
-}
 _REQUEST_TIMEOUT = (2, 4)
 _MAX_RESPONSE_BYTES = 16 * 1024
 
@@ -35,7 +22,6 @@ _MAX_RESPONSE_BYTES = 16 * 1024
 class TokenProbeResult(Enum):
     SUCCESS = 'success'
     FAILED = 'failed'
-    FEISHU_POLICY_DENIED = 'feishu_policy_denied'
 
 
 def _https_proxies(config):
@@ -58,21 +44,23 @@ def check_application_token(config: ConfigManager, provider: str) -> bool:
 
 
 @sensitive_variables()
-def probe_application_token(config: ConfigManager, provider: str) -> TokenProbeResult:
+def probe_application_token(config: ConfigManager, provider: str) -> TokenProbeResult | ProbeDiagnostic:
     """Check the token endpoint and classify allowlisted diagnostics."""
-    if not isinstance(config, ConfigManager) or not isinstance(provider, str) or provider not in _ENDPOINTS:
+    if not isinstance(config, ConfigManager) or not isinstance(provider, str):
         return TokenProbeResult.FAILED
-    method, endpoint, fields, code_field, token_field = _ENDPOINTS[provider]
+    probe = console_integration(provider).token_probe
+    if probe is None:
+        return TokenProbeResult.FAILED
     try:
         settings = config.get_dict(f'oauth_providers.{provider}')
-        credentials = {parameter: settings.get(key) for parameter, key in fields.items()}
+        credentials = {parameter: settings.get(key) for parameter, key in probe.fields}
         if not all(isinstance(value, str) and value.strip() for value in credentials.values()):
             return TokenProbeResult.FAILED
 
         request = requests.Request(
-            method, endpoint,
+            probe.method, probe.endpoint,
             headers={'Accept': 'application/json', 'Accept-Encoding': 'identity'},
-            **{'params' if method == 'GET' else 'json': credentials},
+            **{'params' if probe.method == 'GET' else 'json': credentials},
         ).prepare()
         verify = os.environ.get('REQUESTS_CA_BUNDLE') or os.environ.get('CURL_CA_BUNDLE') or True
         proxies = _https_proxies(config)
@@ -95,12 +83,13 @@ def probe_application_token(config: ConfigManager, provider: str) -> TokenProbeR
 
     if not isinstance(payload, dict):
         return TokenProbeResult.FAILED
-    code = payload.get(code_field)
+    code = payload.get(probe.code_field)
     if type(code) is not int:
         return TokenProbeResult.FAILED
-    if provider == 'feishu' and code == 21001:
-        return TokenProbeResult.FEISHU_POLICY_DENIED
-    token = payload.get(token_field)
+    for diagnostic in probe.diagnostics:
+        if code == diagnostic.code:
+            return diagnostic
+    token = payload.get(probe.token_field)
     if code == 0 and isinstance(token, str) and token.strip():
         return TokenProbeResult.SUCCESS
     return TokenProbeResult.FAILED

@@ -9,11 +9,13 @@ from enum import StrEnum
 from hashlib import sha256
 from typing import Dict, Any, Optional
 from dataclasses import dataclass
+from django.utils.translation import gettext, gettext_lazy, gettext_noop
 from django.conf import settings
 from django.core.cache import cache
 from django.shortcuts import render
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from utils.logger_factory import get_logger
+from apps.password_manager.branding import employee_site_title
 from apps.password_manager.error_codes import ErrorCode, get_error_message
 from apps.password_manager.oauth_entry import office_client_providers, office_session_user_agent_matches
 from django.utils.crypto import constant_time_compare
@@ -89,7 +91,7 @@ class ResponseBuilder:
     def build_context(
         message: str,
         button_click: str = "window.location.href='/'",
-        button_display: str = "返回首页",
+        button_display: str = gettext_lazy("返回首页"),
         msg_type: str = "info"
     ) -> Dict[str, Any]:
         """
@@ -104,9 +106,8 @@ class ResponseBuilder:
         Returns:
             响应上下文字典
         """
-        config = get_config()
         return {
-            'global_title': config.get('app.title', '账号自助服务'),
+            'global_title': employee_site_title(),
             'msg': message,
             'button_click': button_click,
             'button_display': button_display,
@@ -115,9 +116,9 @@ class ResponseBuilder:
     
     @staticmethod
     def success(
-        message: str = "操作成功",
+        message: str = gettext_lazy("操作成功"),
         button_click: str = "window.location.href='/'",
-        button_display: str = "返回首页",
+        button_display: str = gettext_lazy("返回首页"),
         data: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """
@@ -139,9 +140,9 @@ class ResponseBuilder:
     
     @staticmethod
     def error(
-        message: str = "操作失败",
+        message: str = gettext_lazy("操作失败"),
         button_click: str = "window.location.href='/auth'",
-        button_display: str = "重新验证身份",
+        button_display: str = gettext_lazy("重新验证身份"),
         error_code: str = "",
         data: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
@@ -174,9 +175,9 @@ class ResponseBuilder:
     
     @staticmethod
     def warning(
-        message: str = "警告",
+        message: str = gettext_lazy("警告"),
         button_click: str = "window.location.href='/auth'",
-        button_display: str = "重新验证身份",
+        button_display: str = gettext_lazy("重新验证身份"),
         data: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """
@@ -199,9 +200,9 @@ class ResponseBuilder:
     @staticmethod
     def render_success(
         request: HttpRequest,
-        message: str = "操作成功",
+        message: str = gettext_lazy("操作成功"),
         button_click: str = "window.location.href='/'",
-        button_display: str = "返回首页"
+        button_display: str = gettext_lazy("返回首页")
     ) -> HttpResponse:
         """
         直接渲染成功响应（简化视图代码）
@@ -221,10 +222,10 @@ class ResponseBuilder:
     @staticmethod
     def render_error(
         request: HttpRequest,
-        message: str = "操作失败",
+        message: str = gettext_lazy("操作失败"),
         error_code: str = "",
         button_click: str = "window.location.href='/auth'",
-        button_display: str = "重新验证身份"
+        button_display: str = gettext_lazy("重新验证身份")
     ) -> HttpResponse:
         """
         直接渲染错误响应（简化视图代码）
@@ -244,7 +245,7 @@ class ResponseBuilder:
     
     @staticmethod
     def json_success(
-        message: str = "操作成功",
+        message: str = gettext_lazy("操作成功"),
         data: Optional[Dict[str, Any]] = None
     ) -> JsonResponse:
         """
@@ -268,7 +269,7 @@ class ResponseBuilder:
     
     @staticmethod
     def json_error(
-        message: str = "操作失败",
+        message: str = gettext_lazy("操作失败"),
         error_code: str = "",
         data: Optional[Dict[str, Any]] = None
     ) -> JsonResponse:
@@ -301,34 +302,34 @@ class ErrorHandler:
     
     # 错误代码映射
     ERROR_MESSAGES = {
-        'INVALID_CODE': '本次验证已失效，请重新开始。',
-        'SESSION_EXPIRED': '登录已过期，请重新登录。',
-        'AUTH_EXPIRED': '本次验证已过期，请重新验证身份。',
-        'INVALID_CREDENTIALS': '账号或密码不正确',
-        'ACCOUNT_LOCKED': '账号已被锁定',
-        'ACCOUNT_DISABLED': '账号已被禁用',
-        'PASSWORD_EXPIRED': '密码已过期',
-        'ACCOUNT_NOT_FOUND': '账号不存在',
-        'ACCOUNT_EXPIRED': '账号已过期',
-        'INVALID_PASSWORD': '密码格式不符合要求',
-        'PASSWORD_UNCHANGED': '新旧密码相同',
-        'PASSWORD_TOO_SHORT': '密码长度不足',
-        'PASSWORD_TOO_LONG': '密码长度超出限制',
-        'PASSWORD_WEAK': '密码强度不足',
-        'PASSWORD_HISTORY': '密码不能与最近使用过的密码相同',
-        'LDAP_CONNECTION_ERROR': '暂时无法连接账号服务，请稍后重试。',
-        'LDAP_TIMEOUT_ERROR': '账号服务响应超时，请稍后重试。',
-        'LDAP_SSL_ERROR': '暂时无法安全连接账号服务，请联系 IT 服务台。',
-        'LDAP_BIND_ERROR': '暂时无法验证身份，请稍后重试。',
-        'LDAP_SEARCH_ERROR': '暂时无法查询账号，请稍后重试。',
-        'LDAP_MODIFY_ERROR': '此次操作未完成，请联系 IT 服务台。',
-        'LDAP_INSUFFICIENT_RIGHTS': '权限不足，无法执行操作',
-        'LDAP_UNWILLING_TO_PERFORM': '服务器拒绝执行此操作',
-        'OAUTH_ERROR': '未能验证身份，请重试。',
-        'INTERNAL_ERROR': '系统内部错误',
-        'RATE_LIMIT_EXCEEDED': '操作过于频繁，请稍后重试',
-        'SMS_SEND_FAILED': '短信发送失败',
-        'SMS_VERIFY_FAILED': '短信验证失败',
+        'INVALID_CODE': gettext_noop('本次验证已失效，请重新开始。'),
+        'SESSION_EXPIRED': gettext_noop('登录已过期，请重新登录。'),
+        'AUTH_EXPIRED': gettext_noop('本次验证已过期，请重新验证身份。'),
+        'INVALID_CREDENTIALS': gettext_noop('账号或密码不正确'),
+        'ACCOUNT_LOCKED': gettext_noop('账号已被锁定'),
+        'ACCOUNT_DISABLED': gettext_noop('账号已被禁用'),
+        'PASSWORD_EXPIRED': gettext_noop('密码已过期'),
+        'ACCOUNT_NOT_FOUND': gettext_noop('账号不存在'),
+        'ACCOUNT_EXPIRED': gettext_noop('账号已过期'),
+        'INVALID_PASSWORD': gettext_noop('密码格式不符合要求'),
+        'PASSWORD_UNCHANGED': gettext_noop('新旧密码相同'),
+        'PASSWORD_TOO_SHORT': gettext_noop('密码长度不足'),
+        'PASSWORD_TOO_LONG': gettext_noop('密码长度超出限制'),
+        'PASSWORD_WEAK': gettext_noop('密码强度不足'),
+        'PASSWORD_HISTORY': gettext_noop('密码不能与最近使用过的密码相同'),
+        'LDAP_CONNECTION_ERROR': gettext_noop('暂时无法连接账号服务，请稍后重试。'),
+        'LDAP_TIMEOUT_ERROR': gettext_noop('账号服务响应超时，请稍后重试。'),
+        'LDAP_SSL_ERROR': gettext_noop('暂时无法安全连接账号服务，请联系 IT 服务台。'),
+        'LDAP_BIND_ERROR': gettext_noop('暂时无法验证身份，请稍后重试。'),
+        'LDAP_SEARCH_ERROR': gettext_noop('暂时无法查询账号，请稍后重试。'),
+        'LDAP_MODIFY_ERROR': gettext_noop('此次操作未完成，请联系 IT 服务台。'),
+        'LDAP_INSUFFICIENT_RIGHTS': gettext_noop('权限不足，无法执行操作'),
+        'LDAP_UNWILLING_TO_PERFORM': gettext_noop('服务器拒绝执行此操作'),
+        'OAUTH_ERROR': gettext_noop('未能验证身份，请重试。'),
+        'INTERNAL_ERROR': gettext_noop('系统内部错误'),
+        'RATE_LIMIT_EXCEEDED': gettext_noop('操作过于频繁，请稍后重试'),
+        'SMS_SEND_FAILED': gettext_noop('短信发送失败'),
+        'SMS_VERIFY_FAILED': gettext_noop('短信验证失败'),
     }
     
     @staticmethod
@@ -343,10 +344,8 @@ class ErrorHandler:
         Returns:
             错误消息
         """
-        return ErrorHandler.ERROR_MESSAGES.get(
-            error_code,
-            default_message or "发生未知错误，请稍后重试"
-        )
+        message = ErrorHandler.ERROR_MESSAGES.get(error_code)
+        return gettext(message) if message else default_message or gettext("发生未知错误，请稍后重试")
     
     @staticmethod
     def handle_ldap_error(error_code: str, message: str = "") -> Dict[str, str]:
@@ -548,9 +547,9 @@ class SessionManager:
                     or continuation['expires_at'] <= time.time()):
                 raise ValueError('Invalid operation continuation')
             scope.update(write_scope=continuation['operation'], expires_at=continuation['expires_at'])
-        elif provider == 'oidc' and user_info.get('email_verified') is True:
-            from utils.config.login import oidc_console_scope
-            trust = oidc_console_scope(config)
+        elif user_info.get('email_verified') is True:
+            from utils.config.login_trust import oidc_console_scope
+            trust = oidc_console_scope(config, provider)
             if trust:
                 scope['oidc_console'] = trust
         cls._bind_identity(request, username, stable_id, provider, user_info=cls._sms_user_info(user_info), **scope)

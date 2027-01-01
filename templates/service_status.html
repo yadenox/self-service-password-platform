@@ -1,20 +1,21 @@
-<dl class="account-status{% if profile_status %} profile-status{% endif %}" aria-label="当前账号状态" aria-live="polite"
+{% load i18n %}
+<dl class="account-status{% if profile_status %} profile-status{% endif %}" aria-label="{% translate '当前账号状态' %}" aria-live="polite"
     data-url="{% url 'api_account_status' %}">
     {% if profile_status %}
     <div>
-        <dt>账号状态</dt>
-        <dd><span class="lock-state employee-status-badge">查询中…</span></dd>
+        <dt>{% translate '账号状态' %}</dt>
+        <dd><span class="lock-state employee-status-badge">{% translate '查询中…' %}</span></dd>
     </div>
     <div>
-        <dt class="expiry-label">密码有效期</dt>
+        <dt class="expiry-label">{% translate '密码有效期' %}</dt>
         <dd>
-            <span class="expiry-state">查询中…</span>
+            <span class="expiry-state">{% translate '查询中…' %}</span>
             <span class="expiry-caption" hidden></span>
         </dd>
     </div>
     {% else %}
-    <dt>锁定状态</dt><dd class="lock-state">查询中…</dd>
-    <dt>密码到期</dt><dd class="expiry-state">查询中…</dd>
+    <dt>{% translate '锁定状态' %}</dt><dd class="lock-state">{% translate '查询中…' %}</dd>
+    <dt>{% translate '密码到期' %}</dt><dd class="expiry-state">{% translate '查询中…' %}</dd>
     {% endif %}
 </dl>
-<p class="status-replica" hidden>状态来自只读副本，可能稍有延迟。</p>
+<p class="status-replica" hidden>{% translate '状态来自只读副本，可能稍有延迟。' %}</p>

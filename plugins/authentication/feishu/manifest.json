@@ -1,0 +1,13 @@
+{
+  "apiVersion": 1,
+  "id": "feishu",
+  "kind": "authentication",
+  "version": "1.0.0",
+  "capabilities": [
+    "login"
+  ],
+  "deploymentPatch": {
+    "app_id": "identifier",
+    "app_secret": null
+  }
+}

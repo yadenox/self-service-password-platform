@@ -1,0 +1,34 @@
+{% load i18n language_selector %}
+{% language_switch_destination as language_destination %}
+{% if language_destination %}
+    {% get_current_language as selected_language %}
+    {% get_available_languages as available_languages %}
+    <details class="language-selector ui-dropdown" data-ui-dropdown>
+        <summary class="ui-dropdown-trigger" title="{% translate '切换语言' %}">
+            <svg class="language-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9"></circle>
+                <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+                <path d="M3 12h18"></path>
+            </svg>
+            <span class="language-context">{% translate '切换语言' %}</span>
+            {% for code, name in available_languages %}
+                {% if code == selected_language %}<span lang="{{ code }}">{{ name }}</span>{% endif %}
+            {% endfor %}
+        </summary>
+        <form class="ui-dropdown-panel language-options" method="post" action="{% url 'set_language' %}" aria-label="{% translate '切换语言' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ language_destination }}">
+            {% if request.console_file_config and request.resolver_match.url_name == 'console_settings' and request.GET.mode == 'form' %}
+                <input type="hidden" name="group" value="" data-config-language-group>
+            {% endif %}
+            {% for code, name in available_languages %}
+                <button class="ui-dropdown-item" type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == selected_language %} aria-current="true" disabled{% endif %}>
+                    <span>{{ name }}</span>
+                    {% if code == selected_language %}
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4 10-10"></path></svg>
+                    {% endif %}
+                </button>
+            {% endfor %}
+        </form>
+    </details>
+{% endif %}

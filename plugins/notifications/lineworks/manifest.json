@@ -1,0 +1,11 @@
+{
+  "apiVersion": 1,
+  "id": "lineworks",
+  "kind": "notifications",
+  "version": "1.0.0",
+  "capabilities": [
+    "operation",
+    "expiry"
+  ],
+  "label": "LINE WORKS"
+}

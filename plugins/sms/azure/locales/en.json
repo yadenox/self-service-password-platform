@@ -1,0 +1,9 @@
+{
+  "field.sms.azure.access_key.group": "Azure Communication Services SMS (sms.azure)",
+  "field.sms.azure.access_key.label": "Azure SMS access key",
+  "field.sms.azure.resource_name.group": "Azure Communication Services SMS (sms.azure)",
+  "field.sms.azure.resource_name.label": "Azure Communication Services resource name",
+  "field.sms.azure.sender.group": "Azure Communication Services SMS (sms.azure)",
+  "field.sms.azure.sender.label": "Azure SMS sender",
+  "module.sms.azure": "Azure Communication Services SMS"
+}

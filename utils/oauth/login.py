@@ -1,5 +1,5 @@
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from inspect import signature
 from urllib.parse import urlencode, urlsplit
@@ -8,13 +8,44 @@ from utils.config.config_manager import ConfigurationError
 from utils.config.extensions import LoginCredentials, is_deferred_callback
 
 
-OFFICE_PROVIDERS = {
-    'wxwork': 'wework', 'dingtalk': 'ding', 'feishu': 'feishu', 'lark': 'feishu',
-}
+# The LDAP compatibility resolver accepts unprefixed tenant GUID/object GUID pairs only for Entra.
+_UNPREFIXED_DIRECTORY_BINDING_OWNER = 'entra'
+
+
+def office_client_marker_map():
+    from utils.oauth.factory import OAuthFactory
+
+    return OAuthFactory.office_client_marker_map()
+
+
+class _OfficeProviders(Mapping):
+    """Keep the legacy mapping import live as provider declarations are registered."""
+
+    def __getitem__(self, key):
+        return office_client_marker_map()[key]
+
+    def __iter__(self):
+        return iter(office_client_marker_map())
+
+    def __len__(self):
+        return len(office_client_marker_map())
+
+    def copy(self):
+        return office_client_marker_map()
+
+
+OFFICE_PROVIDERS = _OfficeProviders()
 
 
 class LoginDeclarationError(ValueError):
     """Static diagnostic for the settings page."""
+
+
+def validate_client_marker_declaration(markers):
+    if (not isinstance(markers, tuple)
+            or not all(isinstance(marker, str) and re.fullmatch(r'[a-zA-Z0-9_.-]+', marker) for marker in markers)
+            or len({marker.lower() for marker in markers}) != len(markers)):
+        raise LoginDeclarationError('客户端标识格式错误或重复')
 
 
 @dataclass(frozen=True)
@@ -40,6 +71,10 @@ def _exchange_code(provider, code, redirect_uri, exchange, issuer):
     return provider.get_user_detail(code, redirect_uri)
 
 
+def valid_directory_binding_attribute(value):
+    return isinstance(value, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9-]{0,63}', value) is not None
+
+
 @dataclass(frozen=True, kw_only=True)
 class OAuthLogin:
     """Declare the trusted adapter's configuration, browser flow and identity checks."""
@@ -55,8 +90,11 @@ class OAuthLogin:
     map_username: Callable | None = None
     mapping_label: str = ''
     validate: Callable | None = None
+    validate_schema: Callable | None = None
     admin_label: str = ''
     identity_fields: tuple[str, ...] = ()
+    directory_binding_field: str | None = None
+    directory_binding_namespace: str | None = None
     require_callback_entry: bool = True
     validate_in_development: bool = True
     # Lower priorities are displayed first. Empty client markers allow any browser.
@@ -64,6 +102,9 @@ class OAuthLogin:
     client_markers: tuple[str, ...] = ()
     icon: str = 'identity'
     validate_managed: Callable | None = None
+    # Check realm options even when login is disabled or development skips credentials.
+    validate_realm_config: Callable | None = None
+    protocol: str = 'oauth'
 
     def application_credentials(self, *secrets, targets, fields=()):
         """Bind write-only fields to a registered application's identifiers."""
@@ -102,10 +143,9 @@ class OAuthLogin:
             raise LoginDeclarationError('登录选项格式无效')
         if type(self.priority) is not int or self.icon not in ('identity', 'account', 'shield'):
             raise LoginDeclarationError('登录优先级或图标无效')
-        if (not isinstance(self.client_markers, tuple)
-                or not all(isinstance(m, str) and re.fullmatch(r'[a-zA-Z0-9_.-]+', m) for m in self.client_markers)
-                or len({m.lower() for m in self.client_markers}) != len(self.client_markers)):
-            raise LoginDeclarationError('客户端标识格式错误或重复')
+        if self.protocol not in ('oauth', 'saml'):
+            raise LoginDeclarationError('登录协议无效')
+        validate_client_marker_declaration(self.client_markers)
         if (not isinstance(self.required, tuple)
                 or not all(isinstance(field, OAuthField) and identifier(field.name)
                            and field.kind in ('text', 'identifier', 'string_list')
@@ -114,6 +154,19 @@ class OAuthLogin:
                 or len({field.name for field in self.required}) != len(self.required)
                 or not isinstance(self.identity_fields, tuple) or not all(map(identifier, self.identity_fields))):
             raise LoginDeclarationError('应用字段声明无效')
+        binding = self.directory_binding_field
+        if binding is not None and (
+            binding not in self.identity_fields or self.identifier is not None or self.map_username is not None
+            or not any(field.name == binding and field.kind == 'text' and not field.application_id
+                       for field in self.required)
+        ):
+            raise LoginDeclarationError('目录绑定属性须声明为独立的身份配置字段。')
+        namespace = self.directory_binding_namespace
+        if namespace is not None and (
+            binding is None or not isinstance(namespace, str) or namespace == _UNPREFIXED_DIRECTORY_BINDING_OWNER
+            or re.fullmatch(r'[a-z][a-z0-9_]{0,31}', namespace) is None
+        ):
+            raise LoginDeclarationError('目录联合标识命名空间无效。')
         for field in self.required:
             if field.validator is None:
                 continue
@@ -126,7 +179,8 @@ class OAuthLogin:
         # Bind the exact positional calls used by the synchronous login flow, without running adapter code.
         for name, count in (('active', 1), ('authorize', 5), ('exchange', 5), ('prepare', 1),
                             ('accepts_exchange', 1), ('identifier', 3), ('map_username', 2), ('validate', 1),
-                            ('validate_managed', 3)):
+                            ('validate_schema', 1),
+                            ('validate_managed', 3), ('validate_realm_config', 1)):
             callback = getattr(self, name)
             if callback is None and name not in ('active', 'authorize', 'exchange'):
                 continue
@@ -136,6 +190,12 @@ class OAuthLogin:
                 signature(callback).bind(*([None] * count))
             except (TypeError, ValueError):
                 raise LoginDeclarationError(f'{name} 必须是可接收 {count} 个位置参数的同步函数') from None
+
+    def validate_directory_binding_owner(self, provider):
+        if self.directory_binding_field is not None:
+            owner = self.directory_binding_namespace or _UNPREFIXED_DIRECTORY_BINDING_OWNER
+            if owner != provider:
+                raise LoginDeclarationError('目录联合标识命名空间须与提供商一致。')
 
     def application(self, config, provider):
         keys = tuple(field.name for field in self.required if field.application_id) + self.identity_fields
@@ -147,6 +207,8 @@ class OAuthLogin:
             path = f'{section}.{field.name}'
             if not field.configured(config.get(path)):
                 raise ConfigurationError(path, f'请填写{field.label}。')
+        if self.validate_schema is not None:
+            self.validate_schema(config)
         if self.validate is not None:
             self.validate(config)
 

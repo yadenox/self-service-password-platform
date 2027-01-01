@@ -101,6 +101,38 @@ class ControlNoticeTests(TestCase):
         self.assertFalse(NoticeDelivery.objects.exists())
         self.assertFalse(NoticeRun.objects.exists())
 
+    def test_channel_pagination_keeps_get_scope_and_preserves_the_post_preview(self):
+        self.sign_in()
+        summary = [{'channel': f'Example {index:02}', 'name': f'fixture-{index:02}', 'enabled': index >= 10,
+                    'operation_enabled': index % 2 == 0, 'operation_status': '-'}
+                   for index in range(12)]
+        with patch('apps.control.notice_views._channel_summary', return_value=summary):
+            overview = reverse('console_notices')
+            result = self.client.get(overview, {'realm': 'staff', 'page': 2, 'confirmation': 'query-credential'})
+            self.assertContains(result, 'Example 11')
+            self.assertNotContains(result, 'Example 00')
+            self.assertNotContains(result, 'query-credential')
+            self.assertNotContains(result, 'data-local-pagination')
+            self.assertEqual(result.context['page'].previous_url, '?realm=staff&page=1')
+            filtered = self.client.get(overview, {'realm': 'staff', 'expiry': 'enabled', 'q': 'fixture-11'})
+            self.assertEqual(filtered.context['page'].paginator.count, 1)
+            self.assertContains(filtered, 'Example 11')
+            self.assertNotContains(filtered, 'Example 10')
+            self.assertContains(filtered, 'name="q" value="fixture-11"')
+            with patch('apps.control.notice_views.expiry_reminders.preview_expiry', return_value={
+                'scanned': 4, 'eligible': 2, 'skipped': 2,
+                'channels': {'email': {'candidates': 2, 'selected': 1}},
+            }) as preview:
+                result = self.client.post(reverse('console_notice_preview') + '?page=2', {'realm': 'staff'})
+                self.assertContains(result, '已扫描 4 个账号，2 个符合条件，跳过 2 个。')
+                self.assertContains(result, 'Example 00')
+                self.assertContains(result, 'Example 11')
+                self.assertContains(result, 'data-local-pagination', count=2)
+                self.assertContains(result, 'table-pagination.js?v=2')
+                self.assertContains(result, 'data-local-search')
+                self.assertIsNone(result.context['page'])
+                preview.assert_called_once_with('staff')
+
     def test_test_send_rechecks_and_records_only_one_approved_recipient(self):
         self.sign_in()
         response = self.prepare()
@@ -314,6 +346,47 @@ class ControlNoticeTests(TestCase):
         self.assertEqual(response.context['entries'][0]['status'], '失败')
         self.assertNotContains(response, '987')
 
+    def test_delivery_filters_apply_before_both_pagers_and_search_only_visible_digest(self):
+        self.sign_in()
+        now = timezone.now()
+        expired = {'kind': 'expiry', 'channel': 'email', 'expired': True, 'outcome': 'failed',
+                   'recipient_digest': 'a' * 64, 'last_attempt_at': now}
+        NoticeDelivery.objects.bulk_create([
+            *(NoticeDelivery(realm='staff', **expired) for _ in range(11)),
+            NoticeDelivery(realm='staff', **{**expired, 'expired': False}),
+            NoticeDelivery(realm='staff', **{**expired, 'channel': 'sms'}),
+            NoticeDelivery(realm='branch', **expired),
+        ])
+        url = reverse('console_notice_deliveries')
+        response = self.client.get(url, {'realm': 'staff', 'kind': 'expired', 'outcome': 'failed',
+                                         'q': '邮件', 'password': 'query-credential'})
+        self.assertEqual((response.context['page'].paginator.count, len(response.context['entries'])), (11, 10))
+        self.assertContains(response, 'rel="next"', count=2)
+        self.assertNotContains(response, 'query-credential')
+        next_url = response.context['page'].next_url
+        self.assertIn('realm=staff', next_url)
+        self.assertIn('kind=expired', next_url)
+        self.assertIn('outcome=failed', next_url)
+        self.assertEqual(len(self.client.get(url + next_url).context['entries']), 1)
+        self.assertEqual(self.client.get(url, {'realm': 'staff', 'q': 'a' * 12}).context['page'].paginator.count, 13)
+        self.assertEqual(self.client.get(url, {'realm': 'staff', 'q': 'a' * 13}).context['page'].paginator.count, 0)
+
+    def test_job_type_mode_and_state_filters_only_include_the_selected_realm(self):
+        self.sign_in()
+        now = timezone.now()
+        NoticeRun.objects.bulk_create([
+            NoticeRun(realm='staff', kind='expiry', delivery_mode='mixed', finished_at=now, delivered_count=3),
+            NoticeRun(realm='staff', kind='expiry', delivery_mode='mixed', finished_at=now, failed=True),
+            NoticeRun(realm='staff', kind='expiry', delivery_mode='simulated', finished_at=now),
+            NoticeRun(realm='branch', kind='expiry', delivery_mode='mixed', finished_at=now),
+        ])
+        page = self.client.get(reverse('console_notice_jobs'),
+                               {'realm': 'staff', 'q': '到期提醒', 'mode': 'mixed', 'status': 'finished'})
+        self.assertEqual([entry['sent'] for entry in page.context['entries']], [3])
+        self.assertContains(page, 'name="status"')
+        self.assertContains(page, 'data-local-filter="state"')
+        self.assertContains(page, 'table-pagination.js?v=2')
+
     def test_jobs_display_independent_versions_and_busy_status(self):
         self.sign_in()
         now = timezone.now()
@@ -330,6 +403,8 @@ class ControlNoticeTests(TestCase):
         self.assertContains(response, '外部定时作业 · cron')
         self.assertContains(response, '互斥忙，本次跳过')
         self.assertNotContains(response, '已发送 0')
+        self.assertContains(response, 'id="notice-runtime-rows"')
+        self.assertContains(response, 'data-local-pagination', count=1)
         self.assertEqual([(title, row['version'], row['state']) for title, row in response.context['job']['runtime_rows']], [
             ('Web', 4, '已确认'), ('常驻调度器', 3, '版本落后，待确认'), ('常驻调度器', 3, '上报过期，待确认'), ('外部定时作业', 4, '已确认'),
         ])
@@ -352,3 +427,30 @@ class ControlNoticeTests(TestCase):
         self.assertIsNotNone(link.revoked_at)
         self.assertEqual(link.encrypted_member, '')
         self.assertTrue(AuditEvent.objects.filter(realm='staff', data__operation='office_link_revoke').exists())
+
+    def test_link_filters_keep_revoke_action_and_do_not_index_hidden_identifiers(self):
+        self.sign_in()
+        now = timezone.now()
+        records = [
+            OfficeIdentityLink(realm=realm, provider=provider, scope_key=str(index) * 64,
+                               identity_key='f' * 64, member_key='d' * 64,
+                               conflicted_at=conflicted, revoked_at=revoked, encrypted_member='hidden-value')
+            for index, (realm, provider, conflicted, revoked) in enumerate((
+                ('staff', 'feishu', now, None),
+                ('staff', 'feishu', now, now),
+                ('staff', 'wework', None, None),
+                ('branch', 'feishu', now, None),
+            ))
+        ]
+        conflict = OfficeIdentityLink.objects.bulk_create(records)[0]
+        url = reverse('console_notice_links')
+        result = self.client.get(url, {'realm': 'staff', 'q': '飞书', 'provider': 'feishu', 'status': 'conflicted'})
+        self.assertEqual([entry['id'] for entry in result.context['entries']], [conflict.pk])
+        action = reverse('console_notice_revoke', args=[conflict.pk])
+        self.assertContains(result, f'action="{action}"')
+        self.assertNotContains(result, 'hidden-value')
+        self.assertEqual(self.client.get(url, {'realm': 'staff', 'q': 'f' * 12}).context['page'].paginator.count, 3)
+        for term in ('f' * 13, 'd' * 12, 'hidden-value'):
+            with self.subTest(term=term):
+                self.assertEqual(self.client.get(url, {'realm': 'staff', 'q': term}).context['entries'], [])
+        self.assertEqual(self.client.post(action, {'realm': 'staff', 'confirmed': 'yes'}).status_code, 302)

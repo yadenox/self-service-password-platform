@@ -1,0 +1,8 @@
+{
+  "field.notifications.approvals.channels.group": "Approval notifications",
+  "field.notifications.approvals.channels.help": "Select installed channels that support approval notifications. Leave empty to disable approval notifications.",
+  "field.notifications.approvals.channels.label": "Approval notification channels",
+  "field.notifications.approvals.reviewers.group": "Approval notifications",
+  "field.notifications.approvals.reviewers.help": "Enter the directory usernames of up to three authorized approvers in this realm, one per line.",
+  "field.notifications.approvals.reviewers.label": "Approval notification recipients"
+}

@@ -1,0 +1,22 @@
+{% load i18n static %}
+{% get_current_language as language %}
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% translate '账号自助服务' %}</title>
+    <link rel="stylesheet" href="{% static 'css/teams-entry.css' %}">
+    <script defer src="https://res.cdn.office.net/teams-js/2.59.0/js/MicrosoftTeams.min.js"
+            integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ"
+            crossorigin="anonymous"></script>
+    <script defer src="{% static 'js/teams-entry.js' %}"></script>
+</head>
+<body>
+    <main>
+        <h1>{% translate '账号自助服务' %}</h1>
+        <p>{% translate '继续通过 Microsoft Entra ID 登录。' %}</p>
+        <a id="teams-browser-link" href="{{ sign_in_url }}" target="_blank" rel="noopener noreferrer">{% translate '在浏览器中打开' %}</a>
+    </main>
+</body>
+</html>

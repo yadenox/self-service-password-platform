@@ -1,0 +1,20 @@
+{
+  "field.notifications.email.from_email.group": "邮件与 SMTP",
+  "field.notifications.email.from_email.label": "发件邮箱",
+  "field.notifications.email.host.group": "邮件与 SMTP",
+  "field.notifications.email.host.help": "切换投递目标时须同时更新已有的 SMTP 密码。",
+  "field.notifications.email.host.label": "SMTP 服务器",
+  "field.notifications.email.host_password.group": "邮件与 SMTP",
+  "field.notifications.email.host_password.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.notifications.email.host_password.label": "SMTP 密码",
+  "field.notifications.email.host_user.group": "邮件与 SMTP",
+  "field.notifications.email.host_user.label": "SMTP 登录账号",
+  "field.notifications.email.port.group": "邮件与 SMTP",
+  "field.notifications.email.port.label": "SMTP 端口",
+  "field.notifications.email.timeout.group": "邮件与 SMTP",
+  "field.notifications.email.timeout.label": "SMTP 超时（秒）",
+  "field.notifications.email.use_ssl.group": "邮件与 SMTP",
+  "field.notifications.email.use_ssl.label": "隐式 TLS",
+  "field.notifications.email.use_tls.group": "邮件与 SMTP",
+  "field.notifications.email.use_tls.label": "STARTTLS"
+}

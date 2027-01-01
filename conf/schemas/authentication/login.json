@@ -1,0 +1,75 @@
+{
+  "id": "login",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "login": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "string",
+            "default": "auto"
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "show_local_admin": {
+            "type": "boolean",
+            "default": true
+          },
+          "labels": {
+            "type": "object",
+            "properties": {
+              "directory": {
+                "type": "string",
+                "maxLength": 48,
+                "default": ""
+              }
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 48,
+              "default": ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "login.primary": {
+        "label": "首选登录方式",
+        "kind": "choice",
+        "group": "登录方式",
+        "help_text": "自动选择时优先展示企业单点登录。不可用的方式会自动跳过。",
+        "dynamic_choices": true
+      },
+      "login.order": {
+        "label": "其他方式的显示顺序",
+        "kind": "string_list",
+        "group": "登录方式",
+        "help_text": "每行填写一个标识。未列出的方式按默认顺序排列。可选值为 {choices}。本地管理员入口始终排在最后。",
+        "runtime_validation": true,
+        "dynamic_help": true
+      },
+      "login.show_local_admin": {
+        "label": "显示本地管理员登录入口",
+        "kind": "boolean",
+        "group": "登录方式",
+        "help_text": "关闭后仍可通过 /console/login/ 登录管理台。"
+      },
+      "login.labels.directory": {
+        "label": "企业账号登录按钮文字",
+        "kind": "text",
+        "group": "登录方式",
+        "help_text": "留空使用「企业账号登录」。"
+      }
+    }
+  }
+}

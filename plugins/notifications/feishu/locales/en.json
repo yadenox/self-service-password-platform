@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.feishu.recipient_attribute.group": "Workplace messages · Feishu (feishu)",
+  "field.notifications.office.feishu.recipient_attribute.label": "Directory recipient attribute",
+  "module.notifications.office.feishu": "Feishu"
+}

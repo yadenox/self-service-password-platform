@@ -1,0 +1,23 @@
+# Merge this LDAP configuration into the top level or the intended directory realm.
+ldap:
+  type: openldap
+  host: ldap1.example.org
+  port: 636
+  use_ssl: true
+  base_dn: ou=Employees,dc=example,dc=org
+  groups_base_dn: ou=Groups,dc=example,dc=org
+  login_user: cn=password-operator,ou=Service Accounts,dc=example,dc=org
+  login_password: '${LDAP_LOGIN_PASSWORD}'
+  openldap:
+    authentication: simple
+    tls:
+      validate: required
+      validate_hostname: true
+    ppolicy:
+      enabled: true
+    account_status:
+      lock_detection:
+        - attribute: pwdAccountLockedTime
+          mechanism: ppolicy
+          check: exists
+          unlock_action: delete

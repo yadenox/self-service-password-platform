@@ -1,0 +1,145 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "http": {
+            "type": "object",
+            "properties": {
+              "allow_private": {
+                "title": "Allow private HTTP SMS endpoints",
+                "type": "boolean"
+              },
+              "auth_endpoint": {
+                "title": "HTTP SMS authentication endpoint",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "auth_mode": {
+                "title": "HTTP SMS authentication mode",
+                "type": "string"
+              },
+              "auth_secret": {
+                "title": "HTTP SMS authentication credential",
+                "type": "string",
+                "writeOnly": true
+              },
+              "auth_username": {
+                "title": "HTTP SMS authentication user",
+                "type": "string"
+              },
+              "endpoint": {
+                "title": "HTTP SMS request endpoint",
+                "type": "string"
+              }
+            }
+          },
+          "mobile_mapping": {
+            "type": "object",
+            "properties": {
+              "sources": {
+                "title": "Directory mobile number sources",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "ldap",
+                        "oauth"
+                      ]
+                    },
+                    "field": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "mock": {
+            "type": "object",
+            "properties": {
+              "auto_pass": {
+                "title": "Legacy SMS simulation approval switch",
+                "type": "boolean"
+              },
+              "fail_rate": {
+                "title": "Legacy SMS simulation failure rate",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "simulate_delay": {
+                "title": "Legacy SMS simulation delay in seconds",
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.http.allow_private": {
+        "label": "允许私有网络 HTTP 短信端点",
+        "label_en": "Allow private HTTP SMS endpoints",
+        "secret": false
+      },
+      "sms.http.auth_endpoint": {
+        "label": "HTTP 短信认证端点",
+        "label_en": "HTTP SMS authentication endpoint",
+        "secret": false
+      },
+      "sms.http.auth_mode": {
+        "label": "HTTP 短信认证方式",
+        "label_en": "HTTP SMS authentication mode",
+        "secret": false
+      },
+      "sms.http.auth_secret": {
+        "label": "HTTP 短信认证凭据",
+        "label_en": "HTTP SMS authentication credential",
+        "secret": true
+      },
+      "sms.http.auth_username": {
+        "label": "HTTP 短信认证用户",
+        "label_en": "HTTP SMS authentication user",
+        "secret": false
+      },
+      "sms.http.endpoint": {
+        "label": "HTTP 短信请求端点",
+        "label_en": "HTTP SMS request endpoint",
+        "secret": false
+      },
+      "sms.mobile_mapping.sources": {
+        "label": "目录手机号来源",
+        "label_en": "Directory mobile number sources",
+        "secret": false
+      },
+      "sms.mock.auto_pass": {
+        "label": "旧版短信模拟通过设置",
+        "label_en": "Legacy SMS simulation approval switch",
+        "secret": false
+      },
+      "sms.mock.fail_rate": {
+        "label": "旧版短信模拟失败比例",
+        "label_en": "Legacy SMS simulation failure rate",
+        "secret": false
+      },
+      "sms.mock.simulate_delay": {
+        "label": "旧版短信模拟延迟秒数",
+        "label_en": "Legacy SMS simulation delay in seconds",
+        "secret": false
+      }
+    }
+  }
+}

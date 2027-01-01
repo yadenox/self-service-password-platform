@@ -1,0 +1,951 @@
+# yaml-language-server: $schema=./config.schema.json
+# Copy the sections you need. Sample values can differ from defaults. See conf/config.yaml.example for the Simplified Chinese template.
+# Indent with spaces. Quote times, numeric identifiers, and text with special characters. Environment variable references expand at startup.
+# Ranges are guidance. Verify credentials, dependencies, and connectivity before enabling external services. This sample keeps the Chinese title and three legacy provider names. Set branding.name to customize the service name.
+# ----------------------------------------------------------------------------
+# Application settings
+# ----------------------------------------------------------------------------
+app:
+  # Employee portal title
+  # Existing deployments use this value when branding.title_mode is unset.
+  # With the current branding settings, use branding.name to change the service name.
+  title: '账号自助服务'
+  debug: false    # Disable debug mode in production.
+
+  # Application signing key
+  # Use at least 32 characters, including at least 5 distinct characters.
+  # This example reads the key from an environment variable.
+  secret_key: '${DJANGO_SECRET_KEY}'
+  # When allowed_hosts is omitted, the app uses the host from oauth.home_url. Include that host in a custom list and omit ports.
+  # allowed_hosts: ['pwd.company.com']
+
+  # Trust headers set by the reverse proxy
+  # Enable this only when requests must pass through a trusted proxy that overwrites forwarded headers.
+  # This example uses false when TRUST_PROXY_HEADERS is unset.
+  trust_proxy_headers: '${TRUST_PROXY_HEADERS:false}'
+
+  # Page that opens when a user visits the site
+  # Choose one of the following values.
+  #   index  Show the home page
+  #   auth   Open the sign-in page
+  landing_page: 'index'
+  auto_redirect_in_office_clients: true  # The home page can sign users in automatically when an office client matches exactly one directory realm.
+  auto_redirect_in_mobile: false  # The home page can redirect mobile clients to sign-in when an external sign-in method is enabled.
+
+# ----------------------------------------------------------------------------
+# Employee sign-in
+# ----------------------------------------------------------------------------
+# login:
+#   primary: auto  # Show single sign-on first when OIDC is enabled. You can also specify directory.
+#   order: []  # Display order of the other sign-in buttons, for example [directory, oidc].
+#   show_local_admin: true  # Applies only to the shared sign-in page. The dedicated admin console entry remains available.
+#   labels:
+#     oidc: 'Company SSO'
+auth:
+  # You can enable several external sign-in methods at once.
+  # Built-in providers
+  #   wework  WeCom
+  #   feishu  Feishu
+  #   ding    DingTalk
+  #   oidc    OpenID Connect
+  #   larksuite  Lark International
+  #   entra     Single-tenant employee sign-in with Microsoft Entra ID in the public cloud
+  #   slack     Slack employee sign-in. See docs/en/workplace-signin.md.
+  #   lineworks LINE WORKS employee sign-in. See docs/en/workplace-signin.md.
+  #   saml      SAML 2.0 employee sign-in. See docs/en/saml.md.
+  #
+  # For example, [wework, feishu]. List each provider only once.
+  # An empty list disables external sign-in unless the legacy provider field is set, in which case that provider is used.
+  # See docs/en/platform-feishu.md for Lark app permissions, directory mapping, and callback configuration.
+  # Add entra to enable it. See docs/en/oidc.md for app assignments, directory mapping, and callbacks.
+  providers: []
+  # provider: 'wework'  # Optionally set the preferred external provider. When only the legacy provider field is set, it enables that provider alone.
+  # directory_login: true  # Defaults to true when no external providers are enabled. Set it explicitly to enable directory sign-in alongside external sign-in.
+
+  # Maximum sign-in session lifetime
+  # Measured in seconds.
+  # Defaults to 300.
+  # Use a positive integer.
+  # The effective lifetime is the shortest of this value and the two time limits under security.session.
+  session_timeout: 300
+  session_expire_at_browser_close: true  # Controls whether the session cookie expires when the browser session ends.
+
+# ----------------------------------------------------------------------------
+# OAuth user identifier mapping
+# ----------------------------------------------------------------------------
+oauth:
+  # Public HTTPS origin of the app. Set it for web-only deployments as well.
+  # Enter the scheme and hostname, with an optional port. Omit the callback path.
+  # For example, https://pwd.company.com.
+  home_url: '${HOME_URL}'
+
+  # External sign-in callback path
+  # Choose one of the following values.
+  #   /resetPassword  Reset the password
+  #   /unlockAccount  Unlock the account
+  redirect_url_prefix: '/resetPassword'
+  user_identifier_mapping:
+    # Add a fallback field only after confirming that the organization controls it and it identifies one directory account.
+    # When the primary field is absent or empty, try the fallback fields in order.
+    ding:
+      primary: 'email'  # The primary identity field returned by DingTalk for matching a directory account.
+      fallback: []  # Try these fields in order when the primary field is empty. Use [] to rely on the trusted, unique primary field.
+    wework:
+      primary: 'email'  # The primary WeCom matching field. For snsapi_base, use userid and explicitly confirm that the mapping is trusted.
+      fallback: []  # Try these fields in order when the primary field is empty. Use [] to rely on the trusted, unique primary field.
+    feishu:
+      primary: 'email'  # The primary Feishu matching field. For email, grant permission to read email addresses and verify the directory mail attribute.
+      fallback: []  # Try these fields in order when the primary field is empty. Use [] to rely on the trusted, unique primary field.
+
+# ----------------------------------------------------------------------------
+# OAuth provider settings
+# ----------------------------------------------------------------------------
+oauth_providers:
+  # DingTalk settings
+  ding:
+    corp_id: ''     # DingTalk enterprise ID (CorpId)
+    app_key: ''     # DingTalk app AppKey
+    app_secret: ''  # DingTalk app AppSecret
+    app_id: ''      # DingTalk app AgentId.
+    provider_name: '钉钉'  # Legacy field. The application supplies the displayed name.
+
+  # WeCom settings
+  wework:
+    corp_id: '${WEWORK_CORP_ID}'  # WeCom enterprise ID (CorpId)
+    agent_id: '${WEWORK_AGENT_ID}'  # WeCom app AgentId
+    agent_secret: '${WEWORK_AGENT_SECRET}'  # WeCom app Secret
+
+    # WeCom web authorization mode
+    # Choose one of the following values.
+    #   snsapi_privateinfo  Read member details (default)
+    #   snsapi_base         Silent authorization
+    # Silent authorization requires userid as primary and an empty fallback list.
+    # First verify that WeCom UserID maps one-to-one to directory usernames.
+    scope: 'snsapi_privateinfo'
+    # trust_userid_mapping: true  # Allows the Configuration Center to switch to silent authorization once you have verified that this realm's WeCom UserID maps one-to-one to directory usernames.
+    provider_name: '企业微信'  # Legacy field. The application supplies the displayed name.
+
+  # Feishu
+  feishu:
+    # Feishu app identifier, for example cli_xxxx
+    # Use the App Secret for the same app below.
+    app_id: ''
+    app_secret: ''    # Feishu AppSecret
+    tenant_key: ''    # Enter the app's tenant identifier to link Feishu identities. Leave blank to skip identity linking.
+
+    # Field to read for the Feishu user identity
+    # Leave blank to read open_id.
+    # Set the directory account matching rules under oauth.user_identifier_mapping.feishu.
+    user_identifier_mapping: ''
+    provider_name: '飞书'  # Legacy field. The application supplies the displayed name.
+
+  # When enabling OIDC, fill in the settings below. See docs/en/oidc.md.
+  # oidc:
+  #   console_login: false  # Enabling this still requires a directory admin role and successful admin console MFA.
+  #   issuer: 'https://id.example.com/organization'  # Must exactly match the identity provider issuer and use HTTPS.
+  #   client_id: ''
+  #   client_secret: '${OIDC_CLIENT_SECRET}'
+  #   allowed_email_domains: ['example.com']  # List the trusted company email domains without @.
+  #   ca_certs_file: '/run/sspp/oidc-ca.pem'  # Optional PEM CA certificate file used for this realm's OIDC HTTPS back-channel requests.
+  #   backchannel_origin: 'https://sspp-proxy:8443'  # Optional HTTPS origin that same-origin back-channel requests can call directly.
+  #   tenant_claim: ''  # Optional. Set this and tenant_value to specify the tenant claim and its expected value.
+  #   tenant_value: ''
+  #   token_endpoint_auth_method: 'client_secret_basic'  # Also supports client_secret_post.
+
+  # When enabling entra, enter the public-cloud single-tenant app credentials and the dedicated directory attribute. See docs/en/oidc.md.
+  # entra:
+  #   tenant_id: '${ENTRA_TENANT_ID}'
+  #   client_id: '${ENTRA_CLIENT_ID}'
+  #   client_secret: '${ENTRA_CLIENT_SECRET}'
+  #   directory_attribute: 'entraAccountKey'  # Maintained by directory administrators. Use one lowercase tenant-guid:object-guid value.
+
+# ============================================================================
+# LDAP settings for Active Directory and OpenLDAP
+# ============================================================================
+ldap:
+  # Directory type
+  # Choose one of the following values.
+  #   ad        Windows Active Directory (default)
+  #   openldap  OpenLDAP
+  type: 'ad'
+
+  # --------------------------------------------------------------------------
+  # Shared Active Directory and OpenLDAP settings
+  # --------------------------------------------------------------------------
+  host: 'ad.company.com'          # Hostname or IP address of the primary directory. Configure the port separately.
+
+  # Read-only replicas in the same directory realm, tried in the order listed
+  # For example, [dc2.example.com, dc3.example.com].
+  # Use an empty list to query only the primary directory.
+  # Enter hostnames or IP addresses without ports. Omit the primary directory and duplicate replicas.
+  # Replicas share the primary directory's port and TLS settings. Verify their LDAPS certificates and hostnames.
+  # Read from a replica only if DNS or TCP prevents the initial connection to the primary directory.
+  read_hosts: []
+  domain: 'company.com'           # AD domain name, for example COMPANY. OpenLDAP does not require this field.
+
+  # Directory service account
+  # For AD with NTLM, enter the delegated account name, for example svc_pwd_reset.
+  # For OpenLDAP, enter the full DN, for example cn=password-operator,ou=service,dc=example,dc=com.
+  login_user: svc_pwd_reset
+  login_password: '${LDAP_LOGIN_PASSWORD}'  # Password for the directory service account.
+  use_ssl: true                   # Use LDAPS in production.
+
+  # LDAP server port
+  # Defaults to 636 (LDAPS).
+  # Use an integer from 1 to 65535.
+  port: 636
+
+  # LDAP search settings
+  base_dn: 'dc=company,dc=com'  # Base DN for employee searches and writes. Use a delegated employee OU or subtree.
+  # Optional. Use full DNs for the following entries and configure them separately for each directory realm.
+  # scope:
+  #   allowed_ous: ['ou=employees,dc=company,dc=com']  # Leave empty to use base_dn.
+  #   excluded_ous: ['ou=service,ou=employees,dc=company,dc=com']  # Exclusions take precedence.
+  #   allowed_groups: ['cn=Password Self Service,ou=groups,dc=company,dc=com']  # Leave empty for no group restriction. Otherwise, the user must be a direct member of at least one listed group.
+
+  # Employee search filter
+  # Leave blank to use the default filter for the directory type.
+  # Use {} in a custom filter to insert the username being queried.
+  search_filter: ''
+  search_attributes:  # Attributes returned by default for regular user searches. Callers can request specific fields.
+    - 'sAMAccountName'  # AD sign-in name
+    - 'uid'  # OpenLDAP user ID
+    - 'mail'  # Shared email address attribute
+    - 'cn'  # Shared common name (CommonName)
+    - 'displayName'  # Shared display name attribute
+    - 'distinguishedName'  # AD full distinguished name
+  user_dn_template: ''  # Optional. After a unique match, verify the returned DN using a template that contains {username}.
+  groups_base_dn: ''  # Base DN for OpenLDAP group lookup by user. Leave blank to use ou=groups,{base_dn}.
+
+  # LDAP connection and response timeouts. The legacy auto_retry, max_retry_attempts, and retry_delay fields are no longer used.
+
+  # LDAP connection timeout
+  # Measured in seconds.
+  # Defaults to 10.
+  # Suggested range from 1 to 300.
+  connection_timeout: 10
+
+  # LDAP operation response timeout
+  # Measured in seconds.
+  # Defaults to 30.
+  # Suggested range from 1 to 300.
+  response_timeout: 30
+
+  # --------------------------------------------------------------------------
+  # Active Directory settings
+  # --------------------------------------------------------------------------
+  # Employees use their own connection to change unicodePwd. The service account can reset passwords and unlock accounts only in authorized employee OUs.
+  # See docs/en/directory.md for testing certificates and delegated permissions.
+  ad:
+    # AD bind method
+    # Choose one of the following values.
+    #   ntlm    NTLM authentication (default)
+    #   simple  Simple bind
+    authentication: 'ntlm'
+
+    # NTLM channel binding
+    # Choose one of the following values.
+    #   auto      Enable when ldap3 supports it and LDAPS is verified (default)
+    #   required  Reject the connection if those conditions are unmet
+    #   disabled  Disable channel binding for compatibility only
+    channel_binding: 'auto'
+
+    # TLS/SSL certificate verification
+    tls:
+      # Directory server certificate verification
+      # Supported values are required, optional, and none.
+      # Defaults to required.
+      # Use required in production.
+      validate: 'required'
+
+      # CA certificates
+      ca_certs_file: ''  # PEM CA certificate file. Relative paths are resolved from the project root.
+      ca_certs_path: ''  # CA certificate directory. If both CA fields are blank, use the system trust store.
+
+      # Optional client certificate for mutual TLS
+      local_certificate_file: ''  # PEM client certificate file. Leave blank to connect without a client certificate.
+      local_private_key_file: ''  # Set this and local_certificate_file when using mutual TLS.
+      local_private_key_password: ''  # Optional password for an encrypted private key.
+
+      # TLS version
+      version: ''  # Leave blank to use the system TLS default. In production, you can also specify TLSv1.2.
+
+      # Other TLS options
+      validate_hostname: true  # Verify that the server hostname matches the certificate.
+      ciphers: ''  # Custom cipher suites for advanced use. Leave blank to use the default secure suites.
+
+    # Customizable AD attribute mapping
+    attributes:
+      password: 'unicodePwd'  # Password attribute
+      username: 'sAMAccountName'  # Username attribute
+      lockout_time: 'lockoutTime'  # Lockout time attribute
+      account_control: 'userAccountControl'  # Account control attribute
+      member_of: 'memberOf'  # Group membership attribute
+      object_class: 'user'  # Object class
+
+    # AD account status. Extra status codes match the full userAccountControl value.
+    account_status:
+      enabled: [512]  # Legacy field, ignored when determining account status.
+      disabled: [514, 66050, 66082]  # Treat these full values as disabled in addition to accounts with the AD disabled flag.
+      locked: [8388608]  # Legacy field. Lockout is determined by the directory-computed lockout flag and lockoutTime.
+      password_expired: [8388608]  # Treat these full values as expired in addition to accounts with the AD password expiry flag.
+
+  # --------------------------------------------------------------------------
+  # OpenLDAP settings
+  # --------------------------------------------------------------------------
+  openldap:
+    # Authentication method
+    authentication: 'simple'  # The OpenLDAP adapter supports simple.
+
+    # TLS/SSL certificate verification
+    tls:
+      # Directory server certificate verification
+      # Supported values are required, optional, and none.
+      # Defaults to required.
+      # Use required in production.
+      validate: 'required'
+      ca_certs_file: ''  # CA certificate file. Relative paths are resolved from the project root.
+      ca_certs_path: ''  # CA certificate directory
+      local_certificate_file: ''  # Optional client certificate for mutual TLS
+      local_private_key_file: ''  # Client private key
+      local_private_key_password: ''  # Private key password
+      version: ''  # Leave blank to use the system TLS default. In production, you can also specify TLSv1.2.
+      validate_hostname: true  # Verify the hostname.
+      ciphers: ''  # Custom cipher suites
+
+    # OpenLDAP attribute mappings. Customize them for your directory schema.
+    attributes:
+      password: 'userPassword'  # Directory attribute written during an administrator password reset.
+      username: 'uid'  # Directory attribute containing the employee login name, such as uid or cn.
+
+      # Legacy lockout timestamp attribute
+      # Current lockout detection uses account_status.lock_detection.
+      lockout_time: 'pwdAccountLockedTime'
+      account_control: null  # Legacy field. Disabled status now uses account_status.disable_detection.
+      member_of: 'memberOf'  # Group membership attribute read when memberof_overlay is enabled.
+      object_class: 'inetOrgPerson'  # Legacy field. Use ldap.search_filter to customize the object class in queries.
+
+    password_hash: 'ssha'  # Password hash format for administrator resets. Defaults to ssha.
+
+    # ppolicy (Password Policy Overlay) settings
+    ppolicy:
+      enabled: true  # Read password policy and calculate password expiry when ppolicy is enabled in the directory.
+      policy_dn: ''  # DN of the default password policy, such as cn=default,ou=policies,dc=company,dc=com.
+      detect_user_policy: true  # Prefer the policy referenced by the user's pwdPolicySubentry.
+
+    # memberOf overlay settings
+
+    # Read group memberships from the memberOf attribute.
+    # If the directory lacks memberOf, set this to false to look up memberships under groups_base_dn.
+    memberof_overlay: true
+
+    # Use the attributes defined in your directory to detect locked and disabled accounts. The service account needs read access to those attributes.
+    # Configure unlockable and disabled states separately. The application refuses to unlock disabled accounts.
+    account_status:
+      # Lockout detection rules, checked in list order
+      # Set attribute, check, and unlock_action for each rule.
+      # The application refuses to unlock an account that matches more than one enabled rule.
+      lock_detection:
+        # ppolicy records lockouts in pwdAccountLockedTime.
+        - attribute: 'pwdAccountLockedTime'
+          mechanism: 'ppolicy'           # Rule name shown in the status report.
+          check: 'exists'                # exists checks whether the attribute has a value. value checks against locked_values.
+          unlock_action: 'delete'        # delete removes the attribute. set_value writes unlock_value.
+          # unlock_value: ''             # Value written by set_value. Defaults to false when this field is omitted.
+
+        # Use the following rules if the directory uses nsAccountLock for an unlockable state.
+        # - attribute: 'nsAccountLock'
+        #   mechanism: '389ds'
+        #   check: 'value'
+        #   locked_values: ['true', 'TRUE', '1']
+        #   unlock_action: 'set_value'
+        #   unlock_value: 'false'
+
+        # You can also detect lockouts using a custom directory attribute.
+        # - attribute: 'accountLocked'
+        #   mechanism: 'custom'
+        #   check: 'value'
+        #   locked_values: ['yes', '1', 'locked']
+        #   unlock_action: 'set_value'
+        #   unlock_value: 'no'
+
+      # Disabled account detection rules, checked in list order
+      # When check is value, list the disabled markers in disabled_values. Any matching rule blocks writes.
+      disable_detection:
+        # This rule treats nsAccountLock as a disabled account marker.
+        - attribute: 'nsAccountLock'
+          mechanism: '389ds'             # Rule name shown in the status report.
+          check: 'value'                 # Match against disabled_values, ignoring case.
+          disabled_values: ['true', 'TRUE', '1']
+
+        # If the directory uses shadowExpire, the account expiry date can determine whether the account is disabled.
+        # - attribute: 'shadowExpire'
+        #   mechanism: 'shadow'
+        #   check: 'expire_date'          # Treat positive values as days since 1970-01-01.
+
+        # You can also detect disabled accounts using a custom directory attribute.
+        # - attribute: 'accountStatus'
+        #   mechanism: 'custom'
+        #   check: 'value'
+        #   disabled_values: ['disabled', 'inactive', 'suspended']
+
+      # Check all status rules in list order.
+      # true checks every rule. false checks only the first rule in each lockout and disabled-account list.
+      auto_detect_mechanism: true
+
+      # =======================================================================
+      # Legacy fields are read only when the corresponding lock_detection or disable_detection list is omitted.
+      # =======================================================================
+      enabled: []  # Legacy field. It no longer affects account status.
+      disabled: ['true', 'TRUE', '1', 'disabled']  # Values matched against disabled_attribute by the legacy disabled account rule.
+      locked: ['exists']  # Legacy lockout rule. If the list includes exists, the rule checks whether locked_attribute has a value.
+      password_expired: []  # Legacy field. The application now reads password policy and expiry data from ppolicy.
+
+      # Attribute settings for legacy configurations
+      disabled_attribute: 'nsAccountLock'  # Attribute read by the legacy disabled account rule.
+      locked_attribute: 'pwdAccountLockedTime'  # Attribute read by the legacy lockout rule.
+
+  # --------------------------------------------------------------------------
+  # LDAP service account security (AD and OpenLDAP)
+  # --------------------------------------------------------------------------
+  security:
+    # Production deployments must validate service account permissions at startup.
+    validate_permissions_on_startup: true  # Check service account permissions at startup. Enable this in production.
+
+    # Service account permission validation mode
+    # Choose one of these values.
+    #   strict    Block startup if validation fails. Required in production.
+    #   warning   Log a warning if validation fails.
+    #   disabled  Skip validation.
+    validation_mode: 'strict'
+    service_account_base_dn: ''  # Base DN for finding the AD service account by login name. Leave empty to derive the domain root from ldap.base_dn.
+
+    # Directory accounts excluded from operations
+    # Enter a username or a full DN for each item. Quote DNs containing commas.
+    # For example, ['Administrator', 'cn=svc,ou=ops,dc=example,dc=com'].
+    protected_users: []
+
+    # Exclude direct members of these groups from operations.
+    # Enter the full group DN for each item. Quote DNs containing commas.
+    # For example, ['cn=admins,dc=example,dc=com'].
+    protected_groups: []
+
+    # In strict mode, membership in any restricted group blocks startup.
+    # A string or name matches the group name, dn matches a full DN, and pattern matches DNs using a regular expression.
+    # If an entry has multiple keys, prefer dn, then name, then pattern.
+
+    # High-privilege groups the service account must stay out of
+    # Match by group name, full DN, or regular expression.
+    dangerous_groups:
+      # AD examples
+      - name: 'Domain Admins'
+        dn: 'CN=Domain Admins,CN=Users,DC=company,DC=com'  # If dn is set, match the full group DN.
+      - name: 'Enterprise Admins'
+      - name: 'Schema Admins'
+      - 'Administrators'  # Shorthand form
+      - pattern: 'CN=.*Admin.*,CN=Users,.*'  # Regular expression match
+      # OpenLDAP examples. Check them against your directory's group names and DNs.
+      - name: 'admin'
+        dn: 'cn=admin,dc=company,dc=com'
+      - pattern: 'cn=admin,dc=company,dc=com'
+      - pattern: 'cn=admin,ou=.*,dc=company,dc=com'
+      - 'wheel'
+      - 'root'
+
+    # Startup checks identify the system administrators below. Strict mode forbids using them as service accounts.
+    system_admins:
+      # Exact DN or username matches
+      exact_matches:  # Full DNs or usernames that identify privileged service accounts.
+        - 'cn=admin,dc=company,dc=com'  # Example DN for the OpenLDAP root administrator.
+        - 'cn=Manager,dc=company,dc=com'  # Another common administrator account
+        - 'Administrator'  # Built-in AD administrator
+
+      # Regular expressions for matching DNs
+      patterns:  # Regular expressions that identify privileged service accounts.
+        - '^cn=admin,dc=.*'  # Matches root administrator DNs starting with cn=admin.
+        - '^cn=Manager,dc=.*'
+        - '^uid=root,.*'
+
+    require_recommended_group: false  # When enabled, the service account must belong to at least one recommended group.
+
+    # Recommended groups for the service account
+    # When require_recommended_group is enabled, the service account must belong to at least one of these groups.
+    recommended_groups:
+      # AD example
+      - name: 'Password Reset Operators'
+        dn: 'CN=Password Reset Operators,OU=ServiceAccounts,DC=company,DC=com'
+
+      # OpenLDAP example
+      - name: 'password-operators'
+        dn: 'cn=password-operators,ou=groups,dc=company,dc=com'
+
+# ----------------------------------------------------------------------------
+# Password policy
+# ----------------------------------------------------------------------------
+password_policy:
+  # The application checks these rules before submitting the password to the directory. The directory enforces password history and its own policies.
+  min_length: 8  # Minimum character count. Use a positive integer no greater than max_length.
+  max_length: 30  # Maximum character count. Use a value at least as large as min_length. The directory's password policy still applies.
+  require_uppercase: true  # Require an uppercase letter.
+  require_lowercase: true  # Require a lowercase letter.
+  require_digits: true  # Require a digit.
+  require_special_chars: true  # Require a special character.
+  forbidden_patterns:  # Passwords containing any forbidden term are rejected. Matching is case-insensitive.
+    - '1qaz@WSX'  # Keyboard sequence
+    - '1234@Abc'  # Simple character combination
+    - '123456'  # Digits only
+    - 'admin'  # Common word
+    - 'password'  # Common word
+
+  # Path to an external weak-password dictionary with one password per line.
+  # For example, conf/weak_passwords.txt.
+  # Leave empty to skip the external dictionary.
+  forbidden_password_file: ''
+  forbidden_regex:  # Regular expressions for disallowed passwords
+    - (\d)\1{3,}  # Reject runs of repeated digits, such as 1111 and 2222.
+    - ^(\w)\1+$  # Reject passwords that repeat just one character, such as aaaa and bbbb.
+
+
+# ----------------------------------------------------------------------------
+# Network settings
+# ----------------------------------------------------------------------------
+network:
+  # Application proxy for OAuth API requests. When disabled, the HTTP client may still use proxy environment variables from its process.
+  proxy:
+    enabled: false    # Enable this when OAuth API access requires the application proxy.
+    http_proxy: ''    # Proxy for HTTP requests, such as http://proxy.company.com:3128.
+    https_proxy: ''   # Proxy for HTTPS requests. An HTTP proxy is allowed.
+    no_proxy: ''      # Legacy field. The current OAuth request flow does not use it.
+    # If the proxy requires authentication, enter both the username and password.
+    proxy_username: ''  # Proxy username.
+    proxy_password: ''  # Proxy password.
+
+# ----------------------------------------------------------------------------
+# Cache settings
+# ----------------------------------------------------------------------------
+cache:
+  # Cache backend
+  # Common choices
+  #   memory  Single instance and single process only
+  #   redis   For multiple instances, multiple processes, or scheduled reminders. Set redis.url.
+  # Legacy configurations can still contain database and file. See the restrictions below.
+  backend: 'memory'
+  key_prefix: 'password-platform'  # Deployments sharing Redis need distinct prefixes. Instances of the same deployment use the same prefix.
+
+  redis:
+    # Redis connection URL
+    # Enter a single redis:// or rediss:// URL. It may include credentials and a database number.
+    # For example, redis://redis.example.com:6379/0.
+    url: '${REDIS_URL}'
+
+  memory:
+    location: 'rate-limiting'  # In-memory cache name within the process.
+    max_entries: 1000  # Maximum in-memory cache entries. Use a positive integer.
+    cull_frequency: 3  # When the in-memory cache fills, 3 removes about one third of entries and 0 clears everything.
+
+  # database and file are for legacy configurations. Consuming authorizations, rate limiting directory operations, and processing writes require a cache with atomic operations.
+  database:
+    path: ''  # SQLite file path. After setting it, run python manage.py createcachetable.
+    table_name: 'rate_limit_cache'  # Legacy database cache table name. Use the table created by createcachetable.
+  file:
+    location: 'cache_files'  # Legacy file cache directory. The runtime account needs write access.
+    max_entries: 1000  # Maximum file cache entries. Use a positive integer.
+    cull_frequency: 3  # When the file cache fills, 3 removes about one third of entries and 0 clears everything.
+
+# ----------------------------------------------------------------------------
+# Security settings
+# ----------------------------------------------------------------------------
+security:
+  # Rate limits for service requests.
+  rate_limiting:
+    enabled: true  # Keep this enabled in production.
+
+    # Operations without a separate limit use these defaults.
+    default_max_attempts: 5      # Requests allowed per window.
+    default_window_seconds: 300  # Time window in seconds.
+
+    # Rate-limit password change requests by source IP.
+    ip:
+      max_attempts: 10  # Maximum requests per source IP in one window.
+      window_seconds: 600  # Rate-limit window per source IP, in seconds.
+
+    # Password change requests also have a per-account limit.
+    user:
+      max_attempts: 5  # Maximum requests per account in one window.
+      window_seconds: 300  # Rate-limit window per account, in seconds.
+
+    # Legacy limit settings. The current OAuth callback does not read this group.
+    oauth:
+      max_attempts: 3  # Legacy field. The OAuth callback no longer uses this limit.
+      window_seconds: 300  # Legacy field. The OAuth callback no longer uses this window.
+
+  # Rotate the session ID after OAuth sign-in. Authorizations and session cookies use the shorter of the limits below and auth.session_timeout.
+  session:
+    strict_ip_check: false     # When enabled, requests using the authorization must come from the client IP to which it was issued.
+    check_user_agent: true     # Check the browser's User-Agent when an authorization is used.
+    max_lifetime: 300          # Maximum session lifetime in seconds.
+    absolute_timeout: 1800     # Absolute timeout in seconds from when the authorization was issued.
+
+  # Reject reuse of OAuth authorization codes. The legacy prevent_replay and cache_used_codes fields no longer affect this check.
+  oauth_code:
+    code_ttl: 600  # Minimum retention time for used authorization codes, in seconds.
+
+# ----------------------------------------------------------------------------
+# SMS verification codes
+# ----------------------------------------------------------------------------
+sms:
+  # Require an SMS code when employees reset a password or unlock an account after external sign-in.
+  # Configure a live SMS provider before enabling this setting. Alibaba Cloud, Tencent Cloud, and Huawei Cloud require an approved template.
+  # When enabled, the application validates the code type, length, expiration, and rate limits.
+  enabled: false
+
+  # SMS provider
+  # Choose from these built-in providers.
+  #   mock     Simulate sending without delivering messages.
+  #   aliyun   Alibaba Cloud
+  #   tencent  Tencent Cloud
+  #   huawei   Huawei Cloud
+  #   twilio   Twilio Programmable Messaging. See docs/en/recovery.md.
+  #   aws      AWS End User Messaging SMS. See docs/en/cloud-sms.md.
+  #   azure    Azure Communication Services. See docs/en/cloud-sms.md.
+  #   vonage, infobip, sinch, bird  International SMS providers. See docs/en/sms-networks.md.
+  #   http     HTTP SMS gateway. See docs/en/http-sms.md.
+  # The international providers and HTTP gateway accept E.164 numbers with a country code.
+  # Use a configured live provider in production.
+  # For Twilio Messaging Service, API key, and phone number requirements, see docs/en/recovery.md.
+  provider: 'mock'
+
+  # Verification code settings
+  code:
+    # Length of SMS verification codes
+    # Measured in characters.
+    # Defaults to 6.
+    # Recommended range is 6 to 12. Enter a positive integer.
+    # If the provider requires template approval, use a code length that matches the approved template.
+    length: 6
+
+    # Characters used in SMS verification codes
+    # Choose one of the following values.
+    #   numeric       Digits only (default)
+    #   alphanumeric  Letters and digits
+    code_type: 'numeric'
+
+    # Verification code lifetime
+    # Measured in seconds.
+    # Defaults to 300.
+    # Recommended range is 30 to 900. Enter a positive integer.
+    # Codes also expire when the current authorization expires.
+    expire_seconds: 300
+
+  # Check the sources in order for an organization-managed mobile number. Verify the directory identity before using an LDAP number.
+  mobile_mapping:
+    # Search for a mobile number in the order listed.
+    # Set type to ldap or oauth. Set field to the name of the field in that source.
+    sources:
+      - type: 'ldap'
+        field: 'mobile'  # LDAP attribute that stores the employee's mobile number.
+      - type: 'oauth'  # Read from the employee information returned by OAuth.
+        field: 'mobile'  # Mobile number field. Dot-separated paths such as contact.mobile are supported.
+
+  # Rate limits for sending SMS and verifying codes.
+  rate_limiting:
+    # Minimum time between sends to the same mobile number
+    # Measured in seconds.
+    # Defaults to 60.
+    # Recommended range is 30 to 3600. Enter a positive integer.
+    same_mobile_interval: 60
+
+    # Daily send limit for each mobile number
+    # Counted in sends.
+    # Defaults to 10.
+    # Recommended range is 1 to 100. Enter a positive integer.
+    same_mobile_daily_limit: 10
+
+    # Maximum verification attempts per code
+    # Counted in attempts.
+    # Defaults to 5.
+    # Recommended range is 1 to 10. Enter a positive integer.
+    verify_max_attempts: 5
+
+  # The mock provider simulates SMS sends and status checks.
+  mock:
+    auto_pass: true     # Simulate a delivered status. Verification codes still go through the normal checks.
+    simulate_delay: 0   # Simulated send delay in seconds.
+    fail_rate: 0.0      # Probability of a simulated send failure, from 0 to 1.
+
+  # Alibaba Cloud SMS settings
+  aliyun:
+    access_key_id: ''         # AccessKey ID
+    access_key_secret: ''     # AccessKey Secret
+    sign_name: ''             # SMS signature
+    template_code: ''  # Approved verification code template, for example SMS_123456789.
+    region_id: 'cn-hangzhou'  # Service region ID, for example cn-hangzhou.
+
+  # Tencent Cloud SMS settings
+  tencent:
+    secret_id: ''           # SecretId
+    secret_key: ''          # SecretKey
+    sdk_app_id: ''  # SMS application ID. Enter a string, for example "1400000000".
+    sign_name: ''           # SMS signature
+    template_id: ''  # Verification code template ID. Quote numeric IDs as well.
+    region: 'ap-guangzhou'  # SMS application region, for example ap-guangzhou.
+
+  # Huawei Cloud SMS settings
+  huawei:
+    app_key: ''       # APP Key
+    app_secret: ''    # APP Secret
+    sender: ''  # SMS channel number. Enter a string to preserve leading zeros.
+    template_id: ''  # Approved verification code template ID. Enter a string.
+    signature: ''     # SMS signature (optional)
+
+    # Huawei Cloud SMS endpoint
+    # Use the HTTPS endpoint for the region where the SMS application runs.
+    api_url: 'https://smsapi.cn-north-4.myhuaweicloud.com:443'
+
+# ----------------------------------------------------------------------------
+# Account operation notices and password expiry reminders
+# ----------------------------------------------------------------------------
+notifications:
+  operations:
+    enabled: false  # Send notices about account operation results. Configure a live delivery channel first.
+  security:
+    enabled: false  # Send notices about changes to verification methods through configured trusted channels.
+  expiry:
+    enabled: false  # Enable password expiry reminders. Check the scan scope, delivery channels, and schedule below.
+
+    # Days before password expiry to send reminders
+    # Use integers from 0 to 365, where 0 means the day of expiry.
+    # Defaults to [7, 3, 1].
+    # For example, [14, 7, 3, 1, 0].
+    # Use up to 366 entries. Repeated days count once.
+    days: [7, 3, 1]
+
+    # Days after password expiry to send reminders
+    # Use integers from 0 to 365, where 0 means the part of the expiry day after the password expires.
+    # For example, [1, 3, 7]. Use up to 366 entries.
+    # An empty list disables reminders after expiry (default).
+    expired_days: []
+
+    # Message delivery strategy
+    # Choose one of the following values.
+    #   all       Try all enabled channels (default).
+    #   priority  Try channels in order. Stop after the first success or when the delivery result is unknown.
+    strategy: all
+
+    # Channel order for the priority strategy
+    # For example, [email, wework, feishu].
+    # When reminders are enabled, list each available channel only once. Leave empty to use the default order.
+    # Unlisted channels follow in the default order.
+    # The channel IDs for Teams, Slack, Google Chat, and Lark are teams, slack, googlechat, and larksuite.
+    # The channel IDs for LINE WORKS, Mattermost, Webex, and WhatsApp are lineworks, mattermost, webex, and whatsapp.
+    # See docs/en/global-channels.md and docs/en/regional-messaging.md.
+    channel_priority: []
+    base_dn: ''  # Set the DN of an employee OU that the application can read when running reminders.
+    sms:
+      enabled: false  # Enable SMS expiry reminders. First configure a provider that supports expiry reminders and a trusted mobile number attribute.
+      mobile_attribute: ''  # Directory attribute for mobile numbers that employees cannot edit.
+      upcoming_template_id: ''  # Set a dedicated expiry reminder template if the provider uses templates.
+      expired_template_id: ''  # Set this if the provider uses templates and reminders after expiry are enabled.
+      test_template_id: ''  # Set a separate template for manual tests if the provider uses templates.
+    schedule:
+      # Run expiry reminders daily. Disabled by default.
+      # Use shared Redis, set realms, and start the scheduler before enabling this.
+      enabled: false
+
+      # Daily run time
+      # Use 24-hour HH:MM format. Quote the time string.
+      # Defaults to '09:00'.
+      # For example, '18:30'.
+      time: '09:00'
+
+      # Scheduler time zone
+      # Use an IANA time zone name.
+      # Defaults to Asia/Shanghai.
+      # For example, Asia/Tokyo or UTC.
+      timezone: 'Asia/Shanghai'
+
+      # Directory realms to include in scheduled runs
+      # When enabled, list at least one configured realm. List each realm once.
+      # For a single realm, use a list such as [default].
+      # For multiple realms, use a list such as [east, west].
+      realms: []
+  # To send approval cards in workplace apps, configure channels and reviewers for each realm. See docs/en/workplace-approvals.md.
+  # approvals:
+  #   channels: ['teams']
+  #   reviewers: ['approver-example']
+  # These settings apply to SMTP. Configure Microsoft Graph in the deployment environment. See docs/en/graph-mail.md.
+  email:
+    host: 'localhost'  # SMTP hostname or IP address. Set the port separately.
+
+    # SMTP port. An explicit port takes precedence.
+    # If omitted, the connection type determines the port.
+    #   25   Plain connection
+    #   587  STARTTLS
+    #   465  Implicit TLS
+    port: 25
+    host_user: ''  # SMTP username. Supply host_password as well when authentication is enabled.
+    host_password: '${SMTP_PASSWORD}'  # SMTP password or environment variable reference. Leave this and host_user empty if authentication is disabled.
+    from_email: 'webmaster@localhost'  # Sender address. Use an address the mail server permits.
+    timeout: 10  # SMTP timeout in seconds. Use a positive integer. Defaults to 10.
+    use_tls: false  # Enable when the connection requires STARTTLS.
+    use_ssl: false  # Enable for implicit TLS. This setting and use_tls are mutually exclusive.
+
+# Configure logging in conf/logging_config.yaml. You can remove the logging section from older configurations.
+# Use APP_LOGGING_CONFIG_FILE to select a different logging configuration file.
+
+# For multiple realms, configure each directory and its authentication credentials under realms. See docs/en/realms.md.
+# realms:
+#   east:
+#     label: 'East China'
+#     providers: ['wework']
+#     directory_login: true  # Enable directory sign-in for this realm.
+#     ldap: {}  # Provide the full LDAP configuration for this realm.
+#     oauth_providers: {}  # Provide credentials for each provider enabled in this realm.
+#     recovery: {}  # Optional. Set a complete recovery configuration for this realm.
+#     notifications: {}  # Optional. Set the notification scan scope, workplace account mappings, and webhook subscriptions for this realm.
+
+# Use mfa.radius to add RADIUS OTP after external sign-in. See docs/en/radius.md.
+mfa:
+  radius:
+    enabled: false  # Require an additional RADIUS OTP when employees reset a password or unlock an account after external sign-in.
+    host: ''  # When enabled, enter a fixed RFC 1918 private IPv4 address or an IPv4 loopback address.
+    port: 1812  # RADIUS UDP authentication port. The default is 1812.
+    secret: '${SSPP_RADIUS_SECRET}'  # Set SSPP_RADIUS_SECRET in the deployment environment to the shared secret used by the RADIUS server.
+    nas_identifier: 'sspp'  # NAS-Identifier sent to the RADIUS server. Match the identifier in the server policy.
+    timeout_seconds: 3  # Time to wait for a response to one verification attempt, in seconds.
+
+recovery:
+  # Recovery methods for password reset
+  # For example, [email, totp] requires both an email code and a time-based one-time password.
+  # An empty list disables self-service recovery for this operation.
+  reset: []
+
+  # Recovery methods for account unlock
+  # For example, [[email, totp], [passkey]] lets employees choose either group. They must complete every method in the chosen group.
+  # An empty list disables self-service recovery for this operation.
+  unlock: []
+  allow_personal_contacts: false  # AD can use previously verified and saved personal contact details.
+  # personal_contact_fernet_key: '${SSPP_PERSONAL_CONTACT_FERNET_KEY}'  # Separate encryption key for personal contact details.
+  # personal_contact_sms_notice_template: ''  # Use an approved template ID when sending SMS change notices.
+  directory:
+    email_attribute: ''  # For email recovery, use a directory attribute that employees cannot edit.
+    sms_attribute: ''  # For SMS recovery, use a directory attribute that employees cannot edit.
+
+office_links:
+  enabled: false  # Allow employees to link their directory identity when signing in through a trusted workplace platform. Requires the management database.
+  fernet_key: '${SSPP_OFFICE_LINKS_FERNET_KEY:}'  # Use a separate key for workplace account links. Keep it separate from session and credential encryption keys.
+
+# Enable only in an isolated APP_ENV=dev or test environment. Requires the management database.
+# If standalone recovery uses email or sms, allow the directory realm and enable the matching mock channel and inbox.
+mock:
+  enabled: false  # Enable only in an isolated dev or test environment. Requires the management database and an explicit test scope.
+  email:
+    enabled: false  # Simulate email delivery for accounts within the test scope.
+    delay_seconds: 0  # Simulated delay in seconds. Decimal values are allowed from 0 up. Set 0 for no delay.
+    failure_rate: 0.0  # Set 0 to simulate no failures or 1 to fail every attempt.
+  sms:
+    enabled: false  # Simulate SMS delivery for accounts within the test scope.
+    delay_seconds: 0  # Simulated delay in seconds. Decimal values are allowed from 0 up. Set 0 for no delay.
+    failure_rate: 0.0  # Failure probability from 0 to 1. Set 0 for consistent success or 1 for consistent failure.
+  inbox:
+    enabled: false  # The inbox accepts only simulated verification codes from standalone recovery.
+
+    # How long to keep messages in the mock inbox
+    # Measured in minutes.
+    # Defaults to 5.
+    # Use an integer from 1 to 10.
+    retention_minutes: 5
+  scope:
+    # Test directory realms that allow mock delivery
+    # List existing realms when enabled. For a single realm, for example [default].
+    allowed_realms: []
+
+    # Test groups that allow mock delivery
+    # When enabled, enter the full DN of each test group. Wildcards are prohibited.
+    # For example, ['cn=testers,dc=example,dc=com'].
+    allowed_groups: []
+
+# Set branding site-wide or override it under realms.<realm>.branding.
+branding:
+  # How to display the employee site title
+  # Choose one of the following values.
+  #   auto          Automatic
+  #   service       Service name only
+  #   domain        Directory realm and service name
+  #   organization  Organization and service name
+  #   custom        Full title from name
+  # If omitted, the application uses the legacy title format.
+  title_mode: auto
+#   name: 'Account Self-Service'  # Enter the full title for custom mode. For other modes, enter the service name.
+#   logo: 'img/company-logo.png'  # Use an asset in the application's static files. You can also enter /static/img/company-logo.png.
+#   favicon: 'img/favicon.ico'
+#   organization: ''
+#   theme:
+#     primary_color: '#2563EB'
+#     background_color: '#F8F9FA'
+#     border_radius: 8
+#   account:
+#     display_name: true
+#     domain_display: auto  # Use auto, always, or never.
+#     username_format: auto  # Use auto, username, domain_username, or upn.
+#     show_login_method: true
+#   office_client:
+#     show_switch_account: false
+#     show_logout: true
+#   support:
+#     name: ''
+#     email: ''  # Support email address shown on the public help page.
+#     phone: ''  # Support phone number shown on the public help page.
+#   footer:
+#     copyright: ''
+#   platforms:
+#     wework:
+#       primary_color: '#245BDB'  # You can also configure ding, feishu, and oidc separately.
+
+control:
+  enabled: false  # Configure the database and run Django migrate before enabling the console, TOTP, or approvals.
+
+  # With the console enabled, Configuration Center can show settings from the deployment file. Saving requires the host agent and SSPP_FILE_CONFIG=1.
+  file_config: true
+  managed_config: false  # Legacy database-managed configuration. New deployments use the configuration file.
+
+  # Audit log retention period
+  # Measured in days.
+  # Defaults to 90.
+  # Use an integer from 1 to 3650.
+  audit_retention_days: 90
+  database:
+    # Management database engine
+    # Choose one of the following values.
+    #   sqlite      For single-instance deployments
+    #   postgresql  For multi-instance deployments
+    engine: 'sqlite'
+    name: ''  # SQLite file path or PostgreSQL database name.
+    # user: 'password_platform'
+    # password: '${SSPP_DB_PASSWORD}'
+    # host: 'database.example.com'
+    # port: 5432
+    # connect_timeout: 5
+    # sslmode: 'verify-full'
+    # sslrootcert: '/run/sspp/database-ca/ca.pem'
+
+approvals:
+  enabled: false  # Enable control.enabled and run database migrations before enabling approvals.
+
+  # Operations that require approval. When approvals are enabled, select at least one operation and list each operation once.
+  # Choose from the following values.
+  #   reset   Password reset
+  #   unlock  Account unlock
+  operations: ['reset', 'unlock']
+
+  # Approval lifetime
+  # Measured in seconds.
+  # Defaults to 900.
+  # When approvals are enabled, use an integer from 60 to 3600.
+  ttl_seconds: 900
+  # realms: ['east']  # If omitted, applies to all directory realms. List configured realm names to run a pilot in specific realms.
+
+monitoring:
+  metrics:
+    enabled: false  # Set a separate access token before enabling metrics.
+    token: '${SSPP_METRICS_TOKEN}'  # When enabled, set a separate access token of at least 32 characters.

@@ -5,6 +5,7 @@ import re
 from math import isfinite
 from time import time
 
+from django.utils.translation import gettext
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -16,8 +17,9 @@ from apps.password_manager.mock_scope import mock_identity_allowed
 from utils.config import get_config
 from utils.config.mock import mock_channel, mock_enabled
 from utils.config.realms import current_realm
+from utils.graph_mail import GRAPH_BACKEND
 from utils.config.recovery import recovery_policy
-from utils.config.sms_provider_contracts import sms_provider_extension
+from utils.config.sms_provider_contracts import sms_provider_extension, sms_uses_e164
 from utils.ldap.adapter import LDAPAdapter
 from utils.ldap.errors import LDAPException
 from utils.ldap.factory import LDAPFactory
@@ -26,6 +28,7 @@ from utils.rate_limiter import cache_supports_atomic_operations
 from utils.sms import MobileResolver, SMSFactory
 from utils.sms.code_manager import DeliveryCodeManager
 from utils.sms.errors import SMSException
+from utils.sms.phone_numbers import directory_e164_mobile, normalize_e164_mobile
 
 
 logger = get_logger(__name__)
@@ -87,10 +90,18 @@ def send_otp(method, recipient, code):
             if settings.EMAIL_BACKEND not in (
                 'django.core.mail.backends.smtp.EmailBackend',
                 'django.core.mail.backends.locmem.EmailBackend',
+                GRAPH_BACKEND,
             ):
                 return False
-            return send_mail('账号自助服务验证码', f'您的验证码为 {code}。请在有效期内完成验证。', None, [address]) == 1
-        if method == 'sms' and (number := normalize_mobile(recipient)):
+            return send_mail(
+                gettext('账号自助服务验证码'),
+                gettext('您的验证码为 %(code)s。请在有效期内完成验证。') % {'code': code},
+                None, [address],
+            ) == 1
+        if method == 'sms':
+            normalize = normalize_e164_mobile if sms_uses_e164(get_config(), 'recovery') else normalize_mobile
+            if not (number := normalize(recipient)):
+                return False
             provider = configured_sms_provider()
             if provider is not None:
                 accepted, _ = provider.send_verification_code(mobile=number, code=code)
@@ -103,7 +114,10 @@ def send_otp(method, recipient, code):
 def _bound_contact(identity, method):
     config = get_config()
     attribute = config.get(f'recovery.directory.{method}_attribute', '')
-    canonicalize = _directory_email if method == 'email' else _directory_mobile
+    if method == 'email':
+        canonicalize = _directory_email
+    else:
+        canonicalize = directory_e164_mobile if sms_uses_e164(config, 'recovery') else _directory_mobile
     with LDAPFactory.create_adapter() as adapter:
         resolved = adapter.resolve_identity(identity['username'])
         if (resolved['stable_id'] != identity['stable_id']
@@ -118,8 +132,8 @@ def _bound_contact(identity, method):
     if config.get('recovery.allow_personal_contacts', False):
         from apps.password_manager.contacts import personal_recovery_contact
 
-        normalize = normalize_email if method == 'email' else normalize_mobile
-        if recipient := normalize(personal_recovery_contact(current_realm(), identity['stable_id'], method)):
+        personal = personal_recovery_contact(current_realm(), identity['stable_id'], method)
+        if recipient := canonicalize(personal)[0]:
             return 'personal', recipient
     return None
 

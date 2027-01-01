@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.webex.bot_person_id.group": "Workplace messages · Webex (webex)",
+  "field.notifications.office.webex.bot_person_id.label": "Webex bot Person ID",
+  "field.notifications.office.webex.bot_token.group": "Workplace messages · Webex (webex)",
+  "field.notifications.office.webex.bot_token.label": "Webex bot access token",
+  "field.notifications.office.webex.org_id.group": "Workplace messages · Webex (webex)",
+  "field.notifications.office.webex.org_id.label": "Webex organization ID",
+  "field.notifications.office.webex.recipient_attribute.group": "Workplace messages · Webex (webex)",
+  "field.notifications.office.webex.recipient_attribute.label": "Directory recipient attribute",
+  "module.notifications.office.webex": "Webex"
+}

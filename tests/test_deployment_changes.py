@@ -19,6 +19,7 @@ from apps.control.deployment_changes import DeploymentChangeError
 from tests.settings import data as offline_config
 from utils.config.extensions import ConfigExtension
 from utils.config.managed import ManagedField
+from utils.oauth import OAuthFactory
 
 
 class DeploymentChangeTests(SimpleTestCase):
@@ -98,6 +99,81 @@ class DeploymentChangeTests(SimpleTestCase):
             'path-credential-fixture', 'id.example.invalid',
         ):
             self.assertNotIn(hidden, text)
+
+    def test_plugin_deployment_policy_preserves_version_one_provider_paths(self):
+        oauth = {
+            'wework': {'corp_id': 'corporation', 'agent_id': 123, 'scope': 'snsapi_base', 'agent_secret': 'synthetic'},
+            'ding': {'corp_id': 'corporation', 'app_id': 123, 'app_key': 'application', 'app_secret': 'synthetic'},
+            'feishu': {'app_id': 'application', 'app_secret': 'synthetic'},
+            'oidc': {'issuer': 'https://id.example.invalid', 'client_id': 'application', 'client_secret': 'synthetic',
+                     'ca_certs_file': 'synthetic', 'backchannel_origin': 'synthetic'},
+        }
+        data = deepcopy(self.data)
+        data['oauth_providers'] = deepcopy(oauth)
+        data['realms'] = {'branch': {'oauth_providers': oauth}}
+        for name in ('aliyun', 'tencent', 'huawei'):
+            data['sms'][name] = {'application': 'synthetic'}
+
+        for legacy in (True, False):
+            with self.subTest(legacy=legacy):
+                view, editable, containers = deployment_changes._project(data, b'fixture', '0' * 64, legacy=legacy)
+                for path in (('oauth_providers',), ('realms', 'realm-1', 'oauth_providers')):
+                    public = view if len(path) == 1 else view['realms']['realm-1']
+                    for provider, section in oauth.items():
+                        self.assertEqual(public['oauth_providers'][provider].keys(), section.keys())
+                        for field, value in section.items():
+                            field_path = (*path, provider, field)
+                            displayed = public['oauth_providers'][provider][field]
+                            if value == 'synthetic':
+                                self.assertTrue(displayed.startswith('sspp:preserve:'))
+                                self.assertNotIn(field_path, editable)
+                            else:
+                                self.assertEqual(displayed, value)
+                                self.assertIn(field_path, editable)
+                for name in ('aliyun', 'tencent', 'huawei'):
+                    self.assertTrue(view['sms'][name].startswith('sspp:preserve:'))
+                    self.assertNotIn(('sms', name), editable)
+                proposal = deepcopy(view)
+                proposal['oauth_providers']['wework']['scope'] = 'snsapi_privateinfo'
+                merged = deployment_changes._apply_projection(data, proposal, view, editable, {} if legacy else containers)
+                self.assertEqual(merged['oauth_providers']['wework']['scope'], 'snsapi_privateinfo')
+                with self.assertRaises(DeploymentChangeError):
+                    proposal['oauth_providers']['wework']['scope'] = 'unlisted-scope'
+                    deployment_changes._apply_projection(data, proposal, view, editable, {} if legacy else containers)
+
+    def test_new_and_missing_providers_do_not_inherit_deployment_permissions(self):
+        data = {
+            'oauth_providers': {'entra': {'client_id': 'new-application'}, 'wework': {'corp_id': 'old-application'}},
+            'sms': {'twilio': {'account_sid': 'new-account', 'api_key_secret': 'private-credential'}},
+        }
+        fields = [ManagedField(path, 'Fixture field', deployment_editable=True) for path in (
+            'oauth_providers.wework.corp_id', 'oauth_providers.entra.client_id', 'sms.twilio.account_sid',
+        )]
+        with patch.dict(OAuthFactory._providers), patch.object(deployment_changes, 'deployment_fields', return_value=fields):
+            OAuthFactory._providers.pop('wework')
+            view, editable, containers = deployment_changes._project(data, b'fixture', '0' * 64)
+        self.assertEqual(view['oauth_providers'].keys(), {'__sspp_preserved__'})
+        self.assertEqual(view['sms'].keys(), {'__sspp_preserved__'})
+        self.assertFalse(editable)
+        with self.assertRaises(DeploymentChangeError):
+            proposal = deepcopy(view)
+            proposal['sms']['twilio'] = {'account_sid': 'replacement'}
+            deployment_changes._apply_projection(data, proposal, view, editable, containers)
+
+    def test_plugin_policy_cannot_expose_write_only_or_unsafe_values(self):
+        plugin = OAuthFactory.provider_class('oidc').__plugin__
+        data = {'oauth_providers': {'oidc': {
+            'client_id': {'value': 'unexpected-structure'}, 'client_secret': 'known-write-only-content',
+            'issuer': 'https://user:private-credential@example.invalid', 'unknown_mode': 'unsupported-type',
+        }}}
+        with patch.dict(plugin.manifest, {'deploymentPatch': {
+            'client_id': 'identifier', 'client_secret': 'identifier', 'issuer': 'origin', 'unknown_mode': True,
+        }}):
+            view, editable, _ = deployment_changes._project(data, b'fixture', '0' * 64)
+        self.assertFalse(editable)
+        self.assertEqual(set(view['oauth_providers']['oidc']), {'client_id', 'client_secret', 'issuer', '__sspp_preserved__'})
+        for value in view['oauth_providers']['oidc'].values():
+            self.assertTrue(value.startswith('sspp:preserve:'))
 
     def test_approved_directory_targets_are_editable_in_place(self):
         self.data['ldap']['managed_targets'] = [

@@ -1,0 +1,124 @@
+{
+  "id": "sms.twilio",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "twilio": {
+            "type": "object",
+            "properties": {
+              "account_sid": {
+                "type": "string",
+                "minLength": 34,
+                "maxLength": 34,
+                "pattern": "^AC[0-9a-fA-F]+(?![\\s\\S])"
+              },
+              "api_key_sid": {
+                "type": "string",
+                "minLength": 34,
+                "maxLength": 34,
+                "pattern": "^SK[0-9a-fA-F]+(?![\\s\\S])"
+              },
+              "api_key_secret": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[!-~]+(?![\\s\\S])",
+                "maxLength": 128
+              },
+              "messaging_service_sid": {
+                "type": "string",
+                "minLength": 34,
+                "maxLength": 34,
+                "pattern": "^MG[0-9a-fA-F]+(?![\\s\\S])"
+              }
+            },
+            "title": "Twilio",
+            "required": [
+              "account_sid",
+              "api_key_sid",
+              "api_key_secret",
+              "messaging_service_sid"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.twilio.account_sid": {
+        "label": "Twilio Account SID",
+        "kind": "text",
+        "group": "Twilio (sms.twilio)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "twilio"
+        }
+      },
+      "sms.twilio.api_key_sid": {
+        "label": "Twilio API Key SID",
+        "kind": "text",
+        "group": "Twilio (sms.twilio)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "twilio"
+        }
+      },
+      "sms.twilio.api_key_secret": {
+        "label": "Twilio API Key Secret",
+        "kind": "text",
+        "group": "Twilio (sms.twilio)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "twilio"
+        }
+      },
+      "sms.twilio.messaging_service_sid": {
+        "label": "Twilio Messaging Service SID",
+        "kind": "text",
+        "group": "Twilio (sms.twilio)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "twilio"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "account_sid",
+      "api_key_sid",
+      "messaging_service_sid"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.twilio",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.twilio",
+    "order": 440,
+    "matches": [
+      "sms.twilio"
+    ],
+    "labelKey": "module.sms.twilio"
+  }
+}

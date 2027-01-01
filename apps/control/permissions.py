@@ -10,6 +10,7 @@ from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers, patch_vary_headers
+from django.utils.translation import gettext, gettext_lazy
 
 from apps.control.models import ControlIdentity
 from utils.config.realms import realm_label, realm_names, use_realm
@@ -24,12 +25,12 @@ ROLE_PERMISSIONS = {
     'tester': 'view_mock_inbox',
 }
 ROLE_LABELS = {
-    'system': '系统管理员',
-    'approver': '审批员',
-    'auditor': '审计员',
-    'analyst': '账号锁定分析员',
-    'operator': '部署运维员',
-    'tester': 'Mock 测试员',
+    'system': gettext_lazy('系统管理员'),
+    'approver': gettext_lazy('审批员'),
+    'auditor': gettext_lazy('审计员'),
+    'analyst': gettext_lazy('账号锁定分析员'),
+    'operator': gettext_lazy('部署运维员'),
+    'tester': gettext_lazy('Mock 测试员'),
 }
 REALM_ROLES = tuple(role for role in ROLE_PERMISSIONS if role != 'system')
 WEB_REALM_ROLES = tuple(role for role in REALM_ROLES if role != 'tester')
@@ -172,7 +173,7 @@ def console_session(view=None, *, employee_entry=False):
                 try:
                     request.session.save()
                 except UpdateError:
-                    response = HttpResponseForbidden('控制台会话已失效，请重新登录。')
+                    response = HttpResponseForbidden(gettext('控制台会话已失效，请重新登录。'))
                     response.delete_cookie(SESSION_COOKIE, path=cookie_path, samesite='Strict')
                 else:
                     response.set_signed_cookie(
@@ -191,10 +192,12 @@ def console_session(view=None, *, employee_entry=False):
 
 
 def require_recent_console_mfa(request):
-    from .mfa import recent_console_mfa
+    from . import mfa
 
-    if not recent_console_mfa(request):
-        return render(request, 'control/mfa_reauth_required.html', status=403)
+    if not mfa.recent_console_mfa(request):
+        return render(request, 'control/mfa_reauth_required.html', {
+            'fresh_age_minutes': mfa._FRESH_AGE // 60,
+        }, status=403)
     return None
 
 
@@ -227,14 +230,14 @@ def console_access(role=None, *, recent=False):
                 system, realms = roles_for(request.user)
             if not system and not realms:
                 request.session.flush()
-                return HttpResponseForbidden('控制台访问权限已撤销。')
+                return HttpResponseForbidden(gettext('控制台访问权限已撤销。'))
 
             if selected not in realms and role != 'tester':
                 selected = next(iter(realms), None)
             if role == 'system' and not system:
-                return HttpResponseForbidden('当前账号没有系统管理权限。')
+                return HttpResponseForbidden(gettext('当前账号没有系统管理权限。'))
             if role in REALM_ROLES and role not in realms.get(selected, ()):
-                return HttpResponseForbidden('当前账号没有此目录域的操作权限。')
+                return HttpResponseForbidden(gettext('当前账号没有此目录域的操作权限。'))
 
             request.console_is_system = system
             request.console_mfa_required = console_mfa_required()
@@ -252,7 +255,7 @@ def console_access(role=None, *, recent=False):
             if role == 'approver':
                 request.console_stable_id = approver_identity(request.user, selected)
                 if not request.console_stable_id:
-                    return HttpResponseForbidden('该账号尚未绑定当前目录域的审核员身份。')
+                    return HttpResponseForbidden(gettext('该账号尚未绑定当前目录域的审核员身份。'))
 
             if recent == 'always' or (recent and request.method not in ('GET', 'HEAD', 'OPTIONS')):
                 response = require_recent_console_mfa(request)

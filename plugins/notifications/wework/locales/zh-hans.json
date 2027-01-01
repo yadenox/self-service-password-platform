@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.wework.recipient_attribute.group": "办公消息 · 企业微信 (wework)",
+  "field.notifications.office.wework.recipient_attribute.label": "目录收件人属性",
+  "module.notifications.office.wework": "企业微信"
+}

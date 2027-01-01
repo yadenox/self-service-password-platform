@@ -1,0 +1,54 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "app": {
+        "type": "object",
+        "properties": {
+          "debug": {
+            "title": "Debug mode",
+            "type": "boolean"
+          },
+          "secret_key": {
+            "title": "Django signing key",
+            "type": "string",
+            "writeOnly": true
+          },
+          "trust_proxy_headers": {
+            "title": "Trust proxy headers",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "pattern": "^([Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee])$"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "app.debug": {
+        "label": "调试模式",
+        "label_en": "Debug mode",
+        "secret": false
+      },
+      "app.secret_key": {
+        "label": "Django 签名密钥",
+        "label_en": "Django signing key",
+        "secret": true
+      },
+      "app.trust_proxy_headers": {
+        "label": "信任代理标头",
+        "label_en": "Trust proxy headers",
+        "secret": false
+      }
+    }
+  }
+}

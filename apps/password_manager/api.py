@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from dataclasses import dataclass
 
+from django.utils.translation import gettext, gettext_lazy
 from django.http import HttpRequest, JsonResponse
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
@@ -40,20 +41,20 @@ _RATE_LIMIT_EVENTS = {
     'unlock': 'account_unlock_rate_limit',
 }
 _AUTH_ERRORS = {
-    'UNAUTHORIZED': '无法确认本次操作的身份，请重新验证。',
-    'SESSION_EXPIRED': '本次验证已失效，请重新验证身份。',
-    'SMS_NOT_VERIFIED': '请先完成短信验证。',
-    'FACTORS_NOT_VERIFIED': '请先完成要求的身份验证。',
-    'APPROVAL_REQUIRED': '请在审批通过后再提交。',
-    'APPROVAL_UNAVAILABLE': '暂时无法确认审批结果，请稍后再试。',
+    'UNAUTHORIZED': gettext_lazy('无法确认本次操作的身份，请重新验证。'),
+    'SESSION_EXPIRED': gettext_lazy('本次验证已失效，请重新验证身份。'),
+    'SMS_NOT_VERIFIED': gettext_lazy('请先完成短信验证。'),
+    'FACTORS_NOT_VERIFIED': gettext_lazy('请先完成要求的身份验证。'),
+    'APPROVAL_REQUIRED': gettext_lazy('请在审批通过后再提交。'),
+    'APPROVAL_UNAVAILABLE': gettext_lazy('暂时无法确认审批结果，请稍后再试。'),
 }
 _PUBLIC_LDAP_ERRORS = {
-    LDAPErrorCode.INVALID_CREDENTIALS: ('INVALID_CREDENTIALS', '企业账号或当前密码不正确。'),
-    LDAPErrorCode.ACCOUNT_DISABLED: ('ACCOUNT_DISABLED', '账号已禁用，请联系 IT 服务台。'),
-    LDAPErrorCode.ACCOUNT_LOCKED: ('ACCOUNT_LOCKED', '账号已锁定，请先解锁。'),
-    LDAPErrorCode.ACCOUNT_EXPIRED: ('ACCOUNT_EXPIRED', '账号已过期，请联系 IT 服务台。'),
-    LDAPErrorCode.PASSWORD_EXPIRED: ('PASSWORD_EXPIRED', '密码已过期，请验证身份后重置密码。'),
-    LDAPErrorCode.PASSWORD_MUST_CHANGE: ('PASSWORD_MUST_CHANGE', '请验证身份后重置密码。'),
+    LDAPErrorCode.INVALID_CREDENTIALS: ('INVALID_CREDENTIALS', gettext_lazy('企业账号或当前密码不正确。')),
+    LDAPErrorCode.ACCOUNT_DISABLED: ('ACCOUNT_DISABLED', gettext_lazy('账号已禁用，请联系 IT 服务台。')),
+    LDAPErrorCode.ACCOUNT_LOCKED: ('ACCOUNT_LOCKED', gettext_lazy('账号已锁定，请先解锁。')),
+    LDAPErrorCode.ACCOUNT_EXPIRED: ('ACCOUNT_EXPIRED', gettext_lazy('账号已过期，请联系 IT 服务台。')),
+    LDAPErrorCode.PASSWORD_EXPIRED: ('PASSWORD_EXPIRED', gettext_lazy('密码已过期，请验证身份后重置密码。')),
+    LDAPErrorCode.PASSWORD_MUST_CHANGE: ('PASSWORD_MUST_CHANGE', gettext_lazy('请验证身份后重置密码。')),
 }
 _CHANGE_IDENTITY_ERRORS = {
     *_PUBLIC_LDAP_ERRORS,
@@ -122,11 +123,12 @@ def _rate_limit(request, username, operation):
             if not allowed:
                 audit_logger.log_security_event(_RATE_LIMIT_EVENTS[operation], 'RATE_LIMITED', username=account)
                 return ResponseBuilder.json_error(
-                    f'操作过于频繁，请在 {wait} 秒后重试。', 'RATE_LIMIT_EXCEEDED', {'wait_seconds': wait}
+                    gettext('操作过于频繁，请在 %(wait)s 秒后重试。') % {'wait': wait},
+                    'RATE_LIMIT_EXCEEDED', {'wait_seconds': wait},
                 )
     except Exception:
         logger.warning('无法检查操作限流，operation=%s', operation)
-        return ResponseBuilder.json_error('暂时无法处理请求，请稍后再试。', 'RATE_LIMIT_UNAVAILABLE')
+        return ResponseBuilder.json_error(gettext('暂时无法处理请求，请稍后再试。'), 'RATE_LIMIT_UNAVAILABLE')
     return None
 
 
@@ -272,7 +274,7 @@ def _run_directory_operation(username, operation, args=(), *, authorization=None
                 if stable_id != authorization.stable_id:
                     _audit_operation(operation, username, 'failure', 'DIRECTORY_IDENTITY_CHANGED')
                     return ResponseBuilder.json_error(
-                        '账号信息有变，请重新验证身份。', 'DIRECTORY_IDENTITY_CHANGED'
+                        gettext('账号信息有变，请重新验证身份。'), 'DIRECTORY_IDENTITY_CHANGED'
                     )
                 if authorization.mock_delivery and not mock_identity_allowed(
                     {**target, 'realm': authorization.realm}, adapter=adapter,
@@ -294,7 +296,7 @@ def _run_directory_operation(username, operation, args=(), *, authorization=None
         if result is None:
             ldap_code = error.code if isinstance(error, LDAPException) else None
             code, message = _public_ldap_error(
-                ldap_code, operation, ('DIRECTORY_VALIDATION_FAILED', '暂时无法确认账号，请联系 IT 服务台。')
+                ldap_code, operation, ('DIRECTORY_VALIDATION_FAILED', gettext('暂时无法确认账号，请联系 IT 服务台。'))
             )
             details = str(ldap_code) if ldap_code in LDAPErrorCode.ERROR_MESSAGES else code
             _audit_operation(operation, username, 'failure', details)
@@ -309,16 +311,16 @@ def _run_directory_operation(username, operation, args=(), *, authorization=None
             data['identity_retained'] = True
     if result.status == 'unknown':
         return ResponseBuilder.json_error(
-            '无法确认操作是否已生效。请联系 IT 服务台核对结果后再试。', 'WRITE_RESULT_UNKNOWN', data
+            gettext('无法确认操作是否已生效。请联系 IT 服务台核对结果后再试。'), 'WRITE_RESULT_UNKNOWN', data
         )
     if result.status == 'failure':
-        code, message = _public_ldap_error(result.error_code, operation, ('OPERATION_REJECTED', '此次操作未完成。请联系 IT 服务台。'))
+        code, message = _public_ldap_error(result.error_code, operation, ('OPERATION_REJECTED', gettext('此次操作未完成。请联系 IT 服务台。')))
         if result.error_code in _PASSWORD_ERRORS:
             code = str(result.error_code)
-            message = LDAPErrorCode.ERROR_MESSAGES[result.error_code]
+            message = gettext(LDAPErrorCode.ERROR_MESSAGES[result.error_code])
         return ResponseBuilder.json_error(message, code, data)
     if result.status == 'not_locked':
-        return ResponseBuilder.json_success(ACCOUNT_NOT_LOCKED_MESSAGE, data)
+        return ResponseBuilder.json_success(gettext(ACCOUNT_NOT_LOCKED_MESSAGE), data)
 
     if operation == 'change' and hasattr(change_request, 'session'):
         try:
@@ -337,20 +339,20 @@ def _run_directory_operation(username, operation, args=(), *, authorization=None
         data['unlock_status'] = _UNLOCK_STATUSES[unlock_result.status]
         if unlock_result.status == 'failure':
             data['unlock_failed'] = True
-            return ResponseBuilder.json_success('密码已重置，账号仍未解锁。请联系 IT 服务台。', data)
+            return ResponseBuilder.json_success(gettext('密码已重置，账号仍未解锁。请联系 IT 服务台。'), data)
         if unlock_result.status == 'unknown':
-            return ResponseBuilder.json_success('密码已重置。请联系 IT 服务台确认账号是否已解锁。', data)
+            return ResponseBuilder.json_success(gettext('密码已重置。请联系 IT 服务台确认账号是否已解锁。'), data)
         if unlock_result.status == 'approval_required':
-            return ResponseBuilder.json_success('密码已重置。需要解锁时，请单独申请审批。', data)
+            return ResponseBuilder.json_success(gettext('密码已重置。需要解锁时，请单独申请审批。'), data)
         if unlock_result.status == 'recovery_required':
-            return ResponseBuilder.json_success('密码已重置。如需解锁，请单独验证身份。', data)
+            return ResponseBuilder.json_success(gettext('密码已重置。如需解锁，请单独验证身份。'), data)
         if unlock_result.status == 'not_supported':
-            return ResponseBuilder.json_success('密码已重置。当前目录未启用自助解锁。', data)
+            return ResponseBuilder.json_success(gettext('密码已重置。当前目录未启用自助解锁。'), data)
 
     messages = {
-        'change': '密码已修改，请妥善保管。',
-        'reset': '密码已重置，请妥善保管。',
-        'unlock': '账号已解锁。',
+        'change': gettext('密码已修改，请妥善保管。'),
+        'reset': gettext('密码已重置，请妥善保管。'),
+        'unlock': gettext('账号已解锁。'),
     }
     return ResponseBuilder.json_success(messages[operation], data)
 
@@ -364,7 +366,7 @@ def api_change_password(request: HttpRequest) -> JsonResponse:
 
     ok, username = format2username(form.cleaned_data['username'])
     if not ok or not username or not username.isprintable():
-        return ResponseBuilder.json_error('请核对企业账号的格式。', 'USERNAME_FORMAT_ERROR')
+        return ResponseBuilder.json_error(gettext('请核对企业账号的格式。'), 'USERNAME_FORMAT_ERROR')
 
     rate_limit_error = _rate_limit(request, username, 'change')
     if rate_limit_error is not None:
@@ -379,7 +381,7 @@ def _run_authorized_operation(request, operation):
     username = request.POST.get('username', '').strip()
     code = request.POST.get('code', '').strip()
     if not username or not code:
-        return ResponseBuilder.json_error('请重新验证身份后再操作。', 'INVALID_PARAMS')
+        return ResponseBuilder.json_error(gettext('请重新验证身份后再操作。'), 'INVALID_PARAMS')
     if not operation_supported(operation):
         return ResponseBuilder.json_error(UNSUPPORTED_MESSAGE, OPERATION_UNSUPPORTED)
 
@@ -442,14 +444,16 @@ def api_password_rules(request: HttpRequest) -> JsonResponse:
     }
     rules['requirements'] = [
         description for rule, description in (
-            ('require_uppercase', '包含大写字母'),
-            ('require_lowercase', '包含小写字母'),
-            ('require_digits', '包含数字'),
-            ('require_special_chars', '包含特殊字符'),
+            ('require_uppercase', gettext('包含大写字母')),
+            ('require_lowercase', gettext('包含小写字母')),
+            ('require_digits', gettext('包含数字')),
+            ('require_special_chars', gettext('包含特殊字符')),
         ) if rules[rule]
     ]
-    rules['length_hint'] = f'密码长度需在 {policy.min_length}-{policy.max_length} 个字符之间'
-    return ResponseBuilder.json_success('已获取密码要求。', rules)
+    rules['length_hint'] = gettext('密码长度需在 %(minimum)s-%(maximum)s 个字符之间') % {
+        'minimum': policy.min_length, 'maximum': policy.max_length,
+    }
+    return ResponseBuilder.json_success(gettext('已获取密码要求。'), rules)
 
 
 @never_cache
@@ -458,9 +462,9 @@ def api_auth_status(request: HttpRequest) -> JsonResponse:
     username = request.POST.get('username', '').strip()
     code = request.POST.get('code', '').strip()
     if not username or not code:
-        return ResponseBuilder.json_error('请重新验证身份。', 'FORM_VALIDATION_ERROR')
+        return ResponseBuilder.json_error(gettext('请重新验证身份。'), 'FORM_VALIDATION_ERROR')
 
     authorization, error = _authorization_status(request, username, code)
     if error or not authorization_in_directory_scope(username, authorization.stable_id):
-        return ResponseBuilder.json_error('本次验证已失效，请重新验证身份。', 'AUTH_EXPIRED')
-    return ResponseBuilder.json_success('身份验证仍有效。')
+        return ResponseBuilder.json_error(gettext('本次验证已失效，请重新验证身份。'), 'AUTH_EXPIRED')
+    return ResponseBuilder.json_success(gettext('身份验证仍有效。'))

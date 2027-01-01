@@ -1,0 +1,12 @@
+{
+  "module.label": "红杉中继",
+  "module.sms.sequoia_relay": "红杉中继",
+  "field.sms.sequoia_relay.route.group": "红杉中继 (sms.sequoia_relay)",
+  "field.sms.sequoia_relay.route.label": "中继线路",
+  "field.sms.sequoia_relay.route.help": "选择用于测试验证码的中继线路。",
+  "field.sms.sequoia_relay.access_token.group": "红杉中继 (sms.sequoia_relay)",
+  "field.sms.sequoia_relay.access_token.label": "中继访问令牌",
+  "field.sms.sequoia_relay.access_token.help": "更换中继线路时，请同时填写新令牌。",
+  "field.sms.sequoia_relay.route.choice.primary": "主线路",
+  "field.sms.sequoia_relay.route.choice.standby": "备用线路"
+}

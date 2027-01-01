@@ -1,7 +1,34 @@
-{% if page.has_other_pages %}
-<nav class="pagination" aria-label="结果分页">
-    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">上一页</a>{% endif %}
-    <span>第 {{ page.number }} 页，共 {{ page.paginator.num_pages }} 页</span>
-    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">下一页</a>{% endif %}
-</nav>
+{% load i18n %}
+{% if page.paginator.count %}
+<div class="pagination{% if pagination_position %} pagination-{{ pagination_position }}{% endif %}">
+    <span class="pagination-count">
+        {% if page.has_other_pages %}
+        {% blocktranslate with start=page.start_index end=page.end_index total=page.paginator.count %}显示第 {{ start }}–{{ end }} 条，共 {{ total }} 条{% endblocktranslate %}
+        {% else %}
+        {% blocktranslate with total=page.paginator.count %}共 {{ total }} 条{% endblocktranslate %}
+        {% endif %}
+    </span>
+    {% if page.has_other_pages %}
+    <nav class="pagination-links" {% if pagination_heading %}aria-labelledby="{{ pagination_heading }}"{% else %}aria-label="{% translate '结果分页' %}"{% endif %}>
+        {% if page.previous_url %}<a href="{{ page.previous_url }}" rel="prev">{% translate '上一页' %}</a>{% endif %}
+        {% for number, url in page.page_links %}
+            {% if number == page.number %}<span aria-current="page">{{ number }}</span>
+            {% elif number %}<a href="{{ url }}">{{ number }}</a>
+            {% else %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+        {% endfor %}
+        {% if page.next_url %}<a href="{{ page.next_url }}" rel="next">{% translate '下一页' %}</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% if page.size_options %}
+    <form method="get" action="{{ page.form_path }}" class="pagination-sizes">
+        {% for key, value in page.query_fields %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+        <label>{% translate '每页条数' %}
+            <select name="{{ page.size_param }}">
+                {% for size in page.size_options %}<option value="{{ size }}"{% if size == page.paginator.per_page %} selected{% endif %}>{{ size }}</option>{% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="quiet">{% translate '应用' %}</button>
+    </form>
+    {% endif %}
+</div>
 {% endif %}

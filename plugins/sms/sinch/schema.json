@@ -1,0 +1,167 @@
+{
+  "id": "sms.sinch",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "sinch": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "enum": [
+                  "us",
+                  "eu",
+                  "br"
+                ],
+                "default": "us"
+              },
+              "project_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "app_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "sender": {
+                "type": "string",
+                "pattern": "^(?:\\+[1-9][0-9]{1,14}|[A-Za-z0-9](?:[A-Za-z0-9 ]{0,9}[A-Za-z0-9])?|[0-9]{1,15})(?![\\s\\S])"
+              },
+              "key_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "key_secret": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[!-~]{1,512}(?![\\s\\S])"
+              }
+            },
+            "title": "Sinch",
+            "required": [
+              "project_id",
+              "app_id",
+              "sender",
+              "key_id",
+              "key_secret"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.sinch.region": {
+        "label": "Sinch Region",
+        "kind": "choice",
+        "group": "Sinch (sms.sinch)",
+        "choices": [
+          [
+            "us",
+            "US"
+          ],
+          [
+            "eu",
+            "EU"
+          ],
+          [
+            "br",
+            "Brazil"
+          ]
+        ],
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      },
+      "sms.sinch.project_id": {
+        "label": "Sinch Project ID",
+        "kind": "text",
+        "group": "Sinch (sms.sinch)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      },
+      "sms.sinch.app_id": {
+        "label": "Sinch Conversation App ID",
+        "kind": "text",
+        "group": "Sinch (sms.sinch)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      },
+      "sms.sinch.sender": {
+        "label": "Sinch SMS Sender",
+        "kind": "text",
+        "group": "Sinch (sms.sinch)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      },
+      "sms.sinch.key_id": {
+        "label": "Sinch Access Key ID",
+        "kind": "text",
+        "group": "Sinch (sms.sinch)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      },
+      "sms.sinch.key_secret": {
+        "label": "Sinch Access Key Secret",
+        "kind": "text",
+        "group": "Sinch (sms.sinch)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "sinch"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "region",
+      "project_id",
+      "app_id",
+      "sender",
+      "key_id"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.sinch",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.sinch",
+    "order": 420,
+    "matches": [
+      "sms.sinch"
+    ],
+    "labelKey": "module.sms.sinch"
+  }
+}

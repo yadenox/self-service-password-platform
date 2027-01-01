@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.wework.recipient_attribute.group": "Workplace messages · WeCom (wework)",
+  "field.notifications.office.wework.recipient_attribute.label": "Directory recipient attribute",
+  "module.notifications.office.wework": "WeCom"
+}

@@ -1,0 +1,9 @@
+sms:
+  provider: huawei
+  huawei:
+    api_url: https://smsapi.cn-north-4.myhuaweicloud.com:443  # 填写应用所在地域的 HTTPS 接入地址。
+    signature: ''  # 短信签名，可选。
+    sender: ''  # 短信通道号，按字符串填写并保留前导零。
+    template_id: ''  # 验证码模板 ID，数字标识要加引号。
+    app_key: '${SSPP_SMS_HUAWEI_APP_KEY}'
+    app_secret: '${SSPP_SMS_HUAWEI_APP_SECRET}'

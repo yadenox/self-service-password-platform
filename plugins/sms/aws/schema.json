@@ -1,0 +1,135 @@
+{
+  "id": "sms.aws",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "aws": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "pattern": "^[a-z]{2}(?:-[a-z0-9]+)+-[1-9][0-9]*(?![\\s\\S])"
+              },
+              "origination_identity": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_:/+\\-]{1,256}(?![\\s\\S])"
+              },
+              "access_key_id": {
+                "type": "string",
+                "pattern": "^(?:AKIA|ASIA)[A-Z0-9]{16}(?![\\s\\S])"
+              },
+              "secret_access_key": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9+/=]{40}(?![\\s\\S])"
+              },
+              "session_token": {
+                "type": "string",
+                "maxLength": 8192,
+                "writeOnly": true,
+                "pattern": "^[!-~]{0,8192}(?![\\s\\S])"
+              }
+            },
+            "title": "AWS End User Messaging SMS",
+            "required": [
+              "region",
+              "origination_identity",
+              "access_key_id",
+              "secret_access_key"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.aws.region": {
+        "label": "AWS 短信区域",
+        "kind": "text",
+        "group": "AWS End User Messaging SMS (sms.aws)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "aws"
+        }
+      },
+      "sms.aws.origination_identity": {
+        "label": "AWS 发件标识",
+        "kind": "text",
+        "group": "AWS End User Messaging SMS (sms.aws)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "aws"
+        }
+      },
+      "sms.aws.access_key_id": {
+        "label": "AWS 访问密钥 ID",
+        "kind": "text",
+        "group": "AWS End User Messaging SMS (sms.aws)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "aws"
+        }
+      },
+      "sms.aws.secret_access_key": {
+        "label": "AWS 访问密钥",
+        "kind": "text",
+        "group": "AWS End User Messaging SMS (sms.aws)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "aws"
+        }
+      },
+      "sms.aws.session_token": {
+        "label": "AWS 会话令牌",
+        "kind": "text",
+        "group": "AWS End User Messaging SMS (sms.aws)",
+        "secret": true,
+        "yaml_first": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "aws"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "region",
+      "origination_identity",
+      "access_key_id"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.aws",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.aws",
+    "order": 350,
+    "matches": [
+      "sms.aws"
+    ],
+    "labelKey": "module.sms.aws"
+  }
+}

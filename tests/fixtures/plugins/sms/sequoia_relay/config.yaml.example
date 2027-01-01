@@ -1,0 +1,12 @@
+# Merge into the isolated test deployment. Supply a synthetic token.
+sms:
+  enabled: true
+  provider: sequoia_relay
+  sequoia_relay:
+    route: primary
+    access_token: '${SSPP_SMS_SEQUOIA_RELAY_ACCESS_TOKEN}'
+
+recovery:
+  unlock: [[sms]]
+  directory:
+    sms_attribute: mobile

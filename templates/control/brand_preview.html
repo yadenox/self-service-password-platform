@@ -1,16 +1,17 @@
+{% load i18n %}
 <aside class="panel brand-preview" id="brand-preview" aria-labelledby="brand-preview-heading" data-brand-preview>
-    <h2 id="brand-preview-heading">实时预览</h2>
-    <p class="brand-preview-note">使用模拟员工和目录。表单改动会即时显示，发布并重启后才会用于员工页面。</p>
+    <h2 id="brand-preview-heading">{% translate '实时预览' %}</h2>
+    <p class="brand-preview-note">{% translate '使用模拟员工和目录。表单改动会即时显示，发布并重启后才会用于员工页面。' %}</p>
     <div class="brand-preview-controls" hidden>
         <fieldset>
-            <legend class="config-visually-hidden">登录状态</legend>
-            <label><input type="radio" name="preview-session" value="guest" checked>登录前</label>
-            <label><input type="radio" name="preview-session" value="employee">登录后</label>
+            <legend class="config-visually-hidden">{% translate '登录状态' %}</legend>
+            <label><input type="radio" name="preview-session" value="guest" checked>{% translate '登录前' %}</label>
+            <label><input type="radio" name="preview-session" value="employee">{% translate '登录后' %}</label>
         </fieldset>
         <fieldset data-preview-client hidden>
-            <legend class="config-visually-hidden">客户端</legend>
-            <label><input type="radio" name="preview-client" value="web" checked>网页</label>
-            <label><input type="radio" name="preview-client" value="office">办公应用内</label>
+            <legend class="config-visually-hidden">{% translate '客户端' %}</legend>
+            <label><input type="radio" name="preview-client" value="web" checked>{% translate '网页' %}</label>
+            <label><input type="radio" name="preview-client" value="office">{% translate '办公应用内' %}</label>
         </fieldset>
     </div>
     <div class="brand-sample" hidden>
@@ -33,13 +34,13 @@
             </div>
         </div>
         <div class="brand-sample-footer">
-            <strong data-brand-slot="helpName">帮助与支持</strong>
+            <strong data-brand-slot="helpName">{% translate '帮助与支持' %}</strong>
             <span data-brand-slot="helpEmail"></span>
             <span data-brand-slot="helpPhone"></span>
             <span data-brand-slot="copyright"></span>
         </div>
     </div>
-    <p class="brand-preview-assets" data-preview-assets hidden>图片路径 <code data-brand-slot="assetPaths"></code>。实际图样可在发布后查看。</p>
-    <noscript><p class="brand-preview-note">启用 JavaScript 后可查看即时效果。</p></noscript>
+    <p class="brand-preview-assets" data-preview-assets hidden>{% blocktranslate %}图片路径 <code data-brand-slot="assetPaths"></code>。实际图样可在发布后查看。{% endblocktranslate %}</p>
+    <noscript><p class="brand-preview-note">{% translate '启用 JavaScript 后可查看即时效果。' %}</p></noscript>
     {{ brand_editor.preview|json_script:"brand-preview-data" }}
 </aside>

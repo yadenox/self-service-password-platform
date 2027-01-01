@@ -1,6 +1,7 @@
 from datetime import timedelta
 from uuid import UUID
 
+from django.utils.translation import gettext
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
@@ -161,6 +162,9 @@ def _request_approval(realm, stable_id, operation, username):
         )
     if created:
         _record_approval(operation, 'requested', username=username, stable_id=stable_id, realm=realm)
+        from apps.control.approval_notices import notify_new_approval
+
+        notify_new_approval(realm, approval.id)
     return approval
 
 
@@ -181,28 +185,28 @@ def api_approvals(request):
     params = request.POST if request.method == 'POST' else request.GET
     operation = params.get('operation', '')
     if operation not in _OPERATIONS:
-        return ResponseBuilder.json_error('请选择重置密码或解锁账号。', 'INVALID_PARAMS')
+        return ResponseBuilder.json_error(gettext('请选择重置密码或解锁账号。'), 'INVALID_PARAMS')
 
     grant = SessionManager.get_authorization(request)
     realm = current_realm()
     if not grant or grant.get('realm') != realm or not grant.get('stable_id'):
-        return ResponseBuilder.json_error('请重新验证身份。', 'AUTH_EXPIRED')
+        return ResponseBuilder.json_error(gettext('请重新验证身份。'), 'AUTH_EXPIRED')
     if not SessionManager.can_operate(grant, operation):
-        return ResponseBuilder.json_error('请重新验证身份，再申请此操作的审批。', 'UNAUTHORIZED')
+        return ResponseBuilder.json_error(gettext('请重新验证身份，再申请此操作的审批。'), 'UNAUTHORIZED')
     if not operation_supported(operation):
         return ResponseBuilder.json_error(UNSUPPORTED_MESSAGE, OPERATION_UNSUPPORTED)
     if not approval_required(operation):
-        return ResponseBuilder.json_error('此操作无需审批。', 'APPROVAL_NOT_REQUIRED')
+        return ResponseBuilder.json_error(gettext('此操作无需审批。'), 'APPROVAL_NOT_REQUIRED')
 
     stable_id = grant['stable_id']
     username = grant['username']
     if request.method == 'POST':
         if set(params) - {'username', 'code', 'operation', 'csrfmiddlewaretoken'}:
-            return ResponseBuilder.json_error('申请未提交，请刷新页面后重试。', 'INVALID_PARAMS')
+            return ResponseBuilder.json_error(gettext('申请未提交，请刷新页面后重试。'), 'INVALID_PARAMS')
         if not SessionManager.verify_auth_code(request, params.get('username', ''), params.get('code', '')):
-            return ResponseBuilder.json_error('请重新验证身份。', 'AUTH_EXPIRED')
+            return ResponseBuilder.json_error(gettext('请重新验证身份。'), 'AUTH_EXPIRED')
     if not authorization_in_directory_scope(username, stable_id):
-        return ResponseBuilder.json_error('请重新验证身份。', 'AUTH_EXPIRED')
+        return ResponseBuilder.json_error(gettext('请重新验证身份。'), 'AUTH_EXPIRED')
     try:
         if request.method == 'POST':
             approval = _request_approval(realm, stable_id, operation, username)
@@ -210,6 +214,6 @@ def api_approvals(request):
             approval = _scope(realm, stable_id, operation).first()
     except (ApprovalUnavailable, DatabaseError):
         logger.warning('审批存储不可用')
-        return ResponseBuilder.json_error('暂时无法查看审批进度，请稍后重试。', 'APPROVAL_UNAVAILABLE')
+        return ResponseBuilder.json_error(gettext('暂时无法查看审批进度，请稍后重试。'), 'APPROVAL_UNAVAILABLE')
 
-    return ResponseBuilder.json_success('已查询审批状态。', data={'approval': _receipt(approval)})
+    return ResponseBuilder.json_success(gettext('已查询审批状态。'), data={'approval': _receipt(approval)})

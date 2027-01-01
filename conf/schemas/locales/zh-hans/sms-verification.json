@@ -1,0 +1,22 @@
+{
+  "field.sms.code.code_type.choice.alphanumeric": "字母和数字",
+  "field.sms.code.code_type.choice.numeric": "数字",
+  "field.sms.code.code_type.group": "短信验证参数",
+  "field.sms.code.code_type.help": "用于原有认证流程的短信验证。须符合短信服务商已审核模板的字符要求。",
+  "field.sms.code.code_type.label": "短信验证码字符",
+  "field.sms.code.expire_seconds.group": "短信验证参数",
+  "field.sms.code.expire_seconds.help": "用于原有认证流程的短信验证。同时受本次认证授权的有效期限制。",
+  "field.sms.code.expire_seconds.label": "短信验证码有效期（秒）",
+  "field.sms.code.length.group": "短信验证参数",
+  "field.sms.code.length.help": "用于原有认证流程的短信验证。须符合短信服务商已审核模板对验证码长度的要求。",
+  "field.sms.code.length.label": "短信验证码长度",
+  "field.sms.rate_limiting.same_mobile_daily_limit.group": "短信验证参数",
+  "field.sms.rate_limiting.same_mobile_daily_limit.help": "用于原有认证流程的短信验证。按应用时区的自然日统计发送尝试。",
+  "field.sms.rate_limiting.same_mobile_daily_limit.label": "同一手机号每日发送上限",
+  "field.sms.rate_limiting.same_mobile_interval.group": "短信验证参数",
+  "field.sms.rate_limiting.same_mobile_interval.help": "用于原有认证流程的短信验证。发送尝试会计入间隔。",
+  "field.sms.rate_limiting.same_mobile_interval.label": "同一手机号发送间隔（秒）",
+  "field.sms.rate_limiting.verify_max_attempts.group": "短信验证参数",
+  "field.sms.rate_limiting.verify_max_attempts.help": "用于原有认证流程的短信验证。达到上限后需要重新获取验证码。",
+  "field.sms.rate_limiting.verify_max_attempts.label": "同一验证码验证次数上限"
+}

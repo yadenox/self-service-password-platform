@@ -1,0 +1,13 @@
+{
+  "field.notifications.office.teams.app_id.group": "Workplace messages · Microsoft Teams (teams)",
+  "field.notifications.office.teams.app_id.label": "Teams bot app ID",
+  "field.notifications.office.teams.client_secret.group": "Workplace messages · Microsoft Teams (teams)",
+  "field.notifications.office.teams.client_secret.help": "Enter the active client secret for the Teams bot app. Replace it when switching tenants or bot apps.",
+  "field.notifications.office.teams.client_secret.label": "Teams bot client secret",
+  "field.notifications.office.teams.recipient_attribute.group": "Workplace messages · Microsoft Teams (teams)",
+  "field.notifications.office.teams.recipient_attribute.help": "Enter the LDAP attribute that contains the employee's user object ID in this Microsoft Entra tenant.",
+  "field.notifications.office.teams.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.teams.tenant_id.group": "Workplace messages · Microsoft Teams (teams)",
+  "field.notifications.office.teams.tenant_id.label": "Microsoft Entra tenant ID",
+  "module.notifications.office.teams": "Microsoft Teams"
+}

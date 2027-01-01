@@ -1,0 +1,100 @@
+{
+  "id": "notifications.office.larksuite",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "larksuite": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "tenant_key": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "default": ""
+                  },
+                  "app_id": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "app_secret": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "tenant_key",
+                  "app_id",
+                  "app_secret"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.larksuite.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · Lark (larksuite)",
+        "runtime_validation": true
+      },
+      "notifications.office.larksuite.tenant_key": {
+        "label": "Lark 租户标识",
+        "kind": "text",
+        "group": "办公消息 · Lark (larksuite)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.larksuite.app_id": {
+        "label": "Lark 通知应用 ID",
+        "kind": "text",
+        "group": "办公消息 · Lark (larksuite)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.larksuite.app_secret": {
+        "label": "Lark 通知应用密钥",
+        "kind": "text",
+        "group": "办公消息 · Lark (larksuite)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.larksuite.tenant_key",
+          "notifications.office.larksuite.app_id"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.larksuite",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.larksuite",
+    "order": 130,
+    "matches": [
+      "notifications.office.larksuite"
+    ],
+    "labelKey": "module.notifications.office.larksuite"
+  }
+}

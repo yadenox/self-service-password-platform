@@ -1,0 +1,98 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "security": {
+        "type": "object",
+        "properties": {
+          "rate_limiting": {
+            "type": "object",
+            "properties": {
+              "default_max_attempts": {
+                "title": "Default rate limit count or window settings",
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "max_attempts": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "window_seconds": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "oauth": {
+                "type": "object",
+                "properties": {
+                  "max_attempts": {
+                    "title": "External sign-in attempt limit",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "window_seconds": {
+                    "title": "External sign-in window in seconds",
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "check_user_agent": {
+                "title": "Verify session user agent",
+                "type": "boolean"
+              },
+              "strict_ip_check": {
+                "title": "Verify session IP address",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "security.rate_limiting.default_max_attempts": {
+        "label": "默认限流次数或窗口配置",
+        "label_en": "Default rate limit count or window settings",
+        "secret": false
+      },
+      "security.rate_limiting.oauth.max_attempts": {
+        "label": "外部认证尝试次数",
+        "label_en": "External sign-in attempt limit",
+        "secret": false
+      },
+      "security.rate_limiting.oauth.window_seconds": {
+        "label": "外部认证限流窗口秒数",
+        "label_en": "External sign-in window in seconds",
+        "secret": false
+      },
+      "security.session.check_user_agent": {
+        "label": "校验会话客户端",
+        "label_en": "Verify session user agent",
+        "secret": false
+      },
+      "security.session.strict_ip_check": {
+        "label": "校验会话来源 IP",
+        "label_en": "Verify session IP address",
+        "secret": false
+      }
+    }
+  }
+}

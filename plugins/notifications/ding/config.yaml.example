@@ -1,0 +1,4 @@
+notifications:
+  office:
+    ding:
+      recipient_attribute: 'officeDingId'

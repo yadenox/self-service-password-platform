@@ -3,11 +3,13 @@ import re
 from functools import partial
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password
 from django.db import DatabaseError
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods
@@ -20,25 +22,28 @@ from utils.config.directory_targets import managed_targets
 from utils.config.extensions import module_catalog, unmanaged_providers
 from utils.config.managed import same_config_value
 from utils.config.realms import use_realm
+from utils.graph_mail import GRAPH_BACKEND
 
 from . import mfa
 from .brand_editor import brand_editor_context
-from .config_forms import CONFIRMATION_ACTIONS, RESTART_ACTIONS, SETTINGS_MODES, ConfigActionForm, ManagedSettingsForm
-from .config_yaml import ConfigYamlError, parse_managed_yaml, yaml_fields
 from .config_documents import (
     document_tools, edited_documents, editor_text, module_example, removed_overrides, section_insertions,
 )
+from .config_forms import CONFIRMATION_ACTIONS, RESTART_ACTIONS, SETTINGS_MODES, ConfigActionForm, ManagedSettingsForm
+from .config_text import builtin_field, field_help, field_label
+from .config_yaml import ConfigYamlError, parse_managed_yaml, yaml_fields
 from .directory_security import ad_channel_binding_status
 from .permissions import console_access, require_recent_console_mfa
+from .presentation import configuration_checks, error_message, group_label
 from .views import _credential_attempt_allowed
 
 
 _TEMPLATE = 'control/config_settings.html'
-_UNAVAILABLE = '暂时无法读取或保存托管配置，请稍后重试。'
-_CONFLICT = '发布版本或本人的草稿已更新。请核对当前状态后再提交。'
-_DESTINATION_CONFLICT = '所选配置的凭据绑定与当前部署目标不一致。请选择兼容的历史版本，或恢复 YAML 基线。'
-_BASELINE_CONFLICT = '部署配置已有变化，当前托管设置无法完整读取。请核对部署 YAML 和已发布版本后再操作。'
-_DRAFT_CONFLICT = '草稿与当前部署配置不兼容。请撤回草稿，再基于已发布版本编辑。'
+_UNAVAILABLE = gettext_lazy('暂时无法读取或保存托管配置，请稍后重试。')
+_CONFLICT = gettext_lazy('发布版本或本人的草稿已更新。请核对当前状态后再提交。')
+_DESTINATION_CONFLICT = gettext_lazy('所选配置的凭据绑定与当前部署目标不一致。请选择兼容的历史版本，或恢复 YAML 基线。')
+_BASELINE_CONFLICT = gettext_lazy('部署配置已有变化，当前托管设置无法完整读取。请核对部署 YAML 和已发布版本后再操作。')
+_DRAFT_CONFLICT = gettext_lazy('草稿与当前部署配置不兼容。请撤回草稿，再基于已发布版本编辑。')
 _RESTART_IN_PROGRESS = frozenset({'accepted', 'restarting', 'checking', 'busy'})
 _RESTART_STATES = _RESTART_IN_PROGRESS | {'unavailable', 'idle', 'ready', 'failed'}
 _RESTART_REASONS = frozenset({
@@ -56,28 +61,28 @@ _MANUAL_RESTART = {
     'systemd': 'systemctl restart sspp-app.service',
 }
 _CONFIG_CATEGORIES = {
-    'site': '站点',
-    'directory': '目录与认证',
-    'policy': '安全策略',
-    'notifications': '通知',
-    'extensions': '扩展',
+    'site': gettext_lazy('站点'),
+    'directory': gettext_lazy('目录与认证'),
+    'policy': gettext_lazy('安全策略'),
+    'notifications': gettext_lazy('通知'),
+    'extensions': gettext_lazy('扩展'),
 }
 _CONFIG_SOURCES = {
-    'managed': '托管覆盖',
-    'deployment': '部署 YAML',
-    'inherited': '继承设置',
-    'default': '应用默认值',
-    'unset': '未设置',
+    'managed': gettext_lazy('托管覆盖'),
+    'deployment': gettext_lazy('部署 YAML'),
+    'inherited': gettext_lazy('继承设置'),
+    'default': gettext_lazy('应用默认值'),
+    'unset': gettext_lazy('未设置'),
 }
 _MODULE_STATES = {
-    'available': '待配置',
-    'configured': '已配置',
-    'enabled': '已启用',
-    'disabled': '已停用',
-    'missing': '缺少模块',
-    'invalid': '声明无效',
-    'import-error': '加载失败',
-    'blocked': '不可用',
+    'available': gettext_lazy('待配置'),
+    'configured': gettext_lazy('已配置'),
+    'enabled': gettext_lazy('已启用'),
+    'disabled': gettext_lazy('已停用'),
+    'missing': gettext_lazy('缺少模块'),
+    'invalid': gettext_lazy('声明无效'),
+    'import-error': gettext_lazy('加载失败'),
+    'blocked': gettext_lazy('不可用'),
 }
 _RETIREMENT_STATES = frozenset({'available', 'configured', 'blocked'})
 _LEGACY_SECTION = re.compile(r'(?:realms\.[a-z0-9_-]+\.)?(?:extensions|oauth_providers|sms)\.[a-z][a-z0-9_-]*')
@@ -182,9 +187,9 @@ def _restart_selection(request):
 def _restart_preflight(*, required=False):
     state = _agent_status()['state']
     if state in _RESTART_IN_PROGRESS:
-        raise RestartPreflightError('服务正在处理重启，请等待完成后再提交。', 409)
+        raise RestartPreflightError(gettext('服务正在处理重启，请等待完成后再提交。'), 409)
     if required and state == 'unavailable':
-        raise RestartPreflightError('暂时无法连接重启代理。可单独发布配置，并按部署方式手动重启。', 503)
+        raise RestartPreflightError(gettext('暂时无法连接重启代理。可单独发布配置，并按部署方式手动重启。'), 503)
 
 
 def _restart_manual_command():
@@ -202,20 +207,22 @@ def _group_data(descriptions, baseline):
     groups = {}
     for item in descriptions:
         group = groups.setdefault(item['module_id'], {
-            'id': item['module_id'], 'label': item['module_label'],
+            'id': item['module_id'], 'label': group_label(item),
             'category': item['category'], 'realm': item['realm'], 'paths': [], 'terms': [],
         })
         if item.get('yaml_first') and not item['read_only']:
             group['yaml_first'] = True
         group['paths'].append(item['path'])
-        group['terms'].extend((item['path'], item['label']))
+        group['terms'].extend((item['path'], item['label'], field_label(item)))
     sections = {}
     for group in groups.values():
         category, realm = group['category'], group['realm']
         section = sections.setdefault((category, realm), {
             'realm_id': realm or '', 'label': _CONFIG_CATEGORIES[category], 'realm': baseline.realm_label(realm) if realm else '', 'groups': [],
         })
-        group['search_text'] = ' '.join((section['label'], section['realm'], realm or '', *group.pop('terms')))
+        group['search_text'] = ' '.join((
+            str(section['label']), section['realm'], realm or '', group['label'], *group.pop('terms'),
+        ))
         section['groups'].append(group)
     return list(groups.values()), list(sections.values())
 
@@ -248,7 +255,7 @@ def _invalidate_draft(state, store, error):
 
 def _display_field_value(item, baseline):
     if item['secret']:
-        return '已配置' if item['configured'] else '未配置'
+        return gettext('已配置') if item['configured'] else gettext('未配置')
     parts = item['path'].split('.')
     scoped = parts[0] == 'realms'
     if (parts[2:] if scoped else parts) == ['ldap', 'managed_targets']:
@@ -258,13 +265,16 @@ def _display_field_value(item, baseline):
         lines = []
         for index, target in enumerate(targets):
             host = f'[{target.host}]' if ':' in target.host else target.host
-            replicas = '只读副本 ' + '、'.join(target.read_hosts) if target.read_hosts else '无只读副本'
-            label = '部署基线 · ' if index == 0 else ''
+            replicas = (
+                gettext('只读副本 %(hosts)s') % {'hosts': gettext('、').join(target.read_hosts)}
+                if target.read_hosts else gettext('无只读副本')
+            )
+            label = gettext('部署基线 · ') if index == 0 else ''
             lines.append(f'{label}{host}:{target.port} · {replicas}')
         return '\n'.join(lines)
     value = item['current_value'] if item.get('status') == 'invalid' else item['value']
     if value is True or value is False:
-        return '启用' if value else '停用'
+        return gettext('启用') if value else gettext('停用')
     if isinstance(value, list):
         return '\n'.join(str(entry) for entry in value)
     return value
@@ -280,9 +290,9 @@ def _field_overview(fields, baseline, published_fields, running_fields):
         released = published.get(path)
         source = _CONFIG_SOURCES[item['source']]
         if item['status'] == 'invalid':
-            source = f'{source} · 请核对现有值'
+            source = gettext('%(source)s · 请核对现有值') % {'source': source}
         rows.append({
-            'path': path, 'label': item['label'], 'source': source,
+            'path': path, 'label': field_label(item), 'source': source,
             'running': _display_field_value(current, baseline) if current else None,
             'published': _display_field_value(released, baseline) if released else None,
             'editing': _display_field_value(item, baseline),
@@ -293,8 +303,21 @@ def _field_overview(fields, baseline, published_fields, running_fields):
 def _validation_message(error, descriptions):
     item = next((item for item in descriptions if item['path'] == error.field), None)
     if item:
-        return f'「{item["group"]}」中的「{item["label"]}」未通过启动校验。'
-    return '配置未通过启动校验。请检查此分组及关联配置。'
+        return gettext('「%(group)s」中的「%(field)s」未通过启动校验。') % {
+            'group': group_label(item), 'field': field_label(item),
+        }
+    return gettext('配置未通过启动校验。请检查此分组及关联配置。')
+
+
+def _display_diff(rows):
+    states = {'已配置': gettext('已配置'), '未配置': gettext('未配置')}
+    for row in rows:
+        display = {**row, 'label': field_label(row)}
+        if row['secret']:
+            display.update(before=states.get(row['before'], row['before']), after=states.get(row['after'], row['after']))
+        if row.get('source_note'):
+            display['source_note'] = gettext(row['source_note'])
+        yield display
 
 
 def _render_settings(request, store, baseline, state, group, *, status=200, error='', wait=0,
@@ -308,7 +331,7 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
     if selected_version not in (None, 0, published):
         history_versions.add(selected_version)
     compatibility = history_compatibility(request.user, sorted(history_versions)) if history_versions else {}
-    comparison_checks = compatibility.get(selected_version, ())
+    comparison_checks = configuration_checks(compatibility.get(selected_version, ()))
     if comparison_checks:
         status = 409
     draft = state['draft']
@@ -365,7 +388,7 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
     for version in history:
         issues = compatibility.get(version['version'], ())
         versions.append(dict(
-            version, compatibility_checks=issues,
+            version, compatibility_checks=configuration_checks(issues),
             can_rollback=not restart_busy and not issues and version['version'] != published,
         ))
     groups, group_sections = _group_data(descriptions, baseline)
@@ -381,7 +404,7 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
     field_sources = {row['path']: row['source'] for row in field_overview}
     catalog = [{
         'id': item['id'], 'label': item['label'], 'version': item['version'],
-        'status': _MODULE_STATES.get(item['status'], '待核对'), 'diagnostics': item['diagnostics'],
+        'status': _MODULE_STATES.get(item['status'], gettext('待核对')), 'diagnostics': item['diagnostics'],
         'can_preview_retirement': item['status'] in _RETIREMENT_STATES,
         'groups': [group for group in groups if any(
             path.startswith(f'extensions.{item["id"]}.') or f'.extensions.{item["id"]}.' in path
@@ -427,6 +450,7 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
         'directory_targets': targets, 'ldap_prefix': ldap_prefix,
         'directory_group': directory_realm is not None,
         'group_label': current_group['label'],
+        'uses_graph_email': group == 'email' and settings.EMAIL_BACKEND == GRAPH_BACKEND,
         'group': group,
         'module_catalog': catalog,
         'retirement': retirement,
@@ -451,19 +475,22 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
                                and item['path'] in stored_overrides] if yaml_mode else [],
         'yaml_retained_edits': bool(submitted.get('yaml_edits')),
         'yaml_secret_fields': [{
-            **{key: item[key] for key in ('label', 'group', 'path', 'configured', 'max_length')},
+            **{key: item[key] for key in ('path', 'configured', 'max_length')},
+            'label': field_label(item),
+            'group': group_label(item),
+            'help_text': field_help(item) if builtin_field(item['path']) else '',
             'name': f'config-{item["path"]}',
         } for item in yaml_scope if yaml_mode and item['secret'] and not item['read_only']],
         'unmanaged_providers': _provider_notices(fields, all_modules=mode == 'yaml-all'),
         'brand_editor': brand_editor, 'brand_group': brand_group,
         'editable_fields': bool(edit_fields),
-        'read_only_fields': [dict(label=item['label'], path=item['path'], display=_display_field_value(item, baseline))
+        'read_only_fields': [dict(label=field_label(item), path=item['path'], display=_display_field_value(item, baseline))
                              for item in yaml_scope if item['read_only']],
         'show_directory_check': directory_realm is not None,
         'directory_check_realm': directory_realm,
         'directory_check_label': baseline.realm_label(directory_realm) if directory_realm is not None else '',
         'directory_channel_binding': directory_channel_binding,
-        'diff': diff,
+        'diff': list(_display_diff(diff)),
         'oauth_callback_changes': oauth_callback_changes,
         'diff_is_preview': preview is not None,
         'unsaved_changes': submission is not None,
@@ -483,12 +510,12 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
         'can_restart': restart_pending and restart_available and published > (running or 0),
         'restart_manual_command': _restart_manual_command(),
         'restart_error': restart_error,
-        'published_diff': published_diff,
+        'published_diff': list(_display_diff(published_diff)),
         'show_published_diff': show_published_diff,
         'draft_exists': bool(draft),
         'draft_stale': stale,
         'draft_invalid': bool(draft and draft.get('invalid')),
-        'draft_checks': draft.get('checks', ()) if draft else (),
+        'draft_checks': configuration_checks(draft.get('checks', ())) if draft else (),
         'draft_conflict_message': _DRAFT_CONFLICT,
         'can_publish': bool(draft and not stale and not restart_busy and submission is None and preview is None),
         'expected_version': published,
@@ -503,8 +530,6 @@ def _render_settings(request, store, baseline, state, group, *, status=200, erro
 @console_access('system')
 @require_GET
 def branding_settings(request):
-    if request.console_file_config:
-        return redirect('console_settings')
     if not request.console_managed_config:
         raise Http404
     return redirect(_settings_url('appearance', mode='form'))
@@ -556,7 +581,7 @@ def _retirement_preview(request, store):
     except (store.ConfigStoreConflict, store.ConfigStoreAccessError):
         raise
     except store.ConfigStoreError:
-        return {'error': '暂时无法预演移除。请确认当前版本仍包含此扩展的声明，再检查发布版本。'}
+        return {'error': gettext('暂时无法预演移除。请确认当前版本仍包含此扩展的声明，再检查发布版本。')}
 
 
 def _request_config_restart(request, store, baseline, state, group, target, *, just_published=False):
@@ -575,19 +600,19 @@ def _request_config_restart(request, store, baseline, state, group, target, *, j
     if result['reason'] in ('timeout', 'socket_unavailable', 'invalid_response', 'request_timeout') or result['state'] in (
         'accepted', 'restarting', 'checking', 'ready',
     ):
-        error = '暂时无法确认重启请求是否受理。请查看重启状态后再操作。'
+        error = gettext('暂时无法确认重启请求是否受理。请查看重启状态后再操作。')
         if result['id'] and result['version'] == target:
             tracking = (result['id'], target)
     elif result['state'] == 'busy' or result['reason'] == 'in_progress':
-        error = '已有重启任务正在处理。请查看重启状态。'
+        error = gettext('已有重启任务正在处理。请查看重启状态。')
         response_status = 409
     elif result['reason'] in ('version_conflict', 'nothing_pending'):
-        error = '当前发布或运行版本已变化，请核对后再提交。'
+        error = gettext('当前发布或运行版本已变化，请核对后再提交。')
         response_status = 409
     else:
-        error = '重启申请未受理。请核对重启代理和部署配置。'
+        error = gettext('重启申请未受理。请核对重启代理和部署配置。')
     if just_published:
-        error = f'配置版本 {target} 已发布。{error}'
+        error = gettext('配置版本 %(version)s 已发布。%(error)s') % {'version': target, 'error': error}
         try:
             state = store.get_editor_state(request.user)
         except (store.ConfigStoreError, DatabaseError, RuntimeError, OSError):
@@ -669,7 +694,7 @@ def _submit(request, store, baseline, state, group, descriptions):
             allowed.update(restores)
     if (request.FILES or any(key not in allowed or len(values) != 1 for key, values in request.POST.lists())
             or not action_form.is_valid()):
-        return _render_settings(request, store, baseline, state, group, status=400, error='请核对提交的配置项目。')
+        return _render_settings(request, store, baseline, state, group, status=400, error=gettext('请核对提交的配置项目。'))
 
     data = action_form.cleaned_data
     action = data['action']
@@ -678,7 +703,7 @@ def _submit(request, store, baseline, state, group, descriptions):
     if state['draft'] and state['draft'].get('invalid') and action in ('save', 'preview', 'publish', 'publish_restart'):
         return _render_settings(request, store, baseline, state, group, status=409)
     if action in RESTART_ACTIONS and not mfa.console_mfa_required():
-        return HttpResponseForbidden('请先启用管理控制台多因素验证。')
+        return HttpResponseForbidden(gettext('请先启用管理控制台多因素验证。'))
     if action == 'rollback':
         from .config_lifecycle import history_compatibility
 
@@ -693,16 +718,16 @@ def _submit(request, store, baseline, state, group, descriptions):
             allowed, wait = _credential_attempt_allowed(request, 'managed-config-confirm', request.user.pk)
         except (ValueError, RuntimeError, OSError, RedisError):
             return _render_settings(request, store, baseline, state, group, status=503,
-                                    error='暂时无法验证管理身份，请稍后重试。')
+                                    error=gettext('暂时无法验证管理身份，请稍后重试。'))
         if not allowed:
             return _render_settings(request, store, baseline, state, group, status=429, wait=wait,
-                                    error='确认次数过多，请稍后重试。')
+                                    error=gettext('确认次数过多，请稍后重试。'))
         if directory_admin:
             verified = mfa.verify_console_session_totp(request, data['totp'])
-            error = '动态口令未通过验证，请等下一枚口令后重试。'
+            error = gettext('动态口令未通过验证，请等下一枚口令后重试。')
         else:
             verified = data['password'] and check_password(data['password'], request.user.password)
-            error = '控制台登录密码不正确。'
+            error = gettext('控制台登录密码不正确。')
         if not verified:
             return _render_settings(request, store, baseline, state, group, status=401,
                                     error=error)
@@ -719,7 +744,7 @@ def _submit(request, store, baseline, state, group, descriptions):
             submission = {}
             try:
                 if not yaml_fields(scope) and not form.fields:
-                    raise ConfigYamlError('当前范围没有可在 YAML 中编辑的字段。')
+                    raise ConfigYamlError(gettext('当前范围没有可在 YAML 中编辑的字段。'))
                 source = request.POST.get('yaml_text', '')
                 parsed_edits = parse_managed_yaml(source, scope)
                 if 'full_document' in allowed:
@@ -732,10 +757,10 @@ def _submit(request, store, baseline, state, group, descriptions):
                 documents = edited_documents(source, scope, baseline, documents,
                                              '*' if mode == 'yaml-all' else group)
                 if parsed_edits.keys() & set(remove) or any(request.POST.get(form.add_prefix(path)) for path in remove):
-                    raise ConfigYamlError('同一字段不能同时修改和恢复，请保留原值后再选择恢复。')
+                    raise ConfigYamlError(gettext('同一字段不能同时修改和恢复，请保留原值后再选择恢复。'))
             except ConfigYamlError as error:
                 return _render_settings(request, store, baseline, state, group, status=400,
-                                        error=str(error), submission=submission)
+                                        error=error_message(error), submission=submission)
             error = form.error_message()
             if error:
                 return _render_settings(request, store, baseline, state, group, status=400, error=error,
@@ -766,7 +791,7 @@ def _submit(request, store, baseline, state, group, descriptions):
         if expected != state['active_version']:
             raise store.ConfigStoreConflict
         if expected <= (state['runtime_version'] or 0) or state['same_runtime_settings']:
-            raise RestartPreflightError('当前配置已生效，无需重启。', 409)
+            raise RestartPreflightError(gettext('当前配置已生效，无需重启。'), 409)
         _restart_preflight(required=True)
         return _request_config_restart(request, store, baseline, state, group, expected)
     elif action in ('publish', 'publish_restart'):
@@ -832,11 +857,11 @@ def config_settings(request):
                         key not in {'group', 'action', 'yaml_text', 'csrfmiddlewaretoken'} or len(values) != 1
                         for key, values in query.lists()
                     ):
-                        return JsonResponse({'error': '请刷新页面后再添加配置段。'}, status=400)
+                        return JsonResponse({'error': gettext('请刷新页面后再添加配置段。')}, status=400)
                     try:
                         plan = section_insertions(query.get('yaml_text', ''), _yaml_scope(descriptions, group, 'yaml'))
                     except ConfigYamlError as error:
-                        return JsonResponse({'error': str(error)}, status=400)
+                        return JsonResponse({'error': error_message(error)}, status=400)
                     return JsonResponse(plan)
                 return _submit(request, store, baseline, state, group, descriptions)
             return _render_settings(request, store, baseline, state, group, status=409 if invalid_draft else 200,
@@ -854,7 +879,7 @@ def config_settings(request):
             return _render_settings(request, store, baseline, state, group, status=400,
                                     error=_validation_message(error, descriptions))
     except store.ConfigStoreAccessError:
-        return HttpResponseForbidden('当前账号无法管理配置。')
+        return HttpResponseForbidden(gettext('当前账号无法管理配置。'))
     except store.ConfigStoreDestinationError:
         return render(request, _TEMPLATE, {'error': _DESTINATION_CONFLICT}, status=409)
     except ConfigurationError:

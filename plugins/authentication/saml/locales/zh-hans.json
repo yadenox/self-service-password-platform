@@ -1,0 +1,10 @@
+{
+  "module.oauth_providers.saml": "SAML 2.0",
+  "provider.oauth.saml": "SAML 2.0",
+  "provider.oauth.saml.credential.directory_attribute": "目录绑定属性",
+  "provider.oauth.saml.credential.idp_entity_id": "IdP Entity ID",
+  "provider.oauth.saml.credential.idp_signing_certificates": "IdP 签名证书",
+  "provider.oauth.saml.credential.idp_sso_url": "IdP SSO URL",
+  "provider.oauth.saml.credential.sp_entity_id": "SP Entity ID",
+  "provider.oauth.saml.mapping": "SAML 目录绑定"
+}

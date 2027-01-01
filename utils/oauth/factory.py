@@ -2,11 +2,13 @@
 """
 OAuth工厂 - 创建和管理OAuth提供商实例
 """
+from dataclasses import replace
 from typing import Dict, Type
 from utils.config import get_config
-from utils.config.extensions import _valid_extension, add_provider, discover_provider_classes
+from utils.config.extensions import _valid_extension, add_provider
 from utils.oauth.base_provider import BaseOAuthProvider
-from utils.oauth.login import OFFICE_PROVIDERS, LoginDeclarationError, OAuthLogin
+from utils.oauth.login import LoginDeclarationError, OAuthLogin, validate_client_marker_declaration
+from utils.plugins import provider_classes
 import logging
 
 logger = logging.getLogger(__name__)
@@ -20,7 +22,7 @@ class OAuthFactory:
     
     Example:
         factory = OAuthFactory()
-        provider = factory.create_provider('wework')
+        provider = factory.create_provider('example')
         status, user_id, user_info = provider.get_user_detail(code, redirect_uri)
     """
     
@@ -40,14 +42,41 @@ class OAuthFactory:
         name = provider_type.lower()
         if name in ('auto', 'local', 'directory', 'recovery', 'unavailable'):
             raise LoginDeclarationError('登录标识为系统保留名称')
+        attributes = vars(provider_class) if isinstance(provider_class, type) else {}
         login = getattr(provider_class, 'login', None)
         if login is not None:
             if not isinstance(login, OAuthLogin):
                 raise LoginDeclarationError('未正确声明 OAuthLogin')
             login.validate_declaration()
-        if isinstance(provider_class, type) and 'config_extension' in vars(provider_class):
-            if not _valid_extension(provider_class.config_extension, kind='oauth'):
+            office_client_markers = attributes.get('office_client_markers', ())
+            validate_client_marker_declaration(office_client_markers)
+            if office_client_markers and login.client_markers:
+                raise LoginDeclarationError('客户端标识格式错误或重复')
+            office_markers = cls.office_client_marker_map()
+            if any(office_markers.get(marker.lower(), name) != name for marker in office_client_markers):
+                raise LoginDeclarationError('办公客户端标识与其他登录方式重复')
+            login.validate_directory_binding_owner(name)
+        plugin = attributes.get('__plugin__')
+        extension = attributes.get('config_extension')
+        if plugin is not None:
+            from utils.config.authentication_schema import (
+                AuthenticationSchemaCredentials, AuthenticationSchemaExtension, authentication_schema,
+            )
+
+            if login is None or plugin.kind != 'authentication' or plugin.id != name or 'login' not in plugin.capabilities:
+                raise LoginDeclarationError('认证插件须声明与插件 ID 一致的登录入口。')
+            if isinstance(extension, AuthenticationSchemaCredentials):
+                if extension.validate_schema is not None:
+                    login = replace(login, validate_schema=extension.validate_schema, validate_in_development=True)
+            elif not isinstance(extension, AuthenticationSchemaExtension):
+                login, extension = authentication_schema(name, login, directory=plugin.path)
+        if extension is not None or 'config_extension' in attributes:
+            if not _valid_extension(extension, kind='oauth'):
                 raise LoginDeclarationError('配置字段或凭据目标声明无效')
+        if plugin is not None:
+            provider_class.login = login
+            if extension is not None:
+                provider_class.config_extension = extension
         add_provider(cls._providers, name, provider_class, BaseOAuthProvider)
         cls.rejected.pop(name, None)
         logger.info(f"已注册OAuth提供商: {provider_type}")
@@ -78,7 +107,7 @@ class OAuthFactory:
     
     @classmethod
     def default_provider_type(cls) -> str:
-        return get_config().get('auth.provider', 'wework')
+        return get_config().get('auth.provider', '')
 
     @classmethod
     def get_current_provider(cls) -> BaseOAuthProvider:
@@ -119,19 +148,33 @@ class OAuthFactory:
         }
 
     @classmethod
+    def office_client_marker_map(cls):
+        # Each registered provider declares its own office identity. Derived
+        # providers may reuse login metadata without taking over that identity.
+        return {
+            marker.lower(): name for name in cls.login_providers()
+            for marker in vars(cls._providers[name]).get('office_client_markers', ())
+        }
+
+    @classmethod
     def validate_client_markers(cls, providers):
+        office_markers = cls.office_client_marker_map()
         owners = {}
         for name in providers:
             for marker in cls.login_for(name).client_markers:
                 marker = marker.lower()
-                if marker in OFFICE_PROVIDERS or owners.setdefault(marker, name) != name:
+                if marker in office_markers or owners.setdefault(marker, name) != name:
                     raise ValueError('客户端标识与内置客户端或本组织其他登录方式重复')
 
     @classmethod
     def login_for(cls, name):
-        provider = cls._providers.get(name)
+        provider = cls.provider_class(name)
         login = getattr(provider, 'login', None)
         return login if isinstance(login, OAuthLogin) else None
+
+    @classmethod
+    def provider_class(cls, name):
+        return cls._providers.get(name)
 
     @classmethod
     def login_label(cls, name, *, admin=False):
@@ -143,13 +186,13 @@ def _register_builtin_providers() -> None:
     def failed(name):
         OAuthFactory.rejected[name] = '请检查模块依赖，并确保只定义一个适配器'
 
-    for name, provider in discover_provider_classes('utils.oauth.providers', BaseOAuthProvider, on_error=failed):
+    for name, provider in provider_classes('authentication', BaseOAuthProvider, on_error=failed):
         try:
             OAuthFactory.register_provider(name, provider)
         except LoginDeclarationError as exc:
             OAuthFactory.rejected[name] = str(exc)
             logger.warning('OAuth login declaration rejected for %s', name)
-        except Exception:
+        except (Exception, SystemExit):
             # Adapter-defined attributes may raise. Never display their exception text.
             OAuthFactory.rejected[name] = '请检查适配器类型、名称冲突和字段声明'
             logger.warning('OAuth provider registration rejected for %s', name)

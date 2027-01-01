@@ -1,62 +1,100 @@
-{% load static %}
+{% load i18n static language_selector %}
+{% get_current_language as page_language %}
+{% translate '密码自助服务' as service_title %}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ page_language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}管理控制台{% endblock %} · {{ brand.name|default:"密码自助服务" }}</title>
+    <title>{% block title %}{% translate '管理控制台' %}{% endblock %} · {{ brand.name|default:service_title }}</title>
     {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon }}">
     {% else %}<link rel="icon" type="image/svg+xml" href="{% static 'img/employee-mark.svg' %}">{% endif %}
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
-    <link rel="stylesheet" href="{% static 'css/console.css' %}?v=7">
-    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/console.css' %}?v=11">
+    <link rel="stylesheet" href="{% static 'css/ui-components.css' %}?v=8">
+    {% browser_language_pack %}
+    <script defer src="{% static 'js/i18n.js' %}?v=2"></script>
     {% block stylesheet %}{% endblock %}
 </head>
-<body class="console"{% if brand_css %} style="{{ brand_css }}
+<body class="console {% block console_body_class %}{% endblock %}"{% if brand_css %} style="{{ brand_css }}
     {% if brand.theme.primary_color == '#1559cc' %};--brand-primary:#2563eb;--brand-accent-ink:#2563eb{% endif %}
     {% if brand.theme.background_color == '#f3f7fc' %};--brand-background:#f8f9fa;--brand-on-background:#18181b{% endif %}
     {% if brand.theme.border_radius == '14px' %};--brand-radius:8px{% endif %}"{% endif %}>
-    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <a class="skip-link" href="#main-content">{% translate '跳到主要内容' %}</a>
     <header class="topbar">
         <div class="topbar-inner">
-            <div class="topbar-leading">
-                {% if request.user.is_authenticated %}
-                <button type="button" class="button quiet console-menu-toggle" aria-controls="console-navigation" aria-expanded="false" data-console-menu-toggle hidden>
-                    <span aria-hidden="true" class="console-menu-icon"></span>菜单
-                </button>
-                {% endif %}
-                <a class="brand" href="{% url 'console_home' %}">
-                    <img class="brand-logo" src="{% if brand.logo %}{{ brand.logo }}{% else %}{% static 'img/employee-mark.svg' %}{% endif %}" alt="">
-                    <span class="brand-wordmark">
-                        <strong>{{ brand.name|default:"密码自助服务" }}</strong>
-                        <small>管理控制台</small>
-                    </span>
-                </a>
-            </div>
+            <a class="brand" href="{% url 'console_home' %}">
+                <img class="brand-logo" src="{% if brand.logo %}{{ brand.logo }}{% else %}{% static 'img/employee-mark.svg' %}{% endif %}" alt="">
+                <span class="brand-wordmark">
+                    <strong>{{ brand.name|default:service_title }}</strong>
+                    <small>{% translate '管理控制台' %}</small>
+                </span>
+            </a>
             {% if request.user.is_authenticated %}
-            <details class="console-profile ui-dropdown" data-ui-dropdown>
-                <summary class="ui-dropdown-trigger" aria-controls="console-profile-actions">
-                    <span class="console-profile-icon" aria-hidden="true"></span>
-                    <span class="console-profile-name">{% if request.console_is_directory %}{{ request.console_display_name|default:'目录账号' }}{% else %}{{ request.user.get_username }}{% endif %}</span>
-                </summary>
-                <div class="ui-dropdown-panel" id="console-profile-actions">
-                    {% if request.console_mfa_required %}
-                        {% url 'console_mfa_security' as console_security_url %}
-                        {% if console_security_url %}<a class="ui-dropdown-item" href="{{ console_security_url }}">账号安全</a>{% endif %}
-                    {% endif %}
-                    {% if not request.console_is_directory %}
-                    <a class="ui-dropdown-item" href="{% url 'console_password_change' %}">修改登录密码</a>
-                    {% endif %}
-                    <form method="post" action="{% url 'console_logout' %}">
-                        {% csrf_token %}<button type="submit" class="ui-dropdown-item">退出</button>
-                    </form>
-                </div>
-            </details>
+            <button type="button" class="button quiet console-menu-toggle" aria-controls="console-navigation" aria-expanded="false" data-console-menu-toggle hidden>
+                <span aria-hidden="true" class="console-menu-icon"></span><span class="console-menu-label">{% translate '菜单' %}</span>
+            </button>
+            {% include 'control/navigation.html' %}
             {% endif %}
+            <div class="topbar-actions">
+                {% if request.user.is_authenticated and request.console_realms|length > 1 %}
+                <details class="console-realm ui-dropdown" data-ui-dropdown>
+                    <summary class="ui-dropdown-trigger" aria-controls="console-realm-options">
+                        <span class="console-realm-icon" aria-hidden="true"></span>
+                        <span class="console-realm-label">
+                            <span class="console-realm-prefix">{% translate '目录域' %}</span>
+                            {% for name, label in request.console_realms %}{% if name == request.console_realm %}<strong title="{{ label }}">{{ label }}</strong>{% endif %}{% endfor %}
+                        </span>
+                    </summary>
+                    <div class="ui-dropdown-panel" id="console-realm-options">
+                        <p class="console-menu-hint">{% translate '管理操作以当前目录域为准。' %}</p>
+                        <form method="post" action="{% url 'console_realm' %}" class="realm-form" aria-label="{% translate '选择目录域' %}">
+                            {% csrf_token %}
+                            {% for name, label in request.console_realms %}
+                            {% if name == request.console_realm %}
+                            <span class="ui-dropdown-item" aria-current="true">{{ label }}</span>
+                            {% else %}
+                            <button type="submit" name="realm" value="{{ name }}" class="ui-dropdown-item">{{ label }}</button>
+                            {% endif %}
+                            {% endfor %}
+                        </form>
+                    </div>
+                </details>
+                {% elif request.user.is_authenticated and request.console_realms|length == 1 %}
+                {% for name, label in request.console_realms %}{% if name != 'default' %}
+                <div class="console-realm-static" title="{{ label }}">
+                    <span class="console-realm-icon" aria-hidden="true"></span>
+                    <span class="console-realm-label"><span class="console-realm-prefix">{% translate '目录域' %}</span> <strong>{{ label }}</strong></span>
+                </div>
+                {% endif %}{% endfor %}
+                {% endif %}
+                {% include 'language_selector.html' %}
+                {% if request.user.is_authenticated %}
+                <details class="console-profile ui-dropdown" data-ui-dropdown>
+                    <summary class="ui-dropdown-trigger" aria-controls="console-profile-actions">
+                        <span class="console-profile-icon" aria-hidden="true"></span>
+                        {% translate '目录账号' as directory_account %}
+                        <span class="console-profile-name">{% if request.console_is_directory %}{{ request.console_display_name|default:directory_account }}{% else %}{{ request.user.get_username }}{% endif %}</span>
+                    </summary>
+                    <div class="ui-dropdown-panel" id="console-profile-actions">
+                        <p class="console-menu-hint console-profile-account">{% if request.console_is_directory %}{{ request.console_display_name|default:directory_account }}{% else %}{{ request.user.get_username }}{% endif %}</p>
+                        {% if request.console_mfa_required %}
+                            {% url 'console_mfa_security' as console_security_url %}
+                            {% if console_security_url %}<a class="ui-dropdown-item" href="{{ console_security_url }}">{% translate '账号安全' %}</a>{% endif %}
+                        {% endif %}
+                        {% if not request.console_is_directory %}
+                        <a class="ui-dropdown-item" href="{% url 'console_password_change' %}">{% translate '修改登录密码' %}</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'console_logout' %}">
+                            {% csrf_token %}<button type="submit" class="ui-dropdown-item">{% translate '退出' %}</button>
+                        </form>
+                    </div>
+                </details>
+                {% endif %}
+            </div>
         </div>
     </header>
-    <div class="console-shell{% if request.user.is_authenticated %} console-shell-with-navigation{% endif %}">
-        {% if request.user.is_authenticated %}{% include 'control/navigation.html' %}{% endif %}
+    <div class="console-shell">
         <div class="console-workspace">
             <main id="main-content" class="content" tabindex="-1">
                 {% block content %}{% endblock %}
@@ -67,7 +105,8 @@
                     {% if brand.organization %}<span>{{ brand.organization }}</span>{% endif %}
                     {% if brand.support.name or brand.support.email or brand.support.phone %}
                     <div class="support">
-                        <span>{{ brand.support.name|default:"技术支持" }}</span>
+                        {% translate '技术支持' as support_title %}
+                        <span>{{ brand.support.name|default:support_title }}</span>
                         {% if brand.support.email %}<a href="mailto:{{ brand.support.email }}">{{ brand.support.email }}</a>{% endif %}
                         {% if brand.support.phone %}<span>{{ brand.support.phone }}</span>{% endif %}
                     </div>
@@ -79,8 +118,8 @@
         </div>
     </div>
     {% include 'global_loading.html' %}
-    <script defer src="{% static 'js/ui-components.js' %}"></script>
-    {% if request.user.is_authenticated %}<script defer src="{% static 'js/console-navigation.js' %}?v=2"></script>{% endif %}
+    <script defer src="{% static 'js/ui-components.js' %}?v=2"></script>
+    {% if request.user.is_authenticated %}<script defer src="{% static 'js/console-navigation.js' %}?v=3"></script>{% endif %}
     {% block scripts %}{% endblock %}
 </body>
 </html>

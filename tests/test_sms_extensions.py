@@ -228,7 +228,7 @@ class SMSExtensionTests(SimpleTestCase):
         invalid = type('Invalid', (FixtureSMSProvider,), {'config_extension': object()})
         candidates = [(name, FixtureSMSProvider) for name in reserved] + [('invalid_sms', invalid)]
         with patch.dict(SMSFactory.rejected, {}, clear=True), patch.object(
-                factory, 'discover_provider_classes', return_value=candidates):
+                factory, 'provider_classes', return_value=candidates):
             factory._register_builtin_providers()
             for name, _ in candidates:
                 self.assertIn(name, SMSFactory.rejected)

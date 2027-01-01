@@ -1,0 +1,32 @@
+# Security
+
+[简体中文](SECURITY.md) · **English**
+
+The application uses delegated service accounts to query directories, reset passwords, and unlock accounts. Before opening access, verify the employee scope, identity mapping, and service account permissions for each directory realm.
+
+## Report a security issue
+
+For deployment or directory data issues, first contact the security response team responsible for the service in your organization. For issues in the project code, submit a private vulnerability report to the maintainers if the repository has private reporting enabled. You can also contact the maintainers through an established private channel. Keep public discussion to information that can be shared publicly.
+
+Include the affected version or commit, directory type, sign-in method, affected operation, actual outcome, and sanitized logs. Use synthetic accounts to describe the conditions if helpful. Remove passwords, authorization codes, verification codes, session cookies, access tokens, real directory entries, and sensitive configuration from the report and its attachments.
+
+## Connections, identity, and permissions
+
+- Serve employee access over HTTPS and use LDAPS with certificate and hostname verification for directory connections. Configure allowed hosts, trusted CSRF origins, and callback addresses for the same public entry point. Have the trusted reverse proxy overwrite client-supplied forwarding headers, and restrict the application port to the internal network. [Docker Compose](docs/en/deployment.md)
+- Restrict the service account's directory read and write scope in every realm. Review inherited permissions, nested groups, and protected accounts. Verify the certificate and directory scope of read-only replicas separately. Use the primary directory for password operations. [Directory permissions](docs/en/directory.md) · [Multiple directory realms](docs/en/realms.md)
+- A directory login session lets employees view their own account status and manage their security methods. Standalone recovery requires the set of verification methods configured for that operation in the current directory realm. Each recovery authorization is bound to the browser, directory object, and operation. For email or SMS, choose a unique directory field managed by the organization. Before allowing personal contact details, establish a process for verifying employee identity, changing recovery channels, and notifying the previous channel. [Standalone recovery](docs/en/recovery.md)
+- Use organization-controlled fields that uniquely match employee directory accounts. The application denies password resets and unlocks when workplace platform status is invalid, the identity matches more than one account, or verification of the linked directory object fails. For OIDC, restrict identities accepted by the client to corporate email domains and revoke access at the identity provider when employees leave or are deactivated. [Workplace platform integration](docs/en/platform-integration.md) · [OIDC](docs/en/oidc.md)
+- Restrict `/console/` to the management network. Explicitly authorize only the directory accounts or managed groups that need access and assign roles for approvals, audits, diagnostics, and other duties by realm. Require separate console multifactor verification and deliver one-time administrator activation codes through a private channel. Keep a local emergency administrator account that can sign in independently. The console rechecks permissions on subsequent requests after a role is revoked, a direct group membership is removed, or a directory account is disabled. [Management console](docs/en/console.md) · [Approvals](docs/en/approvals.md)
+
+## Cache, keys, and audit
+
+- Disable simulated channels in production. Use separate data stores and keys for production and test environments.
+- Use shared Redis for multiple processes or instances, and restrict access to its network and credentials. Use the `memory` cache only with a single instance and process. Give each deployment a separate cache namespace.
+- Manage application signing keys, directory passwords, platform credentials, certificate private keys, and SMS credentials through controlled channels. Protect the encryption keys for TOTP and personal contact details separately and restore them with the matching management database backup. Give employees their personal recovery codes when the codes are generated. Devices hold passkey private keys. If an authenticator is lost, an authorized person must verify the employee's identity before issuing an authenticator recovery code. [Additional verification and recovery](docs/en/factors.md)
+- Restrict access to configuration, databases, logs, CSV exports, and backups. Avoid recording callback query parameters, authentication headers, or request bodies in the application, proxy, and log collection systems. Audit records use digests for account and target identifiers. Rotating the application key changes those digests. Preserve the redaction format and dedicated audit logger when customizing logging. [Audit and exports](docs/en/audit.md)
+- Expose `/metrics` on a restricted collection path and use a dedicated Bearer token. If you enable audit webhooks, restrict the event scope and destination. The receiver must verify the signature, timestamp, and event ID. Store the signing key separately from the metrics collection token. [Monitoring](docs/en/monitoring.md) · [Audit webhooks](docs/en/notifications.md#audit-webhooks)
+- For notifications, choose recipient attributes that employees cannot modify in the directory. If you link workplace identities, protect the encryption key for those links separately. Console test messages can go only to controlled test accounts registered in the current directory realm. Administrative actions are audited. [Notification recipients and delivery](docs/en/notifications.md)
+
+## Respond to unexpected operations
+
+If you see an unexpected target, reused authorization, or a suspected out-of-scope write, suspend the affected access points and notification tasks and preserve sanitized application logs and directory audit records. Check directory writes by operation time, directory realm, target, and outcome. If a write outcome is unknown, confirm the result in the directory before taking further action. After an application rollback, handle passwords and account states already changed in the directory through your organization's procedures. [Upgrade and rollback](docs/en/upgrade.md)

@@ -1,6 +1,7 @@
 import re
 import secrets
 
+from django.utils.translation import gettext
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
@@ -9,6 +10,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from apps.password_manager.branding import employee_site_title
 from apps.control.models import PersonalRecoveryCodeSet
 from apps.password_manager.factors import (
     FactorError, _digest, _directory_value, _grant, _key, _scope, _totp_identity_lock, _totp_records, _totp_time_step,
@@ -46,30 +48,30 @@ def _code_digest(identity, code):
 
 def _rate_limit(identity, action):
     if not cache_supports_atomic_operations():
-        raise FactorError('FACTOR_UNAVAILABLE', '暂时无法管理备用恢复码，请稍后重试。')
+        raise FactorError('FACTOR_UNAVAILABLE', gettext('暂时无法管理备用恢复码，请稍后重试。'))
     limiter = RateLimiter()
     limiter.enabled = True
     allowed, _, wait = limiter.check_rate_limit(
         _key(f'personal-code-{action}', _scope(identity)), max_attempts=5, window_seconds=300,
     )
     if not allowed:
-        raise FactorError('RATE_LIMIT_EXCEEDED', f'请求过于频繁，请在 {wait} 秒后再试。')
+        raise FactorError('RATE_LIMIT_EXCEEDED', gettext('请求过于频繁，请在 %(wait)s 秒后再试。') % {'wait': wait})
 
 
 def _regenerate_codes(identity, totp_code):
     codes = {secrets.token_hex(10).upper() for _ in range(CODE_COUNT)}
     if len(codes) != CODE_COUNT:
-        raise FactorError('FACTOR_UNAVAILABLE', '暂时无法生成备用恢复码，请稍后重试。')
+        raise FactorError('FACTOR_UNAVAILABLE', gettext('暂时无法生成备用恢复码，请稍后重试。'))
     codes = sorted(codes)
     with _totp_identity_lock(identity):
         records = _totp_records(identity)
         enrollment = records.first()
         if enrollment is not None:
             if not totp_code:
-                raise FactorError('TOTP_CODE_REQUIRED', '请填写验证器动态码。')
+                raise FactorError('TOTP_CODE_REQUIRED', gettext('请填写验证器动态码。'))
             step = _totp_time_step(identity, enrollment.encrypted_secret, totp_code)
             if records.filter(pk=enrollment.pk, last_time_step__lt=step).update(last_time_step=step) != 1:
-                raise FactorError('TOTP_CODE_REUSED', '动态口令已使用，请等待下一个口令。')
+                raise FactorError('TOTP_CODE_REUSED', gettext('动态口令已使用，请等待下一个口令。'))
         PersonalRecoveryCodeSet.objects.update_or_create(
             realm=identity['realm'], stable_id=identity['stable_id'],
             defaults={'code_digests': [_code_digest(identity, code) for code in codes]},
@@ -113,7 +115,7 @@ def personal_recovery_codes(request):
         raise Http404
 
     template = 'personal_codes.html'
-    context = {'global_title': get_config().get('app.title', '账号自助服务')}
+    context = {'global_title': employee_site_title()}
     try:
         grant = _grant(request, form=request.method == 'POST', permission='manage_factors')
     except FactorError as error:
@@ -127,7 +129,7 @@ def personal_recovery_codes(request):
             _rate_limit(grant, 'generate')
             password = request.POST.get('password', '')
             if not password or not _directory_value(grant, password=password):
-                raise FactorError('INVALID_CREDENTIALS', '当前密码验证未通过。')
+                raise FactorError('INVALID_CREDENTIALS', gettext('当前密码验证未通过。'))
             _grant(request, form=True, permission='manage_factors')
             context['codes'] = _regenerate_codes(grant, request.POST.get('totp_code', '').strip())
             context['available_codes'] = len(context['codes'])
@@ -141,7 +143,7 @@ def personal_recovery_codes(request):
         status = {'AUTH_EXPIRED': 403, 'RATE_LIMIT_EXCEEDED': 429}.get(error.code, 400)
     except Exception:
         logger.warning('个人恢复码管理暂不可用')
-        context['error'] = '暂时无法管理备用恢复码，请稍后重试。'
+        context['error'] = gettext('暂时无法管理备用恢复码，请稍后重试。')
         status = 503
     if 'codes' in context:
         try:

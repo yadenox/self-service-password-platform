@@ -1,0 +1,7 @@
+oauth_providers:
+  lineworks:
+    tenant_id: '${LINEWORKS_SIGNIN_TENANT_ID}'
+    client_id: '${LINEWORKS_SIGNIN_CLIENT_ID}'
+    client_secret: '${LINEWORKS_SIGNIN_CLIENT_SECRET}'
+    # Use a dedicated, administrator-managed LDAP attribute.
+    directory_attribute: '${LINEWORKS_SIGNIN_DIRECTORY_ATTRIBUTE}'

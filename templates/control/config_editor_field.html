@@ -1,3 +1,4 @@
+{% load i18n %}
 {% with field=row.field %}
 <div class="field config-field{% if row.invalid %} is-invalid{% endif %}">
     {% if field.field.widget.input_type == 'checkbox' %}
@@ -6,14 +7,14 @@
     <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
     {% endif %}
     {% if field.help_text %}<div class="field-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
-    {% if field.field.widget.input_type == 'password' and not field.help_text %}<p class="field-hint">留空保留当前值。</p>{% endif %}
+    {% if field.field.widget.input_type == 'password' and not field.help_text %}<p class="field-hint">{% translate '留空保留当前值。' %}</p>{% endif %}
     {% if row.source %}<p class="field-hint config-field-source">{{ row.source }}</p>{% endif %}
     {{ field.errors }}
-    {% if row.invalid %}<p class="config-field-error">请检查此项。</p>{% endif %}
+    {% if row.invalid %}<p class="config-field-error">{% translate '请检查此项。' %}</p>{% endif %}
     {% if row.restore_name %}
     <label class="config-restore-option">
         <input type="checkbox" name="{{ row.restore_name }}" value="on" data-config-restore="{{ field.id_for_label }}"{% if row.restore_checked %} checked{% endif %}>
-        沿用 YAML
+        {% translate '沿用 YAML' %}
     </label>
     {% endif %}
 </div>

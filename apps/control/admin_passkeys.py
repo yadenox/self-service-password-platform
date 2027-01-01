@@ -11,6 +11,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
+from django.utils.translation import gettext
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_POST
@@ -86,7 +87,7 @@ def _digest(purpose, *values):
 
 
 def _challenge_error():
-    return PasskeyError('验证请求无效或已过期，请重新开始。', 'PASSKEY_CHALLENGE_INVALID')
+    return PasskeyError(gettext('验证请求无效或已过期，请重新开始。'), 'PASSKEY_CHALLENGE_INVALID')
 
 
 def _challenge_key(request, token, kind, user, origin, *scope):
@@ -154,11 +155,11 @@ def _post(operation, *, login=False):
             try:
                 pending = mfa.get_pending_console_login(request) if login else None
                 if login and pending is None:
-                    raise PasskeyError('请先验证控制台登录密码。', 'PASSKEY_LOGIN_REQUIRED', 403)
+                    raise PasskeyError(gettext('请先验证控制台登录密码。'), 'PASSKEY_LOGIN_REQUIRED', 403)
                 user = pending.user if login else request.user
                 enrollment = mfa.console_mfa_enrollment_id(user)
                 if not enrollment:
-                    raise PasskeyError('请先绑定验证器，再使用通行密钥。', 'PASSKEY_TOTP_REQUIRED', 403)
+                    raise PasskeyError(gettext('请先绑定验证器，再使用通行密钥。'), 'PASSKEY_TOTP_REQUIRED', 403)
                 return view(request, user, str(enrollment), pending, *args, **kwargs)
             except PasskeyError as error:
                 _audit(operation, 'denied', user)
@@ -169,7 +170,7 @@ def _post(operation, *, login=False):
                 return response
             except (AuditPersistenceError, DatabaseError, OSError, RedisError, RuntimeError):
                 _audit(operation, 'failure', user)
-                response = ResponseBuilder.json_error('暂时无法使用通行密钥，请稍后重试。', 'PASSKEY_UNAVAILABLE')
+                response = ResponseBuilder.json_error(gettext('暂时无法使用通行密钥，请稍后重试。'), 'PASSKEY_UNAVAILABLE')
                 response.status_code = 503
                 return response
         return dispatch
@@ -183,14 +184,14 @@ def _limit_attempts(request, user, kind):
     for key, limit in ((f'ip:{SessionManager.get_client_ip(request)}', 20), (f'account:{user.pk}', 5)):
         allowed, _, wait = limiter.check_rate_limit(f'{prefix}:{key}', limit, 300)
         if not allowed:
-            raise PasskeyError('操作次数过多，请稍后重试。', 'PASSKEY_RATE_LIMITED', 429, retry_after=wait)
+            raise PasskeyError(gettext('操作次数过多，请稍后重试。'), 'PASSKEY_RATE_LIMITED', 429, retry_after=wait)
 
 
 def _confirm_totp(request, user):
     _limit_attempts(request, user, 'management')
     epoch = mfa.console_mfa_epoch(user)
     if not epoch or not mfa.verify_console_totp(user, request.POST.get('code', ''), expected_epoch=epoch):
-        raise PasskeyError('请输入验证器当前显示的有效验证码。', 'PASSKEY_TOTP_INVALID', 403)
+        raise PasskeyError(gettext('请输入验证器当前显示的有效验证码。'), 'PASSKEY_TOTP_INVALID', 403)
     return epoch
 
 
@@ -215,7 +216,7 @@ def registration_begin(request, user, enrollment, pending):
     records = _credentials(user, rp_id, enrollment)
     display_name = getattr(request, 'console_display_name', user.get_username())
     options = generate_registration_options(
-        rp_id=rp_id, rp_name='管理控制台',
+        rp_id=rp_id, rp_name=gettext('管理控制台'),
         user_id=_digest('user', str(user.pk), rp_id, enrollment).digest(),
         user_name=display_name, user_display_name=display_name,
         challenge=challenge, timeout=int(CHALLENGE_LIFETIME.total_seconds() * 1000),
@@ -239,7 +240,7 @@ def registration_finish(request, user, enrollment, pending):
             expected_origin=origin, require_user_verification=True,
         )
     except (WebAuthnException, AttributeError, KeyError, TypeError, ValueError):
-        raise PasskeyError('未能添加通行密钥，请重新开始。', 'PASSKEY_REGISTRATION_FAILED') from None
+        raise PasskeyError(gettext('未能添加通行密钥，请重新开始。'), 'PASSKEY_REGISTRATION_FAILED') from None
     try:
         with transaction.atomic():
             _lock_enrollment(user, enrollment, epoch)
@@ -250,8 +251,8 @@ def registration_finish(request, user, enrollment, pending):
             )
             _audit('console_passkey_register', 'success', user, require_persistence=True)
     except IntegrityError:
-        raise PasskeyError('此通行密钥已添加。', 'PASSKEY_ALREADY_REGISTERED', 409) from None
-    return ResponseBuilder.json_success('通行密钥已添加。')
+        raise PasskeyError(gettext('此通行密钥已添加。'), 'PASSKEY_ALREADY_REGISTERED', 409) from None
+    return ResponseBuilder.json_success(gettext('通行密钥已添加。'))
 
 
 @_post('console_passkey_remove')
@@ -261,9 +262,9 @@ def remove(request, user, enrollment, pending, credential_id):
         _lock_enrollment(user, enrollment, epoch)
         removed, _ = _credentials(user, _relying_party()[0], enrollment).filter(pk=credential_id).delete()
         if not removed:
-            raise PasskeyError('找不到此通行密钥。', 'PASSKEY_NOT_FOUND', 404)
+            raise PasskeyError(gettext('找不到此通行密钥。'), 'PASSKEY_NOT_FOUND', 404)
         _audit('console_passkey_remove', 'success', user, require_persistence=True)
-    return ResponseBuilder.json_success('通行密钥已移除。')
+    return ResponseBuilder.json_success(gettext('通行密钥已移除。'))
 
 
 @_post('console_passkey_login', login=True)
@@ -272,7 +273,7 @@ def login_begin(request, user, enrollment, pending):
     records = _credentials(user, rp_id, enrollment).values_list('credential_id', flat=True)
     credentials = [PublicKeyCredentialDescriptor(id=bytes(value)) for value in records]
     if not credentials:
-        raise PasskeyError('该账号暂无可用的通行密钥。', 'PASSKEY_NOT_FOUND', 404)
+        raise PasskeyError(gettext('该账号暂无可用的通行密钥。'), 'PASSKEY_NOT_FOUND', 404)
     _limit_attempts(request, user, 'login')
     token, challenge = _issue_challenge(request, 'login', user, origin, enrollment, pending.epoch, pending.nonce)
     options = generate_authentication_options(
@@ -309,5 +310,5 @@ def login_finish(request, user, enrollment, pending):
             if not mfa.complete_pending_console_login(request, pending, method='passkey'):
                 raise _challenge_error()
     except (WebAuthnException, AttributeError, KeyError, TypeError, ValueError):
-        raise PasskeyError('通行密钥未通过验证，请重试或使用验证器。', 'PASSKEY_LOGIN_FAILED', 403) from None
+        raise PasskeyError(gettext('通行密钥未通过验证，请重试或使用验证器。'), 'PASSKEY_LOGIN_FAILED', 403) from None
     return ResponseBuilder.json_success(data={'redirect': reverse('console_home')})

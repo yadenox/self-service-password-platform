@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
-{% block paneltitle %}备用恢复码{% endblock %}
+{% load i18n %}
+{% block paneltitle %}{% translate '备用恢复码' context 'security settings' %}{% endblock %}
 {% block middleblock %}
 {% if error %}<p class="form-result" role="alert">{{ error }}</p>{% endif %}
 {% if codes %}
 <section class="dashboard-section" aria-labelledby="display-codes">
-    <h2 id="display-codes">保存这 {{ codes|length }} 个备用恢复码</h2>
-    <p class="section-note">备用恢复码只显示这一次，请妥善保存。每个码只能用一次。</p>
+    <h2 id="display-codes">{% blocktranslate count count=codes|length %}保存这 {{ count }} 个备用恢复码{% plural %}保存这 {{ count }} 个备用恢复码{% endblocktranslate %}</h2>
+    <p class="section-note">{% translate '备用恢复码只显示这一次，请妥善保存。每个码只能用一次。' %}</p>
     <ul>
         {% for recovery_code in codes %}<li><code>{{ recovery_code }}</code></li>{% endfor %}
     </ul>
@@ -16,22 +17,22 @@
     {% csrf_token %}
     <input type="hidden" name="username" value="{{ username }}">
     <input type="hidden" name="code" value="{{ code }}">
-    {% if available_codes != None %}<p>还剩 {{ available_codes }} 个备用恢复码。</p>{% endif %}
-    <p class="section-note">生成新码后，之前未使用的备用恢复码将失效。</p>
+    {% if available_codes != None %}<p>{% blocktranslate count count=available_codes %}还剩 {{ count }} 个备用恢复码。{% plural %}还剩 {{ count }} 个备用恢复码。{% endblocktranslate %}</p>{% endif %}
+    <p class="section-note">{% translate '生成新码后，之前未使用的备用恢复码将失效。' %}</p>
     <div class="form-field">
-        <label class="form-label" for="confirm-password">当前密码</label>
+        <label class="form-label" for="confirm-password">{% translate '当前密码' %}</label>
         <input class="form-input" type="password" id="confirm-password" name="password" autocomplete="current-password" required>
     </div>
     {% if totp_required %}
     <div class="form-field">
-        <label class="form-label" for="generation-totp">验证器动态码</label>
+        <label class="form-label" for="generation-totp">{% translate '验证器动态码' %}</label>
         <input class="form-input" type="text" id="generation-totp" name="totp_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
     </div>
     {% endif %}
-    <button type="submit" class="service-button primary">生成备用恢复码</button>
+    <button type="submit" class="service-button primary">{% translate '生成备用恢复码' %}</button>
 </form>
 {% endif %}
-<nav class="service-actions" aria-label="个人安全">
-    <a href="{% url 'security' %}">返回安全中心</a>
+<nav class="service-actions" aria-label="{% translate '个人安全' %}">
+    <a href="{% url 'security' %}">{% translate '返回安全中心' %}</a>
 </nav>
 {% endblock %}

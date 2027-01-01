@@ -1,0 +1,6 @@
+{
+  "field.ldap.ad.channel_binding.group": "Default directory · Connection settings",
+  "field.ldap.ad.channel_binding.help": "Allowed values are auto, required, and disabled.",
+  "field.ldap.ad.channel_binding.label": "NTLM channel binding",
+  "module.ldap.ad": "Active Directory"
+}

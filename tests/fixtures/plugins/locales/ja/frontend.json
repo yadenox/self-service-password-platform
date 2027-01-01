@@ -1,0 +1,9 @@
+{
+  "actions.backToEditing": "編集に戻る",
+  "actions.discarded": "選択した変更を破棄しました。",
+  "editor.changeCountMany": "{count} 件の変更",
+  "editor.changeCountOne": "{count} 件の変更",
+  "editor.modules": "設定モジュール",
+  "form.controls.restoreDefault": "既定値に戻す",
+  "status.loading": "設定を読み込んでいます…"
+}

@@ -86,6 +86,21 @@ class ConsoleDirectoryAdminTests(TestCase):
         self.now += 301
         self.assertEqual(admin.get(self.url).status_code, 403)
 
+    def test_directory_table_searches_visible_fields_and_filters_grants(self):
+        changes = DirectoryRoleGrant.objects.bulk_create([
+            DirectoryRoleGrant(realm=realm, subject_type=subject, role=role, name='test-grant',
+                               dn='cn=test-grant,ou=Sandbox,dc=example', stable_id=str(uuid4()))
+            for realm, subject, role in (
+                ('staff', 'group', 'operator'), ('field', 'group', 'operator'), ('staff', 'user', 'auditor'),
+            )
+        ])
+        response = self._sign_in().get(self.url, {
+            'q': 'OU=SANDBOX', 'realm': 'staff', 'subject_type': 'group', 'role': 'operator',
+        })
+        self.assertEqual([row.pk for row in response.context['page']], [changes[0].pk])
+        self.assertNotContains(response, changes[0].stable_id)
+        self.user_lookup.assert_not_called()
+
     def test_web_grant_accounts_only_after_same_browser_confirmation_and_recheck(self):
         admin = self._sign_in()
         second_browser = self._sign_in()

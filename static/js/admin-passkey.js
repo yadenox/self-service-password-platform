@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const supported = Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
     const status = document.getElementById('admin-passkey-status');
 
@@ -50,21 +52,21 @@
     async function post(url, data) {
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 30000);
-        const finish = window.SSPPLoading?.begin('正在验证通行密钥…');
+        const finish = window.SSPPLoading?.begin(t('正在验证通行密钥…', 'Verifying the passkey…'));
         try {
             const response = await fetch(url, {
                 method: 'POST', signal: controller.signal, credentials: 'same-origin', body: data, headers: {Accept: 'application/json'},
             });
             if (!response.headers.get('Content-Type')?.includes('application/json')) {
-                throw new Error('操作未完成。请刷新页面后重试。');
+                throw new Error(t('操作未完成。请刷新页面后重试。', 'The action did not complete. Refresh the page and try again.'));
             }
             const result = await response.json();
             if (!response.ok || !result.success) {
-                throw new Error(result.message || '操作未完成，请重试。');
+                throw new Error(result.message || t('操作未完成，请重试。', 'The action did not complete. Try again.'));
             }
             return result.data;
         } catch (error) {
-            if (controller.signal.aborted) throw new Error('请求超时，请刷新页面后核对结果。');
+            if (controller.signal.aborted) throw new Error(t('请求超时，请刷新页面后核对结果。', 'The request timed out. Refresh the page to check the result.'));
             throw error;
         } finally {
             window.clearTimeout(timeout);
@@ -76,7 +78,7 @@
         const action = form.dataset.passkeyAction;
         if (!supported && action !== 'remove') {
             if (action === 'register') {
-                status.textContent = '当前浏览器或站点不支持添加通行密钥。';
+                status.textContent = t('当前浏览器或站点不支持添加通行密钥。', 'This browser or site does not support adding passkeys.');
                 status.hidden = false;
             }
             continue;
@@ -100,7 +102,7 @@
                     const credential = await navigator.credentials[method]({
                         publicKey: browserOptions(initial.public_key, registering),
                     });
-                    if (!credential) throw new Error('未完成设备验证，请重试。');
+                    if (!credential) throw new Error(t('未完成设备验证，请重试。', 'Device verification did not complete. Try again.'));
                     data.set('challenge_id', initial.challenge_id);
                     data.set('response', JSON.stringify(credentialJSON(credential, registering)));
                     const final = await post(form.dataset.finishUrl, data);
@@ -111,7 +113,7 @@
                 }
                 window.location.reload();
             } catch (error) {
-                status.textContent = error instanceof DOMException ? '未完成设备验证，请重试。' : error.message;
+                status.textContent = error instanceof DOMException ? t('未完成设备验证，请重试。', 'Device verification did not complete. Try again.') : error.message;
                 status.hidden = false;
                 status.focus();
             } finally {

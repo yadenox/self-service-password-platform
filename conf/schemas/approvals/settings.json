@@ -1,0 +1,97 @@
+{
+  "id": "approvals",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "approvals": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "reset",
+                "unlock"
+              ]
+            },
+            "uniqueItems": true,
+            "default": [
+              "reset",
+              "unlock"
+            ]
+          },
+          "realms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 3600,
+            "default": 900
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "approvals.enabled": {
+        "label": "启用操作审批",
+        "kind": "boolean",
+        "group": "审批",
+        "deployment_editable": true
+      },
+      "approvals.operations": {
+        "label": "需要审批的操作",
+        "kind": "choices",
+        "group": "审批",
+        "choices": [
+          [
+            "reset",
+            "重置密码"
+          ],
+          [
+            "unlock",
+            "解锁账号"
+          ]
+        ],
+        "deployment_editable": true,
+        "ui:widget": "checkboxes",
+        "ui:options": {
+          "inline": true
+        }
+      },
+      "approvals.realms": {
+        "label": "启用审批的目录域",
+        "kind": "choices",
+        "group": "审批",
+        "runtime_validation": true,
+        "dynamic_default": true,
+        "dynamic_choices": true,
+        "ui:widget": "multiSelect",
+        "ui:options": {
+          "searchable": true,
+          "clearable": true,
+          "showSelectedTags": true
+        }
+      },
+      "approvals.ttl_seconds": {
+        "label": "审批有效期（秒）",
+        "kind": "integer",
+        "group": "审批",
+        "deployment_editable": true
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+notifications:
+  office:
+    slack:
+      recipient_attribute: 'officeSlackMemberId'
+      workspace_id: 'T0123456789'
+      bot_token: '${SSPP_SLACK_BOT_TOKEN}'

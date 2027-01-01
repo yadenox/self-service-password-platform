@@ -1,0 +1,6 @@
+{
+  "field.security.rate_limiting.default_max_attempts.max_attempts.group": "Sessions and rate limiting",
+  "field.security.rate_limiting.default_max_attempts.max_attempts.label": "Default maximum attempts per window",
+  "field.security.rate_limiting.default_max_attempts.window_seconds.group": "Sessions and rate limiting",
+  "field.security.rate_limiting.default_max_attempts.window_seconds.label": "Default rate-limit window (seconds)"
+}

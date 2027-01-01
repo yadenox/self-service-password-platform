@@ -1,0 +1,149 @@
+.schema-editor :is(.schema-multi, .schema-tags) {
+    display: grid;
+    gap: .55rem;
+    min-inline-size: 0;
+}
+
+.schema-editor .schema-choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-inline-size: 0;
+}
+
+.schema-editor .schema-choice-inline {
+    flex-flow: row wrap;
+    gap: .45rem .7rem;
+}
+
+.schema-editor .schema-choice {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    width: fit-content;
+    max-inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: .3rem .6rem;
+    color: var(--brand-ink);
+    background: var(--brand-surface);
+    border: 1px solid var(--brand-border);
+    border-radius: .45rem;
+    overflow-wrap: anywhere;
+}
+
+.schema-editor .schema-choice input[type="checkbox"] {
+    flex: 0 0 auto;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--brand-accent-ink);
+}
+
+.schema-editor .schema-choice:has(input:checked) {
+    background: var(--control-tint);
+    border-color: var(--brand-accent-ink);
+}
+
+.schema-editor .schema-choice:has(input:disabled) { opacity: .78; }
+
+.schema-editor .schema-option-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.schema-editor .schema-option-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 2rem;
+    padding-inline: .55rem .25rem;
+    color: var(--brand-ink);
+    background: var(--control-tint);
+    border: 1px solid var(--brand-border);
+    border-radius: .45rem;
+    overflow-wrap: anywhere;
+}
+
+.schema-editor .schema-option-tag button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.75rem;
+    min-block-size: 1.75rem;
+    padding: .15rem;
+    border: 0;
+    border-radius: .3rem;
+    color: var(--brand-accent-ink);
+    background: transparent;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.schema-editor .schema-option-tag button:hover { background: var(--brand-surface); }
+
+.schema-editor .schema-option-empty {
+    margin: 0;
+    color: var(--brand-muted);
+    font-size: .86rem;
+}
+
+.schema-editor :is(.schema-multi-actions, .schema-tags-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    min-inline-size: 0;
+}
+
+.schema-editor :is(.schema-multi-trigger, .schema-multi-clear, .schema-tags-add) {
+    min-block-size: 2.5rem;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.schema-editor .schema-multi-trigger::after {
+    display: inline-block;
+    inline-size: .45em;
+    block-size: .45em;
+    margin-inline-start: .65em;
+    border-inline-end: .12em solid currentColor;
+    border-block-end: .12em solid currentColor;
+    transform: rotate(45deg) translateY(-.1em);
+    vertical-align: .15em;
+    content: "";
+}
+
+.schema-editor .schema-multi-trigger[aria-expanded="true"]::after {
+    transform: rotate(225deg) translateY(-.1em);
+}
+
+.schema-editor .schema-multi-panel {
+    display: grid;
+    gap: .55rem;
+    min-inline-size: 0;
+    padding: .65rem;
+    background: var(--brand-surface);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--brand-radius);
+}
+
+.schema-editor .schema-multi-panel[hidden] { display: none; }
+
+.schema-editor .schema-multi-panel .schema-choice-list {
+    max-block-size: 18rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.schema-editor .schema-multi-panel .schema-choice { width: 100%; }
+.schema-editor .schema-tags-input { flex: 1 1 12rem; }
+
+@media (pointer: coarse) {
+    .schema-editor :is(.schema-choice, .schema-multi-trigger, .schema-multi-clear, .schema-tags-add) { min-block-size: 2.75rem; }
+    .schema-editor .schema-option-tag button { min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+}

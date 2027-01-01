@@ -1,12 +1,22 @@
 """Presentation policy for the shared login page. Never grants permissions."""
 
 from utils.config.config_manager import ConfigurationError
+from utils.config.login_trust import oidc_console_scope as oidc_console_scope
+
+
+BUTTON_LABEL = '{provider}按钮文字'
+BUTTON_HELP = '留空使用「{provider}」。'
 
 
 def login_fields():
     from utils.config.managed import ManagedField
+    from utils.config.schema_catalog import field_from_declaration
+    from utils.config.schema_manifest import bundled_document
     from utils.oauth import OAuthFactory
 
+    document = bundled_document('login')
+    labels = document['dataSchema']['properties']['login']['properties']['labels']
+    order_help = document['uiSchema']['fields']['login.order']['help_text']
     group = '登录方式'
     providers = OAuthFactory.login_providers()
     choices = [('directory', '企业账号登录')]
@@ -17,13 +27,14 @@ def login_fields():
                        help_text='自动选择时优先展示企业单点登录。不可用的方式会自动跳过。')
     yield ManagedField('login.order', '其他方式的显示顺序', 'string_list', group, default=[],
                        validator=lambda items: len(set(items)) == len(items) and set(items) <= ids,
-                       help_text='每行填写一个标识。未列出的方式按默认顺序排列。可选值为 ' +
-                                 '、'.join(sorted(ids)) + '。本地管理员入口始终排在最后。')
+                       help_text=order_help.replace('{choices}', '、'.join(sorted(ids))))
     yield ManagedField('login.show_local_admin', '显示本地管理员登录入口', 'boolean', group, default=True,
                        help_text='关闭后仍可通过 /console/login/ 登录管理台。')
     for key, label in choices:
-        yield ManagedField(f'login.labels.{key}', f'{label}按钮文字', group=group, default='', max_length=48,
-                           help_text=f'留空使用「{label}」。')
+        yield field_from_declaration(f'login.labels.{key}', labels['additionalProperties'], {
+            'label': BUTTON_LABEL.format(provider=label), 'kind': 'text', 'group': group,
+            'help_text': BUTTON_HELP.format(provider=label),
+        })
 
 
 def require_employee_login(available, field="auth.providers"):
@@ -59,20 +70,3 @@ def validate_login(config):
         if path not in fields or not _typed(fields[path], value) or (
                 fields[path].validator and not fields[path].validator(value)):
             raise ConfigurationError(path, '请核对登录方式标识、排列顺序或按钮文字。')
-
-
-def oidc_console_scope(config):
-    """Bind an opt-in at login to the current organization's OIDC identity configuration."""
-    if ('oidc' not in config.enabled_providers()
-            or config.get('oauth_providers.oidc.console_login', False) is not True):
-        return None
-    from utils.oauth import OAuthFactory
-
-    login = OAuthFactory.login_for('oidc')
-    if login is None:
-        return None
-    application = login.application(config, 'oidc')
-    domains = config.get('oauth_providers.oidc.allowed_email_domains')
-    if not (application.get('issuer') and application.get('client_id') and domains):
-        return None
-    return {'realm': config.current_realm(), 'application': application, 'domains': domains}

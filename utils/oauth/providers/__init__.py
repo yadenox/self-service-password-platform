@@ -1,20 +1,17 @@
-# -*- coding: utf-8 -*-
-"""
-OAuth providers 包
+"""Compatibility imports for OAuth providers installed as authentication plugins."""
 
-此模块允许通过导入 providers 包触发 provider 模块的加载。
-"""
+from importlib import import_module
 
-__all__ = []
 
-try:
-    from .ding_provider import DingTalkProvider
-    __all__.append('DingTalkProvider')
-except ImportError:
-    pass
+_PROVIDERS = {'DingTalkProvider': 'ding_provider', 'WeWorkProvider': 'wework_provider'}
+__all__ = list(_PROVIDERS)
 
-try:
-    from .wework_provider import WeWorkProvider
-    __all__.append('WeWorkProvider')
-except ImportError:
-    pass
+
+def __getattr__(name):
+    if name not in _PROVIDERS:
+        raise AttributeError(name)
+    try:
+        module = import_module(f'.{_PROVIDERS[name]}', __name__)
+    except ImportError:
+        raise AttributeError(name) from None
+    return getattr(module, name)

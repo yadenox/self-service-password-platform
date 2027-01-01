@@ -1,0 +1,6 @@
+sms:
+  provider: azure
+  azure:
+    resource_name: ''  # 填写 Azure Communication Services 资源名称。
+    sender: ''  # 填写关联的国际号码、短码或已注册的发件人 ID。
+    access_key: '${SSPP_SMS_AZURE_ACCESS_KEY}'

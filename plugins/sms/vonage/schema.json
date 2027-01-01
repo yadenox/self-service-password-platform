@@ -1,0 +1,140 @@
+{
+  "id": "sms.vonage",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "vonage": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "enum": [
+                  "global",
+                  "eu",
+                  "us",
+                  "ap"
+                ],
+                "default": "global"
+              },
+              "sender": {
+                "type": "string",
+                "pattern": "^(?:\\+[1-9][0-9]{1,14}|[A-Za-z0-9](?:[A-Za-z0-9 ]{0,9}[A-Za-z0-9])?|[0-9]{1,15})(?![\\s\\S])"
+              },
+              "api_key": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "api_secret": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[!-~]{1,256}(?![\\s\\S])"
+              }
+            },
+            "title": "Vonage",
+            "required": [
+              "sender",
+              "api_key",
+              "api_secret"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.vonage.region": {
+        "label": "Vonage Region",
+        "kind": "choice",
+        "group": "Vonage (sms.vonage)",
+        "choices": [
+          [
+            "global",
+            "Global"
+          ],
+          [
+            "eu",
+            "EU"
+          ],
+          [
+            "us",
+            "US"
+          ],
+          [
+            "ap",
+            "APAC"
+          ]
+        ],
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "vonage"
+        }
+      },
+      "sms.vonage.sender": {
+        "label": "Vonage Sender",
+        "kind": "text",
+        "group": "Vonage (sms.vonage)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "vonage"
+        }
+      },
+      "sms.vonage.api_key": {
+        "label": "Vonage API Key",
+        "kind": "text",
+        "group": "Vonage (sms.vonage)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "vonage"
+        }
+      },
+      "sms.vonage.api_secret": {
+        "label": "Vonage API Secret",
+        "kind": "text",
+        "group": "Vonage (sms.vonage)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "vonage"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "region",
+      "sender",
+      "api_key"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.vonage",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.vonage",
+    "order": 450,
+    "matches": [
+      "sms.vonage"
+    ],
+    "labelKey": "module.sms.vonage"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.slack.bot_token.group": "Workplace messages · Slack (slack)",
+  "field.notifications.office.slack.bot_token.help": "Enter the bot token for the app installed in this Slack workspace. Update it when switching workspaces or rotating the token.",
+  "field.notifications.office.slack.bot_token.label": "Slack Bot Token",
+  "field.notifications.office.slack.recipient_attribute.group": "Workplace messages · Slack (slack)",
+  "field.notifications.office.slack.recipient_attribute.help": "Enter the LDAP attribute that contains the employee's member ID in this Slack workspace.",
+  "field.notifications.office.slack.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.slack.workspace_id.group": "Workplace messages · Slack (slack)",
+  "field.notifications.office.slack.workspace_id.label": "Slack workspace ID",
+  "module.notifications.office.slack": "Slack"
+}

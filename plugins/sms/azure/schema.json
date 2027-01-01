@@ -1,0 +1,102 @@
+{
+  "id": "sms.azure",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "azure": {
+            "type": "object",
+            "properties": {
+              "resource_name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?![\\s\\S])"
+              },
+              "sender": {
+                "type": "string",
+                "pattern": "^(?:\\+[1-9][0-9]{1,14}|[0-9]{3,8}|(?=[A-Za-z0-9]{1,11}(?![\\s\\S]))[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*)(?![\\s\\S])"
+              },
+              "access_key": {
+                "type": "string",
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9+/]+=*(?![\\s\\S])",
+                "maxLength": 512
+              }
+            },
+            "title": "Azure Communication Services SMS",
+            "required": [
+              "resource_name",
+              "sender",
+              "access_key"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.azure.resource_name": {
+        "label": "Azure 短信资源名称",
+        "kind": "text",
+        "group": "Azure Communication Services SMS (sms.azure)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "azure"
+        }
+      },
+      "sms.azure.sender": {
+        "label": "Azure 短信发件标识",
+        "kind": "text",
+        "group": "Azure Communication Services SMS (sms.azure)",
+        "yaml_first": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "azure"
+        }
+      },
+      "sms.azure.access_key": {
+        "label": "Azure 短信访问密钥",
+        "kind": "text",
+        "group": "Azure Communication Services SMS (sms.azure)",
+        "secret": true,
+        "yaml_first": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "azure"
+        }
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": [
+      "resource_name",
+      "sender"
+    ],
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "e164_numbers": true,
+    "builtin_notice_templates": true
+  },
+  "manifest": {
+    "id": "sms.azure",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.azure",
+    "order": 360,
+    "matches": [
+      "sms.azure"
+    ],
+    "labelKey": "module.sms.azure"
+  }
+}

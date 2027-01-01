@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     document.querySelectorAll('[data-config-restore]').forEach(option => {
         const field = document.getElementById(option.dataset.configRestore);
         if (!field) return;
@@ -61,7 +63,7 @@
         message.hidden = false;
         message.classList.remove('config-success', 'config-failure');
         const draft = form.hasAttribute('data-config-check-draft');
-        message.textContent = draft ? '正在验证草稿连接…' : '正在检查目录连接…';
+        message.textContent = draft ? t('正在验证草稿连接…', 'Testing the directory connection in the draft…') : t('正在检查目录连接…', 'Checking the directory connection…');
 
         const controller = new AbortController();
         const finish = window.SSPPLoading?.begin(message.textContent);
@@ -88,7 +90,7 @@
             message.textContent = result.message;
             message.classList.add(response.ok && result.success ? 'config-success' : 'config-failure');
         } catch {
-            message.textContent = '暂时无法取得检查结果，请稍后重试。';
+            message.textContent = t('暂时无法取得检查结果，请稍后重试。', 'Could not retrieve the check result. Try again in a moment.');
             message.classList.add('config-failure');
         } finally {
             window.clearTimeout(timeout);
@@ -106,7 +108,7 @@
                 return;
             }
             submittingRestart = {button, label: button.textContent};
-            button.textContent = '正在提交…';
+            button.textContent = t('正在提交…', 'Submitting…');
             restartButtons.forEach(item => { item.disabled = true; });
         });
     });
@@ -126,14 +128,14 @@
         copy.addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(code.textContent.trim());
-                status.textContent = '已复制重启命令。';
+                status.textContent = t('已复制重启命令。', 'Restart command copied.');
             } catch {
                 const selection = window.getSelection();
                 const range = document.createRange();
                 range.selectNodeContents(code);
                 selection.removeAllRanges();
                 selection.addRange(range);
-                status.textContent = '请复制已选中的命令。';
+                status.textContent = t('请复制已选中的命令。', 'Copy the selected command.');
             }
         });
     }
@@ -152,10 +154,10 @@
         // The agent can spend 255 seconds completing preflight, restart, health and audit.
         const deadline = Date.now() + 300000;
         const pending = {
-            accepted: '已受理重启，正在等待服务停止。',
-            restarting: '服务正在重启，访问可能短暂中断。',
-            checking: '正在检查服务健康和运行版本。',
-            busy: '已有重启任务，请等待完成。',
+            accepted: t('已受理重启，正在等待服务停止。', 'Restart accepted. Waiting for the service to stop.'),
+            restarting: t('服务正在重启，访问可能短暂中断。', 'The service is restarting. Access may be briefly interrupted.'),
+            checking: t('正在检查服务健康和运行版本。', 'Checking service health and the running version.'),
+            busy: t('已有重启任务，请等待完成。', 'A restart is already in progress. Wait for it to finish.'),
         };
 
         function update(text, state = 'pending') {
@@ -167,7 +169,7 @@
 
         async function poll() {
             if (Date.now() >= deadline) {
-                update('等待重启结果超时，请核对服务状态。', 'failure');
+                update(t('等待重启结果超时，请核对服务状态。', 'Timed out waiting for the restart result. Check the service status.'), 'failure');
                 return;
             }
 
@@ -182,18 +184,18 @@
                     signal: controller.signal,
                 });
                 if (response.status === 401 || response.status === 403 || response.type === 'opaqueredirect') {
-                    update('当前会话无法查看重启状态。请重新登录后核对运行版本。');
+                    update(t('当前会话无法查看重启状态。请重新登录后核对运行版本。', 'This session cannot view restart status. Sign in again to check the running version.'));
                     return;
                 }
                 if (!response.ok) throw new Error();
                 const result = await response.json();
                 if (result.published_version > target || (result.id && result.id !== job)) {
-                    update('配置版本或重启任务已更新。请刷新页面查看最新状态。');
+                    update(t('配置版本或重启任务已更新。请刷新页面查看最新状态。', 'The configuration version or restart job has changed. Refresh the page to check the current status.'));
                     return;
                 }
                 if (result.id === job && result.version === target) {
                     if (result.state === 'ready' && result.running_version === target && result.published_version === target) {
-                        update('服务已恢复，正在运行已发布版本。', 'success');
+                        update(t('服务已恢复，正在运行已发布版本。', 'The service is back online and running the published version.'), 'success');
                         const page = new URL(window.location.href);
                         page.searchParams.delete('restart');
                         page.searchParams.delete('restart_target');
@@ -201,7 +203,7 @@
                         return;
                     }
                     if (result.state === 'failed') {
-                        update('重启或配置验证失败。请核对服务状态和日志。', 'failure');
+                        update(t('重启或配置验证失败。请核对服务状态和日志。', 'Restart or configuration verification failed. Check the service status and logs.'), 'failure');
                         return;
                     }
                     if (result.state === 'ready') {
@@ -212,10 +214,10 @@
                 } else if (result.state === 'busy') {
                     update(pending.busy);
                 } else if (result.state === 'unavailable' || result.state === 'idle') {
-                    update('暂时无法读取重启状态，正在重试。');
+                    update(t('暂时无法读取重启状态，正在重试。', 'Could not read the restart status. Retrying.'));
                 }
             } catch {
-                update('暂时无法读取重启状态，正在重试。');
+                update(t('暂时无法读取重启状态，正在重试。', 'Could not read the restart status. Retrying.'));
             } finally {
                 window.clearTimeout(timeout);
             }

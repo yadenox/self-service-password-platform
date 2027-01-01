@@ -1,0 +1,57 @@
+{
+  "id": "notifications.office.wework",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "wework": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.wework.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · 企业微信 (wework)",
+        "runtime_validation": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.wework",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.wework",
+    "order": 111,
+    "matches": [
+      "notifications.office.wework"
+    ],
+    "labelKey": "module.notifications.office.wework"
+  },
+  "provider": {
+    "oauth_credentials": {
+      "corp_id": "text",
+      "agent_secret": "text",
+      "agent_id": "integer"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "field.sms.twilio.account_sid.group": "Twilio (sms.twilio)",
+  "field.sms.twilio.account_sid.label": "Twilio Account SID",
+  "field.sms.twilio.api_key_secret.group": "Twilio (sms.twilio)",
+  "field.sms.twilio.api_key_secret.label": "Twilio API Key Secret",
+  "field.sms.twilio.api_key_sid.group": "Twilio (sms.twilio)",
+  "field.sms.twilio.api_key_sid.label": "Twilio API Key SID",
+  "field.sms.twilio.messaging_service_sid.group": "Twilio (sms.twilio)",
+  "field.sms.twilio.messaging_service_sid.label": "Twilio Messaging Service SID",
+  "module.sms.twilio": "Twilio"
+}

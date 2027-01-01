@@ -1,0 +1,4 @@
+notifications:
+  office:
+    wework:
+      recipient_attribute: 'officeWeWorkId'

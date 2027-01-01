@@ -1,14 +1,15 @@
 {% extends "control/notices_base.html" %}
-{% load tz %}
+{% load i18n tz %}
 
-{% block title %}投递记录{% endblock %}
+{% block title %}{% translate '投递记录' %}{% endblock %}
 
 {% block notice_content %}
 <section class="panel stack" aria-labelledby="notice-deliveries-heading">
-    <h2 id="notice-deliveries-heading">投递记录</h2>
-    <div class="table-wrap" role="region" aria-label="投递记录" tabindex="0">
+    <h2 id="notice-deliveries-heading">{% translate '投递记录' %}</h2>
+    {% include 'control/table_start.html' with pagination_heading='notice-deliveries-heading' %}
+    <div class="table-wrap" role="region" aria-labelledby="notice-deliveries-heading" tabindex="0">
         <table>
-            <thead><tr><th scope="col">时间（UTC）</th><th scope="col">通知</th><th scope="col">渠道</th><th scope="col">模式</th><th scope="col">结果</th><th scope="col">次数</th><th scope="col">收件摘要</th><th scope="col">记录 ID</th></tr></thead>
+            <thead><tr><th scope="col">{% translate '时间（UTC）' %}</th><th scope="col">{% translate '通知' %}</th><th scope="col">{% translate '渠道' %}</th><th scope="col">{% translate '模式' %}</th><th scope="col">{% translate '结果' %}</th><th scope="col">{% translate '次数' %}</th><th scope="col">{% translate '收件摘要' %}</th><th scope="col">{% translate '记录 ID' %}</th></tr></thead>
             <tbody>
                 {% for row in entries %}
                 <tr>
@@ -18,11 +19,11 @@
                     <td>{{ row.attempts }}</td><td><code>{{ row.recipient|default:"—" }}</code></td><td><code>{{ row.id }}</code></td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="8">当前目录域暂无投递记录。</td></tr>
+                <tr><td colspan="8">{% if page.table_clear_url %}{% translate '没有符合条件的记录。' %}{% else %}{% translate '当前目录域暂无投递记录。' %}{% endif %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-    {% include "control/pagination.html" %}
+    {% include 'control/table_end.html' with pagination_heading='notice-deliveries-heading' %}
 </section>
 {% endblock %}

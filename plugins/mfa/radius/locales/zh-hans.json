@@ -1,0 +1,9 @@
+{
+  "module.mfa.radius": "RADIUS",
+  "field.mfa.radius.enabled.label": "启用 RADIUS 追加验证",
+  "field.mfa.radius.host.label": "RADIUS 主机",
+  "field.mfa.radius.nas_identifier.label": "RADIUS NAS 标识",
+  "field.mfa.radius.port.label": "RADIUS UDP 端口",
+  "field.mfa.radius.secret.label": "RADIUS 共享密钥",
+  "field.mfa.radius.timeout_seconds.label": "RADIUS 超时秒数"
+}

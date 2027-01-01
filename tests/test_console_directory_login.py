@@ -1,3 +1,6 @@
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import time
 from unittest.mock import patch
 
@@ -21,6 +24,7 @@ from apps.password_manager.response_handler import SessionManager
 from utils.config import get_config
 from utils.ldap import directory_admin
 from utils.ldap.factory import LDAPFactory
+from utils.oauth import OAuthFactory
 
 
 @override_settings(CONTROL_ENABLED=True, CONSOLE_MFA_REQUIRED=True)
@@ -38,7 +42,7 @@ class ConsoleDirectoryLoginTests(TestCase):
         config = get_config()
         self.enterContext(patch.dict(config._config, {
             'auth': {**config.get_dict('auth'), 'directory_login': True,
-                     'providers': ['wework', 'ding', 'feishu', 'oidc']},
+                     'providers': ['wework', 'ding', 'feishu', 'oidc', 'entra']},
             'recovery': {'unlock': ['totp']},
         }))
         bootstrap_roles()
@@ -165,13 +169,13 @@ class ConsoleDirectoryLoginTests(TestCase):
         self.assertEqual(self.post(reverse('console_password_change'), client=client).status_code, 403)
 
     def test_only_supported_employee_providers_are_accepted_and_unauthorized_user_is_not_created(self):
-        for provider in ('wework', 'ding', 'feishu', 'directory', 'oidc', 'recovery'):
+        for provider in ('wework', 'ding', 'feishu', 'directory', 'oidc', 'entra', 'recovery'):
             with self.subTest(provider=provider):
                 client = Client()
                 cache.clear()
                 self.bind_employee_session(client, provider)
                 grant = client.session[SessionManager.OAUTH_AUTH_SESSION_KEY]
-                if provider in ('oidc', 'recovery'):
+                if provider in ('oidc', 'entra', 'recovery'):
                     self.assertFalse(directory_console_available(grant))
                     self.assertEqual(self.post(self.bridge, client=client).status_code, 403)
                 else:
@@ -191,12 +195,50 @@ class ConsoleDirectoryLoginTests(TestCase):
             self.bind_employee_session(self.client, 'oidc', stable_id='other-id')
             self.assertEqual(self.post(self.bridge).status_code, 403)
             self.bind_employee_session(self.client, 'oidc')
-            self.assertTrue(directory_console_available(self.client.session[SessionManager.OAUTH_AUTH_SESSION_KEY]))
+            grant = self.client.session[SessionManager.OAUTH_AUTH_SESSION_KEY]
+            self.assertEqual(grant['oidc_console'], {'realm': 'default', 'domains': ['example.org'], 'application': {
+                'issuer': 'https://id.invalid', 'client_id': 'alpha', 'tenant_claim': None, 'tenant_value': None,
+                'backchannel_origin': None, 'ca_certs_file': None,
+            }})
+            self.assertTrue(directory_console_available(grant))
+            with patch.dict(oidc, allowed_email_domains=['another.example']):
+                self.assertFalse(directory_console_available(grant))
             _, activation = self.setup_activation()
             self.promote(activation)
             self.assertContains(self.client.get(self.home), self.employee)
             oidc['client_id'] = 'different-app'
             self.assertNotEqual(self.client.get(self.home).status_code, 200)
+
+    def test_trusted_provider_must_belong_to_the_realm_and_bundled_adapter(self):
+        self.bind_employee_session(self.client, 'wework')
+        grant = self.client.session[SessionManager.OAUTH_AUTH_SESSION_KEY]
+        self.assertFalse(directory_console_available({**grant, 'write_scope': 'unlock'}))
+        config = get_config()
+        with patch.dict(config._config, {'realms': {
+            'default': {'providers': ['ding']}, 'east': {'providers': ['wework']},
+        }}):
+            self.assertFalse(directory_console_available(grant))
+            self.assertFalse(directory_console_available({**grant, 'realm': 'missing'}))
+        adapter = OAuthFactory.provider_class('wework')
+        with TemporaryDirectory() as root:
+            substitute = replace(adapter.__plugin__, path=Path(root) / 'authentication' / 'wework')
+            with patch.object(adapter, '__plugin__', substitute):
+                self.assertFalse(directory_console_available(grant))
+                self.assertEqual(self.post(self.bridge).status_code, 403)
+        self.assertTrue(directory_console_available(grant))
+
+    def test_external_oidc_adapter_cannot_mint_console_scope(self):
+        config = get_config()
+        oidc = {'issuer': 'https://id.invalid', 'client_id': 'alpha', 'allowed_email_domains': ['example.org'],
+                'console_login': True}
+        adapter = OAuthFactory.provider_class('oidc')
+        with TemporaryDirectory() as root, patch.dict(config.get_dict('oauth_providers'), {'oidc': oidc}):
+            substitute = replace(adapter.__plugin__, path=Path(root) / 'authentication' / 'oidc')
+            with patch.object(adapter, '__plugin__', substitute):
+                self.bind_employee_session(self.client, 'oidc')
+                grant = self.client.session[SessionManager.OAUTH_AUTH_SESSION_KEY]
+                self.assertNotIn('oidc_console', grant)
+                self.assertEqual(self.post(self.bridge).status_code, 403)
 
     def test_employee_logout_and_employee_switch_invalidate_existing_console_sessions(self):
         _, activation = self.setup_activation()

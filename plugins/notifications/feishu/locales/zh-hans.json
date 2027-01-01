@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.feishu.recipient_attribute.group": "办公消息 · 飞书 (feishu)",
+  "field.notifications.office.feishu.recipient_attribute.label": "目录收件人属性",
+  "module.notifications.office.feishu": "飞书"
+}

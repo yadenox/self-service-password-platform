@@ -1,0 +1,17 @@
+{
+  "field.notifications.office.lineworks.bot_id.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.bot_id.label": "LINE WORKS bot ID",
+  "field.notifications.office.lineworks.client_id.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.client_id.label": "LINE WORKS client ID",
+  "field.notifications.office.lineworks.client_secret.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.client_secret.label": "LINE WORKS client secret",
+  "field.notifications.office.lineworks.domain_id.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.domain_id.label": "LINE WORKS domain ID",
+  "field.notifications.office.lineworks.private_key_b64.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.private_key_b64.label": "LINE WORKS service account private key (Base64)",
+  "field.notifications.office.lineworks.recipient_attribute.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.lineworks.service_account.group": "Workplace messages · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.service_account.label": "LINE WORKS service account",
+  "module.notifications.office.lineworks": "LINE WORKS"
+}

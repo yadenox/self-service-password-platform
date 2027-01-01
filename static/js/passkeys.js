@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     function decode(value) {
         const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
         return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
@@ -61,12 +63,12 @@
 
     async function ceremony(options, create) {
         if (!supported()) {
-            throw new Error('当前浏览器或站点不支持通行密钥。');
+            throw new Error(t('当前浏览器或站点不支持通行密钥。', 'This browser or site does not support passkeys.'));
         }
         const method = create ? 'create' : 'get';
         const credential = await navigator.credentials[method]({publicKey: browserOptions(options, create)});
         if (!credential) {
-            throw new Error('未完成通行密钥验证。');
+            throw new Error(t('未完成通行密钥验证。', 'Passkey verification did not complete.'));
         }
         return credentialJSON(credential, create);
     }
@@ -76,22 +78,22 @@
     async function post(url, formData) {
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 30000);
-        const finish = window.SSPPLoading?.begin('正在验证通行密钥…');
+        const finish = window.SSPPLoading?.begin(t('正在验证通行密钥…', 'Verifying the passkey…'));
         try {
             const response = await fetch(url, {
                 method: 'POST', signal: controller.signal, credentials: 'same-origin', body: formData,
                 headers: {'Accept': 'application/json'},
             });
             if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
-                throw new Error('操作失败，请返回安全中心后重试');
+                throw new Error(t('操作失败，请返回安全中心后重试', 'The action failed. Return to the security center and try again.'));
             }
             const result = await response.json();
             if (!result.success) {
-                throw new Error(result.message || '操作失败，请重试');
+                throw new Error(result.message || t('操作失败，请重试', 'The action failed. Try again.'));
             }
             return result.data;
         } catch (error) {
-            if (controller.signal.aborted) throw new Error('请求超时，请刷新页面后核对结果。');
+            if (controller.signal.aborted) throw new Error(t('请求超时，请刷新页面后核对结果。', 'The request timed out. Refresh the page to check the result.'));
             throw error;
         } finally {
             window.clearTimeout(timeout);
@@ -116,7 +118,7 @@
                 await callback(data);
                 window.location.reload();
             } catch (error) {
-                status.textContent = error instanceof DOMException ? '未完成设备验证，请重试。' : error.message;
+                status.textContent = error instanceof DOMException ? t('未完成设备验证，请重试。', 'Device verification did not complete. Try again.') : error.message;
                 status.hidden = false;
                 status.focus();
             } finally {
@@ -139,7 +141,7 @@
             await post(register.dataset.finishUrl, data);
         }, status);
     } else if (register) {
-        status.textContent = '当前浏览器或站点不支持添加通行密钥。';
+        status.textContent = t('当前浏览器或站点不支持添加通行密钥。', 'This browser or site does not support adding passkeys.');
         status.hidden = false;
     }
     if (remove) {

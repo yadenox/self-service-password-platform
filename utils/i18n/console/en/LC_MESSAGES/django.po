@@ -1,0 +1,1670 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Self-Service Password Platform\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: templates/control/directory_admin_activation.html:7
+#, python-format
+msgid "%(realm_name)s中的 %(username)s 可使用此码首次绑定控制台验证器。"
+msgstr ""
+"%(username)s can use this code to set up a management console authenticator "
+"in %(realm_name)s."
+
+#: templates/control/lockouts.html:41
+#, python-format
+msgid "%(total)s 条事件，%(missing_count)s 条缺少来源"
+msgstr "Total events: %(total)s. Missing source: %(missing_count)s."
+
+#: templates/control/directory_channel_binding.html:8
+msgid "AD 认证方式"
+msgstr "AD authentication method"
+
+#: templates/control/navigation.html:40 templates/control/testing.html:3
+#: templates/control/testing.html:6
+msgid "Mock 测试中心"
+msgstr "Mock testing"
+
+#: templates/control/directory_channel_binding.html:4
+msgid "NTLM 通道绑定（CBT）"
+msgstr "NTLM channel binding (CBT)"
+
+#: templates/control/notices_jobs.html:12
+msgid "Web 配置未为当前目录域启用内置调度。"
+msgstr ""
+"The web application configuration has built-in scheduling disabled for this "
+"directory realm."
+
+#: templates/control/notices.html:10 templates/control/notices.html:11
+#: templates/control/notices.html:12
+msgid "、"
+msgstr ", "
+
+#: templates/control/directory_admin_activation.html:9
+msgid "一次性激活码"
+msgstr "One-time activation code"
+
+#: templates/control/audit_index.html:75 templates/control/pagination.html:4
+msgid "上一页"
+msgstr "Previous"
+
+#: templates/control/audit_index.html:79 templates/control/pagination.html:6
+msgid "下一页"
+msgstr "Next"
+
+#: templates/control/testing.html:37
+msgid "不可查看"
+msgstr "Unavailable"
+
+#: templates/control/directory_channel_binding.html:17
+msgid "不支持"
+msgstr "Unsupported"
+
+#: templates/control/directory_admin.html:7
+msgid "为 AD 或 LDAP 用户和组分配控制台角色。组授权适用于组的直接成员。"
+msgstr ""
+"Grant management console roles to AD or LDAP users and groups. Group grants "
+"apply to direct members."
+
+#: templates/control/directory_admin.html:45
+msgid "为已有有效授权的目录用户签发。组内每位管理员分别领取自己的激活码。"
+msgstr ""
+"Issue codes to directory users with an active grant. Each administrator in a"
+" group receives their own code."
+
+#: templates/control/roles.html:7
+msgid "为已有的控制台账号分配指定目录域的角色，或撤回已有授权。"
+msgstr ""
+"Assign directory realm roles to existing management console accounts or "
+"revoke existing grants."
+
+#: templates/control/audit_index.html:44 templates/control/lockouts.html:40
+msgid "事件"
+msgstr "Event"
+
+#: templates/control/audit_index.html:48
+msgid "事件 ID"
+msgstr "Event ID"
+
+#: templates/control/lockouts.html:66 templates/control/lockouts.html:81
+msgid "事件数"
+msgstr "Event count"
+
+#: templates/control/notices_jobs.html:52
+msgid "任务状态"
+msgstr "Job status"
+
+#: templates/control/login.html:8
+msgid "使用为本地管理员单独设置的账号和密码。"
+msgstr "Use your local administrator username and password."
+
+#: templates/control/admin_passkey_login.html:5
+msgid "使用通行密钥验证"
+msgstr "Verify with a passkey"
+
+#: templates/control/roles.html:20
+msgid "保存变更"
+msgstr "Save changes"
+
+#: templates/control/change_password.html:7
+msgid "保存后，所有控制台会话都会失效，请使用新密码重新登录。员工目录密码在自助服务入口修改。"
+msgstr ""
+"Saving signs you out of all management console sessions. Sign in again with "
+"the new password. Employees change their directory passwords through self-"
+"service."
+
+#: templates/control/change_password.html:25
+msgid "保存并退出"
+msgstr "Save and sign out"
+
+#: templates/control/mfa_recovery_codes.html:6
+msgid "保存恢复码"
+msgstr "Save recovery codes"
+
+#: templates/control/mfa_recovery_codes.html:3
+msgid "保存管理台恢复码"
+msgstr "Save management console recovery codes"
+
+#: templates/control/change_password.html:3
+#: templates/control/change_password.html:6
+msgid "修改控制台登录密码"
+msgstr "Change console password"
+
+#: templates/control/roles.html:30
+msgid "停用"
+msgstr "Disabled"
+
+#: templates/control/login.html:30
+msgid "先登录员工端，再从账号菜单打开「管理控制台」。"
+msgstr ""
+"Sign in to the employee portal, then open Management console from the "
+"account menu."
+
+#: templates/control/lockouts.html:30
+msgid "全部"
+msgstr "All"
+
+#: templates/control/approvals.html:12
+msgid "全部状态"
+msgstr "All statuses"
+
+#: templates/control/notices_links.html:9
+msgid "关联来自员工通过办公平台完成的身份验证。撤销后，通知将停止使用该关联。"
+msgstr ""
+"These links come from employees verifying their identity through a workplace"
+" platform. Revoking a link stops notifications from using it."
+
+#: templates/control/navigation.html:15
+msgid "切换"
+msgstr "Switch"
+
+#: templates/control/notices_links.html:12
+msgid "创建时间（UTC）"
+msgstr "Created (UTC)"
+
+#: templates/control/notices.html:11
+msgid "到期前提醒天数"
+msgstr "Reminder days before expiration"
+
+#: templates/control/notices.html:16
+msgid "到期和过期提醒"
+msgstr "Expiration reminders"
+
+#: templates/control/login.html:31
+msgid "前往员工登录"
+msgstr "Go to employee sign-in"
+
+#: templates/control/notices_base.html:33
+#: templates/control/notices_links.html:4
+#: templates/control/notices_links.html:8
+#: templates/control/notices_links.html:10
+msgid "办公身份关联"
+msgstr "Office identity links"
+
+#: templates/control/notices_jobs.html:26
+msgid "加载版本"
+msgstr "Loaded version"
+
+#: templates/control/mfa_code_input.html:3
+msgid "动态口令或恢复码"
+msgstr "Authenticator code or recovery code"
+
+#: templates/control/audit_index.html:47
+msgid "原因"
+msgstr "Reason"
+
+#: templates/control/lockouts.html:45
+msgid "发生时间"
+msgstr "Event time"
+
+#: templates/control/notices.html:81
+msgid "发送测试通知"
+msgstr "Send test notification"
+
+#: templates/control/notices.html:96
+msgid "发送渠道"
+msgstr "Delivery channel"
+
+#: templates/control/directory_admin.html:25 templates/control/notices.html:81
+msgid "取消"
+msgstr "Cancel"
+
+#: templates/control/mfa_cancel.html:4
+msgid "取消并返回登录"
+msgstr "Cancel and return to sign-in"
+
+#: templates/control/notices.html:74
+#, python-format
+msgid "向 %(account)s 的%(channel)s渠道发送一条测试消息。"
+msgstr "Send a test message to %(account)s via %(channel)s."
+
+#: templates/control/notices_jobs.html:23
+#: templates/control/notices_jobs.html:31
+#: templates/control/notices_jobs.html:38
+msgid "启动 YAML"
+msgstr "Startup YAML"
+
+#: templates/control/roles.html:30
+msgid "启用"
+msgstr "Enabled"
+
+#: templates/control/account_diagnostic_form.html:14
+msgid "员工账号"
+msgstr "Employee account"
+
+#: templates/control/navigation.html:49
+msgid "品牌与界面"
+msgstr "Branding and appearance"
+
+#: templates/control/home.html:6
+msgid "在权限管理中为控制台账号分配目录域角色。"
+msgstr ""
+"Open Permissions to assign directory realm roles to management console "
+"accounts."
+
+#: templates/control/mfa_activate.html:15
+msgid "在认证器中打开"
+msgstr "Open in authenticator app"
+
+#: templates/control/notices.html:24
+msgid "在配置中心编辑通知设置"
+msgstr "Edit notification settings in Configuration Center"
+
+#: templates/control/directory_channel_binding.html:25
+msgid "域控制器是否强制通道绑定，须在域控核对。连接检查反映本次连接和服务账号权限。"
+msgstr ""
+"Check the domain controller to confirm whether it enforces channel binding. "
+"The connection check covers the current connection and service account "
+"permissions."
+
+#: templates/control/notices_jobs.html:52
+msgid "失败"
+msgstr "Failed"
+
+#: templates/control/mfa_activate.html:20
+msgid "如果激活码已重新签发，请先重新登录。"
+msgstr "If you received a new activation code, sign in again first."
+
+#: templates/control/mfa_reauth_required.html:8
+msgid "完成身份验证后，请返回原页面重新提交操作。"
+msgstr ""
+"After verifying your identity, return to the previous page and submit the "
+"action again."
+
+#: templates/control/notices_base.html:32
+#: templates/control/notices_jobs.html:8
+msgid "定时任务"
+msgstr "Scheduled jobs"
+
+#: templates/control/navigation.html:28
+msgid "审批"
+msgstr "Approvals"
+
+#: templates/control/approvals.html:20
+msgid "审批操作"
+msgstr "Review actions"
+
+#: templates/control/approvals.html:17
+msgid "审批请求列表"
+msgstr "Approval requests"
+
+#: templates/control/navigation.html:29
+msgid "审计"
+msgstr "Audit"
+
+#: templates/control/audit_index.html:4 templates/control/audit_index.html:7
+msgid "审计事件"
+msgstr "Audit events"
+
+#: templates/control/audit_index.html:73
+msgid "审计事件分页"
+msgstr "Audit event pagination"
+
+#: templates/control/audit_index.html:39
+msgid "审计事件列表"
+msgstr "Audit events"
+
+#: templates/control/directory_channel_binding.html:16
+msgid "客户端能力"
+msgstr "Client capability"
+
+#: templates/control/approvals.html:3 templates/control/approvals.html:6
+msgid "密码操作审批"
+msgstr "Password operation approvals"
+
+#: templates/control/audit_index.html:24
+msgid "导出 CSV"
+msgstr "Export CSV"
+
+#: templates/control/admin_passkey_manage.html:42
+msgid "尚未添加通行密钥。"
+msgstr "You have no passkeys yet."
+
+#: templates/control/mfa_recovery_codes.html:11
+msgid "已保存，进入管理台"
+msgstr "Saved. Continue to the management console"
+
+#: templates/control/roles.html:26
+msgid "已分配角色"
+msgstr "Assigned roles"
+
+#: templates/control/notices_jobs.html:23
+msgid "已发布版本"
+msgstr "Published version"
+
+#: templates/control/notices_jobs.html:52
+msgid "已受理"
+msgstr "Accepted"
+
+#: templates/control/diagnostics.html:16 templates/control/notices.html:19
+msgid "已启用"
+msgstr "Enabled"
+
+#: templates/control/notices.html:50
+#, python-format
+msgid "已扫描 %(scanned)s 个账号，%(eligible)s 个符合条件，跳过 %(skipped)s 个。"
+msgstr ""
+"Accounts scanned: %(scanned)s. Eligible: %(eligible)s. Skipped: %(skipped)s."
+
+#: templates/control/testing.html:24
+msgid "已投递"
+msgstr "Delivered"
+
+#: templates/control/directory_admin.html:56
+msgid "已授予的目录角色"
+msgstr "Granted directory roles"
+
+#: templates/control/roles.html:23
+msgid "已授权账号"
+msgstr "Authorized accounts"
+
+#: templates/control/roles.html:24
+msgid "已授权账号列表"
+msgstr "Authorized accounts"
+
+#: templates/control/admin_passkey_manage.html:26
+msgid "已添加的通行密钥"
+msgstr "Your passkeys"
+
+#: templates/control/mfa_security.html:9
+msgid "已绑定动态口令。"
+msgstr "Your authenticator is set up."
+
+#: templates/control/lockouts.html:31
+msgid "已记录"
+msgstr "Recorded"
+
+#: templates/control/notices_jobs.html:52
+msgid "已送达"
+msgstr "Delivered"
+
+#: templates/control/notices_links.html:12
+msgid "平台"
+msgstr "Platform"
+
+#: templates/control/navigation.html:45
+msgid "平台设置"
+msgstr "Platform settings"
+
+#: templates/control/navigation.html:46
+msgid "应用集成"
+msgstr "Application Integrations"
+
+#: templates/control/notices_jobs.html:52
+msgid "开始（UTC）"
+msgstr "Started (UTC)"
+
+#: templates/control/notices.html:61
+msgid "当前域没有启用到期提醒渠道。"
+msgstr "No expiration reminder channels are enabled for this directory realm."
+
+#: templates/control/approvals.html:44
+msgid "当前条件下没有审批请求。"
+msgstr "No approval requests match these filters."
+
+#: templates/control/lockouts.html:89
+msgid "当前条件下没有重复锁定记录。"
+msgstr "No repeat lockouts match these filters."
+
+#: templates/control/lockouts.html:55
+msgid "当前条件下没有锁定事件。"
+msgstr "No lockout events match these filters."
+
+#: templates/control/notices_links.html:31
+msgid "当前目录域暂无办公身份关联。"
+msgstr "No office identity links for this directory realm yet."
+
+#: templates/control/notices_deliveries.html:21
+msgid "当前目录域暂无投递记录。"
+msgstr "No delivery records for this directory realm yet."
+
+#: templates/control/notices_jobs.html:60
+msgid "当前目录域暂无运行记录。"
+msgstr "No job runs for this directory realm yet."
+
+#: templates/control/notices.html:66
+msgid "当前目录域未启用提醒渠道。邮件覆盖数用于评估启用后的范围。"
+msgstr ""
+"Reminder channels are disabled in this directory realm. The email coverage "
+"count shows how many people email reminders could reach."
+
+#: templates/control/notices.html:106
+msgid "当前目录域未在部署配置中指定测试账号。"
+msgstr ""
+"The deployment configuration has no test account for this directory realm."
+
+#: templates/control/audit_index.html:66
+msgid "当前目录域没有符合条件的事件。"
+msgstr "No events in this directory realm match these filters."
+
+#: templates/control/diagnostics.html:8
+msgid "当前目录域的运行配置摘要。部署与证书检查可通过 <code>python manage.py doctor</code> 执行。"
+msgstr ""
+"This summary shows the running configuration for the current directory "
+"realm. Run <code>python manage.py doctor</code> to check the deployment and "
+"certificates."
+
+#: templates/control/home.html:10
+msgid "当前目录域近况"
+msgstr "Current directory realm summary"
+
+#: templates/control/directory_channel_binding.html:5
+msgid "当前运行配置"
+msgstr "Current running configuration"
+
+#: templates/control/notices.html:28
+msgid "当前通知文案"
+msgstr "Current notification text"
+
+#: templates/control/diagnostics.html:16
+#: templates/control/directory_channel_binding.html:9
+#: templates/control/directory_channel_binding.html:13
+msgid "待核对"
+msgstr "Check needed"
+
+#: templates/control/notices_jobs.html:23
+msgid "待确认"
+msgstr "Awaiting confirmation"
+
+#: templates/control/mfa_activate.html:14
+#, python-format
+msgid "手动密钥 <code id=\"console-mfa-secret\">%(secret)s</code>"
+msgstr "Manual setup key <code id=\"console-mfa-secret\">%(secret)s</code>"
+
+#: templates/control/approvals.html:35
+msgid "批准"
+msgstr "Approve"
+
+#: templates/control/approvals.html:7
+msgid "批准后，员工仍需在自助服务中提交操作。未使用的批准可在有效期内撤销。"
+msgstr ""
+"After approval, the employee still needs to submit the operation through "
+"self-service. You can revoke an unused approval before it expires."
+
+#: templates/control/testing.html:24
+msgid "投递失败"
+msgstr "Delivery failed"
+
+#: templates/control/notices_base.html:31
+#: templates/control/notices_deliveries.html:4
+#: templates/control/notices_deliveries.html:8
+#: templates/control/notices_deliveries.html:9
+msgid "投递记录"
+msgstr "Delivery records"
+
+#: templates/control/approvals.html:37
+msgid "拒绝"
+msgstr "Deny"
+
+#: templates/control/notices_jobs.html:16
+msgid "按 Web 配置计算的下次调度（UTC）"
+msgstr "Next run from web settings (UTC)"
+
+#: templates/control/lockouts.html:78
+msgid "按事件数列出前 20 个账号"
+msgstr "Top 20 accounts by event count"
+
+#: templates/control/notices.html:56
+msgid "按策略选中"
+msgstr "Selected by policy"
+
+#: templates/control/directory_admin.html:24
+#: templates/control/directory_admin.html:32
+msgid "授予角色"
+msgstr "Grant role"
+
+#: templates/control/directory_admin.html:59
+msgid "授权对象"
+msgstr "Grant subject"
+
+#: templates/control/testing.html:15
+msgid "接收账号"
+msgstr "Recipient"
+
+#: templates/control/mock_code.html:12
+#, python-format
+msgid "接收账号 %(recipient)s"
+msgstr "Recipient %(recipient)s"
+
+#: templates/control/change_password.html:10
+msgid "控制台密码修改表单"
+msgstr "Management console password change"
+
+#: templates/control/navigation.html:23
+msgid "控制台导航"
+msgstr "Management console navigation"
+
+#: templates/control/testing.html:31
+msgid "控制台登录密码"
+msgstr "Management console password"
+
+#: templates/control/admin_passkey_manage.html:3
+#: templates/control/admin_passkey_manage.html:6
+msgid "控制台通行密钥"
+msgstr "Management console passkeys"
+
+#: templates/control/approvals.html:20
+msgid "提交时间"
+msgstr "Submitted"
+
+#: templates/control/notices.html:42
+msgid "提醒预演"
+msgstr "Reminder preview"
+
+#: templates/control/directory_admin.html:72
+msgid "撤回"
+msgstr "Revoke"
+
+#: templates/control/directory_admin.html:24
+msgid "撤回授权"
+msgstr "Revoke grant"
+
+#: templates/control/approvals.html:40 templates/control/notices_links.html:25
+msgid "撤销"
+msgstr "Revoke"
+
+#: templates/control/mfa_security.html:18
+msgid "撤销全部控制台会话"
+msgstr "Revoke all management console sessions"
+
+#: templates/control/approvals.html:20
+#: templates/control/directory_admin.html:59
+#: templates/control/notices_links.html:12
+msgid "操作"
+msgstr "Action"
+
+#: templates/control/audit_index.html:45
+msgid "操作或方式"
+msgstr "Action or method"
+
+#: templates/control/notices.html:16
+msgid "操作通知"
+msgstr "Action notifications"
+
+#: templates/control/directory_channel_binding.html:17
+msgid "支持"
+msgstr "Supported"
+
+#: templates/control/notices.html:75
+msgid "收件人"
+msgstr "Recipient"
+
+#: templates/control/notices_deliveries.html:11
+msgid "收件摘要"
+msgstr "Recipient digest"
+
+#: templates/control/roles.html:31
+msgid "无有效角色"
+msgstr "No active roles"
+
+#: templates/control/lockouts.html:66
+msgid "日期"
+msgstr "Date"
+
+#: templates/control/testing.html:15
+msgid "时间"
+msgstr "Time"
+
+#: templates/control/lockouts.html:12
+msgid "时间范围"
+msgstr "Time range"
+
+#: templates/control/audit_index.html:43
+#: templates/control/notices_deliveries.html:11
+msgid "时间（UTC）"
+msgstr "Time (UTC)"
+
+#: templates/control/roles.html:33
+msgid "暂无已授权的账号。"
+msgstr "No authorized accounts yet."
+
+#: templates/control/lockouts.html:71
+msgid "暂无数据。"
+msgstr "No data yet."
+
+#: templates/control/testing.html:40
+msgid "暂无模拟投递记录。"
+msgstr "No mock delivery records yet."
+
+#: templates/control/directory_admin.html:76
+msgid "暂无目录授权。"
+msgstr "No directory grants yet."
+
+#: templates/control/notices_jobs.html:10
+msgid "暂时无法读取当前任务状态。"
+msgstr "The current job status is temporarily unavailable."
+
+#: templates/control/mfa_security.html:13
+msgid "替换恢复码"
+msgstr "Replace recovery codes"
+
+#: templates/control/lockouts.html:15
+#, python-format
+msgid "最近 %(days)s 天"
+msgstr "Last %(days)s days"
+
+#: templates/control/notices_jobs.html:26
+msgid "最近上报（UTC）"
+msgstr "Last report (UTC)"
+
+#: templates/control/notices_jobs.html:15
+msgid "最近内置调度（UTC）"
+msgstr "Last built-in run (UTC)"
+
+#: templates/control/approvals.html:20
+msgid "最近审核人"
+msgstr "Last reviewer"
+
+#: templates/control/notices_links.html:12
+msgid "最近核对（UTC）"
+msgstr "Last verified (UTC)"
+
+#: templates/control/notices.html:56
+msgid "有可用收件人"
+msgstr "Reachable recipients"
+
+#: templates/control/approvals.html:20
+msgid "有效期"
+msgstr "Expires"
+
+#: templates/control/mock_code.html:14
+msgid "有效期至"
+msgstr "Expires at"
+
+#: templates/control/notices.html:19
+msgid "未启用"
+msgstr "Disabled"
+
+#: templates/control/notices_jobs.html:52
+msgid "未知"
+msgstr "Unknown"
+
+#: templates/control/login.html:7
+msgid "本地管理员登录"
+msgstr "Local administrator sign-in"
+
+#: templates/control/login.html:16
+msgid "本地管理员账号"
+msgstr "Local administrator username"
+
+#: templates/control/notices_jobs.html:26
+msgid "本域最近任务（UTC）"
+msgstr "Last job in this realm (UTC)"
+
+#: templates/control/navigation.html:53 templates/control/roles.html:3
+#: templates/control/roles.html:6
+msgid "权限管理"
+msgstr "Permissions"
+
+#: templates/control/lockouts.html:24 templates/control/lockouts.html:45
+msgid "来源代号"
+msgstr "Source identifier"
+
+#: templates/control/lockouts.html:28
+msgid "来源状态"
+msgstr "Source status"
+
+#: templates/control/lockouts.html:52
+msgid "来源缺失"
+msgstr "Source missing"
+
+#: templates/control/directory_admin.html:40
+msgid "查找授权对象"
+msgstr "Find directory object"
+
+#: templates/control/directory_admin.html:52
+msgid "查找目录用户"
+msgstr "Find directory user"
+
+#: templates/control/testing.html:7
+msgid "查看当前目录域的模拟邮件和短信。查看单条验证码时需再次输入控制台登录密码。"
+msgstr ""
+"View mock emails and text messages for the current directory realm. Reenter "
+"your management console password to view a verification code."
+
+#: templates/control/notices.html:72
+msgid "查看投递记录"
+msgstr "View delivery records"
+
+#: templates/control/mock_code.html:3 templates/control/mock_code.html:6
+msgid "查看模拟验证码"
+msgstr "View mock verification code"
+
+#: templates/control/notices_base.html:23
+msgid "查看配置"
+msgstr "View configuration"
+
+#: templates/control/testing.html:28
+msgid "查看验证码"
+msgstr "View verification code"
+
+#: templates/control/notices.html:52
+#, python-format
+msgid "查询失败 %(failed)s 个，结果未知 %(unknown)s 个。"
+msgstr "Failed lookups: %(failed)s. Unknown outcomes: %(unknown)s."
+
+#: templates/control/notices.html:103
+msgid "核对测试收件人"
+msgstr "Review test recipient"
+
+#: templates/control/account_diagnostic_form.html:5
+msgid "检查其他账号"
+msgstr "Check another account"
+
+#: templates/control/account_diagnostic_form.html:9
+msgid "检查当前目录域内的单个账号。此检查只读取目录属性，密码和写权限需另行验证。"
+msgstr ""
+"Check one account in the current directory realm. This check reads directory"
+" attributes only. Verify the password and write permissions separately."
+
+#: templates/control/navigation.html:24
+msgid "概览"
+msgstr "Overview"
+
+#: templates/control/notices_deliveries.html:11
+#: templates/control/notices_jobs.html:52
+msgid "模式"
+msgstr "Mode"
+
+#: templates/control/testing.html:12
+msgid "模拟收件箱"
+msgstr "Mock inbox"
+
+#: templates/control/mock_code.html:8
+msgid "模拟验证码"
+msgstr "Mock verification code"
+
+#: templates/control/notices_deliveries.html:11
+msgid "次数"
+msgstr "Attempts"
+
+#: templates/control/directory_admin_activation.html:11
+#, python-format
+msgid "此码 %(activation_minutes)s 分钟内可用一次。请通过可信渠道交付给该管理员。"
+msgstr ""
+"This single-use code expires in %(activation_minutes)s minutes. Share it "
+"with the administrator through a trusted channel."
+
+#: templates/control/account_diagnostics.html:26
+msgid "此结果来自目录属性，密码和写权限需另行验证。"
+msgstr ""
+"These results come from directory attributes. Verify the password and write "
+"permissions separately."
+
+#: templates/control/lockouts.html:63
+msgid "每日事件数"
+msgstr "Daily event counts"
+
+#: templates/control/notices.html:72
+#, python-format
+msgid "测试结果 %(test_outcome)s。"
+msgstr "Test result: %(test_outcome)s."
+
+#: templates/control/notices.html:89
+msgid "测试账号"
+msgstr "Test account"
+
+#: templates/control/notices.html:71
+msgid "测试通知"
+msgstr "Test notification"
+
+#: templates/control/admin_passkey_manage.html:29
+#, python-format
+msgid "添加于 %(created)s"
+msgstr "Added %(created)s"
+
+#: templates/control/admin_passkey_manage.html:7
+msgid "添加后，下次输入控制台密码可以选择用通行密钥完成第二步验证。"
+msgstr ""
+"Once you add a passkey, you can use it as your second step after entering "
+"your management console password."
+
+#: templates/control/admin_passkey_manage.html:13
+#: templates/control/admin_passkey_manage.html:22
+msgid "添加通行密钥"
+msgstr "Add a passkey"
+
+#: templates/control/audit_index.html:22
+msgid "清除筛选"
+msgstr "Clear filters"
+
+#: templates/control/notices.html:16 templates/control/notices.html:56
+#: templates/control/notices_deliveries.html:11
+#: templates/control/testing.html:15
+msgid "渠道"
+msgstr "Channel"
+
+#: templates/control/notices.html:54
+msgid "渠道覆盖情况"
+msgstr "Channel coverage"
+
+#: templates/control/notices.html:9
+msgid "渠道选择"
+msgstr "Channel selection"
+
+#: templates/control/notices.html:10
+msgid "渠道顺序"
+msgstr "Channel priority"
+
+#: templates/control/mfa_activate.html:36
+msgid "激活码"
+msgstr "Activation code"
+
+#: templates/control/notices_jobs.html:38
+#, python-format
+msgid "版本 %(version)s"
+msgstr "Version %(version)s"
+
+#: templates/control/notices_jobs.html:26
+msgid "版本状态"
+msgstr "Version status"
+
+#: templates/control/approvals.html:10 templates/control/approvals.html:20
+#: templates/control/notices_links.html:12 templates/control/roles.html:26
+#: templates/control/testing.html:15
+msgid "状态"
+msgstr "Status"
+
+#: templates/control/mfa_security.html:14
+msgid "生成新的一组恢复码后，原有恢复码立即失效。"
+msgstr ""
+"Generating a new set of recovery codes immediately invalidates the old "
+"codes."
+
+#: templates/control/mfa_activate.html:12
+msgid "用认证器扫描二维码，或手动输入密钥。"
+msgstr ""
+"Scan the QR code with your authenticator app or enter the setup key "
+"manually."
+
+#: templates/control/testing.html:15
+msgid "用途"
+msgstr "Purpose"
+
+#: templates/control/approvals.html:20
+msgid "申请人"
+msgstr "Requester"
+
+#: templates/control/login.html:26
+msgid "登录管理台"
+msgstr "Sign in to the management console"
+
+#: templates/control/directory_admin.html:16
+#: templates/control/directory_admin.html:59
+#: templates/control/navigation.html:6 templates/control/notices_base.html:16
+msgid "目录域"
+msgstr "Directory realm"
+
+#: templates/control/account_diagnostic_form.html:6
+#, python-format
+msgid "目录域 %(diagnosis_realm)s"
+msgstr "Directory realm %(diagnosis_realm)s"
+
+#: templates/control/directory_admin.html:3
+#: templates/control/directory_admin.html:6
+msgid "目录授权"
+msgstr "Directory grants"
+
+#: templates/control/directory_admin.html:57
+msgid "目录授权列表"
+msgstr "Directory grants"
+
+#: templates/control/login.html:29
+msgid "目录管理员"
+msgstr "Directory administrators"
+
+#: templates/control/directory_admin_activation.html:3
+#: templates/control/directory_admin_activation.html:6
+msgid "目录管理员激活码"
+msgstr "Directory administrator activation code"
+
+#: templates/control/lockouts.html:45
+msgid "目录类型"
+msgstr "Directory type"
+
+#: templates/control/directory_admin.html:18
+msgid "目录组 DN"
+msgstr "Directory group DN"
+
+#: templates/control/audit_index.html:50
+msgid "目标摘要"
+msgstr "Target digest"
+
+#: templates/control/testing.html:21
+msgid "短信"
+msgstr "SMS"
+
+#: templates/control/notices.html:34
+msgid "短信模板 ID"
+msgstr "SMS template IDs"
+
+#: templates/control/directory_admin.html:14
+msgid "确认撤回授权"
+msgstr "Confirm revocation"
+
+#: templates/control/notices_links.html:24
+msgid "确认撤销此关联"
+msgstr "Confirm revocation of this link"
+
+#: templates/control/testing.html:34
+msgid "确认查看"
+msgstr "View code"
+
+#: templates/control/directory_admin.html:14
+msgid "确认目录授权"
+msgstr "Confirm directory grant"
+
+#: templates/control/directory_admin.html:14
+msgid "确认签发激活码"
+msgstr "Confirm activation code issuance"
+
+#: templates/control/mfa_activate.html:43
+msgid "确认绑定"
+msgstr "Confirm setup"
+
+#: templates/control/notices.html:80
+msgid "确认通过此渠道发送一次"
+msgstr "Send once using this channel"
+
+#: templates/control/mfa_reauth.html:15
+msgid "确认验证"
+msgstr "Verify"
+
+#: templates/control/admin_passkey_manage.html:38
+msgid "移除此通行密钥"
+msgstr "Remove this passkey"
+
+#: templates/control/audit_index.html:77
+#, python-format
+msgid "第 %(current)s / %(total)s 页"
+msgstr "Page %(current)s of %(total)s"
+
+#: templates/control/pagination.html:5
+#, python-format
+msgid "第 %(current)s 页，共 %(total)s 页"
+msgstr "Page %(current)s of %(total)s"
+
+#: templates/control/approvals.html:15 templates/control/audit_index.html:21
+#: templates/control/lockouts.html:37
+msgid "筛选"
+msgstr "Filter"
+
+#: templates/control/approvals.html:9
+msgid "筛选审批请求"
+msgstr "Filter approval requests"
+
+#: templates/control/audit_index.html:9
+msgid "筛选审计事件"
+msgstr "Filter audit events"
+
+#: templates/control/directory_admin.html:24
+msgid "签发激活码"
+msgstr "Issue activation code"
+
+#: templates/control/directory_admin.html:44
+msgid "签发首次登录激活码"
+msgstr "Issue an activation code for first sign-in"
+
+#: templates/control/roles.html:8
+msgid "管理 AD / LDAP 目录授权"
+msgstr "Manage AD / LDAP directory grants"
+
+#: templates/control/mfa_activate.html:13
+msgid "管理台动态口令绑定二维码"
+msgstr "Management console authenticator setup QR code"
+
+#: templates/control/login.html:21
+msgid "管理台密码"
+msgstr "Management console password"
+
+#: templates/control/mfa_security.html:3
+msgid "管理台账号安全"
+msgstr "Management console account security"
+
+#: templates/control/login.html:3
+msgid "管理员登录"
+msgstr "Administrator sign-in"
+
+#: templates/control/roles.html:26
+msgid "管理员账号"
+msgstr "Administrator account"
+
+#: templates/control/navigation.html:16
+msgid "管理操作以当前目录域为准。"
+msgstr "Administrative actions apply to the current directory realm."
+
+#: templates/control/home.html:5
+msgid "管理概览"
+msgstr "Overview"
+
+#: templates/control/mfa_security.html:10
+msgid "管理通行密钥"
+msgstr "Manage passkeys"
+
+#: templates/control/mfa_activate.html:3 templates/control/mfa_activate.html:7
+msgid "绑定管理台动态口令"
+msgstr "Set up a management console authenticator"
+
+#: templates/control/notices_jobs.html:52
+msgid "结束（UTC）"
+msgstr "Finished (UTC)"
+
+#: templates/control/audit_index.html:46
+#: templates/control/notices_deliveries.html:11
+msgid "结果"
+msgstr "Result"
+
+#: templates/control/pagination.html:3
+msgid "结果分页"
+msgstr "Result pagination"
+
+#: templates/control/lockouts.html:7
+msgid "统计来自已导入的目录事件。日志记录的调用方可能是中转设备。"
+msgstr ""
+"These figures come from imported directory events. The caller recorded in "
+"the log may be an intermediary device."
+
+#: templates/control/lockouts.html:32
+msgid "缺失"
+msgstr "Missing"
+
+#: templates/control/directory_admin.html:19
+#: templates/control/directory_admin.html:59
+msgid "角色"
+msgstr "Role"
+
+#: templates/control/testing.html:22
+msgid "解锁账号"
+msgstr "Unlock account"
+
+#: templates/control/mfa_activate.html:29
+msgid "认证器显示的六位口令"
+msgstr "Six-digit code from your authenticator"
+
+#: templates/control/notices_deliveries.html:11
+msgid "记录 ID"
+msgstr "Record ID"
+
+#: templates/control/navigation.html:35
+msgid "诊断"
+msgstr "Diagnostics"
+
+#: templates/control/account_diagnostics.html:14
+msgid "诊断结果"
+msgstr "Diagnostic results"
+
+#: templates/control/account_diagnostic_form.html:17
+msgid "诊断账号"
+msgstr "Diagnose account"
+
+#: templates/control/admin_passkey_manage.html:46
+msgid "请先绑定验证器，再添加通行密钥。"
+msgstr "Set up an authenticator before adding a passkey."
+
+#: templates/control/mfa_recovery_codes.html:7
+msgid "请将恢复码离线保存。每枚码可在无法使用认证器时验证一次，本页只显示一次。"
+msgstr ""
+"Store your recovery codes offline. Each code works once if you cannot access"
+" your authenticator. These codes appear only once."
+
+#: templates/control/mfa_activate.html:19
+msgid "请输入安装向导或运维人员提供的一次性激活码。验证后，用验证器扫码绑定。"
+msgstr ""
+"Enter the one-time activation code from the setup wizard or your operator. "
+"After verification, scan the QR code to set up your authenticator."
+
+#: templates/control/notices.html:91 templates/control/notices.html:98
+#: templates/control/notices_base.html:18
+msgid "请选择"
+msgstr "Select an option"
+
+#: templates/control/notices.html:43
+msgid "读取当前目录域的账号状态，统计符合提醒条件的账号，以及各渠道覆盖的人数。"
+msgstr ""
+"Check account status in the current directory realm to count who qualifies "
+"for reminders and how many people each channel can reach."
+
+#: templates/control/notices_jobs.html:14
+msgid "调度时间"
+msgstr "Schedule time"
+
+#: templates/control/roles.html:11
+msgid "调整目录域角色"
+msgstr "Change directory realm roles"
+
+#: templates/control/lockouts.html:20 templates/control/lockouts.html:45
+#: templates/control/lockouts.html:81
+msgid "账号代号"
+msgstr "Account identifier"
+
+#: templates/control/lockouts.html:36
+msgid "账号和来源代号请输入至少 16 位十六进制字符。"
+msgstr ""
+"Enter at least 16 hexadecimal characters for the account and source "
+"identifiers."
+
+#: templates/control/mfa_security.html:5
+msgid "账号安全"
+msgstr "Account security"
+
+#: templates/control/audit_index.html:49
+#: templates/control/notices_links.html:12
+msgid "账号摘要"
+msgstr "Account digest"
+
+#: templates/control/account_diagnostic_form.html:5
+#: templates/control/account_diagnostics.html:3
+#: templates/control/account_diagnostics.html:7
+#: templates/control/navigation.html:38
+msgid "账号诊断"
+msgstr "Account diagnostics"
+
+#: templates/control/lockouts.html:3 templates/control/lockouts.html:6
+msgid "账号锁定来源"
+msgstr "Account lockout sources"
+
+#: templates/control/notices_jobs.html:52
+msgid "跳过"
+msgstr "Skipped"
+
+#: templates/control/mfa_reauth.html:8
+msgid "身份验证已完成。请返回原页面重新提交操作。"
+msgstr ""
+"Verification complete. Return to the previous page and submit the action "
+"again."
+
+#: templates/control/directory_admin.html:33
+msgid "输入准确的登录名或组名。组名重复时请使用完整 DN。"
+msgstr ""
+"Enter the exact username or group name. Use the full DN if multiple groups "
+"share the same name."
+
+#: templates/control/notices.html:12
+msgid "过期后提醒天数"
+msgstr "Reminder days after expiration"
+
+#: templates/control/navigation.html:27
+msgid "运维"
+msgstr "Operations"
+
+#: templates/control/notices.html:47
+msgid "运行只读预演"
+msgstr "Run read-only preview"
+
+#: templates/control/directory_channel_binding.html:12
+msgid "运行模式"
+msgstr "Runtime mode"
+
+#: templates/control/notices_jobs.html:22
+msgid "运行版本"
+msgstr "Running version"
+
+#: templates/control/notices_jobs.html:49
+msgid "运行记录"
+msgstr "Run history"
+
+#: templates/control/login.html:33
+msgid "返回员工改密入口"
+msgstr "Back to employee password change"
+
+#: templates/control/directory_admin.html:8
+msgid "返回权限管理"
+msgstr "Back to permissions"
+
+#: templates/control/mock_code.html:16
+msgid "返回模拟收件箱"
+msgstr "Back to mock inbox"
+
+#: templates/control/directory_admin_activation.html:12
+msgid "返回目录授权"
+msgstr "Back to directory grants"
+
+#: templates/control/mfa_reauth.html:9
+msgid "返回管理概览"
+msgstr "Back to overview"
+
+#: templates/control/admin_passkey_manage.html:8
+msgid "返回账户安全"
+msgstr "Back to account security"
+
+#: templates/control/notices_jobs.html:26
+msgid "进程"
+msgstr "Process"
+
+#: templates/control/notices_base.html:14
+msgid "选择通知目录域"
+msgstr "Select the directory realm for notifications"
+
+#: templates/control/notices_deliveries.html:11
+#: templates/control/notices_jobs.html:52
+msgid "通知"
+msgstr "Notification"
+
+#: templates/control/notices_base.html:4 templates/control/notices_base.html:8
+msgid "通知中心"
+msgstr "Notification Center"
+
+#: templates/control/notices_base.html:29
+msgid "通知中心导航"
+msgstr "Notification Center navigation"
+
+#: templates/control/notices_jobs.html:50
+msgid "通知任务运行记录"
+msgstr "Notification job history"
+
+#: templates/control/notices_jobs.html:4
+msgid "通知定时任务"
+msgstr "Scheduled notification jobs"
+
+#: templates/control/notices.html:14
+msgid "通知渠道配置"
+msgstr "Notification channel settings"
+
+#: templates/control/notices.html:7
+msgid "通知策略"
+msgstr "Notification policy"
+
+#: templates/control/navigation.html:51
+msgid "通知管理"
+msgstr "Notification Center"
+
+#: templates/control/notices_jobs.html:24
+msgid "通知进程运行版本"
+msgstr "Notification process versions"
+
+#: templates/control/testing.html:21
+msgid "邮件"
+msgstr "Email"
+
+#: templates/control/diagnostics.html:11
+msgid "部署配置摘要"
+msgstr "Deployment configuration summary"
+
+#: templates/control/notices_base.html:30
+msgid "配置与预演"
+msgstr "Configuration and dry run"
+
+#: templates/control/navigation.html:48
+msgid "配置中心"
+msgstr "Configuration Center"
+
+#: templates/control/directory_channel_binding.html:20
+msgid "配置结果"
+msgstr "Configuration status"
+
+#: templates/control/diagnostics.html:3 templates/control/diagnostics.html:7
+#: templates/control/navigation.html:37
+msgid "配置诊断"
+msgstr "Configuration diagnostics"
+
+#: templates/control/lockouts.html:78
+msgid "重复锁定"
+msgstr "Repeat lockouts"
+
+#: templates/control/mfa_reauth_required.html:9
+msgid "重新验证"
+msgstr "Verify again"
+
+#: templates/control/mfa_reauth.html:3
+msgid "重新验证管理台身份"
+msgstr "Verify your management console identity again"
+
+#: templates/control/mfa_reauth.html:6
+msgid "重新验证身份"
+msgstr "Verify your identity again"
+
+#: templates/control/testing.html:22
+msgid "重置密码"
+msgstr "Reset password"
+
+#: templates/control/lockouts.html:43
+msgid "锁定事件列表"
+msgstr "Lockout events"
+
+#: templates/control/navigation.html:30
+msgid "锁定分析"
+msgstr "Lockout analysis"
+
+#: templates/control/mfa_reauth_required.html:3
+#: templates/control/mfa_reauth_required.html:6
+msgid "需要重新验证身份"
+msgstr "Identity verification required"
+
+#: templates/control/admin_passkey_manage.html:18
+#: templates/control/admin_passkey_manage.html:34
+msgid "验证器验证码"
+msgstr "Authenticator code"
+
+#: templates/control/mfa_challenge.html:13
+msgid "验证并登录"
+msgstr "Verify and sign in"
+
+#: templates/control/mfa_security.html:8
+msgid "验证方式"
+msgstr "Verification methods"
+
+#: templates/control/mfa_activate.html:45
+msgid "验证激活码"
+msgstr "Verify activation code"
+
+#: templates/control/testing.html:15
+msgid "验证码"
+msgstr "Verification code"
+
+#: templates/control/mfa_challenge.html:3
+#: templates/control/mfa_challenge.html:6
+msgid "验证管理台登录"
+msgstr "Verify management console sign-in"
+
+#: templates/control/directory_channel_binding.html:5
+msgid "默认目录"
+msgstr "Default directory"
+
+#: templates/control/directory_admin.html:64
+#, python-format
+msgid "（%(subject)s）"
+msgstr "(%(subject)s)"
+
+#: templates/control/directory_admin.html:19
+#: templates/control/directory_admin.html:65
+msgid "（全站）"
+msgstr " (site-wide)"
+
+#: templates/control/admin_passkey_manage.html:29
+#, python-format
+msgid "，上次使用 %(last_used)s"
+msgstr ", last used %(last_used)s"
+
+#: templates/control/notices_jobs.html:15
+#: templates/control/notices_jobs.html:35
+#, python-format
+msgid "，已发送 %(sent)s"
+msgstr ", sent %(sent)s"
+
+msgid "插件管理"
+msgstr "Plugin management"
+
+msgid "查看部署端安装的插件及当前进程的加载结果。"
+msgstr "See which plugins are installed and how they loaded in this process."
+
+msgid "打开配置中心"
+msgstr "Open Configuration Center"
+
+msgid "查看应用集成"
+msgstr "View application integrations"
+
+msgid "此部署的配置由部署端维护。"
+msgstr "Manage configuration in the deployment environment."
+
+msgid "插件列表"
+msgstr "Plugin list"
+
+msgid "插件标识"
+msgstr "Plugin ID"
+
+msgid "类型"
+msgstr "Type"
+
+msgid "版本"
+msgstr "Version"
+
+msgid "没有发现插件或加载错误。"
+msgstr "No plugins or load errors were found."
+
+msgid "卸载前检查"
+msgstr "Before uninstalling"
+
+msgid "核对当前配置和所有目录域。检查登录入口、目录类型、二次验证、短信、通知和审批渠道是否仍引用该插件。卸载语言包前，确保用户能切换到其他语言。"
+msgstr "Review the current configuration in every directory realm. Check whether sign-in, directory, additional verification, SMS, notification, or approval settings still use the plugin. Before removing a language pack, make sure users can switch to another language."
+
+msgid "先切换到可用的替代项或停用相关功能。通过配置中心修改时，先预览差异再应用，并验证受影响的流程。"
+msgstr "Switch to an available replacement or turn off the affected feature. In Configuration Center, preview the changes before applying them, then verify the affected workflows."
+
+msgid "确认没有引用后，在部署端移除插件并重启服务。重启完成后返回此页核对加载结果。"
+msgstr "Once the plugin is no longer in use, remove it from the deployment environment and restart the service. Return to this page to check the result."
+
+msgid "外部认证"
+msgstr "External authentication"
+
+msgid "语言包"
+msgstr "Language pack"
+
+msgid "二次验证"
+msgstr "Additional verification"
+
+msgid "已发现"
+msgstr "Discovered"
+
+msgid "未加载"
+msgstr "Not loaded"
+
+msgid "插件路径超出部署目录。"
+msgstr "The plugin path is outside the deployment directory."
+
+msgid "无法读取插件文件。"
+msgstr "The plugin file could not be read."
+
+msgid "缺少 manifest.json。"
+msgstr "The manifest.json file is missing."
+
+msgid "manifest.json 格式无效。"
+msgstr "The manifest.json format is invalid."
+
+msgid "插件 API 版本不受支持。"
+msgstr "This plugin API version is unsupported."
+
+msgid "清单中的插件标识无效。"
+msgstr "The manifest contains an invalid plugin ID."
+
+msgid "插件类型与所在目录不符。"
+msgstr "The plugin type does not match its directory."
+
+msgid "插件版本格式无效。"
+msgstr "The plugin version format is invalid."
+
+msgid "清单中的能力声明无效。"
+msgstr "The capabilities declared in the manifest are invalid."
+
+msgid "清单中的显示名称无效。"
+msgstr "The manifest contains an invalid display name."
+
+msgid "多个插件声明了同一个标识。"
+msgstr "Multiple plugins declare the same ID."
+
+msgid "清单中的插件标识与目录名称不符。"
+msgstr "The plugin ID in the manifest does not match the directory name."
+
+msgid "缺少 provider.py。"
+msgstr "The provider.py file is missing."
+
+msgid "缺少 schema.json。"
+msgstr "The schema.json file is missing."
+
+msgid "schema.json 格式无效。"
+msgstr "The schema.json format is invalid."
+
+msgid "无法加载插件实现。请查看服务启动日志。"
+msgstr "The plugin could not be loaded. Check the service startup logs."
+
+msgid "插件实现不符合接口约定。"
+msgstr "The plugin implementation does not match the required interface."
+
+msgid "插件标识、能力或配置字段声明无效。"
+msgstr "The plugin declares an invalid ID, capability, or configuration field."
+
+msgid "插件标识与系统配置项重名。"
+msgstr "The plugin ID matches a built-in configuration key."
+
+msgid "插件标识重复或声明无效。"
+msgstr "The plugin ID is duplicated or its declaration is invalid."
+
+msgid "插件的凭据绑定范围或字段名称无效。"
+msgstr "The plugin declares an invalid credential binding scope or field name."
+
+msgid "插件文件检查未通过。请核对部署端的安装内容。"
+msgstr "Plugin file checks failed. Review the installed files in the deployment environment."
+
+msgid "接口或注册检查未通过。请查看服务启动日志。"
+msgstr "The interface or registration check failed. Review the service startup logs."
+
+msgid "当前进程未加载此插件。请核对安装内容与启动日志。"
+msgstr "This process did not load the plugin. Check the installed files and startup logs."
+
+msgid "配置选用按当前运行配置显示。语言包由用户选择。"
+msgstr "The selection status reflects the running configuration. Users choose their own language pack."
+
+msgid "配置选用"
+msgstr "Configured selection"
+
+msgid "配置入口"
+msgstr "Configuration"
+
+msgid "已选用"
+msgstr "Selected"
+
+msgid "未选用"
+msgstr "Not selected"
+
+msgid "配置结构未通过校验。请核对插件的 schema.json 及其模块声明。"
+msgstr "The configuration schema failed validation. Check the plugin's schema.json file and module declaration."
+
+msgid "插件字段"
+msgstr "Plugin fields"
+
+msgid "选用设置"
+msgstr "Selection settings"
+
+msgid "未安装"
+msgstr "Not installed"
+
+msgid "当前运行配置仍引用此插件。请在部署端恢复插件，或移除该引用。"
+msgstr "The running configuration still references this plugin. Restore it in the deployment environment or remove the reference."
+
+#: templates/control/plugins.html:20
+msgid "插件名称"
+msgstr "Plugin name"
+
+#: templates/control/plugins.html:35 templates/control/plugins.html:37
+msgid "基本信息"
+msgstr "Basic information"
+
+#: templates/control/plugins.html:45
+msgid "能力"
+msgstr "Capabilities"
+
+#: templates/control/plugins.html:51
+msgid "关闭"
+msgstr "Close"
+
+#: templates/control/pagination.html:6
+#, python-format
+msgid "显示第 %(start)s–%(end)s 条，共 %(total)s 条"
+msgstr "Showing %(start)s–%(end)s of %(total)s"
+
+#: templates/control/pagination.html:8
+#, python-format
+msgid "共 %(total)s 条"
+msgstr "%(total)s total"
+
+#: templates/control/pagination.html:25
+msgid "每页条数"
+msgstr "Rows per page"
+
+#: templates/control/pagination.html:30
+msgid "应用"
+msgstr "Apply"
+
+#: templates/control/mfa_reauth_required.html:7
+#, python-format
+msgid "此操作要求管理员在最近 %(minutes)s 分钟内完成身份验证。"
+msgstr "This operation requires you to have verified your administrator identity in the past %(minutes)s minutes."
+
+#: templates/control/table_start.html templates/control/local_pagination_attrs.html
+msgid "搜索"
+msgstr "Search"
+
+#: templates/control/local_pagination_attrs.html
+msgid "搜索表格"
+msgstr "Search this table"
+
+#: templates/control/local_pagination_attrs.html
+#: templates/control/notices.html templates/control/notices_deliveries.html
+#: templates/control/notices_jobs.html templates/control/notices_links.html
+msgid "没有符合条件的记录。"
+msgstr "No matching records."
+
+#: templates/control/local_pagination_attrs.html
+msgid "表格上方分页"
+msgstr "Pagination above the table"
+
+#: templates/control/local_pagination_attrs.html
+msgid "表格下方分页"
+msgstr "Pagination below the table"
+
+#: apps/control/audit.py
+msgid "关键词"
+msgstr "Keyword"
+
+#: apps/control/audit.py
+msgid "搜索事件 ID、操作或结果"
+msgstr "Search by event ID, action, or result"
+
+#: apps/control/lockout_urls.py
+msgid "搜索日期、目录类型或代号"
+msgstr "Search by date, directory type, or identifier"
+
+#: apps/control/lockout_urls.py
+msgid "搜索日期或事件数"
+msgstr "Search by date or event count"
+
+#: apps/control/lockout_urls.py
+msgid "搜索账号代号或事件数"
+msgstr "Search by account identifier or event count"
+
+#: apps/control/notice_views.py
+msgid "搜索渠道"
+msgstr "Search channels"
+
+#: apps/control/notice_views.py
+msgid "搜索通知、渠道、结果或收件摘要"
+msgstr "Search by notification, channel, result, or recipient digest"
+
+#: apps/control/notice_views.py
+msgid "搜索通知、模式或任务状态"
+msgstr "Search by notification, mode, or job status"
+
+#: apps/control/notice_views.py
+msgid "搜索平台、状态或账号摘要"
+msgstr "Search by platform, status, or account digest"
+
+#: apps/control/plugin_views.py
+msgid "搜索插件名称、标识或版本"
+msgstr "Search by plugin name, ID, or version"
+
+#: templates/control/plugins.html
+msgid "没有符合条件的插件。"
+msgstr "No plugins match your filters."
+
+#: apps/control/views.py
+msgid "搜索管理员账号"
+msgstr "Search administrator accounts"
+
+#: apps/control/views.py
+msgid "搜索申请人或审核人"
+msgstr "Search by requester or reviewer"
+
+#: templates/control/approvals.html
+msgid "查看全部审批请求"
+msgstr "View all approval requests"
+
+#: apps/control/directory_admin_views.py
+msgid "搜索目录对象名称或 DN"
+msgstr "Search by directory object name or DN"
+
+#: apps/control/views.py
+msgid "搜索接收账号"
+msgstr "Search recipient accounts"

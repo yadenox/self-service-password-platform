@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "site",
+      "order": 10,
+      "icon": "globe",
+      "labelKey": "category.site"
+    },
+    {
+      "id": "policy",
+      "order": 20,
+      "icon": "shield",
+      "labelKey": "category.policy"
+    },
+    {
+      "id": "directory",
+      "order": 30,
+      "icon": "server",
+      "labelKey": "category.directory"
+    },
+    {
+      "id": "authentication",
+      "order": 40,
+      "icon": "key",
+      "labelKey": "category.authentication"
+    },
+    {
+      "id": "oauth",
+      "order": 50,
+      "icon": "link",
+      "labelKey": "category.oauth"
+    },
+    {
+      "id": "approvals",
+      "order": 60,
+      "icon": "check",
+      "labelKey": "category.approvals"
+    },
+    {
+      "id": "notifications",
+      "order": 70,
+      "icon": "bell",
+      "labelKey": "category.notifications"
+    },
+    {
+      "id": "sms",
+      "order": 80,
+      "icon": "message-square",
+      "labelKey": "category.sms"
+    },
+    {
+      "id": "extensions",
+      "order": 90,
+      "icon": "puzzle",
+      "labelKey": "category.extensions"
+    }
+  ],
+  "modules": [
+    {
+      "id": "appearance",
+      "category": "site",
+      "legacyCategory": "site",
+      "topic": "appearance",
+      "schema": "system/site.json",
+      "order": 10,
+      "matches": [
+        "app",
+        "branding"
+      ],
+      "labelKey": "module.appearance"
+    },
+    {
+      "id": "approval-notices",
+      "category": "approvals",
+      "legacyCategory": "notifications",
+      "topic": "approval-notices",
+      "schema": "approvals/notices.json",
+      "order": 20,
+      "matches": [
+        "notifications.approvals"
+      ],
+      "labelKey": "module.approval-notices"
+    },
+    {
+      "id": "approvals",
+      "category": "approvals",
+      "legacyCategory": "policy",
+      "topic": "approvals",
+      "schema": "approvals/settings.json",
+      "order": 30,
+      "matches": [
+        "approvals"
+      ],
+      "labelKey": "module.approvals"
+    },
+    {
+      "id": "auth",
+      "category": "authentication",
+      "legacyCategory": "directory",
+      "topic": "auth",
+      "schema": "authentication/entries.json",
+      "order": 40,
+      "matches": [
+        "auth.directory_login",
+        "auth.providers"
+      ],
+      "labelKey": "module.auth",
+      "defaultRealm": true
+    },
+    {
+      "id": "deployment",
+      "category": "site",
+      "legacyCategory": "site",
+      "topic": "deployment",
+      "schema": [
+        "system/deployment/app.json",
+        "authentication/deployment/auth.json",
+        "system/deployment/cache.json",
+        "system/deployment/control.json",
+        "directory/deployment/ldap.json",
+        "authentication/deployment/mfa.json",
+        "system/deployment/mock.json",
+        "system/deployment/monitoring.json",
+        "system/deployment/network.json",
+        "notifications/deployment/notifications.json",
+        "oauth/deployment/oauth-providers.json",
+        "notifications/deployment/office-links.json",
+        "system/deployment/password-policy.json",
+        "system/deployment/security.json",
+        "sms/deployment/sms.json",
+        "system/deployment/file-config-ui.json"
+      ],
+      "order": 50,
+      "matches": [],
+      "labelKey": "module.deployment"
+    },
+    {
+      "id": "directory-realm",
+      "category": "directory",
+      "legacyCategory": "directory",
+      "topic": "label",
+      "schema": "directory/realm.json",
+      "order": 60,
+      "matches": [
+        "label"
+      ],
+      "labelKey": "module.label",
+      "defaultRealm": true
+    },
+    {
+      "id": "email",
+      "category": "notifications",
+      "legacyCategory": "notifications",
+      "topic": "email",
+      "schema": "notifications/email.json",
+      "order": 70,
+      "matches": [
+        "notifications.email"
+      ],
+      "labelKey": "module.email"
+    },
+    {
+      "id": "ldap",
+      "category": "directory",
+      "legacyCategory": "directory",
+      "topic": "ldap",
+      "schema": [
+        "directory/ldap/connection.json",
+        "directory/ldap/ad.json",
+        "directory/ldap/openldap.json",
+        "directory/ldap/credentials.json"
+      ],
+      "order": 80,
+      "matches": [
+        "ldap"
+      ],
+      "labelKey": "module.ldap",
+      "defaultRealm": true
+    },
+    {
+      "id": "login",
+      "category": "authentication",
+      "legacyCategory": "site",
+      "topic": "login",
+      "schema": "authentication/login.json",
+      "order": 90,
+      "matches": [
+        "login"
+      ],
+      "labelKey": "module.login"
+    },
+    {
+      "id": "notification-templates",
+      "category": "notifications",
+      "legacyCategory": "notifications",
+      "topic": "notification-templates",
+      "schema": "notifications/templates.json",
+      "order": 100,
+      "matches": [
+        "notifications.templates"
+      ],
+      "labelKey": "module.notification-templates"
+    },
+    {
+      "id": "notifications",
+      "category": "notifications",
+      "legacyCategory": "notifications",
+      "topic": "notifications",
+      "schema": "notifications/delivery.json",
+      "order": 110,
+      "matches": [
+        "notifications"
+      ],
+      "labelKey": "module.notifications"
+    },
+    {
+      "id": "password-policy",
+      "category": "policy",
+      "legacyCategory": "policy",
+      "topic": "password-policy",
+      "schema": "system/password-policy.json",
+      "order": 280,
+      "matches": [
+        "password_policy"
+      ],
+      "labelKey": "module.password-policy"
+    },
+    {
+      "id": "public-origin",
+      "category": "site",
+      "legacyCategory": "site",
+      "topic": "public-origin",
+      "schema": "system/public-origin.json",
+      "order": 290,
+      "matches": [
+        "app.allowed_hosts",
+        "oauth.home_url",
+        "oauth.redirect_url_prefix"
+      ],
+      "labelKey": "module.public-origin"
+    },
+    {
+      "id": "recovery",
+      "category": "authentication",
+      "legacyCategory": "directory",
+      "topic": "recovery",
+      "schema": "authentication/recovery.json",
+      "order": 300,
+      "matches": [
+        "recovery"
+      ],
+      "labelKey": "module.recovery",
+      "defaultRealm": true
+    },
+    {
+      "id": "session-rate-limiting-legacy",
+      "category": "policy",
+      "legacyCategory": "policy",
+      "topic": "session-rate-limiting",
+      "schema": "system/session-rate-limiting-legacy.json",
+      "order": 310,
+      "matches": [],
+      "labelKey": "module.session-rate-limiting"
+    },
+    {
+      "id": "session-rate-limiting",
+      "category": "policy",
+      "legacyCategory": "policy",
+      "topic": "session-rate-limiting",
+      "schema": "system/session-rate-limiting.json",
+      "order": 320,
+      "matches": [
+        "security",
+        "auth.session_timeout",
+        "auth.session_expire_at_browser_close"
+      ],
+      "labelKey": "module.session-rate-limiting"
+    },
+    {
+      "id": "sms-verification",
+      "category": "sms",
+      "legacyCategory": "notifications",
+      "topic": "sms-verification",
+      "schema": "sms/verification.json",
+      "order": 330,
+      "matches": [
+        "sms.code",
+        "sms.rate_limiting"
+      ],
+      "labelKey": "module.sms-verification"
+    },
+    {
+      "id": "sms",
+      "category": "sms",
+      "legacyCategory": "notifications",
+      "topic": "sms",
+      "schema": "sms/settings.json",
+      "order": 410,
+      "matches": [
+        "sms.provider",
+        "sms.enabled",
+        "recovery.personal_contact_sms_notice_template",
+        "notifications.expiry.sms.upcoming_template_id",
+        "notifications.expiry.sms.expired_template_id",
+        "notifications.expiry.sms.test_template_id"
+      ],
+      "labelKey": "module.sms"
+    }
+  ],
+  "dynamicModules": [
+    {
+      "prefix": "notifications.office",
+      "topic": "notifications.office",
+      "category": "notifications",
+      "legacyCategory": "notifications",
+      "exclude": [
+        "operations",
+        "expiry"
+      ]
+    },
+    {
+      "prefix": "oauth_providers",
+      "topic": "oauth_providers",
+      "category": "oauth",
+      "legacyCategory": "directory",
+      "defaultRealm": true
+    },
+    {
+      "prefix": "oauth.user_identifier_mapping",
+      "topic": "oauth_providers",
+      "category": "oauth",
+      "legacyCategory": "directory",
+      "defaultRealm": true
+    },
+    {
+      "prefix": "sms",
+      "topic": "sms",
+      "category": "sms",
+      "legacyCategory": "notifications"
+    },
+    {
+      "prefix": "extensions",
+      "topic": "extensions",
+      "category": "extensions",
+      "legacyCategory": "extensions"
+    }
+  ]
+}

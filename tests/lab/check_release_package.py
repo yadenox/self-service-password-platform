@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from deploy.linux.image_archive import identity_environment
+from deploy.linux.plugin_examples import plugin_examples
 
 
 ARCHIVE_NAME = re.compile(r"sspp-(v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))-linux-(amd64|arm64)(-offline)?\.tar\.gz")
@@ -18,34 +19,41 @@ LICENSE_NAME = re.compile(r"[A-Za-z0-9-]+\.txt")
 IMAGE_REFERENCE = re.compile(r"[a-z0-9][A-Za-z0-9._:/@-]+")
 REQUIRED = {
     "LICENSE", "VERSION", "release.env", "SHA256SUMS", "install.sh",
-    ".env.example", "conf/config.yaml.example", "docs/architecture.svg",
+    ".env.example", "conf/config.yaml.example", "conf/config.en.yaml.example", "conf/config.schema.json",
+    "docs/architecture.svg", "docs/en/architecture.svg",
     "deploy/linux/sspp", "deploy/linux/compose.yaml", "deploy/linux/compose.setup.yaml",
     "deploy/linux/lib/core.sh", "deploy/linux/lib/dependencies.sh",
     "deploy/linux/lib/lifecycle.sh", "deploy/linux/lib/lifecycle_state.py",
     "deploy/linux/fetch-docker.sh", "deploy/linux/docker-dependencies.tsv",
     "deploy/linux/docker-license-sources.tsv",
     "deploy/restart/agent.py", "deploy/restart/file_agent.py",
+    "deploy/teams/build_app.py", "deploy/teams/color.png", "deploy/teams/outline.png",
 }
 OFFLINE = {
     "images/sspp-images.tar", "images/identities.env",
     "dependencies/docker/docker.tgz", "dependencies/docker/docker-compose",
     "dependencies/docker/SHA256SUMS", "dependencies/docker/SOURCES.txt",
 }
-PUBLIC_GUIDES = {"readme.md", "SECURITY.md", "docs/README.md"} | {
-    f"docs/{name}.md"
+PUBLIC_GUIDES = {"readme.md", "README.zh-CN.md", "SECURITY.md", "SECURITY.en.md"} | {
+    f"{directory}/{name}.md"
+    for directory in ("docs", "docs/en")
     for name in (
-        "approvals", "audit", "branding", "console", "configuration-fields", "deployment", "directory", "doctor",
-        "employee", "factors", "file-config", "linux-install", "lockout", "managed-config",
+        "README", "approvals", "audit", "branding", "cloud-sms", "console", "configuration-fields", "demo", "deployment", "directory",
+        "doctor", "employee", "factors", "file-config", "global-channels", "graph-mail", "http-sms",
+        "internationalization", "linux-install", "lockout",
+        "managed-config",
         "monitoring", "notifications", "oidc", "platform-integration", "platform-wework", "platform-ding",
-        "platform-feishu", "providers",
-        "realms", "recovery", "setup", "upgrade",
+        "platform-feishu", "plugins", "providers",
+        "radius", "realms", "recovery", "regional-messaging", "saml", "setup", "sms-networks", "teams-app",
+        "upgrade", "workplace-approvals", "workplace-signin",
     )
 }
-PUBLIC_SCREENSHOTS = {
-    f"docs/screenshot/{name}.png"
+PUBLIC_MEDIA = {"docs/en/screenshot/recovery-demo.mp4"} | {
+    f"{directory}/{name}.png"
+    for directory in ("docs/screenshot", "docs/en/screenshot")
     for name in (
         "account-menu", "approval", "change-password", "employee-desktop", "employee-mobile", "home-desktop",
-        "login", "login-mobile", "management", "recovery", "reset-password", "security",
+        "login", "login-mobile", "management", "realms", "recovery", "reset-password", "security", "unlock",
     )
 }
 
@@ -96,7 +104,8 @@ def verify_package(path):
             licenses[name] = digest
         assert licenses, "Missing Docker license inventory"
 
-        expected = REQUIRED | PUBLIC_GUIDES | PUBLIC_SCREENSHOTS
+        examples = dict(plugin_examples())
+        expected = REQUIRED | PUBLIC_GUIDES | PUBLIC_MEDIA | examples.keys()
         expected |= {f"deploy/linux/docker-licenses/{name}" for name in licenses}
         if offline:
             expected |= OFFLINE | {f"dependencies/docker/LICENSES/{name}" for name in licenses}
@@ -121,6 +130,8 @@ def verify_package(path):
         assert all(IMAGE_REFERENCE.fullmatch(value) for value in refs.values())
         for name, digest in licenses.items():
             assert manifest[f"deploy/linux/docker-licenses/{name}"] == digest
+        for name, digest in examples.items():
+            assert manifest[name] == digest, name
         for guide in PUBLIC_GUIDES:
             content = read(guide).decode()
             links = re.findall(r"\]\(([^ ()]+)\)", content)
@@ -128,7 +139,8 @@ def verify_package(path):
             for href in links:
                 if href.startswith(("http:", "https:", "mailto:", "#")):
                     continue
-                target = posixpath.normpath(posixpath.join(posixpath.dirname(guide), href.split("#", 1)[0]))
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(guide), re.split(r"[?#]", href, 1)[0]))
+                assert target.split("/", 1)[0] != "website", f"Source website link in {guide}: {href}"
                 assert target in files, f"Broken local link in {guide}: {href}"
 
         if offline:

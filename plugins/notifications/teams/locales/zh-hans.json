@@ -1,0 +1,13 @@
+{
+  "field.notifications.office.teams.app_id.group": "办公消息 · Microsoft Teams (teams)",
+  "field.notifications.office.teams.app_id.label": "Teams 机器人应用 ID",
+  "field.notifications.office.teams.client_secret.group": "办公消息 · Microsoft Teams (teams)",
+  "field.notifications.office.teams.client_secret.help": "填写 Teams 机器人应用的有效客户端密钥。切换租户或机器人应用时请同步更换密钥。",
+  "field.notifications.office.teams.client_secret.label": "Teams 机器人客户端密钥",
+  "field.notifications.office.teams.recipient_attribute.group": "办公消息 · Microsoft Teams (teams)",
+  "field.notifications.office.teams.recipient_attribute.help": "填写 LDAP 属性名。该属性须包含员工在此 Microsoft Entra 租户中的用户对象 ID。",
+  "field.notifications.office.teams.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.teams.tenant_id.group": "办公消息 · Microsoft Teams (teams)",
+  "field.notifications.office.teams.tenant_id.label": "Microsoft Entra 租户 ID",
+  "module.notifications.office.teams": "Microsoft Teams"
+}

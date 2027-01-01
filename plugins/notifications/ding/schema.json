@@ -1,0 +1,57 @@
+{
+  "id": "notifications.office.ding",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "ding": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.ding.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · 钉钉 (ding)",
+        "runtime_validation": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.ding",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.ding",
+    "order": 112,
+    "matches": [
+      "notifications.office.ding"
+    ],
+    "labelKey": "module.notifications.office.ding"
+  },
+  "provider": {
+    "oauth_credentials": {
+      "app_key": "text",
+      "app_secret": "text",
+      "app_id": "integer"
+    }
+  }
+}

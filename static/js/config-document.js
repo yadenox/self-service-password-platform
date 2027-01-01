@@ -47,6 +47,8 @@
         module.exports = {outline, insert, lineHints};
         return;
     }
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const byId = id => document.getElementById(id);
     const editor = byId('config-yaml-draft');
     if (!editor || !byId('document-tools')) return;
@@ -63,7 +65,7 @@
     function showHint() {
         if (!guide) return;
         const line = editor.value.slice(0, editor.selectionStart).split('\n').length - 1;
-        guide.textContent = notes.get(line) || '点击左侧键名或将光标移到配置键所在行，查看填写说明。';
+        guide.textContent = notes.get(line) || t('点击左侧键名或将光标移到配置键所在行，查看填写说明。', 'Select a key on the left or place the cursor on its line to see field help.');
     }
 
     function jump(line) {
@@ -101,7 +103,7 @@
             if (label) target.setAttribute('aria-label', target.title);
             if (!depth && initial.get(row.path) !== lines.slice(row.line, row.end).join('\n')) {
                 target.textContent += ' •';
-                target.title += '（未保存）';
+                target.title += t('（未保存）', ' (unsaved)');
             }
             branch.append(entry);
             if (children.length) {
@@ -118,7 +120,7 @@
                     toggle.textContent = expanded ? '▾' : '▸';
                     toggle.setAttribute('aria-expanded', String(expanded));
                 };
-                toggle.setAttribute('aria-label', '展开或折叠 ' + row.key);
+                toggle.setAttribute('aria-label', t(`展开或折叠 ${row.key}`, `Expand or collapse ${row.key}`));
                 show(!!term || open.has(row.path));
                 entry.append(toggle);
                 branch.append(list);
@@ -135,7 +137,7 @@
             const branch = render(row, 0, false);
             if (branch) fragment.append(branch);
         }
-        tree.replaceChildren(fragment.childNodes.length ? fragment : '未找到匹配的配置键');
+        tree.replaceChildren(fragment.childNodes.length ? fragment : t('未找到匹配的配置键', 'No matching configuration keys'));
     }
 
     let timer;
@@ -168,7 +170,7 @@
         const source = editor.value;
         const group = picker.value;
         submit.disabled = true;
-        message.textContent = '正在检查配置段…';
+        message.textContent = t('正在检查配置段…', 'Checking the configuration section…');
         try {
             const body = new FormData();
             body.set('action', 'insert-section');
@@ -182,24 +184,24 @@
             });
             const plan = await response.json();
             if (!response.ok) {
-                message.textContent = plan.error || '请检查配置后重试。';
+                message.textContent = plan.error || t('请检查配置后重试。', 'Check the configuration and try again.');
                 return;
             }
             if (editor.readOnly || editor.value !== source || picker.value !== group) {
-                message.textContent = '内容已改变，请重新添加。';
+                message.textContent = t('内容已改变，请重新添加。', 'The content has changed. Add the section again.');
                 return;
             }
             if (plan.patches.length) {
                 editor.value = insert(source, plan.patches);
                 editor.dispatchEvent(new Event('input', {bubbles: true}));
-                message.textContent = '已补入缺少的字段，尚未保存。请核对示例值。';
+                message.textContent = t('已补入缺少的字段，尚未保存。请核对示例值。', 'Missing fields were added to the unsaved draft. Review the example values.');
             } else {
-                message.textContent = '示例字段均已存在，已定位到原配置。';
+                message.textContent = t('示例字段均已存在，已定位到原配置。', 'All example fields are already present. The editor has moved to them.');
             }
             byId('add-section').open = false;
             jump(plan.line);
         } catch {
-            message.textContent = '未能添加配置段，请检查登录状态或网络连接。';
+            message.textContent = t('未能添加配置段，请检查登录状态或网络连接。', 'Could not add the configuration section. Check your sign-in status or network connection.');
         } finally {
             submit.disabled = false;
         }

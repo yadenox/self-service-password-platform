@@ -1,0 +1,14 @@
+{
+  "field.oauth_providers.larksuite.app_id.group": "默认目录 · Lark",
+  "field.oauth_providers.larksuite.app_id.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.larksuite.app_id.label": "应用 ID",
+  "field.oauth_providers.larksuite.app_secret.group": "默认目录 · Lark",
+  "field.oauth_providers.larksuite.app_secret.help": "更换应用标识时请同时更新密钥。",
+  "field.oauth_providers.larksuite.app_secret.label": "替换应用密钥",
+  "field.oauth_providers.larksuite.tenant_key.group": "默认目录 · Lark",
+  "field.oauth_providers.larksuite.tenant_key.help": "更换应用时须同时填写新密钥。",
+  "field.oauth_providers.larksuite.tenant_key.label": "Lark 租户标识",
+  "field.oauth_providers.larksuite.trust_user_id_mapping.group": "默认目录 · Lark",
+  "field.oauth_providers.larksuite.trust_user_id_mapping.label": "确认 Lark User ID 与目录登录名一一对应",
+  "module.oauth_providers.larksuite": "Lark"
+}

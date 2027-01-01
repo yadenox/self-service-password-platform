@@ -1,0 +1,72 @@
+{
+  "id": "public-origin",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth": {
+        "type": "object",
+        "properties": {
+          "home_url": {
+            "type": "string"
+          },
+          "redirect_url_prefix": {
+            "type": "string",
+            "enum": [
+              "/resetPassword",
+              "/unlockAccount"
+            ],
+            "default": "/resetPassword"
+          }
+        }
+      },
+      "app": {
+        "type": "object",
+        "properties": {
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth.home_url": {
+        "label": "应用公开来源",
+        "kind": "text",
+        "group": "站点地址与回调",
+        "runtime_validation": true
+      },
+      "oauth.redirect_url_prefix": {
+        "label": "外部认证回调路径",
+        "kind": "choice",
+        "group": "站点地址与回调",
+        "choices": [
+          [
+            "/resetPassword",
+            "重置密码"
+          ],
+          [
+            "/unlockAccount",
+            "解锁账号"
+          ]
+        ],
+        "choiceKeys": {
+          "/resetPassword": "field.oauth.redirect_url_prefix.choice.resetPassword",
+          "/unlockAccount": "field.oauth.redirect_url_prefix.choice.unlockAccount"
+        }
+      },
+      "app.allowed_hosts": {
+        "label": "允许的站点主机名",
+        "kind": "string_list",
+        "group": "站点地址与回调",
+        "help_text": "须包含公开来源的主机名，不含端口。",
+        "ui:widget": "tags"
+      }
+    }
+  }
+}

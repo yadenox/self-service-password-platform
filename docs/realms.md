@@ -1,5 +1,7 @@
 # 多目录域与认证入口
 
+**简体中文** · [English](en/realms.md) · [文档首页](README.md)
+
 每个目录域对应一套 LDAP 连接和员工搜索范围，可分别配置目录登录、外部认证及恢复策略。单目录部署可使用顶层 `ldap`，域名为 `default`。接入多套目录时在顶层添加 `realms`，尚未选择目录的新会话使用列表中的第一个域。
 
 ## 配置目录域
@@ -55,7 +57,7 @@ realms:
 
 `oauth.home_url` 和 `oauth.redirect_url_prefix` 是全站设置。多个域、同域多个外部入口或提供商要求标识时，回调附带 `entry=<域名>.<提供商>`。例如西部域使用 OIDC 时，登记 `https://pwd.example.com/resetPassword?entry=west.oidc`。回调路径用于平台登记。首页自动发起的授权完成后进入服务中心，页面菜单可通过 `next` 指定其他已开放操作。
 
-变更目录域或外部入口数量时，现有入口的回调也可能改变。例如，同一域从一个原有办公入口增加到两个时，原入口的回调也需要加上 `entry`。托管设置变更可在配置中心的「授权回调变更」核对。直接改部署 YAML 时，按目标目录域和入口数量核对受影响的 URL。按平台要求完成登记，生效后从实际员工入口验证回调和账号映射。[接入办公平台](platform-integration.md)
+变更目录域或外部入口数量时，现有入口的回调也可能改变。例如，同一域从一个原有办公入口增加到两个时，原入口的回调也需要加上 `entry`。修改 YAML 时，按目标目录域和入口数量核对受影响的 URL。旧版数据库托管模式可在配置中心的「授权回调变更」核对。按平台要求完成登记，生效后从实际员工入口验证回调和账号映射。[接入办公平台](platform-integration.md)
 
 员工可从 `/login` 选择启用目录登录的域。分发外部认证入口时可使用 `/auth/oidc?realm=west&next=serviceCenter`，也可使用通用入口 `/auth?realm=west&provider=oidc&next=serviceCenter`。受信任的自有认证适配器使用通用入口，并在回调上带本域及提供商的 `entry`。[提供商扩展](providers.md)
 
@@ -63,6 +65,6 @@ realms:
 
 ## 运行检查
 
-生产服务启动时会逐域检查 LDAP 服务账号的权限配置。任一域的严格检查未通过都会阻止启动。先用 `python manage.py doctor` 检查配置，启用了配置中心的部署再检查已发布版本。在线检查一次探测一个目录域，例如从应用运行环境执行 `python manage.py doctor --online --realm east`，可核对 `east` 域的连接、绑定和搜索基准。最后用获准的测试账号验证实际入口。两个目录存在同名账号时，在新浏览器会话和已登录会话中分别核对选择的域、返回的员工身份及审计记录中的目录对象。[预检说明](doctor.md)
+生产服务启动时会逐域检查 LDAP 服务账号的权限配置。任一域的严格检查未通过都会阻止启动。先用 `python manage.py doctor` 检查 YAML，使用旧版数据库覆盖的部署再检查已发布版本。在线检查一次探测一个目录域，例如从应用运行环境执行 `python manage.py doctor --online --realm east`，可核对 `east` 域的连接、绑定和搜索基准。最后用获准的测试账号验证实际入口。两个目录存在同名账号时，在新浏览器会话和已登录会话中分别核对选择的域、返回的员工身份及审计记录中的目录对象。[预检说明](doctor.md)
 
 多个应用进程或实例使用共享 Redis。启用管理后台、TOTP 或审批时，还需设置 `control.database` 并运行 `python manage.py migrate`。SQLite 管理数据库用于单应用实例，多实例使用 PostgreSQL。[部署与存储](deployment.md)

@@ -1,0 +1,95 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "mfa": {
+        "type": "object",
+        "properties": {
+          "radius": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Enable additional RADIUS verification",
+                "type": "boolean"
+              },
+              "host": {
+                "title": "RADIUS host",
+                "type": "string"
+              },
+              "nas_identifier": {
+                "title": "RADIUS NAS identifier",
+                "type": "string"
+              },
+              "port": {
+                "title": "RADIUS UDP port",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "provider": {
+                "title": "External OTP provider",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+              },
+              "providers": {
+                "title": "External OTP provider public settings",
+                "type": "object"
+              },
+              "secret": {
+                "title": "RADIUS shared secret",
+                "type": "string",
+                "writeOnly": true
+              },
+              "timeout_seconds": {
+                "title": "RADIUS timeout in seconds",
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "mfa.radius.enabled": {
+        "label": "启用 RADIUS 追加验证",
+        "label_en": "Enable additional RADIUS verification",
+        "secret": false
+      },
+      "mfa.radius.host": {
+        "label": "RADIUS 主机",
+        "label_en": "RADIUS host",
+        "secret": false
+      },
+      "mfa.radius.nas_identifier": {
+        "label": "RADIUS NAS 标识",
+        "label_en": "RADIUS NAS identifier",
+        "secret": false
+      },
+      "mfa.radius.port": {
+        "label": "RADIUS UDP 端口",
+        "label_en": "RADIUS UDP port",
+        "secret": false
+      },
+      "mfa.radius.provider": {
+        "label": "外部 OTP 服务商",
+        "label_en": "External OTP provider",
+        "secret": false
+      },
+      "mfa.radius.secret": {
+        "label": "RADIUS 共享密钥",
+        "label_en": "RADIUS shared secret",
+        "secret": true
+      },
+      "mfa.radius.timeout_seconds": {
+        "label": "RADIUS 超时秒数",
+        "label_en": "RADIUS timeout in seconds",
+        "secret": false
+      }
+    }
+  }
+}

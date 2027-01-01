@@ -1,0 +1,6 @@
+notifications:
+  office:
+    webex:
+      recipient_attribute: ''
+      org_id: 'example-webex-organization-id'
+      bot_person_id: 'example-webex-bot-person-id'

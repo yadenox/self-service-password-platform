@@ -1,0 +1,11 @@
+{
+  "field.sms.bird.api_key.group": "Bird (sms.bird)",
+  "field.sms.bird.api_key.label": "Bird API Key",
+  "field.sms.bird.region.choice.eu1": "EU",
+  "field.sms.bird.region.choice.us1": "US",
+  "field.sms.bird.region.group": "Bird (sms.bird)",
+  "field.sms.bird.region.label": "Bird Region",
+  "field.sms.bird.sender.group": "Bird (sms.bird)",
+  "field.sms.bird.sender.label": "Bird Sender",
+  "module.sms.bird": "Bird"
+}

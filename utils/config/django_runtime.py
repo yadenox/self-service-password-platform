@@ -1,9 +1,10 @@
 import re
-import ssl
-from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from django.core.exceptions import ValidationError
+from django.core.validators import EmailValidator
 from django.http.request import split_domain_port, validate_host
 from ldap3.core.exceptions import LDAPInvalidDnError
 from ldap3.utils.dn import parse_dn
@@ -12,15 +13,21 @@ from apps.password_manager.expiry_scheduler import schedule_config
 from apps.password_manager.expiry_sms import validate_expiry_sms
 from utils.config.branding import validate_branding
 from utils.config.config_manager import ConfigurationError
-from utils.config.django_defaults import BASE_DIR
+from utils.config.django_defaults import BASE_DIR, TIME_ZONE
 from utils.config.ldap_scope import read_ldap_scope
 from utils.config.managed_notifications import expiry_policy
 from utils.config.mock import configured_mock_channel, mock_cache_namespace
 from utils.config.realms import use_realm
 from utils.config.recovery import passkey_rp_id, recovery_policy
+from utils.config.schema_runtime import canonical_host as _directory_host
+from utils.config.schema_runtime import control_config_modes
+from utils.config.schema_runtime import read_boolean as _bool
+from utils.config.schema_runtime import read_strings as _strings
+from utils.config.schema_runtime import read_text as _text
 from utils.config.sms_provider_contracts import is_legacy_sms_provider, validate_sms_provider
-from utils.config.wework import validate_wework_configuration
+from utils.graph_mail import GRAPH_BACKEND
 from utils.password_validator import PasswordPolicy, PasswordValidator
+from utils.mfa_otp import validate_external_otp_config
 
 
 def config_path(environ):
@@ -33,33 +40,10 @@ def config_path(environ):
     return Path(BASE_DIR) / "conf" / filename
 
 
-def _bool(config, field, default, *, from_env=False):
-    value = config.get(field, default)
-    if from_env and isinstance(value, str) and value.lower() in ("true", "false"):
-        return value.lower() == "true"
-    if type(value) is not bool:
-        raise ConfigurationError(field, "此项必须为布尔值")
-    return value
-
-
 def _int(config, field, default, minimum=1):
     value = config.get(field, default)
     if type(value) is not int or value < minimum:
         raise ConfigurationError(field, f"此项必须为不小于 {minimum} 的整数")
-    return value
-
-
-def _text(config, field, default="", *, required=False):
-    value = config.get(field, default)
-    if not isinstance(value, str) or (required and not value.strip()):
-        raise ConfigurationError(field, "此项必须为非空字符串" if required else "此项必须为字符串")
-    return value
-
-
-def _strings(config, field, default):
-    value = config.get(field, default)
-    if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
-        raise ConfigurationError(field, "此项必须为非空字符串的列表")
     return value
 
 
@@ -191,21 +175,6 @@ def _cache(config, production, environ):
     return {"CACHES": {"default": default_cache}, "DATABASES": database}
 
 
-def _directory_host(host):
-    if "%" in host:
-        raise ValueError("invalid host")
-    try:
-        return str(ip_address(host))
-    except ValueError:
-        name = host.removesuffix(".")
-        labels = name.split(".")
-        if len(name) <= 253 and all(
-            re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", label) for label in labels
-        ):
-            return name.lower()
-    raise ValueError("invalid host")
-
-
 def validate_read_hosts(config, *, ldap_type=None):
     field = "ldap.read_hosts"
     hosts = _strings(config, field, [])
@@ -253,9 +222,7 @@ def ldap_authentication_method(config, *, ldap_type=None):
     from utils.ldap.factory import LDAPFactory
 
     ldap_type = config.get("ldap.type", "ad") if ldap_type is None else ldap_type
-    adapter = LDAPFactory.adapter_type(ldap_type)
-    if adapter is None:
-        raise ConfigurationError("ldap.type", "请选择已安装的目录类型")
+    adapter = LDAPFactory.require_adapter_type(ldap_type)
     field = f"ldap.{ldap_type}.authentication"
     supported = adapter.authentication_methods
     value = config.get(field, supported[-1])
@@ -271,7 +238,7 @@ def _ldap_settings(config, production):
 
     ldap_type = config.get("ldap.type", "ad")
     authentication = ldap_authentication_method(config, ldap_type=ldap_type)
-    LDAPFactory.adapter_type(ldap_type).validate_configuration(config)
+    LDAPFactory.validate_configuration(ldap_type, config)
     prefix = f"ldap.{ldap_type}.tls"
     tls_validation = _text(config, f"{prefix}.validate", "required").lower()
     if tls_validation not in ("required", "optional", "none"):
@@ -332,64 +299,15 @@ def _ldap_settings(config, production):
 
 
 def parse_oidc_backchannel_origin(value):
-    if not isinstance(value, str) or any(char.isspace() or ord(char) < 32 for char in value):
-        raise ValueError("invalid OIDC backchannel origin")
-    url = urlsplit(value)
-    if (
-        url.scheme != "https" or url.port == 0 or not url.hostname
-        or url.username is not None or url.password is not None
-        or url.path not in ("", "/") or any(char in value for char in "?#\\")
-    ):
-        raise ValueError("invalid OIDC backchannel origin")
-    _directory_host(url.hostname)
-    return url
+    from plugins.authentication.oidc.validation import parse_oidc_backchannel_origin as parse
+
+    return parse(value)
 
 
 def _validate_oidc(config):
-    prefix = "oauth_providers.oidc"
-    issuer = _text(config, f"{prefix}.issuer", required=True)
-    try:
-        url = urlsplit(issuer)
-        if (
-            url.scheme != "https" or not url.hostname or url.port == 0
-            or url.username is not None or url.password is not None
-            or "?" in issuer or "#" in issuer or any(character.isspace() for character in issuer)
-        ):
-            raise ValueError
-        _directory_host(url.hostname)
-    except ValueError:
-        raise ConfigurationError(f"{prefix}.issuer", "此项必须为 HTTPS URL，且不得包含凭据、查询参数或片段") from None
+    from plugins.authentication.oidc.validation import validate_oidc
 
-    backchannel_field = f"{prefix}.backchannel_origin"
-    backchannel = _text(config, backchannel_field)
-    if backchannel:
-        try:
-            parse_oidc_backchannel_origin(backchannel)
-        except ValueError:
-            raise ConfigurationError(backchannel_field, "此项必须为 HTTPS 来源，只包含主机名和可选端口") from None
-
-    ca_field = f"{prefix}.ca_certs_file"
-    ca_file = _text(config, ca_field)
-    if ca_file:
-        try:
-            path = Path(BASE_DIR) / ca_file
-            if not path.is_file():
-                raise ValueError
-            ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cafile=str(path))
-        except (OSError, ValueError):
-            raise ConfigurationError(ca_field, "无法读取 PEM 格式的 OIDC CA 证书") from None
-
-    domains_field = f"{prefix}.allowed_email_domains"
-    domains = _strings(config, domains_field, [])
-    if not domains or any(not re.fullmatch(r"[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+", domain) for domain in domains):
-        raise ConfigurationError(domains_field, "请填写至少一个完整邮箱域名")
-    tenant_claim = _text(config, f"{prefix}.tenant_claim")
-    tenant_value = _text(config, f"{prefix}.tenant_value")
-    if bool(tenant_claim) != bool(tenant_value):
-        raise ConfigurationError(f"{prefix}.tenant_claim", "tenant_claim 和 tenant_value 必须同时填写")
-    method = _text(config, f"{prefix}.token_endpoint_auth_method", "client_secret_basic")
-    if method not in ("client_secret_basic", "client_secret_post"):
-        raise ConfigurationError(f"{prefix}.token_endpoint_auth_method", "请选择 client_secret_basic 或 client_secret_post")
+    return validate_oidc(config)
 
 
 def _validate_oauth(config, provider):
@@ -404,16 +322,15 @@ def _validate_oauth(config, provider):
 def _validate_realms(config, production):
     from utils.oauth import OAuthFactory
 
+    login_providers = OAuthFactory.login_providers()
     modes = {}
     for name in config.realm_names():
         try:
             with use_realm(name, config=config):
                 modes[name] = _ldap_settings(config, production)
-                validate_wework_configuration(config)
-                tenant_field = "oauth_providers.feishu.tenant_key"
-                tenant = _text(config, tenant_field)
-                if tenant and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", tenant):
-                    raise ConfigurationError(tenant_field, "请填写飞书租户标识，或留空以跳过关联。")
+                for login in login_providers.values():
+                    if login.validate_realm_config is not None:
+                        login.validate_realm_config(config)
                 for provider in config.enabled_providers():
                     login = OAuthFactory.login_for(provider)
                     if login is None or production or config.has_realms or login.validate_in_development:
@@ -447,6 +364,37 @@ def _notifications(config, *, expiry_days):
     }
 
 
+def _graph_mail_settings(environ, *, debug, mock_enabled):
+    backend = environ.get('SSPP_EMAIL_BACKEND') or 'smtp'
+    if backend == 'smtp':
+        return {}
+    if backend != 'graph':
+        raise ConfigurationError('SSPP_EMAIL_BACKEND', '请选择 smtp 或 graph。')
+    if debug or mock_enabled or environ.get('APP_ENV') in ('dev', 'test'):
+        raise ConfigurationError('SSPP_EMAIL_BACKEND', 'Graph 邮件需要关闭调试与 Mock，并在生产环境启用。')
+
+    graph = {}
+    for name in ('SSPP_GRAPH_TENANT_ID', 'SSPP_GRAPH_CLIENT_ID'):
+        value = environ.get(name, '')
+        if not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', value):
+            raise ConfigurationError(name, '请填写 Microsoft Entra 中的 ID（GUID）。')
+        graph[name] = value.lower()
+
+    secret = environ.get('SSPP_GRAPH_CLIENT_SECRET', '')
+    if not re.fullmatch(r'[\x21-\x7e]{1,1024}', secret):
+        raise ConfigurationError('SSPP_GRAPH_CLIENT_SECRET', '请在部署环境中填写有效的客户端密码。')
+    sender = environ.get('SSPP_GRAPH_SENDER', '')
+    try:
+        EmailValidator(allowlist=[])(sender)
+        if not sender.isascii() or '"' in sender or '[' in sender:
+            raise ValidationError('Invalid mailbox')
+    except ValidationError:
+        raise ConfigurationError('SSPP_GRAPH_SENDER', '请填写 Exchange Online 发件邮箱的 UPN。') from None
+
+    return {**graph, 'SSPP_GRAPH_CLIENT_SECRET': secret, 'SSPP_GRAPH_SENDER': sender,
+            'EMAIL_BACKEND': GRAPH_BACKEND, 'DEFAULT_FROM_EMAIL': sender}
+
+
 def _validate_notification_realms(config, control_enabled):
     for realm in config.realm_names():
         prefix = f"realms.{realm}." if config.has_realms else ""
@@ -467,18 +415,9 @@ def _validate_notification_realms(config, control_enabled):
 
 
 def _control_settings(config, environ, default_database):
-    enabled = _bool(config, "control.enabled", False)
-    managed = _bool(config, "control.managed_config", False)
-    file_mode = environ.get("SSPP_FILE_CONFIG", "0")
-    if file_mode not in ("0", "1"):
-        raise ConfigurationError("SSPP_FILE_CONFIG", "请选择 0 或 1。")
-    override = "0" if file_mode == "1" else environ.get("SSPP_MANAGED_CONFIG", "")
-    if override not in ("", "0", "1"):
-        raise ConfigurationError("SSPP_MANAGED_CONFIG", "请选择 0 或 1，留空时使用 YAML 配置。")
-    if override == "1" and not enabled:
-        raise ConfigurationError("SSPP_MANAGED_CONFIG", "设置为 1 时需要启用 control.enabled。")
+    modes = control_config_modes(config, environ)
     database = default_database
-    if enabled:
+    if modes["CONTROL_ENABLED"]:
         if config.get("cache.backend", "memory").lower() == "database":
             raise ConfigurationError("cache.backend", "启用管理数据库时，请使用 memory 或 redis 缓存")
 
@@ -522,11 +461,7 @@ def _control_settings(config, environ, default_database):
     retention = _int(config, "control.audit_retention_days", 90)
     if retention > 3650:
         raise ConfigurationError("control.audit_retention_days", "审计最多保留 3650 天")
-    return {
-        "SSPP_FILE_CONFIG": enabled and file_mode == "1",
-        "CONTROL_ENABLED": enabled, "SSPP_MANAGED_CONFIG": enabled and (override == "1" if override else managed),
-        "DATABASES": database, "AUDIT_RETENTION_DAYS": retention,
-    }
+    return {**modes, "DATABASES": database, "AUDIT_RETENTION_DAYS": retention}
 
 
 def _validate_totp(config, control_enabled, secret_key, field):
@@ -607,7 +542,9 @@ def _validate_recovery(config, control_enabled, secret_key, origin, email, mock_
                 validate_sms_provider(config, 'recovery')
                 if personal and config.get("ldap.type", "ad") == "ad":
                     validate_sms_provider(config, 'contact_notice')
-            elif email["EMAIL_PORT"] > 65535 or bool(email["EMAIL_HOST_USER"]) != bool(email["EMAIL_HOST_PASSWORD"]):
+            elif email.get('EMAIL_BACKEND') != GRAPH_BACKEND and (
+                email["EMAIL_PORT"] > 65535 or bool(email["EMAIL_HOST_USER"]) != bool(email["EMAIL_HOST_PASSWORD"])
+            ):
                 raise ConfigurationError("notifications.email", "检查 SMTP 端口及成对配置的账号和密码")
 
 
@@ -629,6 +566,11 @@ def _feature_settings(config, control_enabled, secret_key):
         if ttl_seconds > 3600:
             raise ConfigurationError("approvals.ttl_seconds", "审批时限必须在 60 到 3600 秒之间")
 
+    from utils.config.approval_notices import validate_approval_notices
+
+    for realm in config.realm_names():
+        validate_approval_notices(config, realm)
+
     if _bool(config, "mfa.email.enabled", False):
         length_field = "mfa.email.code.length"
         if _int(config, length_field, 6, minimum=6) > 12:
@@ -641,6 +583,7 @@ def _feature_settings(config, control_enabled, secret_key):
 
     if _bool(config, "mfa.totp.enabled", False):
         _validate_totp(config, control_enabled, secret_key, "mfa.totp.enabled")
+    validate_external_otp_config(config)
     return {
         "APPROVALS_ENABLED": approvals_enabled,
         "APPROVAL_OPERATIONS": operations,
@@ -658,9 +601,23 @@ def _monitoring(config):
     return {"METRICS_ENABLED": enabled, "METRICS_TOKEN": token}
 
 
+def _deployment_locale(environ):
+    language = environ.get("SSPP_NOTIFICATION_LANGUAGE") or "zh-hans"
+    if language not in ("zh-hans", "en"):
+        raise ConfigurationError("SSPP_NOTIFICATION_LANGUAGE", "请选择 zh-hans 或 en。")
+    time_zone = environ.get("SSPP_TIME_ZONE") or TIME_ZONE
+    try:
+        ZoneInfo(time_zone)
+    except (TypeError, ValueError, ZoneInfoNotFoundError):
+        raise ConfigurationError("SSPP_TIME_ZONE", "请填写可用的 IANA 时区。") from None
+    return {"SSPP_NOTIFICATION_LANGUAGE": language, "TIME_ZONE": time_zone}
+
+
 def build_runtime_settings(config, environ):
     from utils.config.extensions import validate_config_extensions
+    from utils.config.schema_export import validate_config_shape
 
+    validate_config_shape(config.to_dict(), allow_environment=False, profile="runtime")
     validate_config_extensions(config)
     validate_branding(config)
     minimum_password_length = _int(config, "password_policy.min_length", 8)
@@ -712,6 +669,7 @@ def build_runtime_settings(config, environ):
     _validate_office_links(config, control_settings["CONTROL_ENABLED"], secret_key)
     expiry = expiry_policy(config)
     email_settings = _notifications(config, expiry_days=expiry["days"])
+    email_settings.update(_graph_mail_settings(environ, debug=debug, mock_enabled=mock_namespace is not None))
     for realm in config.realm_names():
         with use_realm(realm, config=config):
             validate_expiry_sms(config, expired_days=expiry["expired_days"])
@@ -755,4 +713,5 @@ def build_runtime_settings(config, environ):
         **_feature_settings(config, control_settings["CONTROL_ENABLED"], secret_key),
         **email_settings,
         **_monitoring(config),
+        **_deployment_locale(environ),
     }

@@ -1,0 +1,56 @@
+{
+  "id": "notifications.office.feishu",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "feishu": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.feishu.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · 飞书 (feishu)",
+        "runtime_validation": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.feishu",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.feishu",
+    "order": 113,
+    "matches": [
+      "notifications.office.feishu"
+    ],
+    "labelKey": "module.notifications.office.feishu"
+  },
+  "provider": {
+    "oauth_credentials": {
+      "app_id": "text",
+      "app_secret": "text"
+    }
+  }
+}

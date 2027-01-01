@@ -1,0 +1,6 @@
+{
+  "field.security.rate_limiting.default_max_attempts.max_attempts.group": "会话与限流",
+  "field.security.rate_limiting.default_max_attempts.max_attempts.label": "默认窗口最大尝试次数",
+  "field.security.rate_limiting.default_max_attempts.window_seconds.group": "会话与限流",
+  "field.security.rate_limiting.default_max_attempts.window_seconds.label": "默认限流窗口（秒）"
+}

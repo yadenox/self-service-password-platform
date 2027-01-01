@@ -1,0 +1,11 @@
+{
+  "field.notifications.office.larksuite.app_id.group": "办公消息 · Lark (larksuite)",
+  "field.notifications.office.larksuite.app_id.label": "Lark 通知应用 ID",
+  "field.notifications.office.larksuite.app_secret.group": "办公消息 · Lark (larksuite)",
+  "field.notifications.office.larksuite.app_secret.label": "Lark 通知应用密钥",
+  "field.notifications.office.larksuite.recipient_attribute.group": "办公消息 · Lark (larksuite)",
+  "field.notifications.office.larksuite.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.larksuite.tenant_key.group": "办公消息 · Lark (larksuite)",
+  "field.notifications.office.larksuite.tenant_key.label": "Lark 租户标识",
+  "module.notifications.office.larksuite": "Lark"
+}

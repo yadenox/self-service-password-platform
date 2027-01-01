@@ -1,0 +1,13 @@
+notifications:
+  office:
+    whatsapp:
+      recipient_attribute: ''
+      waba_id: '100000000000001'
+      phone_number_id: '100000000000002'
+      api_version: v27.0
+      templates:
+        operation: {name: ssp_account_operation, language: en_US}
+        security: {name: ssp_verification_method_changed, language: en_US}
+        expiry: {name: ssp_password_expiring, language: en_US}
+        expired: {name: ssp_password_expired, language: en_US}
+        test: {name: ssp_notification_test, language: en_US}

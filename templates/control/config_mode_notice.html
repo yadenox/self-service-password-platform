@@ -1,6 +1,7 @@
+{% load i18n %}
 {% if request.console_is_system and not request.console_managed_config %}
-<aside class="banner" aria-label="配置中心状态">
-    <h2>配置中心未启用</h2>
-    <p>在部署环境设置 <code>SSPP_MANAGED_CONFIG=1</code> 后，系统管理员可在控制台管理配置。</p>
+<aside class="banner" aria-label="{% translate '配置中心状态' %}">
+    <h2>{% translate '配置中心未启用' %}</h2>
+    <p>{% blocktranslate %}在部署环境设置 <code>SSPP_MANAGED_CONFIG=1</code> 后，系统管理员可在控制台管理配置。{% endblocktranslate %}</p>
 </aside>
 {% endif %}

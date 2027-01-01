@@ -8,6 +8,7 @@ User=sspp
 Group=sspp
 UMask=0077
 WorkingDirectory=/opt/sspp/app
+# Set APP_CONFIG_FILE=/etc/sspp/config.yaml in this file when using the example file-agent drop-in.
 EnvironmentFile=/etc/sspp/app.env
 Environment=SSPP_DEPLOYMENT_KIND=systemd DJANGO_SETTINGS_MODULE=config.settings
 Environment=SSPP_RESTART_SOCKET=/run/sspp-restart/control.sock

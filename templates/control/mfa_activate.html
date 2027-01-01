@@ -1,22 +1,23 @@
 {% extends 'control/base.html' %}
-{% block title %}绑定管理台动态口令{% endblock %}
+{% load i18n %}
+{% block title %}{% translate '绑定管理台动态口令' %}{% endblock %}
 {% block content %}
 <section class="panel console-sign-in console-form-layout" aria-labelledby="console-mfa-heading">
     <header class="page-heading">
-        <h1 id="console-mfa-heading">绑定管理台动态口令</h1>
+        <h1 id="console-mfa-heading">{% translate '绑定管理台动态口令' %}</h1>
     </header>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% if enrollment_pending and provisioning %}
     <div class="console-form-copy">
-        <p>用认证器扫描二维码，或手动输入密钥。</p>
-        <img class="console-mfa-qr" width="240" height="240" src="{{ provisioning.qr_data_url }}" alt="管理台动态口令绑定二维码">
-        <p>手动密钥 <code id="console-mfa-secret">{{ provisioning.secret }}</code></p>
-        <p><a href="{{ provisioning.provisioning_uri }}">在认证器中打开</a></p>
+        <p>{% translate '用认证器扫描二维码，或手动输入密钥。' %}</p>
+        <img class="console-mfa-qr" width="240" height="240" src="{{ provisioning.qr_data_url }}" alt="{% translate '管理台动态口令绑定二维码' %}">
+        <p>{% blocktranslate with secret=provisioning.secret %}手动密钥 <code id="console-mfa-secret">{{ secret }}</code>{% endblocktranslate %}</p>
+        <p><a href="{{ provisioning.provisioning_uri }}">{% translate '在认证器中打开' %}</a></p>
     </div>
     {% elif not enrollment_pending %}
     <div class="console-form-copy">
-        <p>请输入安装向导或运维人员提供的一次性激活码。验证后，用验证器扫码绑定。</p>
-        <p class="field-hint">如果激活码已重新签发，请先重新登录。</p>
+        <p>{% translate '请输入安装向导或运维人员提供的一次性激活码。验证后，用验证器扫码绑定。' %}</p>
+        <p class="field-hint">{% translate '如果激活码已重新签发，请先重新登录。' %}</p>
     </div>
     {% endif %}
     <div class="console-form-step">
@@ -25,23 +26,23 @@
             {% if enrollment_pending %}
             <input type="hidden" name="action" value="confirm">
             <div class="field">
-                <label for="console-activation-totp">认证器显示的六位口令</label>
+                <label for="console-activation-totp">{% translate '认证器显示的六位口令' %}</label>
                 <input id="console-activation-totp" name="code" inputmode="numeric" autocomplete="one-time-code"
                        maxlength="6" pattern="[0-9]{6}" required>
             </div>
             {% else %}
             <input type="hidden" name="action" value="start">
             <div class="field">
-                <label for="console-mfa-activation-code">激活码</label>
+                <label for="console-mfa-activation-code">{% translate '激活码' %}</label>
                 <input id="console-mfa-activation-code" type="password" name="activation_code" autocomplete="off"
                        maxlength="43" required>
             </div>
             {% endif %}
         </form>
         {% if enrollment_pending %}
-        {% include 'control/mfa_form_actions.html' with form_id='console-activation-form' submit_label='确认绑定' %}
+        {% include 'control/mfa_form_actions.html' with form_id='console-activation-form' submit_label=_('确认绑定') %}
         {% else %}
-        {% include 'control/mfa_form_actions.html' with form_id='console-activation-form' submit_label='验证激活码' %}
+        {% include 'control/mfa_form_actions.html' with form_id='console-activation-form' submit_label=_('验证激活码') %}
         {% endif %}
     </div>
 </section>

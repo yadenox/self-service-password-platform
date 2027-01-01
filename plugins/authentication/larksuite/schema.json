@@ -1,0 +1,111 @@
+{
+  "id": "oauth_providers.larksuite",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "larksuite": {
+            "type": "object",
+            "properties": {
+              "app_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "tenant_key": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "trust_user_id_mapping": {
+                "type": "boolean",
+                "default": false
+              },
+              "app_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.larksuite.app_id": {
+        "label": "应用 ID",
+        "kind": "text",
+        "group": "默认目录 · Lark",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.larksuite.tenant_key": {
+        "label": "Lark 租户标识",
+        "kind": "text",
+        "group": "默认目录 · Lark",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.larksuite.trust_user_id_mapping": {
+        "label": "确认 Lark User ID 与目录登录名一一对应",
+        "kind": "boolean",
+        "group": "默认目录 · Lark",
+        "yaml_first": true
+      },
+      "oauth_providers.larksuite.app_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · Lark",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.larksuite.app_id",
+          "oauth_providers.larksuite.tenant_key"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.larksuite",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.larksuite",
+    "order": 230,
+    "matches": [
+      "oauth_providers.larksuite",
+      "oauth.user_identifier_mapping.larksuite"
+    ],
+    "labelKey": "module.oauth_providers.larksuite",
+    "defaultRealm": true
+  },
+  "provider": {
+    "setup": {
+      "trust_user_id_mapping": {
+        "environment": "LARKSUITE_TRUST_USER_ID_MAPPING",
+        "writeWhenUnset": true
+      }
+    }
+  }
+}

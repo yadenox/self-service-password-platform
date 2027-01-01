@@ -15,7 +15,7 @@ class ConfigurationEditorTemplateTests(SimpleTestCase):
         css = (Path(settings.BASE_DIR) / 'static/css/console.css').read_text(encoding='utf-8')
         self.assertRegex(css, r'\.topbar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;')
         self.assertIn('scroll-padding-top:', css)
-        self.assertRegex(css, r'\.console-sidebar\[data-menu="open"\]\s*\{[^}]*position: fixed;[^}]*overflow-y: auto;')
+        self.assertRegex(css, r'\.main-nav\[data-menu="open"\]\s*\{[^}]*position: absolute;[^}]*overflow-y: auto;')
 
     def editor(self, **overrides):
         request = RequestFactory().get('/console/settings/')

@@ -1,0 +1,13 @@
+{
+  "field.sms.aws.access_key_id.group": "AWS End User Messaging SMS (sms.aws)",
+  "field.sms.aws.access_key_id.label": "AWS 访问密钥 ID",
+  "field.sms.aws.origination_identity.group": "AWS End User Messaging SMS (sms.aws)",
+  "field.sms.aws.origination_identity.label": "AWS 发件标识",
+  "field.sms.aws.region.group": "AWS End User Messaging SMS (sms.aws)",
+  "field.sms.aws.region.label": "AWS 短信区域",
+  "field.sms.aws.secret_access_key.group": "AWS End User Messaging SMS (sms.aws)",
+  "field.sms.aws.secret_access_key.label": "AWS 访问密钥",
+  "field.sms.aws.session_token.group": "AWS End User Messaging SMS (sms.aws)",
+  "field.sms.aws.session_token.label": "AWS 会话令牌",
+  "module.sms.aws": "AWS End User Messaging SMS"
+}

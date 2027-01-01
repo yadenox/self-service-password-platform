@@ -1,0 +1,6 @@
+sms:
+  provider: bird
+  bird:
+    region: us1  # Select us1 or eu1 to match the API key.
+    sender: ''  # Registered sender ID or number.
+    api_key: '${SSPP_SMS_BIRD_API_KEY}'

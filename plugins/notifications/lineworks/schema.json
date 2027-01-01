@@ -1,0 +1,150 @@
+{
+  "id": "notifications.office.lineworks",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "lineworks": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "domain_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "bot_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854775807
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "default": ""
+                  },
+                  "service_account": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "default": ""
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "private_key_b64": {
+                    "type": "string",
+                    "maxLength": 8192,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "domain_id",
+                  "bot_id",
+                  "client_id",
+                  "service_account",
+                  "client_secret",
+                  "private_key_b64"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.lineworks.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "runtime_validation": true
+      },
+      "notifications.office.lineworks.domain_id": {
+        "label": "LINE WORKS 域 ID",
+        "kind": "integer",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "yaml_first": true
+      },
+      "notifications.office.lineworks.bot_id": {
+        "label": "LINE WORKS 机器人 ID",
+        "kind": "integer",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "yaml_first": true
+      },
+      "notifications.office.lineworks.client_id": {
+        "label": "LINE WORKS 客户端 ID",
+        "kind": "text",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.lineworks.service_account": {
+        "label": "LINE WORKS 服务账号",
+        "kind": "text",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.lineworks.client_secret": {
+        "label": "LINE WORKS 客户端密钥",
+        "kind": "text",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.lineworks.domain_id",
+          "notifications.office.lineworks.bot_id",
+          "notifications.office.lineworks.client_id",
+          "notifications.office.lineworks.service_account"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      },
+      "notifications.office.lineworks.private_key_b64": {
+        "label": "LINE WORKS 服务账号私钥（Base64）",
+        "kind": "text",
+        "group": "办公消息 · LINE WORKS (lineworks)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.lineworks.domain_id",
+          "notifications.office.lineworks.bot_id",
+          "notifications.office.lineworks.client_id",
+          "notifications.office.lineworks.service_account"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.lineworks",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.lineworks",
+    "order": 140,
+    "matches": [
+      "notifications.office.lineworks"
+    ],
+    "labelKey": "module.notifications.office.lineworks"
+  }
+}

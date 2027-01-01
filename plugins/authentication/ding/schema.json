@@ -1,0 +1,150 @@
+{
+  "id": "oauth_providers.ding",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "ding": {
+            "type": "object",
+            "properties": {
+              "corp_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "app_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "app_key": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "app_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      },
+      "oauth": {
+        "type": "object",
+        "properties": {
+          "user_identifier_mapping": {
+            "type": "object",
+            "properties": {
+              "ding": {
+                "type": "object",
+                "properties": {
+                  "primary": {
+                    "type": "string"
+                  },
+                  "fallback": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.ding.corp_id": {
+        "label": "企业 ID",
+        "kind": "text",
+        "group": "默认目录 · 钉钉",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.ding.app_id": {
+        "label": "应用 AgentId",
+        "kind": "text",
+        "group": "默认目录 · 钉钉",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.ding.app_key": {
+        "label": "应用 AppKey",
+        "kind": "text",
+        "group": "默认目录 · 钉钉",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.ding.app_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · 钉钉",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.ding.corp_id",
+          "oauth_providers.ding.app_key",
+          "oauth_providers.ding.app_id"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      },
+      "oauth.user_identifier_mapping.ding.primary": {
+        "label": "目录身份匹配字段",
+        "kind": "text",
+        "group": "默认目录 · 钉钉",
+        "runtime_validation": true,
+        "dynamic_default": true
+      },
+      "oauth.user_identifier_mapping.ding.fallback": {
+        "label": "目录身份备用字段",
+        "kind": "string_list",
+        "group": "默认目录 · 钉钉",
+        "runtime_validation": true,
+        "dynamic_default": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.ding",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.ding",
+    "order": 200,
+    "matches": [
+      "oauth_providers.ding",
+      "oauth.user_identifier_mapping.ding"
+    ],
+    "labelKey": "module.oauth_providers.ding",
+    "defaultRealm": true
+  }
+}

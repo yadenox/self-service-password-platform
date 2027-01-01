@@ -1,0 +1,659 @@
+{
+  "id": "deployment",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ldap": {
+        "type": "object",
+        "properties": {
+          "ad": {
+            "type": "object",
+            "properties": {
+              "account_status": {
+                "type": "object",
+                "properties": {
+                  "disabled": {
+                    "title": "AD disabled codes",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "enabled": {
+                    "title": "AD enabled codes",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "locked": {
+                    "title": "AD lockout codes",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "password_expired": {
+                    "title": "AD password expiry codes",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "account_control": {
+                    "title": "AD account control attribute",
+                    "type": "string"
+                  },
+                  "lockout_time": {
+                    "title": "AD lockout time attribute",
+                    "type": "string"
+                  },
+                  "member_of": {
+                    "title": "AD group membership attribute",
+                    "type": "string"
+                  },
+                  "object_class": {
+                    "title": "AD object class",
+                    "type": "string"
+                  },
+                  "password": {
+                    "title": "AD password attribute",
+                    "type": "string"
+                  },
+                  "username": {
+                    "title": "AD username attribute",
+                    "type": "string"
+                  }
+                }
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "ciphers": {
+                    "title": "AD TLS cipher suites",
+                    "type": "string"
+                  },
+                  "local_certificate_file": {
+                    "title": "AD client certificate file",
+                    "type": "string"
+                  },
+                  "local_private_key_file": {
+                    "title": "AD client private key file",
+                    "type": "string"
+                  },
+                  "local_private_key_password": {
+                    "title": "AD client private key password",
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          },
+          "managed_targets": {
+            "title": "Allowed directory connection targets",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "host"
+              ],
+              "properties": {
+                "host": {
+                  "type": "string"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "read_hosts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "openldap": {
+            "type": "object",
+            "properties": {
+              "account_status": {
+                "type": "object",
+                "properties": {
+                  "auto_detect_mechanism": {
+                    "title": "Check all account status rules",
+                    "type": "boolean"
+                  },
+                  "disable_detection": {
+                    "title": "OpenLDAP disable detection rules",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "attribute": {
+                          "type": "string"
+                        },
+                        "mechanism": {
+                          "type": "string"
+                        },
+                        "check": {
+                          "type": "string"
+                        },
+                        "disabled_values": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "integer",
+                              "boolean"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "disabled_attribute": {
+                    "title": "Legacy OpenLDAP disabled attribute",
+                    "type": "string"
+                  },
+                  "disabled": {
+                    "title": "OpenLDAP disabled codes",
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "enabled": {
+                    "title": "OpenLDAP enabled codes",
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "lock_detection": {
+                    "title": "OpenLDAP lock detection rules",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "attribute": {
+                          "type": "string"
+                        },
+                        "mechanism": {
+                          "type": "string"
+                        },
+                        "check": {
+                          "type": "string"
+                        },
+                        "locked_values": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "integer",
+                              "boolean"
+                            ]
+                          }
+                        },
+                        "unlock_action": {
+                          "enum": [
+                            "delete",
+                            "set_value"
+                          ],
+                          "type": "string"
+                        },
+                        "unlock_value": {
+                          "type": [
+                            "string",
+                            "integer",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "locked_attribute": {
+                    "title": "Legacy OpenLDAP locked attribute",
+                    "type": "string"
+                  },
+                  "locked": {
+                    "title": "OpenLDAP lockout codes",
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "password_expired": {
+                    "title": "OpenLDAP password expiry codes",
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    }
+                  }
+                }
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "account_control": {
+                    "title": "OpenLDAP account control attribute",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lockout_time": {
+                    "title": "OpenLDAP lockout time attribute",
+                    "type": "string"
+                  },
+                  "member_of": {
+                    "title": "OpenLDAP group membership attribute",
+                    "type": "string"
+                  },
+                  "object_class": {
+                    "title": "OpenLDAP object class",
+                    "type": "string"
+                  },
+                  "password": {
+                    "title": "OpenLDAP password attribute",
+                    "type": "string"
+                  },
+                  "username": {
+                    "title": "OpenLDAP username attribute",
+                    "type": "string"
+                  }
+                }
+              },
+              "memberof_overlay": {
+                "title": "Read memberOf group membership",
+                "type": "boolean"
+              },
+              "password_hash": {
+                "title": "OpenLDAP password reset hash",
+                "type": "string"
+              },
+              "ppolicy": {
+                "type": "object",
+                "properties": {
+                  "detect_user_policy": {
+                    "title": "Read the user's password policy",
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "title": "Enable ppolicy password policy",
+                    "type": "boolean"
+                  },
+                  "policy_dn": {
+                    "title": "Password policy DN",
+                    "type": "string"
+                  }
+                }
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "ciphers": {
+                    "title": "OpenLDAP TLS cipher suites",
+                    "type": "string"
+                  },
+                  "local_certificate_file": {
+                    "title": "OpenLDAP client certificate file",
+                    "type": "string"
+                  },
+                  "local_private_key_file": {
+                    "title": "OpenLDAP client private key file",
+                    "type": "string"
+                  },
+                  "local_private_key_password": {
+                    "title": "OpenLDAP client private key password",
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          },
+          "search_attributes": {
+            "title": "LDAP search attributes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "security": {
+            "type": "object",
+            "properties": {
+              "dangerous_groups": {
+                "title": "Prohibited service account groups",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "dn": {
+                          "type": "string"
+                        },
+                        "pattern": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "recommended_groups": {
+                "title": "Recommended service account groups",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "dn": {
+                          "type": "string"
+                        },
+                        "pattern": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "require_recommended_group": {
+                "title": "Require a recommended group",
+                "type": "boolean"
+              },
+              "system_admins": {
+                "type": "object",
+                "properties": {
+                  "exact_matches": {
+                    "title": "System administrator names",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "patterns": {
+                    "title": "System administrator name patterns",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "ldap.ad.account_status.disabled": {
+        "label": "AD 禁用代码",
+        "label_en": "AD disabled codes",
+        "secret": false
+      },
+      "ldap.ad.account_status.enabled": {
+        "label": "AD 正常代码",
+        "label_en": "AD enabled codes",
+        "secret": false
+      },
+      "ldap.ad.account_status.locked": {
+        "label": "AD 锁定代码",
+        "label_en": "AD lockout codes",
+        "secret": false
+      },
+      "ldap.ad.account_status.password_expired": {
+        "label": "AD 密码过期代码",
+        "label_en": "AD password expiry codes",
+        "secret": false
+      },
+      "ldap.ad.attributes.account_control": {
+        "label": "AD 账号控制属性",
+        "label_en": "AD account control attribute",
+        "secret": false
+      },
+      "ldap.ad.attributes.lockout_time": {
+        "label": "AD 锁定时间属性",
+        "label_en": "AD lockout time attribute",
+        "secret": false
+      },
+      "ldap.ad.attributes.member_of": {
+        "label": "AD 组成员属性",
+        "label_en": "AD group membership attribute",
+        "secret": false
+      },
+      "ldap.ad.attributes.object_class": {
+        "label": "AD 对象类",
+        "label_en": "AD object class",
+        "secret": false
+      },
+      "ldap.ad.attributes.password": {
+        "label": "AD 密码属性",
+        "label_en": "AD password attribute",
+        "secret": false
+      },
+      "ldap.ad.attributes.username": {
+        "label": "AD 用户名属性",
+        "label_en": "AD username attribute",
+        "secret": false
+      },
+      "ldap.ad.tls.ciphers": {
+        "label": "AD TLS 加密套件",
+        "label_en": "AD TLS cipher suites",
+        "secret": false
+      },
+      "ldap.ad.tls.local_certificate_file": {
+        "label": "AD 客户端证书文件",
+        "label_en": "AD client certificate file",
+        "secret": false
+      },
+      "ldap.ad.tls.local_private_key_file": {
+        "label": "AD 客户端私钥文件",
+        "label_en": "AD client private key file",
+        "secret": false
+      },
+      "ldap.ad.tls.local_private_key_password": {
+        "label": "AD 客户端私钥密码",
+        "label_en": "AD client private key password",
+        "secret": true
+      },
+      "ldap.managed_targets": {
+        "label": "允许切换的目录连接组合",
+        "label_en": "Allowed directory connection targets",
+        "secret": false
+      },
+      "ldap.openldap.account_status.auto_detect_mechanism": {
+        "label": "按顺序检查所有状态规则",
+        "label_en": "Check all account status rules",
+        "secret": false
+      },
+      "ldap.openldap.account_status.disable_detection": {
+        "label": "OpenLDAP 禁用检测规则",
+        "label_en": "OpenLDAP disable detection rules",
+        "secret": false
+      },
+      "ldap.openldap.account_status.disabled_attribute": {
+        "label": "旧版 OpenLDAP 禁用属性",
+        "label_en": "Legacy OpenLDAP disabled attribute",
+        "secret": false
+      },
+      "ldap.openldap.account_status.disabled": {
+        "label": "OpenLDAP 禁用代码",
+        "label_en": "OpenLDAP disabled codes",
+        "secret": false
+      },
+      "ldap.openldap.account_status.enabled": {
+        "label": "OpenLDAP 正常代码",
+        "label_en": "OpenLDAP enabled codes",
+        "secret": false
+      },
+      "ldap.openldap.account_status.lock_detection": {
+        "label": "OpenLDAP 锁定检测规则",
+        "label_en": "OpenLDAP lock detection rules",
+        "secret": false
+      },
+      "ldap.openldap.account_status.locked_attribute": {
+        "label": "旧版 OpenLDAP 锁定属性",
+        "label_en": "Legacy OpenLDAP locked attribute",
+        "secret": false
+      },
+      "ldap.openldap.account_status.locked": {
+        "label": "OpenLDAP 锁定代码",
+        "label_en": "OpenLDAP lockout codes",
+        "secret": false
+      },
+      "ldap.openldap.account_status.password_expired": {
+        "label": "OpenLDAP 密码过期代码",
+        "label_en": "OpenLDAP password expiry codes",
+        "secret": false
+      },
+      "ldap.openldap.attributes.account_control": {
+        "label": "OpenLDAP 账号控制属性",
+        "label_en": "OpenLDAP account control attribute",
+        "secret": false
+      },
+      "ldap.openldap.attributes.lockout_time": {
+        "label": "OpenLDAP 锁定时间属性",
+        "label_en": "OpenLDAP lockout time attribute",
+        "secret": false
+      },
+      "ldap.openldap.attributes.member_of": {
+        "label": "OpenLDAP 组成员属性",
+        "label_en": "OpenLDAP group membership attribute",
+        "secret": false
+      },
+      "ldap.openldap.attributes.object_class": {
+        "label": "OpenLDAP 对象类",
+        "label_en": "OpenLDAP object class",
+        "secret": false
+      },
+      "ldap.openldap.attributes.password": {
+        "label": "OpenLDAP 密码属性",
+        "label_en": "OpenLDAP password attribute",
+        "secret": false
+      },
+      "ldap.openldap.attributes.username": {
+        "label": "OpenLDAP 用户名属性",
+        "label_en": "OpenLDAP username attribute",
+        "secret": false
+      },
+      "ldap.openldap.memberof_overlay": {
+        "label": "读取 memberOf 组信息",
+        "label_en": "Read memberOf group membership",
+        "secret": false
+      },
+      "ldap.openldap.password_hash": {
+        "label": "OpenLDAP 重置密码散列",
+        "label_en": "OpenLDAP password reset hash",
+        "secret": false
+      },
+      "ldap.openldap.ppolicy.detect_user_policy": {
+        "label": "读取员工自己的密码策略",
+        "label_en": "Read the user's password policy",
+        "secret": false
+      },
+      "ldap.openldap.ppolicy.enabled": {
+        "label": "启用 ppolicy 密码策略",
+        "label_en": "Enable ppolicy password policy",
+        "secret": false
+      },
+      "ldap.openldap.ppolicy.policy_dn": {
+        "label": "密码策略 DN",
+        "label_en": "Password policy DN",
+        "secret": false
+      },
+      "ldap.openldap.tls.ciphers": {
+        "label": "OpenLDAP TLS 加密套件",
+        "label_en": "OpenLDAP TLS cipher suites",
+        "secret": false
+      },
+      "ldap.openldap.tls.local_certificate_file": {
+        "label": "OpenLDAP 客户端证书文件",
+        "label_en": "OpenLDAP client certificate file",
+        "secret": false
+      },
+      "ldap.openldap.tls.local_private_key_file": {
+        "label": "OpenLDAP 客户端私钥文件",
+        "label_en": "OpenLDAP client private key file",
+        "secret": false
+      },
+      "ldap.openldap.tls.local_private_key_password": {
+        "label": "OpenLDAP 客户端私钥密码",
+        "label_en": "OpenLDAP client private key password",
+        "secret": true
+      },
+      "ldap.search_attributes": {
+        "label": "查询返回的 LDAP 属性",
+        "label_en": "LDAP search attributes",
+        "secret": false
+      },
+      "ldap.security.dangerous_groups": {
+        "label": "服务账号禁止加入的组",
+        "label_en": "Prohibited service account groups",
+        "secret": false
+      },
+      "ldap.security.recommended_groups": {
+        "label": "服务账号建议所属组",
+        "label_en": "Recommended service account groups",
+        "secret": false
+      },
+      "ldap.security.require_recommended_group": {
+        "label": "要求加入建议组",
+        "label_en": "Require a recommended group",
+        "secret": false
+      },
+      "ldap.security.system_admins.exact_matches": {
+        "label": "系统管理员名称",
+        "label_en": "System administrator names",
+        "secret": false
+      },
+      "ldap.security.system_admins.patterns": {
+        "label": "系统管理员名称匹配模式",
+        "label_en": "System administrator name patterns",
+        "secret": false
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "field.notifications.office.lineworks.bot_id.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.bot_id.label": "LINE WORKS 机器人 ID",
+  "field.notifications.office.lineworks.client_id.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.client_id.label": "LINE WORKS 客户端 ID",
+  "field.notifications.office.lineworks.client_secret.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.client_secret.label": "LINE WORKS 客户端密钥",
+  "field.notifications.office.lineworks.domain_id.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.domain_id.label": "LINE WORKS 域 ID",
+  "field.notifications.office.lineworks.private_key_b64.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.private_key_b64.label": "LINE WORKS 服务账号私钥（Base64）",
+  "field.notifications.office.lineworks.recipient_attribute.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.recipient_attribute.label": "目录收件人属性",
+  "field.notifications.office.lineworks.service_account.group": "办公消息 · LINE WORKS (lineworks)",
+  "field.notifications.office.lineworks.service_account.label": "LINE WORKS 服务账号",
+  "module.notifications.office.lineworks": "LINE WORKS"
+}

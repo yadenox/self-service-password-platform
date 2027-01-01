@@ -1,6 +1,8 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+from utils.auth_routes import AUTH_ENTRY_PATHS, OAUTH_CALLBACK_PARAMS
+
 
 _active_realm = ContextVar("sspp_directory_realm", default=None)
 REALM_SESSION_KEY = "sspp_realm"
@@ -53,10 +55,8 @@ def use_realm(name: str, *, config=None):
 
 class RealmMiddleware:
     _SELECTABLE_PATHS = {
-        "/", "/changePassword", "/api/password/change", "/login", "/forgotPassword", "/recover",
-        "/auth", "/auth/wework", "/auth/ding", "/auth/feishu", "/auth/oidc",
+        "/", "/changePassword", "/api/password/change", "/login", "/forgotPassword", "/recover", *AUTH_ENTRY_PATHS,
     }
-    _CALLBACK_PARAMETERS = {"code", "state", "error", "error_description", "entry", "iss"}
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -75,7 +75,7 @@ class RealmMiddleware:
 
         selection = []
         if request.path_info in self._SELECTABLE_PATHS and request.method in ("GET", "POST"):
-            if not self._CALLBACK_PARAMETERS.intersection(request.GET):
+            if not OAUTH_CALLBACK_PARAMS.intersection(request.GET):
                 selection = request.GET.getlist("realm")
                 if request.method == "POST":
                     selection += request.POST.getlist("realm")

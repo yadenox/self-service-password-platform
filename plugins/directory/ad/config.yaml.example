@@ -1,0 +1,16 @@
+# Merge this LDAP configuration into the top level or the intended directory realm.
+ldap:
+  type: ad
+  host: dc1.example.org
+  port: 636
+  use_ssl: true
+  domain: example.org
+  base_dn: ou=Employees,dc=example,dc=org
+  login_user: svc_password_reset
+  login_password: '${LDAP_LOGIN_PASSWORD}'
+  ad:
+    authentication: ntlm
+    channel_binding: auto
+    tls:
+      validate: required
+      validate_hostname: true

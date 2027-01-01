@@ -170,6 +170,30 @@ sspp_lc_running() {
     done
 }
 
+sspp_lc_pause_file_agent() {
+    local unit dropin
+    [[ -n ${SSPP_RESTART_OVERLAY:-} && -f $SSPP_RESTART_OVERLAY ]] || return 0
+    unit=$(sspp_restart_unit_name) || return
+    dropin=$(sspp_restart_file_dropin_path "$unit")
+    [[ -f $dropin && ! -L $dropin && ! -L ${dropin%/*} ]] &&
+        cmp -s -- "$dropin" <(sspp_restart_file_dropin) || return 0
+    sspp_lc_file_agent_idle
+    SSPP_LC_AGENT_PAUSED=yes
+    if systemctl is-active --quiet "$unit"; then SSPP_LC_AGENT_WAS_ACTIVE=yes; fi
+    # Wait for the file agent to settle before taking or applying a snapshot.
+    systemctl stop "$unit" || return
+    sspp_lc_file_agent_idle
+}
+
+sspp_lc_file_agent_idle() {
+    local job="$SSPP_CONFIG_DIR/backups/.apply.json"
+    [[ -e $job || -L $job ]] || return 0
+    sspp_managed_file "$job" 0077
+    if grep -Eq '"state": "(applying|recovering)"' "$job"; then
+        sspp_die 'A file configuration apply or recovery is in progress. Wait for the result before retrying maintenance.'
+    fi
+}
+
 sspp_lc_begin() {
     umask 077
     local setup
@@ -183,17 +207,21 @@ sspp_lc_begin() {
     SSPP_LC_OLD=$SSPP_ACTIVE_RELEASE
     SSPP_LC_NEXT=
     SSPP_LC_VERSION=$SSPP_RELEASE_VERSION
-    SSPP_LC_DB=$(sspp_lc_database "$SSPP_LC_OLD" "${1:-validate}") || sspp_die 'Could not determine the database configuration.'
-    SSPP_LC_RUNNING=$(sspp_lc_running "$SSPP_LC_OLD") || sspp_die 'Could not check the current service state.'
     SSPP_LC_WORK=$(mktemp -d -- "$SSPP_BACKUP_DIR/.lifecycle.XXXXXX") || sspp_die 'Could not create a temporary backup directory.'
     SSPP_LC_CHECKPOINT=
     SSPP_LC_STOPPED=no
     SSPP_LC_REVERT=none
     SSPP_LC_STARTED=no
     SSPP_LC_OUTPUT_STAGE=
+    SSPP_LC_RUNNING=
+    SSPP_LC_AGENT_PAUSED=no
+    SSPP_LC_AGENT_WAS_ACTIVE=no
     trap 'sspp_lc_cleanup' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM HUP
+    sspp_lc_pause_file_agent || sspp_die 'Could not pause the file configuration agent for maintenance.'
+    SSPP_LC_DB=$(sspp_lc_database "$SSPP_LC_OLD" "${1:-validate}") || sspp_die 'Could not determine the database configuration.'
+    SSPP_LC_RUNNING=$(sspp_lc_running "$SSPP_LC_OLD") || sspp_die 'Could not check the current service state.'
 }
 
 sspp_lc_cleanup() {
@@ -219,6 +247,13 @@ sspp_lc_cleanup() {
     fi
     if [[ ${SSPP_LC_WORK%/*} == "$SSPP_BACKUP_DIR" && ${SSPP_LC_WORK##*/} == .lifecycle.* ]]; then
         rm -rf -- "$SSPP_LC_WORK" || status=1
+    fi
+    if [[ $SSPP_LC_AGENT_WAS_ACTIVE == yes ]]; then
+        (
+            SSPP_LC_AGENT_PAUSED=no
+            sspp_require_release
+            sspp_restart_agent_sync "$SSPP_ACTIVE_RELEASE"
+        ) || sspp_note 'Could not resume the file configuration agent. Check restart-control status.'
     fi
     exit "$status"
 }

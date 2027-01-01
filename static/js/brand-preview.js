@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const preview = document.querySelector('[data-brand-preview]');
     const form = document.getElementById('brand-editor-form');
     if (!preview || !form) return;
@@ -11,10 +13,10 @@
     const slots = Object.fromEntries(
         Array.from(preview.querySelectorAll('[data-brand-slot]'), node => [node.dataset.brandSlot, node])
     );
-    const defaultTitle = '账号自助服务';
+    const defaultTitle = t('账号自助服务', 'Account Self-Service');
     const legacyTitles = ['密码自助服务', 'Self-Service'];
     const employee = {
-        name: '林晨', username: 'lin.chen', domain: 'EXAMPLE', upn: 'example.test', organization: '示例组织',
+        name: t('林晨', 'Chen Lin'), username: 'lin.chen', domain: 'EXAMPLE', upn: 'example.test', organization: t('示例组织', 'Example Organization'),
     };
     const ad = data.directoryType === 'ad';
 
@@ -101,13 +103,14 @@
         let username = employee.username;
         if (ad && usernameFormat === 'domain_username') username = `${employee.domain}\\${username}`;
         if (ad && usernameFormat === 'upn') username = `${username}@${employee.upn}`;
-        slots.accountName.textContent = showName ? employee.name : '我的账号';
+        slots.accountName.textContent = showName ? employee.name : t('我的账号', 'My account');
         slots.accountId.textContent = username;
-        slots.loginMethod.textContent = showMethod ? (inOffice ? '已通过企业微信登录' : '已通过账号密码登录') : '';
+        slots.loginMethod.textContent = showMethod ? (inOffice ? t('已通过企业微信登录', 'Signed in with WeCom') : t('已通过账号密码登录', 'Signed in with a username and password')) : '';
         const showDomain = domainDisplay === 'always' || (domainDisplay === 'auto' && data.multipleRealms);
         const domain = data.multipleRealms || !ad ? employee.organization : employee.domain;
-        slots.accountOrganization.textContent = showDomain
-            ? (organization ? `所属组织 ${organization}` : `所属域 ${domain}`) : '';
+        const directoryLabel = organization ? t(`所属组织 ${organization}`, `Organization ${organization}`)
+            : t(`所属域 ${domain}`, `Domain ${domain}`);
+        slots.accountOrganization.textContent = showDomain ? directoryLabel : '';
     }
 
     function update() {
@@ -118,14 +121,14 @@
         slots.mark.textContent = Array.from(slots.title.textContent)[0];
         const logout = !inOffice || enabled(value('office_client.show_logout', true), true);
         const switchAccount = !inOffice || enabled(value('office_client.show_switch_account', true), false);
-        slots.headerAction.textContent = signedIn ? (logout ? '退出' : '') : '登录';
-        slots.heading.textContent = '员工服务中心';
-        slots.primaryAction.textContent = signedIn ? '修改密码' : '账号密码登录';
+        slots.headerAction.textContent = signedIn ? (logout ? t('退出', 'Sign out') : '') : t('登录', 'Sign in');
+        slots.heading.textContent = t('员工服务中心', 'Service center');
+        slots.primaryAction.textContent = signedIn ? t('修改密码', 'Change password') : t('账号密码登录', 'Sign in with a username and password');
         slots.switchAccount.textContent = signedIn && switchAccount
-            ? (data.multipleRealms ? '切换账号或组织' : '切换账号') : '';
+            ? (data.multipleRealms ? t('切换账号或组织', 'Switch account or organization') : t('切换账号', 'Switch account')) : '';
         slots.accountPanel.hidden = !signedIn;
         if (signedIn) account(inOffice);
-        slots.helpName.textContent = text(value('support.name', signedIn)) || '帮助与支持';
+        slots.helpName.textContent = text(value('support.name', signedIn)) || t('帮助与支持', 'Help and support');
         slots.helpEmail.textContent = text(value('support.email', signedIn));
         slots.helpPhone.textContent = text(value('support.phone', signedIn));
         slots.copyright.textContent = text(value('footer.copyright', signedIn));

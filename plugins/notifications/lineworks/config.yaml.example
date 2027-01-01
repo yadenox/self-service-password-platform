@@ -1,0 +1,8 @@
+notifications:
+  office:
+    lineworks:
+      recipient_attribute: ''
+      domain_id: 10000001
+      bot_id: 2000001
+      client_id: example-client
+      service_account: example-service-account@example.invalid

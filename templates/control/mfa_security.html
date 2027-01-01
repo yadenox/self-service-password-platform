@@ -1,20 +1,21 @@
 {% extends 'control/base.html' %}
-{% block title %}管理台账号安全{% endblock %}
+{% load i18n %}
+{% block title %}{% translate '管理台账号安全' %}{% endblock %}
 {% block content %}
-<header class="page-heading"><h1>账号安全</h1></header>
+<header class="page-heading"><h1>{% translate '账号安全' %}</h1></header>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <section class="panel stack" aria-labelledby="console-factor-settings">
-    <h2 id="console-factor-settings">验证方式</h2>
-    <p>已绑定动态口令。</p>
-    {% if passkey_management_available %}<p><a href="{% url 'console_admin_passkeys' %}">管理通行密钥</a></p>{% endif %}
+    <h2 id="console-factor-settings">{% translate '验证方式' %}</h2>
+    <p>{% translate '已绑定动态口令。' %}</p>
+    {% if passkey_management_available %}<p><a href="{% url 'console_admin_passkeys' %}">{% translate '管理通行密钥' %}</a></p>{% endif %}
     <form method="post" class="row-actions" action="{% url 'console_mfa_security' %}">
         {% csrf_token %}
-        <button type="submit" name="action" value="recovery_codes" class="quiet">替换恢复码</button>
-        <p>生成新的一组恢复码后，原有恢复码立即失效。</p>
+        <button type="submit" name="action" value="recovery_codes" class="quiet">{% translate '替换恢复码' %}</button>
+        <p>{% translate '生成新的一组恢复码后，原有恢复码立即失效。' %}</p>
     </form>
     <form method="post" class="row-actions" action="{% url 'console_mfa_security' %}">
         {% csrf_token %}
-        <button type="submit" name="action" value="revoke_sessions" class="quiet">撤销全部控制台会话</button>
+        <button type="submit" name="action" value="revoke_sessions" class="quiet">{% translate '撤销全部控制台会话' %}</button>
     </form>
 </section>
 {% endblock %}

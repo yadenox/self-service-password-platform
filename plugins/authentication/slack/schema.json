@@ -1,0 +1,105 @@
+{
+  "id": "oauth_providers.slack",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "oauth_providers": {
+        "type": "object",
+        "properties": {
+          "slack": {
+            "type": "object",
+            "properties": {
+              "workspace_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "client_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "directory_attribute": {
+                "type": "string"
+              },
+              "client_secret": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "oauth_providers.slack.workspace_id": {
+        "label": "Slack 工作区 ID",
+        "kind": "text",
+        "group": "默认目录 · Slack",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.slack.client_id": {
+        "label": "客户端 ID",
+        "kind": "text",
+        "group": "默认目录 · Slack",
+        "help_text": "更换应用时须同时填写新密钥。",
+        "runtime_validation": true,
+        "dynamic_kind": true
+      },
+      "oauth_providers.slack.directory_attribute": {
+        "label": "目录绑定属性",
+        "kind": "text",
+        "group": "默认目录 · Slack",
+        "help_text": "填写由目录管理员维护的专用属性，值使用 slack:<工作区 ID>:<签名 sub>。",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "oauth_providers.slack.client_secret": {
+        "label": "替换应用密钥",
+        "kind": "text",
+        "group": "默认目录 · Slack",
+        "help_text": "更换应用标识时请同时更新密钥。",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "oauth_providers.slack.workspace_id",
+          "oauth_providers.slack.client_id",
+          "oauth_providers.slack.directory_attribute"
+        ],
+        "required_on_target_change": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "oauth_providers.slack",
+    "category": "oauth",
+    "legacyCategory": "directory",
+    "topic": "oauth_providers.slack",
+    "order": 260,
+    "matches": [
+      "oauth_providers.slack",
+      "oauth.user_identifier_mapping.slack"
+    ],
+    "labelKey": "module.oauth_providers.slack",
+    "defaultRealm": true
+  }
+}

@@ -1,0 +1,4 @@
+notifications:
+  office:
+    feishu:
+      recipient_attribute: 'officeFeishuOpenId'

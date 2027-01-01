@@ -1,0 +1,18 @@
+{
+  "field.sms.tencent.region.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.region.help": "切换短信目标时请同步更新已有凭据。",
+  "field.sms.tencent.region.label": "短信地域",
+  "field.sms.tencent.sdk_app_id.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.sdk_app_id.label": "短信应用 ID",
+  "field.sms.tencent.secret_id.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.secret_id.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.tencent.secret_id.label": "SecretId",
+  "field.sms.tencent.secret_key.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.secret_key.help": "用于替换现有凭据。保存后仅显示是否已配置。",
+  "field.sms.tencent.secret_key.label": "SecretKey",
+  "field.sms.tencent.sign_name.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.sign_name.label": "短信签名",
+  "field.sms.tencent.template_id.group": "短信服务 · 腾讯云",
+  "field.sms.tencent.template_id.label": "短信模板 ID",
+  "module.sms.tencent": "腾讯云"
+}

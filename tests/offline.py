@@ -117,6 +117,24 @@ def install_network_guard():
     raise RuntimeError("The offline network guard did not start")
 
 
+def plugin_test_labels():
+    from utils.plugins import KINDS, discover
+
+    labels = []
+    for kind in KINDS:
+        if kind == 'locales':
+            continue
+        for plugin in discover(kind):
+            directory = plugin.path / 'tests'
+            if directory.is_symlink() or not (directory / '__init__.py').is_file():
+                continue
+            prefix = f'plugins.{kind}.{plugin.id}.tests'
+            for test in sorted(directory.glob('test*.py')):
+                if test.is_file() and not test.is_symlink():
+                    labels.append(f'{prefix}.{test.stem}')
+    return labels
+
+
 def main():
     if len(sys.argv) > 1:
         raise SystemExit("Usage: python -m tests.offline")
@@ -142,7 +160,9 @@ def main():
             install_network_guard()
             from django.core.management import execute_from_command_line
 
-            execute_from_command_line([sys.argv[0], "test", "tests", "--settings=tests.settings", "--noinput"])
+            execute_from_command_line([
+                sys.argv[0], "test", "tests", *plugin_test_labels(), "--settings=tests.settings", "--noinput",
+            ])
 
 
 if __name__ == "__main__":

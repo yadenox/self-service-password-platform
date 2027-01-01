@@ -7,26 +7,21 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
-from django.urls import NoReverseMatch, reverse
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.control.notice_delivery_models import DeliveryMode
 from apps.password_manager.metrics import record_notification_delivery
 from apps.password_manager.office_notifications import OfficeChannel, office_channels
+from utils.auth_routes import auth_entry_route
 from utils.config import get_config
-from utils.config.managed_notifications import notification_message
+from utils.config.managed_notifications import OPERATION_NOTICE_KINDS, notification_text, render_notification_message
 from utils.config.realms import current_realm
+from utils.graph_mail import GraphMailError
 from utils.ldap.factory import LDAPFactory
 
 
 logger = logging.getLogger(__name__)
-
-OPERATION_MESSAGES = {
-    'change': ('密码修改通知', '您的企业账号密码已修改。'),
-    'reset': ('密码重置通知', '您的企业账号密码已重置。'),
-    'unlock': ('账号解锁通知', '您的企业账号已解锁。'),
-}
-
 
 @dataclass(frozen=True)
 class Recipient:
@@ -129,7 +124,7 @@ def _send_notification(kind, recipient, subject, message, *, stable_id=''):
         if recipient.office is None:
             sent = send_mail(subject, message, None, [recipient.address]) == 1
         else:
-            sent = recipient.office.send(recipient.address, f'{subject}\n\n{message}')
+            sent = recipient.office.send(recipient.address, f'{subject}\n\n{message}', notice=kind)
     except Exception:
         # Transport exceptions can include addresses, credentials and response bodies.
         pass
@@ -167,7 +162,7 @@ def _send_recorded_operation(recipient, subject, message, stable_id):
 
 def notify_operation(username, operation, *, stable_id=None):
     """Best-effort notification after a confirmed write to a resolved identity."""
-    if not stable_id or operation not in OPERATION_MESSAGES:
+    if not stable_id or operation not in OPERATION_NOTICE_KINDS:
         return False
 
     email_enabled = getattr(settings, 'PASSWORD_OPERATION_NOTIFICATIONS_ENABLED', False)
@@ -189,8 +184,10 @@ def notify_operation(username, operation, *, stable_id=None):
         logger.warning('目录操作通知未能核对收件人（%s）', operation)
         return False
 
-    subject, message = notification_message(operation, *OPERATION_MESSAGES[operation])
-    message += '\n\n如非本人操作，请联系 IT 服务台。'
+    subject, message = render_notification_message(operation)
+    message += '\n\n' + notification_text(
+        '如非本人操作，请联系 IT 服务台。', 'If you did not make this change, contact the IT service desk.',
+    )
     results = [_send_notification('operation', recipient, subject, message, stable_id=stable_id)
                for recipient in recipients]
     return any(results)
@@ -198,8 +195,7 @@ def notify_operation(username, operation, *, stable_id=None):
 
 def send_expiry_reminder(recipient, expires_at):
     expires_local = timezone.localtime(expires_at).isoformat(sep=' ', timespec='minutes')
-    default_message = f'您的企业账号密码将在 {expires_local} 到期。请在到期前通过账号自助服务修改密码。'
-    subject, message = notification_message('expiry', '密码到期提醒', default_message, expires_at=expires_local)
+    subject, message = render_notification_message('expiry', expires_at=expires_local)
     return _send_notification('expiry', recipient, subject, message)
 
 
@@ -211,11 +207,14 @@ def _delivery(recipient, subject, message, *, expires_at, expired=False, test=Fa
             outcome = send_expiry_sms(recipient.sms, expires_at, expired=expired, test=test)
             result = {'sent': ('accepted', ''), 'failed': ('failed', 'rejected')}.get(outcome, ('unknown', 'ambiguous'))
         elif recipient.office is not None:
-            result = recipient.office.deliver(recipient.address, f'{subject}\n\n{message}')
+            notice = 'test' if test else 'expired' if expired else kind
+            result = recipient.office.deliver(recipient.address, f'{subject}\n\n{message}', notice=notice)
         elif send_mail(subject, message, None, [recipient.address]) == 1:
             result = 'accepted', ''
         else:
             result = 'failed', 'not_accepted'
+    except GraphMailError as error:
+        result = 'unknown' if error.uncertain else 'failed', error.code
     except (SMTPAuthenticationError, SMTPConnectError, SMTPDataError, SMTPRecipientsRefused, SMTPSenderRefused):
         result = 'failed', 'rejected'
     except Exception:
@@ -231,23 +230,17 @@ def deliver_expiry_reminder(recipient, expires_at, *, expired=False):
     if expired != (expires_at <= timezone.now()):
         return 'failed', 'window_closed'
     timestamp = timezone.localtime(expires_at).isoformat(sep=' ', timespec='minutes')
-    if expired:
-        subject, message = notification_message(
-            'expired', '密码过期提醒', f'您的企业账号密码已于 {timestamp} 过期。请通过账号自助服务处理。',
-            expires_at=timestamp,
-        )
-    else:
-        subject, message = notification_message(
-            'expiry', '密码到期提醒', f'您的企业账号密码将在 {timestamp} 到期。请在到期前通过账号自助服务修改密码。',
-            expires_at=timestamp,
-        )
+    subject, message = render_notification_message('expired' if expired else 'expiry', expires_at=timestamp)
     return _delivery(recipient, subject, _with_reminder_link(recipient, message, expired=expired),
                      expires_at=expires_at, expired=expired)
 
 
 def _with_reminder_link(recipient, message, *, expired=False):
     link = _reminder_link(recipient, expired)
-    return f'{message}\n\n打开账号自助服务 {link}' if link else message
+    if not link:
+        return message
+    label = notification_text('打开账号自助服务', 'Open the self-service portal')
+    return f'{message}\n\n{label} {link}'
 
 
 def _reminder_link(recipient, expired):
@@ -263,20 +256,18 @@ def _reminder_link(recipient, expired):
     if recipient.office is not None and recipient.office.provider in get_config().enabled_providers():
         provider = recipient.office.provider
         params['next'] = 'serviceCenter'
-        try:
-            route = reverse(f'auth_{provider}')
-        except NoReverseMatch:
-            route = reverse('auth')
-            params['provider'] = provider
+        name, provider_params = auth_entry_route(provider)
+        route = reverse(name)
+        params.update(provider_params)
     else:
         route = reverse('forgot_password' if expired else 'changePassword')
     return urlunsplit((origin.scheme, origin.netloc, route, urlencode(params), ''))
 
 
 def deliver_notification_test(recipient):
-    message = _with_reminder_link(recipient, '这是管理员发出的测试通知。您的账号和密码状态未发生变化。')
+    subject, message = render_notification_message('test')
     outcome, _ = _delivery(
-        recipient, '账号自助服务 · 通知测试', message,
+        recipient, subject, _with_reminder_link(recipient, message),
         expires_at=timezone.now(), test=True,
     )
     return outcome

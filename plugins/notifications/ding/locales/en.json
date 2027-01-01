@@ -1,0 +1,5 @@
+{
+  "field.notifications.office.ding.recipient_attribute.group": "Workplace messages · DingTalk (ding)",
+  "field.notifications.office.ding.recipient_attribute.label": "Directory recipient attribute",
+  "module.notifications.office.ding": "DingTalk"
+}

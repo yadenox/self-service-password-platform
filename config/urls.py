@@ -3,6 +3,7 @@ from django.urls import include, path
 from django.views.generic.base import RedirectView
 from apps.password_manager.account import api_account_status
 from apps.password_manager import portal, recovery
+from apps.password_manager.teams_entry import teams_entry
 from apps.password_manager.views import (
     reset_password,
     home,
@@ -21,9 +22,17 @@ from apps.password_manager.api import (
     api_password_rules,
     api_auth_status
 )
+from utils.auth_routes import AUTH_ENTRY_ALIASES, AUTH_ENTRY_NAME, AUTH_ENTRY_PATH
+from utils.i18n.views import set_language
+
+handler400 = 'config.error_views.bad_request'
+handler403 = 'config.error_views.permission_denied'
+handler404 = 'config.error_views.page_not_found'
+handler500 = 'config.error_views.server_error'
 
 urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url='static/img/favicon.ico')),
+    path('i18n/set-language/', set_language, name='set_language'),
     # 健康检查接口（用于容器心跳检测）
     path('healthz', healthz, name='healthz'),
     path('', home, name='index'),
@@ -36,11 +45,9 @@ urlpatterns = [
     path('forgotPassword', recovery.forgot_password, name='forgot_password'),
     path('recover', recovery.recover, name='recover'),
     path('verify', recovery.verify, name='verify'),
-    path('auth', auth, name='auth'),
-    path('auth/wework', auth, {'route_provider': 'wework'}, name='auth_wework'),
-    path('auth/ding', auth, {'route_provider': 'ding'}, name='auth_ding'),
-    path('auth/feishu', auth, {'route_provider': 'feishu'}, name='auth_feishu'),
-    path('auth/oidc', auth, {'route_provider': 'oidc'}, name='auth_oidc'),
+    path(AUTH_ENTRY_PATH, auth, name=AUTH_ENTRY_NAME),
+    *(path(route, auth, {'route_provider': provider}, name=name) for provider, route, name in AUTH_ENTRY_ALIASES),
+    path('integrations/teams/', teams_entry, name='teams_entry'),
     path('resetPassword', reset_password, name='resetPassword'),
     path('unlockAccount', unlock_account, name='unlockAccount'),
     path('messages', messages, name='messages'),
@@ -61,5 +68,6 @@ urlpatterns = [
     path('', include('apps.password_manager.service_urls')),
     path('', include('apps.password_manager.metrics_urls')),
     path('', include('apps.password_manager.approval_urls')),
+    path('sso/saml/', include('apps.password_manager.saml_urls')),
     path('console/', include('apps.control.urls')),
 ]

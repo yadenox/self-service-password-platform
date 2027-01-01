@@ -70,16 +70,47 @@ class ManagedIdentitySchemaTests(SimpleTestCase):
                 next(partial)
             self.assertEqual(self.baseline.current_realm(), 'branch')
         staff = fields['realms.staff.providers']
-        self.assertEqual(set(dict(staff.choices)), {'wework', 'ding', 'feishu', 'oidc'})
+        self.assertEqual(
+            set(dict(staff.choices)), {'wework', 'ding', 'feishu', 'oidc', 'larksuite', 'entra', 'slack', 'lineworks'},
+        )
         self.assertIn('wework', dict(fields['realms.branch.providers'].choices))
         self.assertFalse(fields['realms.staff.ldap.ad.authentication'].read_only)
         self.assertFalse(fields['realms.branch.ldap.openldap.authentication'].read_only)
         self.assertTrue(fields['realms.branch.oauth_providers.wework.agent_secret'].secret)
+        entra = 'realms.staff.oauth_providers.entra.'
+        self.assertEqual(fields[entra + 'client_secret'].credential_targets, tuple(
+            entra + name for name in ('tenant_id', 'client_id', 'directory_attribute')
+        ))
+        self.assertNotIn('entra', staff.default)
+        self.assertNotIn('slack', staff.default)
+        self.assertNotIn('lineworks', staff.default)
         self.assertNotIn('realms.unregistered.providers', fields)
 
         public = {row['path']: row for row in describe_managed_fields(self.baseline)}
         self.assertEqual(public['realms.staff.oauth_providers.wework.agent_id']['value'], 1001)
         self.assertEqual(public['realms.branch.ldap.type']['value'], 'openldap')
+
+    def test_discovered_directory_adapter_uses_its_authentication_default(self):
+        from utils.config.schema_catalog import field_schema, field_ui_schema, validate_field
+        from utils.ldap.factory import LDAPFactory
+        from utils.ldap.openldap_adapter import OpenLDAPAdapter
+
+        class PartnerDirectory(OpenLDAPAdapter):
+            authentication_methods = ('simple', 'ntlm')
+
+        self.enterContext(patch.dict(LDAPFactory._adapters))
+        LDAPFactory.register_adapter('partner', PartnerDirectory)
+        fields = {field.path: field for field in identity_fields(self.baseline)}
+        prefix = 'realms.staff.ldap.'
+        self.assertIn('partner', dict(fields[prefix + 'type'].choices))
+        binding = fields[prefix + 'partner.authentication']
+        self.assertEqual(binding.default, 'ntlm')
+        self.assertEqual(field_schema(binding), {'type': 'string'})
+        self.assertNotIn('visibleWhen', field_ui_schema(binding))
+        self.assertIn('visibleWhen', field_ui_schema(fields[prefix + 'openldap.authentication']))
+        tls_version = fields[prefix + 'partner.tls.version']
+        self.assertTrue(validate_field(tls_version, 'TLSv1.2'))
+        self.assertFalse(validate_field(tls_version, 'invalid'))
 
     def test_login_modules_without_yaml_are_editable_and_disabled_until_configured(self):
         data = self.baseline._config['realms']['branch']
@@ -87,7 +118,7 @@ class ManagedIdentitySchemaTests(SimpleTestCase):
         prefix = 'realms.branch.'
         fields = {field.path: field for field in identity_fields(self.baseline)}
         choices = dict(fields[prefix + 'providers'].choices)
-        for provider in ('wework', 'feishu', 'oidc', 'ding'):
+        for provider in ('wework', 'feishu', 'oidc', 'ding', 'entra', 'slack', 'lineworks'):
             self.assertIn(provider, choices)
             with self.assertRaises(ConfigurationError):
                 validate_overrides(self.baseline, {prefix + 'providers': [provider]}, {'APP_ENV': 'dev'})
@@ -239,13 +270,18 @@ class ManagedIdentitySchemaTests(SimpleTestCase):
             with self.subTest(value=value), self.assertRaises(ConfigurationError):
                 merge_overrides(self.baseline, {path: value})
 
-    def test_all_registered_business_fields_allow_yaml_edits(self):
-        from apps.control.config_yaml import dump_managed_yaml, parse_managed_yaml
+    def test_yaml_edits_exclude_the_gateway_connection_settings(self):
+        from apps.control.config_yaml import ConfigYamlError, dump_managed_yaml, parse_managed_yaml
         rows = describe_managed_fields(self.baseline)
-        self.assertEqual([r['path'] for r in rows if r['read_only']], [])
+        self.assertEqual({r['path'] for r in rows if r['read_only']}, {
+            'sms.http.endpoint', 'sms.http.allow_private', 'sms.http.auth_mode',
+            'sms.http.auth_endpoint', 'sms.http.auth_username', 'sms.http.auth_secret',
+        })
         doc = dump_managed_yaml(rows)
         self.assertNotIn('部署只读', doc)
         self.assertEqual(parse_managed_yaml(doc, rows), {})
+        with self.assertRaises(ConfigYamlError):
+            parse_managed_yaml('sms:\n  http:\n    endpoint: https://gateway.example.invalid/send\n', rows)
         self.assertNotIn('realms.staff.oauth.user_identifier_mapping.oidc.primary', [r['path'] for r in rows])
         changes = {
             'realms.staff.oauth.user_identifier_mapping.feishu.primary': 'biz_mail',

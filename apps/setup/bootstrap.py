@@ -11,6 +11,10 @@ from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+# This worker imports before settings exist. Use the backend marker directly so it
+# never tries to read USE_I18N while defining its error protocol.
+from django.utils.translation.trans_real import gettext_noop
+
 
 _PROJECT_DIR = Path(__file__).resolve().parents[2]
 _BOOTSTRAP_TIMEOUT = 120
@@ -19,13 +23,13 @@ _SQLITE_LOCK_SUFFIX = '.sspp-bootstrap-lock'
 _POSTGRES_LOCK_ID = 0x53535050424F4F54
 _ACTIVATION_CODE = re.compile(r'[A-Za-z0-9_-]{43}')
 _ERRORS = {
-    'INVALID_INPUT': (20, '配置或管理员账号格式不正确。'),
-    'INVALID_PASSWORD': (21, '请输入符合管理控制台密码策略的 12 至 1024 个字符。'),
-    'PREFLIGHT_FAILED': (22, '生产预检未通过，请核对配置和目录连接。'),
-    'ALREADY_INITIALIZED': (23, '目标数据库已有部署数据，无法通过向导初始化。'),
-    'SETUP_IN_PROGRESS': (24, '目标数据库正在初始化，请先核对现有任务。'),
-    'DATABASE_FAILED': (25, '数据库初始化失败，请先核对数据库状态。'),
-    'UNKNOWN_RESULT': (26, '无法确认初始化结果。请先核对数据库和管理员账号，再决定如何处理。'),
+    'INVALID_INPUT': (20, gettext_noop('配置或管理员账号格式不正确。')),
+    'INVALID_PASSWORD': (21, gettext_noop('请输入符合管理控制台密码策略的 12 至 1024 个字符。')),
+    'PREFLIGHT_FAILED': (22, gettext_noop('生产预检未通过，请核对配置和目录连接。')),
+    'ALREADY_INITIALIZED': (23, gettext_noop('目标数据库已有部署数据，无法通过向导初始化。')),
+    'SETUP_IN_PROGRESS': (24, gettext_noop('目标数据库正在初始化，请先核对现有任务。')),
+    'DATABASE_FAILED': (25, gettext_noop('数据库初始化失败，请先核对数据库状态。')),
+    'UNKNOWN_RESULT': (26, gettext_noop('无法确认初始化结果。请先核对数据库和管理员账号，再决定如何处理。')),
 }
 
 

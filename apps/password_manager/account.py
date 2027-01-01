@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.utils.translation import gettext
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -17,7 +18,7 @@ logger = get_logger(__name__)
 
 def _status_denied(code, reason):
     logger.warning('account_status_denied reason=%s', reason.value)
-    response = ResponseBuilder.json_error('请重新验证身份', code)
+    response = ResponseBuilder.json_error(gettext('请重新验证身份'), code)
     response.status_code = 403
     return response
 

@@ -1,0 +1,15 @@
+{% load i18n %}
+data-local-pagination
+data-pagination-label="{% translate '结果分页' %}"
+data-pagination-top-label="{% translate '表格上方分页' %}"
+data-pagination-bottom-label="{% translate '表格下方分页' %}"
+data-pagination-range="{% blocktranslate with start='{start}' end='{end}' total='{total}' %}显示第 {{ start }}–{{ end }} 条，共 {{ total }} 条{% endblocktranslate %}"
+data-pagination-total="{% blocktranslate with total='{total}' %}共 {{ total }} 条{% endblocktranslate %}"
+data-pagination-page-size="{% translate '每页条数' %}"
+data-pagination-previous="{% translate '上一页' %}"
+data-pagination-next="{% translate '下一页' %}"
+data-pagination-search="{% translate '搜索' %}"
+data-pagination-search-placeholder="{% translate '搜索表格' %}"
+data-pagination-all="{% translate '全部' %}"
+data-pagination-clear="{% translate '清除筛选' %}"
+data-pagination-empty="{% translate '没有符合条件的记录。' %}"

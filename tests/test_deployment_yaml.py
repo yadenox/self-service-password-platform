@@ -4,12 +4,15 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import pyotp
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils.translation import override
 
 from apps.control import config_store, mfa
+from apps.control.config_reference import ENGLISH_EXAMPLE, EXAMPLE
 from apps.control.mfa_models import ConsoleMFA
 from apps.control.permissions import bootstrap_roles, grant_role
 
@@ -82,12 +85,31 @@ class DeploymentYamlTests(TestCase):
             self.assertContains(self.admin.get(self.url), '请先启用管理台多因素验证', status_code=403)
 
     def test_downloads_trusted_example_ignoring_requested_path(self):
-        response = self.admin.get(self.url, {'source': 'example', 'path': str(self.source)})
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('filename="config.yaml.example"', response['Content-Disposition'])
-        self.assertIn('no-store', response['Cache-Control'])
-        self.assertIn(b'password_policy:', response.content)
-        self.assert_no_secrets(response)
+        query = {'source': 'example', 'path': str(self.source)}
+        with override(settings.LANGUAGE_CODE):
+            for language, example in (('zh-hans', EXAMPLE), ('en', ENGLISH_EXAMPLE), ('zh-hans', EXAMPLE)):
+                with self.subTest(language=language):
+                    self.admin.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                    response = self.admin.get(self.url, query)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response['Content-Disposition'], f'attachment; filename="{example.name}"')
+                    self.assertIn('no-store', response['Cache-Control'])
+                    self.assertEqual(response.content, example.read_bytes())
+                    self.assert_no_secrets(response)
+
+    def test_english_example_download_requires_system_access_and_recent_mfa(self):
+        with override(settings.LANGUAGE_CODE):
+            query = {'source': 'example'}
+            anonymous = Client()
+            anonymous.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+            self.assertRedirects(anonymous.get(self.url, query), reverse('console_login'),
+                                 fetch_redirect_response=False)
+            auditor = self._sign_in('sample-auditor', 'auditor', 'default')
+            auditor.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+            self.assertEqual(auditor.get(self.url, query).status_code, 403)
+            self.admin.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+            self.now += 301
+            self.assertEqual(self.admin.get(self.url, query).status_code, 403)
 
     def test_full_yaml_accepts_new_fields_and_never_expands_or_echoes_text(self):
         source = (b'# deployment-secret-fixture\napp:\n  title: deploy-fixture\n'

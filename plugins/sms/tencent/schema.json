@@ -1,0 +1,208 @@
+{
+  "id": "sms.tencent",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "tencent": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "default": "ap-guangzhou",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}(?![\\s\\S])"
+              },
+              "secret_id": {
+                "type": "string",
+                "maxLength": 1024,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "secret_key": {
+                "type": "string",
+                "maxLength": 1024,
+                "writeOnly": true,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "sign_name": {
+                "type": "string",
+                "maxLength": 128,
+                "default": ""
+              },
+              "sdk_app_id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|\\+[0-9]{1,127}))?(?![\\s\\S])"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ]
+              },
+              "template_id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,127}|\\+[0-9]{1,127}))?(?![\\s\\S])",
+                    "maxLength": 128,
+                    "default": ""
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ]
+              }
+            },
+            "title": "腾讯云",
+            "required": [
+              "secret_id",
+              "secret_key",
+              "sdk_app_id",
+              "sign_name"
+            ],
+            "allOf": [
+              {
+                "properties": {
+                  "sign_name": {
+                    "pattern": "\\S"
+                  },
+                  "sdk_app_id": {
+                    "not": {
+                      "const": ""
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.tencent.region": {
+        "label": "短信地域",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "help_text": "切换短信目标时请同步更新已有凭据。",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        }
+      },
+      "sms.tencent.secret_id": {
+        "label": "SecretId",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "help_text": "用于替换现有凭据。保存后仅显示是否已配置。",
+        "secret": true,
+        "credential_targets": [
+          "sms.tencent.region",
+          "sms.tencent.sdk_app_id"
+        ],
+        "allow_default_target": true,
+        "runtime_validation": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        }
+      },
+      "sms.tencent.secret_key": {
+        "label": "SecretKey",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "help_text": "用于替换现有凭据。保存后仅显示是否已配置。",
+        "secret": true,
+        "credential_targets": [
+          "sms.tencent.region",
+          "sms.tencent.secret_id",
+          "sms.tencent.sdk_app_id"
+        ],
+        "allow_default_target": true,
+        "runtime_validation": true,
+        "ui:widget": "password",
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        }
+      },
+      "sms.tencent.sign_name": {
+        "label": "短信签名",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        }
+      },
+      "sms.tencent.sdk_app_id": {
+        "label": "短信应用 ID",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "runtime_validation": true,
+        "dynamic_kind": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        }
+      },
+      "sms.tencent.template_id": {
+        "label": "短信模板 ID",
+        "kind": "text",
+        "group": "短信服务 · 腾讯云",
+        "runtime_validation": true,
+        "visibleWhen": {
+          "path": "sms.provider",
+          "equals": "tencent"
+        },
+        "dynamic_kind": true
+      }
+    }
+  },
+  "manifest": {
+    "id": "sms.tencent",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.tencent",
+    "order": 430,
+    "matches": [
+      "sms.tencent"
+    ],
+    "labelKey": "module.sms.tencent"
+  },
+  "provider": {
+    "capabilities": [
+      "verification",
+      "recovery",
+      "expiry",
+      "contact_notice"
+    ],
+    "labelKey": "module.sms.tencent",
+    "credential_targets": [
+      "region",
+      "sdk_app_id"
+    ],
+    "verification_template_field": "template_id",
+    "setup_fields": [
+      "secret_id",
+      "secret_key",
+      "sdk_app_id",
+      "sign_name",
+      "template_id"
+    ],
+    "optional_setup_fields": []
+  }
+}

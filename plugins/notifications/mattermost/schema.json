@@ -1,0 +1,114 @@
+{
+  "id": "notifications.office.mattermost",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "mattermost": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "server_url": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "default": ""
+                  },
+                  "team_id": {
+                    "type": "string",
+                    "maxLength": 26,
+                    "default": ""
+                  },
+                  "bot_user_id": {
+                    "type": "string",
+                    "maxLength": 26,
+                    "default": ""
+                  },
+                  "bot_token": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "server_url",
+                  "team_id",
+                  "bot_user_id",
+                  "bot_token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.mattermost.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · Mattermost (mattermost)",
+        "runtime_validation": true
+      },
+      "notifications.office.mattermost.server_url": {
+        "label": "Mattermost HTTPS 站点地址",
+        "kind": "text",
+        "group": "办公消息 · Mattermost (mattermost)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.mattermost.team_id": {
+        "label": "Mattermost 团队 ID",
+        "kind": "text",
+        "group": "办公消息 · Mattermost (mattermost)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.mattermost.bot_user_id": {
+        "label": "Mattermost 机器人用户 ID",
+        "kind": "text",
+        "group": "办公消息 · Mattermost (mattermost)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.mattermost.bot_token": {
+        "label": "Mattermost 机器人访问令牌",
+        "kind": "text",
+        "group": "办公消息 · Mattermost (mattermost)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.mattermost.server_url",
+          "notifications.office.mattermost.team_id",
+          "notifications.office.mattermost.bot_user_id"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.mattermost",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.mattermost",
+    "order": 150,
+    "matches": [
+      "notifications.office.mattermost"
+    ],
+    "labelKey": "module.notifications.office.mattermost"
+  }
+}

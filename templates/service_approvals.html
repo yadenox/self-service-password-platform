@@ -1,9 +1,10 @@
+{% load i18n %}
 <section class="approval-panel" data-operation="{{ employee_operation }}" data-url="{% url 'api_approvals' %}">
-    <h3>{% if employee_operation == 'reset' %}重置密码{% else %}解锁账号{% endif %}审批</h3>
-    <p class="approval-status" role="status">正在查询审批进度…</p>
+    <h3>{% if employee_operation == 'reset' %}{% translate '重置密码审批' %}{% else %}{% translate '解锁账号审批' %}{% endif %}</h3>
+    <p class="approval-status" role="status">{% translate '正在查询审批进度…' %}</p>
     <input type="hidden" name="approval_id">
     <div class="service-actions">
-        <button type="button" class="service-button secondary approval-request" hidden>申请审批</button>
-        <button type="button" class="service-button secondary approval-refresh">刷新进度</button>
+        <button type="button" class="service-button secondary approval-request" hidden>{% translate '申请审批' %}</button>
+        <button type="button" class="service-button secondary approval-refresh">{% translate '刷新进度' %}</button>
     </div>
 </section>

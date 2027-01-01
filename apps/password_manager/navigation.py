@@ -1,10 +1,12 @@
 from urllib.parse import urlencode
 
+from django.utils.translation import gettext, gettext_lazy
 from django.conf import settings
 from django.urls import reverse
 
 from apps.password_manager.directory_policy import operation_supported
 from apps.password_manager.response_handler import SessionManager
+from utils.auth_routes import AUTH_ENTRY_NAME, AUTH_ENTRY_NAMES
 from utils.config import get_config
 from utils.config.branding import normalize_text
 from utils.config.recovery import recovery_policy
@@ -12,8 +14,14 @@ from utils.config.recovery import recovery_policy
 
 _SECURITY_PAGES = {'security', 'passkeys', 'personal_recovery_codes', 'personal_recovery_contacts'}
 _OPERATIONS = {
-    'reset': ('resetPassword', '重置密码', '设置新密码', 'forgot_password', '忘记密码', '验证身份后重置密码'),
-    'unlock': ('unlockAccount', '解锁账号', '解除账号锁定', 'recover', '解锁账号', '验证身份后解除锁定'),
+    'reset': (
+        'resetPassword', gettext_lazy('重置密码'), gettext_lazy('设置新密码'),
+        'forgot_password', gettext_lazy('忘记密码'), gettext_lazy('验证身份后重置密码'),
+    ),
+    'unlock': (
+        'unlockAccount', gettext_lazy('解锁账号'), gettext_lazy('解除账号锁定'),
+        'recover', gettext_lazy('解锁账号'), gettext_lazy('验证身份后解除锁定'),
+    ),
 }
 
 
@@ -32,7 +40,7 @@ def employee_realm_label(name, *, config=None, show_single=False, fallback=''):
         return fallback
     if len(names) == 1:
         return ''
-    return f'组织 {names.index(name) + 1}'
+    return gettext('组织 %(number)s') % {'number': names.index(name) + 1}
 
 
 def _url(route, **query):
@@ -62,13 +70,13 @@ def employee_links(config, grant):
     def sign_in(destination):
         if provider == 'directory':
             return _url('login', next=destination, **explicit_realm)
-        return _url('auth', next=destination, realm=realm, provider=provider)
+        return _url(AUTH_ENTRY_NAME, next=destination, realm=realm, provider=provider)
 
-    links = {'center': _link('serviceCenter', '服务中心')}
+    links = {'center': _link('serviceCenter', gettext('服务中心'))}
     if not independent:
         if operation_supported('change', config):
             links['change'] = _link(
-                'changePassword', '修改密码', '使用当前密码设置新密码', query=explicit_realm,
+                'changePassword', gettext('修改密码'), gettext('使用当前密码设置新密码'), query=explicit_realm,
             )
         if provider:
             links['center_reauthorize_url'] = sign_in('serviceCenter')
@@ -86,20 +94,20 @@ def employee_links(config, grant):
 
     if continuing or SessionManager.can_operate(grant, 'manage_factors'):
         links['security'] = _link(
-            'security', '安全中心', '管理验证与恢复方式', reauthorize_url=sign_in('security'),
+            'security', gettext('安全中心'), gettext('管理验证与恢复方式'), reauthorize_url=sign_in('security'),
         )
         if (getattr(settings, 'CONTROL_ENABLED', False) and SessionManager.can_operate(grant, 'query')
                 and operation_supported('query', config)):
-            links['history'] = _link('history', '操作记录', reauthorize_url=sign_in('history'))
+            links['history'] = _link('history', gettext('操作记录'), reauthorize_url=sign_in('history'))
     elif not grant and (config.directory_login_enabled() or has_office_login):
-        links['security_entry'] = _link('security', '安全中心', '登录后管理验证与恢复方式')
+        links['security_entry'] = _link('security', gettext('安全中心'), gettext('登录后管理验证与恢复方式'))
     return links
 
 
 def employee_navigation(request, links):
     """Mark the active destination in the shared employee navigation."""
     route = getattr(getattr(request, 'resolver_match', None), 'url_name', '')
-    if not route or route in {'auth', 'auth_wework', 'auth_ding', 'auth_feishu', 'auth_oidc', 'login', 'verify'}:
+    if not route or route in AUTH_ENTRY_NAMES or route in {'login', 'verify'}:
         return []
 
     recovery_operation = request.GET.get('operation', 'reset') if route == 'recover' else None

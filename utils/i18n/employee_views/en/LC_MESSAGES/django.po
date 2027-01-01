@@ -1,0 +1,1286 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Self-Service Password Platform\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/password_manager/account.py:21
+msgid "请重新验证身份"
+msgstr "Verify your identity again"
+
+#: apps/password_manager/api.py:44
+msgid "无法确认本次操作的身份，请重新验证。"
+msgstr ""
+"We couldn't verify your identity for this operation. Please verify it again."
+
+#: apps/password_manager/api.py:45 apps/password_manager/api.py:469
+#: apps/password_manager/views.py:214
+msgid "本次验证已失效，请重新验证身份。"
+msgstr "This verification is no longer valid. Verify your identity again."
+
+#: apps/password_manager/api.py:46
+msgid "请先完成短信验证。"
+msgstr "Complete SMS verification first."
+
+#: apps/password_manager/api.py:47
+msgid "请先完成要求的身份验证。"
+msgstr "Complete the required identity checks first."
+
+#: apps/password_manager/api.py:48
+msgid "请在审批通过后再提交。"
+msgstr "Submit this request after it's approved."
+
+#: apps/password_manager/api.py:49
+msgid "暂时无法确认审批结果，请稍后再试。"
+msgstr "Approval status is temporarily unavailable. Try again later."
+
+#: apps/password_manager/api.py:52
+msgid "企业账号或当前密码不正确。"
+msgstr "The work account or current password is incorrect."
+
+#: apps/password_manager/api.py:53 apps/password_manager/error_codes.py:74
+msgid "账号已禁用，请联系 IT 服务台。"
+msgstr "Your account is disabled. Contact the IT help desk."
+
+#: apps/password_manager/api.py:54
+msgid "账号已锁定，请先解锁。"
+msgstr "Your account is locked. Unlock it first."
+
+#: apps/password_manager/api.py:55 apps/password_manager/error_codes.py:77
+msgid "账号已过期，请联系 IT 服务台。"
+msgstr "Your account has expired. Contact the IT help desk."
+
+#: apps/password_manager/api.py:56 apps/password_manager/error_codes.py:76
+msgid "密码已过期，请验证身份后重置密码。"
+msgstr "Your password has expired. Verify your identity to reset it."
+
+#: apps/password_manager/api.py:57
+msgid "请验证身份后重置密码。"
+msgstr "Verify your identity to reset your password."
+
+#: apps/password_manager/api.py:353
+msgid "密码已修改，请妥善保管。"
+msgstr "Your password has changed. Keep it safe."
+
+#: apps/password_manager/api.py:354
+msgid "密码已重置，请妥善保管。"
+msgstr "Your password has been reset. Keep it safe."
+
+#: apps/password_manager/api.py:355
+msgid "账号已解锁。"
+msgstr "Your account is unlocked."
+
+#: apps/password_manager/api.py:453
+#, python-format
+msgid "密码长度需在 %(minimum)s-%(maximum)s 个字符之间"
+msgstr "Use %(minimum)s to %(maximum)s characters"
+
+#: apps/password_manager/api.py:456
+msgid "已获取密码要求。"
+msgstr "Password requirements retrieved."
+
+#: apps/password_manager/api.py:470
+msgid "身份验证仍有效。"
+msgstr "Your identity verification is still valid."
+
+#: apps/password_manager/api.py:314
+msgid "无法确认操作是否已生效。请联系 IT 服务台核对结果后再试。"
+msgstr ""
+"We couldn't confirm whether the operation took effect. Contact the IT help "
+"desk to check the result before trying again."
+
+#: apps/password_manager/api.py:369 apps/password_manager/error_codes.py:101
+msgid "请核对企业账号的格式。"
+msgstr "Check the format of your work account."
+
+#: apps/password_manager/api.py:384
+msgid "请重新验证身份后再操作。"
+msgstr "Verify your identity before continuing."
+
+#: apps/password_manager/api.py:465 apps/password_manager/approvals.py:190
+#: apps/password_manager/approvals.py:206
+#: apps/password_manager/approvals.py:204
+msgid "请重新验证身份。"
+msgstr "Verify your identity again."
+
+#: apps/password_manager/api.py:131
+msgid "暂时无法处理请求，请稍后再试。"
+msgstr "We can't process the request right now. Try again later."
+
+#: apps/password_manager/api.py:317
+msgid "此次操作未完成。请联系 IT 服务台。"
+msgstr "The operation couldn't be completed. Contact the IT help desk."
+
+#: apps/password_manager/api.py:342
+msgid "密码已重置，账号仍未解锁。请联系 IT 服务台。"
+msgstr ""
+"Your password has been reset. Your account is still locked. Contact the IT "
+"help desk."
+
+#: apps/password_manager/api.py:344
+msgid "密码已重置。请联系 IT 服务台确认账号是否已解锁。"
+msgstr ""
+"Your password has been reset. Contact the IT help desk to confirm whether "
+"your account was unlocked."
+
+#: apps/password_manager/api.py:346
+msgid "密码已重置。需要解锁时，请单独申请审批。"
+msgstr ""
+"Your password has been reset. Request separate approval if you need to "
+"unlock your account."
+
+#: apps/password_manager/api.py:348
+msgid "密码已重置。如需解锁，请单独验证身份。"
+msgstr ""
+"Your password has been reset. Verify your identity separately if you need to"
+" unlock your account."
+
+#: apps/password_manager/api.py:350
+msgid "密码已重置。当前目录未启用自助解锁。"
+msgstr ""
+"Your password has been reset. This directory doesn't support self-service "
+"account unlock."
+
+#: apps/password_manager/api.py:447
+msgid "包含大写字母"
+msgstr "Include an uppercase letter"
+
+#: apps/password_manager/api.py:448
+msgid "包含小写字母"
+msgstr "Include a lowercase letter"
+
+#: apps/password_manager/api.py:449
+msgid "包含数字"
+msgstr "Include a digit"
+
+#: apps/password_manager/api.py:450
+msgid "包含特殊字符"
+msgstr "Include a special character"
+
+#: apps/password_manager/api.py:126
+#, python-format
+msgid "操作过于频繁，请在 %(wait)s 秒后重试。"
+msgstr "Too many attempts. Try again in %(wait)s sec."
+
+#: apps/password_manager/api.py:277 apps/password_manager/factors.py:220
+#: apps/password_manager/factors.py:224
+msgid "账号信息有变，请重新验证身份。"
+msgstr "Your account information has changed. Verify your identity again."
+
+#: apps/password_manager/api.py:299
+msgid "暂时无法确认账号，请联系 IT 服务台。"
+msgstr "We can't confirm your account right now. Contact the IT help desk."
+
+#: apps/password_manager/approvals.py:216
+msgid "已查询审批状态。"
+msgstr "Approval status retrieved."
+
+#: apps/password_manager/approvals.py:185
+msgid "请选择重置密码或解锁账号。"
+msgstr "Choose Reset password or Unlock account."
+
+#: apps/password_manager/approvals.py:192
+msgid "请重新验证身份，再申请此操作的审批。"
+msgstr ""
+"Verify your identity again before requesting approval for this operation."
+
+#: apps/password_manager/approvals.py:196
+msgid "此操作无需审批。"
+msgstr "This operation doesn't require approval."
+
+#: apps/password_manager/approvals.py:202
+msgid "申请未提交，请刷新页面后重试。"
+msgstr "Your request wasn't submitted. Refresh the page and try again."
+
+#: apps/password_manager/approvals.py:214
+msgid "暂时无法查看审批进度，请稍后重试。"
+msgstr "Approval progress is temporarily unavailable. Try again later."
+
+#: apps/password_manager/branding.py:19
+msgid "账号自助服务"
+msgstr "Account Self-Service"
+
+#: apps/password_manager/branding.py:140
+msgid "所属组织"
+msgstr "Organization"
+
+#: apps/password_manager/branding.py:143
+msgid "所属域"
+msgstr "Directory realm"
+
+#: apps/password_manager/contacts.py:36
+msgid "备用邮箱"
+msgstr "Alternate email address"
+
+#: apps/password_manager/contacts.py:36
+msgid "备用手机号"
+msgstr "Alternate mobile number"
+
+#: apps/password_manager/contacts.py:37
+msgid "恢复联系方式已绑定。"
+msgstr "Your recovery contact has been added."
+
+#: apps/password_manager/contacts.py:37
+msgid "恢复联系方式已更新。"
+msgstr "Your recovery contact has been updated."
+
+#: apps/password_manager/contacts.py:38
+msgid "恢复联系方式已删除。"
+msgstr "Your recovery contact has been removed."
+
+#: apps/password_manager/contacts.py:173
+msgid "无法验证企业账号，请重新登录或核对当前密码。"
+msgstr ""
+"We couldn't verify your work account. Sign in again or check your current "
+"password."
+
+#: apps/password_manager/contacts.py:158
+msgid "操作过于频繁，请稍后重试。"
+msgstr "Too many attempts. Try again later."
+
+#: apps/password_manager/contacts.py:179 apps/password_manager/contacts.py:325
+#: apps/password_manager/contacts.py:329 apps/password_manager/contacts.py:336
+msgid "验证已过期，请重新开始。"
+msgstr "This verification has expired. Start again."
+
+#: apps/password_manager/contacts.py:191
+msgid "验证码发送失败，请稍后重试。"
+msgstr "We couldn't send the verification code. Try again later."
+
+#: apps/password_manager/contacts.py:201
+msgid "请输入当前密码，再选择要办理的操作。"
+msgstr "Enter your current password, then choose an action."
+
+#: apps/password_manager/contacts.py:222
+msgid "暂时无法发送短信，请联系 IT 服务台。"
+msgstr "We can't send a text right now. Contact the IT help desk."
+
+#: apps/password_manager/contacts.py:249
+#: apps/password_manager/error_codes.py:86
+#: apps/password_manager/recovery.py:41
+#: apps/password_manager/response_handler.py:305
+msgid "本次验证已失效，请重新开始。"
+msgstr "This verification is no longer valid. Start again."
+
+#: apps/password_manager/contacts.py:338
+msgid "验证次数已达上限，请重新开始。"
+msgstr "You've reached the verification attempt limit. Start again."
+
+#: apps/password_manager/contacts.py:347
+msgid "验证已失效，请重新开始。"
+msgstr "This verification is no longer valid. Start again."
+
+#: apps/password_manager/contacts.py:214
+msgid "请输入有效的新联系方式。"
+msgstr "Enter valid new contact information."
+
+#: apps/password_manager/contacts.py:216
+msgid "新联系方式与当前绑定相同。"
+msgstr "The new contact matches the one already on file."
+
+#: apps/password_manager/contacts.py:218
+msgid "尚未设置此备用联系方式。"
+msgstr "You haven't added this recovery contact yet."
+
+#: apps/password_manager/contacts.py:298
+msgid "原绑定已变化，请重新开始。"
+msgstr "Your existing recovery contact has changed. Start again."
+
+#: apps/password_manager/contacts.py:366
+msgid "暂时无法设置备用联系方式。"
+msgstr "Recovery contacts are temporarily unavailable."
+
+#: apps/password_manager/contacts.py:369
+msgid "请先登录安全中心。"
+msgstr "Sign in to Security center first."
+
+#: apps/password_manager/contacts.py:371
+msgid "无法验证企业账号，请重新登录。"
+msgstr "We couldn't verify your work account. Sign in again."
+
+#: apps/password_manager/contacts.py:385
+msgid "验证码已发送。"
+msgstr "Verification code sent."
+
+#: apps/password_manager/contacts.py:381
+msgid "请选择可用的备用联系方式。"
+msgstr "Choose an available recovery contact."
+
+#: apps/password_manager/contacts.py:399
+msgid "服务暂不可用，请稍后重试。"
+msgstr "The service is temporarily unavailable. Try again later."
+
+#: apps/password_manager/contacts.py:392
+msgid "验证码不正确，请重新输入。"
+msgstr "That verification code is incorrect. Enter it again."
+
+#: apps/password_manager/contacts.py:394
+msgid "无效的操作。"
+msgstr "Invalid operation."
+
+#: apps/password_manager/directory_policy.py:9
+msgid "当前目录未启用此操作，请联系 IT 服务台。"
+msgstr ""
+"This directory doesn't support this operation. Contact the IT help desk."
+
+#: apps/password_manager/error_codes.py:67
+msgid "请核对填写的信息后再试。"
+msgstr "Check the information you entered and try again."
+
+#: apps/password_manager/error_codes.py:68 utils/password_validator.py:206
+msgid "两次输入的密码不一致"
+msgstr "The passwords don't match."
+
+#: apps/password_manager/error_codes.py:69 apps/password_manager/form.py:46
+msgid "请输入企业账号。"
+msgstr "Enter your work account."
+
+#: apps/password_manager/error_codes.py:72
+msgid "账号或密码不正确，请重新输入"
+msgstr "The account or password is incorrect. Enter it again."
+
+#: apps/password_manager/error_codes.py:73
+msgid "账号已锁定，请解锁账号或联系 IT 服务台。"
+msgstr "Your account is locked. Unlock it or contact the IT help desk."
+
+#: apps/password_manager/error_codes.py:75
+msgid "未能确认企业账号，请核对后重试。"
+msgstr "We couldn't confirm your work account. Check it and try again."
+
+#: apps/password_manager/error_codes.py:80
+msgid "暂时无法连接账号服务，请稍后重试或联系 IT 服务台。"
+msgstr ""
+"We can't reach the account service. Try again later or contact the IT help "
+"desk."
+
+#: apps/password_manager/error_codes.py:81
+#: apps/password_manager/response_handler.py:324
+msgid "暂时无法查询账号，请稍后重试。"
+msgstr "We can't look up your account right now. Try again later."
+
+#: apps/password_manager/error_codes.py:82
+msgid "此次操作未完成，请稍后重试。"
+msgstr "The operation couldn't be completed. Try again later."
+
+#: apps/password_manager/error_codes.py:83
+#: apps/password_manager/response_handler.py:321
+msgid "账号服务响应超时，请稍后重试。"
+msgstr "The account service timed out. Try again later."
+
+#: apps/password_manager/error_codes.py:87
+msgid "暂时无法获取账号信息，请重新验证身份。"
+msgstr ""
+"Your account information is temporarily unavailable. Verify your identity "
+"again."
+
+#: apps/password_manager/error_codes.py:88 apps/password_manager/views.py:217
+msgid "无法确认员工身份，请联系 IT 服务台。"
+msgstr "We couldn't confirm your employee identity. Contact the IT help desk."
+
+#: apps/password_manager/error_codes.py:89 apps/password_manager/views.py:218
+msgid "无法确认企业账号，请联系 IT 服务台。"
+msgstr "We couldn't identify your work account. Contact the IT help desk."
+
+#: apps/password_manager/error_codes.py:90
+#: apps/password_manager/response_handler.py:328
+#: apps/password_manager/views.py:216
+msgid "未能验证身份，请重试。"
+msgstr "We couldn't verify your identity. Try again."
+
+#: apps/password_manager/error_codes.py:93
+#: apps/password_manager/response_handler.py:306
+msgid "登录已过期，请重新登录。"
+msgstr "Your sign-in has expired. Sign in again."
+
+#: apps/password_manager/error_codes.py:94
+msgid "登录已失效，请重新登录。"
+msgstr "Your sign-in is no longer valid. Sign in again."
+
+#: apps/password_manager/error_codes.py:97
+msgid "密码长度不足，请使用更长的密码"
+msgstr "Use a longer password."
+
+#: apps/password_manager/error_codes.py:98
+#: apps/password_manager/response_handler.py:317
+msgid "密码长度超出限制"
+msgstr "The password exceeds the length limit."
+
+#: apps/password_manager/error_codes.py:99
+msgid "密码强度不足，请使用更复杂的密码"
+msgstr "Use a stronger password."
+
+#: apps/password_manager/error_codes.py:100
+msgid "密码包含禁用内容，请重新设置"
+msgstr "The password contains disallowed content. Choose a different one."
+
+#: apps/password_manager/error_codes.py:104
+#: apps/password_manager/error_codes.py:106
+msgid "暂时无法完成操作，请联系 IT 服务台。"
+msgstr "We can't complete the operation right now. Contact the IT help desk."
+
+#: apps/password_manager/error_codes.py:105
+msgid "请返回操作页面后重试。"
+msgstr "Return to the operation page and try again."
+
+#: apps/password_manager/error_codes.py:129
+msgid "暂时无法完成操作，请稍后重试。"
+msgstr "We can't complete the operation right now. Try again later."
+
+#: apps/password_manager/factors.py:261
+msgid "验证码已发送，请查收邮件"
+msgstr "We sent a verification code. Check your email."
+
+#: apps/password_manager/factors.py:277
+msgid "邮件验证成功"
+msgstr "Email verification complete."
+
+#: apps/password_manager/factors.py:395
+msgid "请在验证器中添加账号，再输入当前动态码。"
+msgstr "Add the account to your authenticator, then enter the current code."
+
+#: apps/password_manager/factors.py:428
+msgid "验证器已绑定。"
+msgstr "Authenticator added."
+
+#: apps/password_manager/factors.py:466
+msgid "验证器动态码已通过验证。"
+msgstr "Authenticator code verified."
+
+#: apps/password_manager/factors.py:505
+msgid "验证器已解绑。"
+msgstr "Authenticator removed."
+
+#: apps/password_manager/factors.py:87 apps/password_manager/factors.py:92
+#: apps/password_manager/factors.py:94 apps/password_manager/factors.py:118
+#: apps/password_manager/response_handler.py:307
+#: apps/password_manager/views.py:221 apps/password_manager/views.py:531
+#: apps/password_manager/views.py:592 apps/password_manager/views.py:601
+msgid "本次验证已过期，请重新验证身份。"
+msgstr "This verification has expired. Verify your identity again."
+
+#: apps/password_manager/factors.py:131 apps/password_manager/factors.py:304
+msgid "验证器暂时不可用，请联系 IT 服务台。"
+msgstr ""
+"The authenticator is temporarily unavailable. Contact the IT help desk."
+
+#: apps/password_manager/factors.py:238
+msgid "本次操作已完成邮件验证。"
+msgstr "Email verification is already complete for this operation."
+
+#: apps/password_manager/factors.py:241
+msgid "企业账号缺少有效邮箱，请联系 IT 服务台。"
+msgstr ""
+"Your work account has no valid email address. Contact the IT help desk."
+
+#: apps/password_manager/factors.py:246 utils/sms/errors.py:115
+msgid "发送过于频繁，请稍后重试"
+msgstr "Too many requests. Try again later."
+
+#: apps/password_manager/factors.py:251
+#: apps/password_manager/recovery_otp.py:94
+msgid "账号自助服务验证码"
+msgstr "Account self-service verification code"
+
+#: apps/password_manager/factors.py:258 apps/password_manager/factors.py:256
+#: apps/password_manager/factors.py
+msgid "邮件发送失败，请稍后重试"
+msgstr "We couldn't send the email. Try again later."
+
+#: apps/password_manager/factors.py:271
+msgid "请输入邮件验证码"
+msgstr "Enter the verification code from your email."
+
+#: apps/password_manager/factors.py:274
+msgid "邮箱信息有变，请重新验证身份。"
+msgstr "Your email address has changed. Verify your identity again."
+
+#: apps/password_manager/factors.py:290
+msgid "请求过于频繁，请稍后重试"
+msgstr "Too many requests. Try again later."
+
+#: apps/password_manager/factors.py:310
+msgid "请输入六位验证器动态码。"
+msgstr "Enter a six-digit code from your authenticator."
+
+#: apps/password_manager/factors.py:314
+msgid "动态码未通过验证，请输入验证器当前显示的动态码。"
+msgstr "The code didn't match. Enter the code your authenticator shows now."
+
+#: apps/password_manager/factors.py:358 apps/password_manager/factors.py:390
+#: apps/password_manager/factors.py:421
+msgid "此账号已绑定验证器。"
+msgstr "This account already has an authenticator."
+
+#: apps/password_manager/factors.py:362 apps/password_manager/factors.py:392
+msgid "已有一项待完成的验证器设置。"
+msgstr "An authenticator setup is already in progress."
+
+#: apps/password_manager/factors.py:366
+msgid "请输入当前密码，或使用管理员发放的恢复码。"
+msgstr ""
+"Enter your current password or use a recovery code from your administrator."
+
+#: apps/password_manager/factors.py:373
+msgid "当前密码或管理员恢复码未通过验证。"
+msgstr "The current password or administrator recovery code didn't match."
+
+#: apps/password_manager/factors.py:408 apps/password_manager/factors.py:416
+msgid "本次设置已过期，请重新绑定验证器。"
+msgstr "This setup has expired. Set up the authenticator again."
+
+#: apps/password_manager/factors.py:436 apps/password_manager/factors.py:486
+msgid "此账号尚未绑定验证器。"
+msgstr "This account doesn't have an authenticator yet."
+
+#: apps/password_manager/factors.py:463 apps/password_manager/factors.py:499
+msgid "当前动态码已使用，请等待下一个。"
+msgstr "You've already used this code. Wait for the next one."
+
+#: apps/password_manager/factors.py:478
+msgid "请输入验证器动态码或备用恢复码，任选一种。"
+msgstr "Enter either an authenticator code or a recovery code."
+
+#: apps/password_manager/factors.py:493
+msgid "当前密码验证失败"
+msgstr "The current password didn't match."
+
+#: apps/password_manager/factors.py:59
+msgid "邮件验证码配置无效"
+msgstr "The email verification code configuration is invalid."
+
+#: apps/password_manager/factors.py:228
+msgid "未能验证企业账号。"
+msgstr "We couldn't verify your work account."
+
+#: apps/password_manager/factors.py:252
+#, python-format
+msgid "您的邮件验证码为 %(code)s。请在有效期内完成验证。"
+msgstr "Your email verification code is %(code)s. Enter it before it expires."
+
+#: apps/password_manager/factors.py:351
+msgid "验证器暂时不可用，请稍后重试。"
+msgstr "The authenticator is temporarily unavailable. Try again later."
+
+#: apps/password_manager/factors.py:481
+msgid "暂时无法使用此备用恢复码。"
+msgstr "This recovery code is temporarily unavailable."
+
+#: apps/password_manager/factors.py:501
+msgid "备用恢复码无效或已使用。"
+msgstr "The recovery code is invalid or has already been used."
+
+#: apps/password_manager/factors.py:498
+msgid "当前绑定已变更，请刷新后重试"
+msgstr "Your authenticator has changed. Refresh the page and try again."
+
+#: apps/password_manager/factors.py:194
+msgid "此验证方式未启用"
+msgstr "This verification method is disabled."
+
+#: apps/password_manager/factors.py:210
+msgid "验证服务暂时不可用，请稍后重试"
+msgstr "Verification is temporarily unavailable. Try again later."
+
+#: apps/password_manager/form.py:11
+msgid "新密码"
+msgstr "New password"
+
+#: apps/password_manager/form.py:17
+msgid "确认新密码"
+msgstr "Confirm new password"
+
+#: apps/password_manager/form.py:43
+msgid "企业账号"
+msgstr "Work account"
+
+#: apps/password_manager/form.py:51
+msgid "当前密码"
+msgstr "Current password"
+
+#: apps/password_manager/form.py:14
+msgid "请输入新密码。"
+msgstr "Enter your new password."
+
+#: apps/password_manager/form.py:20
+msgid "请再次输入新密码。"
+msgstr "Enter your new password again."
+
+#: apps/password_manager/form.py:47
+msgid "企业账号不能超过 100 个字符。"
+msgstr "The work account can't exceed 100 characters."
+
+#: apps/password_manager/form.py:54 apps/password_manager/passkeys.py:126
+msgid "请输入当前密码。"
+msgstr "Enter your current password."
+
+#: apps/password_manager/navigation.py:16 apps/password_manager/portal.py:42
+msgid "重置密码"
+msgstr "Reset password"
+
+#: apps/password_manager/navigation.py:16
+msgid "设置新密码"
+msgstr "Set a new password"
+
+#: apps/password_manager/navigation.py:16
+msgid "忘记密码"
+msgstr "Forgot password"
+
+#: apps/password_manager/navigation.py:16
+msgid "验证身份后重置密码"
+msgstr "Verify your identity to reset your password"
+
+#: apps/password_manager/navigation.py:17
+#: apps/password_manager/navigation.py:17 apps/password_manager/portal.py:43
+#: apps/password_manager/recovery.py:36
+msgid "解锁账号"
+msgstr "Unlock account"
+
+#: apps/password_manager/navigation.py:17
+msgid "解除账号锁定"
+msgstr "Unlock your account"
+
+#: apps/password_manager/navigation.py:17
+msgid "验证身份后解除锁定"
+msgstr "Verify your identity to unlock your account"
+
+#: apps/password_manager/navigation.py:36
+#, python-format
+msgid "组织 %(number)s"
+msgstr "Organization %(number)s"
+
+#: apps/password_manager/navigation.py:68
+msgid "服务中心"
+msgstr "Service center"
+
+#: apps/password_manager/navigation.py:90
+#: apps/password_manager/navigation.py:96
+msgid "安全中心"
+msgstr "Security center"
+
+#: apps/password_manager/navigation.py:90
+msgid "管理验证与恢复方式"
+msgstr "Manage verification and recovery methods"
+
+#: apps/password_manager/navigation.py:72 apps/password_manager/portal.py:41
+msgid "修改密码"
+msgstr "Change password"
+
+#: apps/password_manager/navigation.py:72
+msgid "使用当前密码设置新密码"
+msgstr "Use your current password to set a new one"
+
+#: apps/password_manager/navigation.py:94
+msgid "操作记录"
+msgstr "Activity history"
+
+#: apps/password_manager/navigation.py:96
+msgid "登录后管理验证与恢复方式"
+msgstr "Sign in to manage verification and recovery methods"
+
+#: apps/password_manager/passkeys.py:108 apps/password_manager/passkeys.py:84
+#: apps/password_manager/passkeys.py:276
+msgid "验证请求无效或已过期，请重新开始"
+msgstr "This verification request is invalid or has expired. Start again."
+
+#: apps/password_manager/passkeys.py:142
+msgid "当前密码未通过验证。"
+msgstr "The current password didn't match."
+
+#: apps/password_manager/passkeys.py:249
+msgid "通行密钥已添加。"
+msgstr "Passkey added."
+
+#: apps/password_manager/passkeys.py:267
+msgid "通行密钥已移除。"
+msgstr "Passkey removed."
+
+#: apps/password_manager/passkeys.py:94
+msgid "验证请求已过期，请重新开始"
+msgstr "This verification request has expired. Start again."
+
+#: apps/password_manager/passkeys.py:119
+msgid "请登录后在安全中心管理通行密钥。"
+msgstr "Sign in to manage passkeys in Security center."
+
+#: apps/password_manager/passkeys.py:133
+msgid "验证尝试过多，请稍后重试"
+msgstr "Too many verification attempts. Try again later."
+
+#: apps/password_manager/passkeys.py:237 apps/password_manager/passkeys.py:260
+msgid "请重新登录安全中心"
+msgstr "Sign in to Security center again."
+
+#: apps/password_manager/passkeys.py:264 apps/password_manager/passkeys.py:257
+msgid "找不到此通行密钥。"
+msgstr "This passkey could not be found."
+
+#: apps/password_manager/passkeys.py:235
+msgid "未能添加通行密钥，请重新开始。"
+msgstr "The passkey could not be added. Start again."
+
+#: apps/password_manager/passkeys.py:246
+msgid "此通行密钥已添加。"
+msgstr "This passkey has already been added."
+
+#: apps/password_manager/passkeys.py:181
+msgid "暂时无法使用通行密钥，请稍后重试。"
+msgstr "Passkeys are temporarily unavailable. Try again later."
+
+#: apps/password_manager/personal_codes.py:51
+#: apps/password_manager/personal_codes.py:146
+msgid "暂时无法管理备用恢复码，请稍后重试。"
+msgstr "Recovery code management is temporarily unavailable. Try again later."
+
+#: apps/password_manager/personal_codes.py:64
+msgid "暂时无法生成备用恢复码，请稍后重试。"
+msgstr "We can't generate recovery codes right now. Try again later."
+
+#: apps/password_manager/personal_codes.py:58
+#, python-format
+msgid "请求过于频繁，请在 %(wait)s 秒后再试。"
+msgstr "Too many requests. Try again in %(wait)s sec."
+
+#: apps/password_manager/personal_codes.py:71
+msgid "请填写验证器动态码。"
+msgstr "Enter the code from your authenticator."
+
+#: apps/password_manager/personal_codes.py:74
+msgid "动态口令已使用，请等待下一个口令。"
+msgstr "You've already used this code. Wait for the next one."
+
+#: apps/password_manager/personal_codes.py:132
+msgid "当前密码验证未通过。"
+msgstr "The current password didn't match."
+
+#: apps/password_manager/portal.py:36
+msgid "未能登录，请核对企业账号和密码。"
+msgstr "We couldn't sign you in. Check your work account and password."
+
+#: apps/password_manager/portal.py:40 apps/password_manager/service.py:226
+msgid "账号密码登录"
+msgstr "Sign in with a password"
+
+#: apps/password_manager/portal.py:44
+msgid "重置密码审批"
+msgstr "Password reset approval"
+
+#: apps/password_manager/portal.py:45
+msgid "解锁账号审批"
+msgstr "Account unlock approval"
+
+#: apps/password_manager/portal.py:46
+msgid "身份验证"
+msgstr "Identity verification"
+
+#: apps/password_manager/portal.py:49
+msgid "成功"
+msgstr "Succeeded"
+
+#: apps/password_manager/portal.py:49
+msgid "失败"
+msgstr "Failed"
+
+#: apps/password_manager/portal.py:49
+msgid "结果待确认"
+msgstr "Unconfirmed"
+
+#: apps/password_manager/portal.py:49
+msgid "账号未锁定"
+msgstr "Account is unlocked"
+
+#: apps/password_manager/portal.py:50
+msgid "已提交"
+msgstr "Submitted"
+
+#: apps/password_manager/portal.py:50
+msgid "已批准"
+msgstr "Approved"
+
+#: apps/password_manager/portal.py:50
+msgid "已拒绝"
+msgstr "Denied"
+
+#: apps/password_manager/portal.py:50
+msgid "已撤销"
+msgstr "Revoked"
+
+#: apps/password_manager/portal.py:51
+msgid "已使用"
+msgstr "Used"
+
+#: apps/password_manager/portal.py:51
+msgid "待验证"
+msgstr "Awaiting verification"
+
+#: apps/password_manager/portal.py:51
+msgid "已验证"
+msgstr "Verified"
+
+#: apps/password_manager/portal.py:51
+msgid "未通过"
+msgstr "Rejected"
+
+#: apps/password_manager/portal.py:52
+msgid "已启用"
+msgstr "Enabled"
+
+#: apps/password_manager/portal.py:52
+msgid "正在停用"
+msgstr "Disabling"
+
+#: apps/password_manager/portal.py:52
+msgid "已停用"
+msgstr "Disabled"
+
+#: apps/password_manager/portal.py:306
+msgid "暂时无法读取操作记录，请稍后重试。"
+msgstr "Activity history is temporarily unavailable. Try again later."
+
+#: apps/password_manager/portal.py:117 apps/password_manager/portal.py:128
+msgid "本地管理员登录"
+msgstr "Local administrator sign-in"
+
+#: apps/password_manager/portal.py:197
+msgid "登录尝试过于频繁，请稍后重试。"
+msgstr "Too many sign-in attempts. Try again later."
+
+#: apps/password_manager/portal.py:194
+msgid "暂时无法登录，请稍后重试。"
+msgstr "Sign-in is temporarily unavailable. Try again later."
+
+#: apps/password_manager/portal.py:124
+msgid "登录"
+msgstr "Sign in"
+
+#: apps/password_manager/recovery_methods.py:7
+msgid "邮箱验证码"
+msgstr "Email verification code"
+
+#: apps/password_manager/recovery_methods.py:8
+msgid "短信验证码"
+msgstr "SMS verification code"
+
+#: apps/password_manager/recovery_methods.py:9
+msgid "验证器动态码"
+msgstr "Authenticator code"
+
+#: apps/password_manager/recovery_methods.py:10
+msgid "备用恢复码"
+msgstr "Recovery code"
+
+#: apps/password_manager/recovery_methods.py:11
+msgid "通行密钥"
+msgstr "Passkey"
+
+#: apps/password_manager/recovery_otp.py:95
+#, python-format
+msgid "您的验证码为 %(code)s。请在有效期内完成验证。"
+msgstr "Your verification code is %(code)s. Enter it before it expires."
+
+#: apps/password_manager/recovery.py:40
+msgid "暂时无法继续验证，请重试或联系 IT 服务台。"
+msgstr ""
+"Verification can't continue right now. Try again or contact the IT help "
+"desk."
+
+#: apps/password_manager/recovery.py:42
+msgid "验证未通过，请核对后重试。"
+msgstr "Verification failed. Check your details and try again."
+
+#: apps/password_manager/recovery.py:36
+msgid "找回密码"
+msgstr "Reset password"
+
+#: apps/password_manager/recovery.py:204
+msgid "验证身份"
+msgstr "Verify your identity"
+
+#: apps/password_manager/recovery.py:251
+msgid "请输入有效的企业账号。"
+msgstr "Enter a valid work account."
+
+#: apps/password_manager/recovery.py:258 apps/password_manager/recovery.py:300
+msgid "操作过于频繁，请稍后再试。"
+msgstr "Too many requests. Try again later."
+
+#: apps/password_manager/recovery.py:189
+msgid "、"
+msgstr ", "
+
+#: apps/password_manager/response_handler.py:94
+#: apps/password_manager/response_handler.py:121
+#: apps/password_manager/response_handler.py:205
+#: apps/password_manager/views.py:500
+msgid "返回首页"
+msgstr "Back to home"
+
+#: apps/password_manager/response_handler.py:119
+#: apps/password_manager/response_handler.py:203
+#: apps/password_manager/response_handler.py:248
+msgid "操作成功"
+msgstr "Operation completed"
+
+#: apps/password_manager/response_handler.py:143
+#: apps/password_manager/response_handler.py:225
+#: apps/password_manager/response_handler.py:272
+msgid "操作失败"
+msgstr "Operation failed"
+
+#: apps/password_manager/response_handler.py:145
+#: apps/password_manager/response_handler.py:180
+#: apps/password_manager/response_handler.py:228
+#: apps/password_manager/views.py:494
+msgid "重新验证身份"
+msgstr "Verify your identity again"
+
+#: apps/password_manager/response_handler.py:178
+msgid "警告"
+msgstr "Warning"
+
+#: apps/password_manager/response_handler.py:308
+msgid "账号或密码不正确"
+msgstr "The account or password is incorrect."
+
+#: apps/password_manager/response_handler.py:309
+msgid "账号已被锁定"
+msgstr "Your account is locked."
+
+#: apps/password_manager/response_handler.py:310
+msgid "账号已被禁用"
+msgstr "Your account is disabled."
+
+#: apps/password_manager/response_handler.py:311
+msgid "密码已过期"
+msgstr "Your password has expired."
+
+#: apps/password_manager/response_handler.py:312
+msgid "账号不存在"
+msgstr "The account doesn't exist."
+
+#: apps/password_manager/response_handler.py:313
+msgid "账号已过期"
+msgstr "Your account has expired."
+
+#: apps/password_manager/response_handler.py:314
+msgid "密码格式不符合要求"
+msgstr "The password format doesn't meet the requirements."
+
+#: apps/password_manager/response_handler.py:315
+msgid "新旧密码相同"
+msgstr "The new and current passwords are the same."
+
+#: apps/password_manager/response_handler.py:316
+msgid "密码长度不足"
+msgstr "The password is too short."
+
+#: apps/password_manager/response_handler.py:318
+msgid "密码强度不足"
+msgstr "The password is too weak."
+
+#: apps/password_manager/response_handler.py:319
+msgid "密码不能与最近使用过的密码相同"
+msgstr "Choose a password you haven't used recently."
+
+#: apps/password_manager/response_handler.py:320
+msgid "暂时无法连接账号服务，请稍后重试。"
+msgstr "We can't reach the account service. Try again later."
+
+#: apps/password_manager/response_handler.py:322
+msgid "暂时无法安全连接账号服务，请联系 IT 服务台。"
+msgstr ""
+"We can't connect securely to the account service. Contact the IT help desk."
+
+#: apps/password_manager/response_handler.py:323
+#: apps/password_manager/views.py:220
+msgid "暂时无法验证身份，请稍后重试。"
+msgstr "Identity verification is temporarily unavailable. Try again later."
+
+#: apps/password_manager/response_handler.py:325
+msgid "此次操作未完成，请联系 IT 服务台。"
+msgstr "The operation couldn't be completed. Contact the IT help desk."
+
+#: apps/password_manager/response_handler.py:326
+msgid "权限不足，无法执行操作"
+msgstr "You don't have permission to perform this operation."
+
+#: apps/password_manager/response_handler.py:327
+msgid "服务器拒绝执行此操作"
+msgstr "The server rejected this operation."
+
+#: apps/password_manager/response_handler.py:329
+msgid "系统内部错误"
+msgstr "Internal server error."
+
+#: apps/password_manager/response_handler.py:330
+msgid "操作过于频繁，请稍后重试"
+msgstr "Too many attempts. Try again later."
+
+#: apps/password_manager/response_handler.py:331
+msgid "短信发送失败"
+msgstr "SMS sending failed"
+
+#: apps/password_manager/response_handler.py:332
+msgid "短信验证失败"
+msgstr "SMS verification failed"
+
+#: apps/password_manager/response_handler.py:348
+msgid "发生未知错误，请稍后重试"
+msgstr "An unexpected error occurred. Try again later."
+
+#: apps/password_manager/service.py:21
+msgid "企业微信"
+msgstr "WeCom"
+
+#: apps/password_manager/service.py:22
+msgid "钉钉"
+msgstr "DingTalk"
+
+#: apps/password_manager/service.py:23
+msgid "飞书"
+msgstr "Feishu"
+
+#: apps/password_manager/service.py:64
+msgid "企业账号登录"
+msgstr "Work account sign-in"
+
+#: apps/password_manager/service.py:29 apps/password_manager/service.py:134
+msgid "账号密码"
+msgstr "Account password"
+
+#: apps/password_manager/service.py:31
+msgid "账号找回"
+msgstr "Account recovery"
+
+#: apps/password_manager/views.py:215
+msgid "未能完成身份验证，请重新开始。"
+msgstr "We couldn't complete identity verification. Start again."
+
+#: apps/password_manager/views.py:219
+msgid "未能匹配企业账号，请联系 IT 服务台。"
+msgstr "We couldn't match your work account. Contact the IT help desk."
+
+#: apps/password_manager/views.py:523 apps/password_manager/views.py:584
+msgid "不支持的请求方法"
+msgstr "Request method not supported"
+
+#: apps/password_manager/views.py:525 apps/password_manager/views.py:586
+msgid "短信验证未启用"
+msgstr "SMS verification is disabled."
+
+#: apps/password_manager/views.py:604
+msgid "验证成功"
+msgstr "Verification complete."
+
+#: apps/password_manager/views.py:494
+msgid "返回服务中心"
+msgstr "Back to service center"
+
+#: apps/password_manager/views.py:535
+msgid "已完成短信验证"
+msgstr "SMS verification is already complete."
+
+#: apps/password_manager/views.py:540
+msgid "短信验证渠道暂不可用"
+msgstr "SMS verification is temporarily unavailable."
+
+#: apps/password_manager/views.py:559 utils/sms/errors.py:114
+msgid "短信发送失败，请稍后重试"
+msgstr "We couldn't send the text. Try again later."
+
+#: apps/password_manager/views.py:564
+msgid "验证码已发送，请查收短信"
+msgstr "We sent a verification code. Check your text messages."
+
+#: apps/password_manager/views.py:578 apps/password_manager/views.py:610
+msgid "系统错误，请稍后重试"
+msgstr "A system error occurred. Try again later."
+
+#: apps/password_manager/views.py:596
+msgid "请输入短信验证码"
+msgstr "Enter the verification code from your text message."
+
+#: apps/password_manager/views.py:548
+#, python-format
+msgid "发送过于频繁，请%(wait)s秒后再试"
+msgstr "Too many requests. Try again in %(wait)s sec."
+
+#: utils/password_validator.py:133
+msgid "密码不能为空"
+msgstr "Enter a password."
+
+#: utils/password_validator.py:145
+msgid "需包含大写字母"
+msgstr "an uppercase letter"
+
+#: utils/password_validator.py:148
+msgid "需包含小写字母"
+msgstr "a lowercase letter"
+
+#: utils/password_validator.py:151
+msgid "需包含数字"
+msgstr "a digit"
+
+#: utils/password_validator.py:154
+msgid "需包含特殊字符"
+msgstr "a special character"
+
+#: utils/password_validator.py:166
+msgid "密码过于简单或常见，请使用更复杂的密码"
+msgstr "This password is too easy to guess. Choose a stronger one."
+
+#: utils/password_validator.py:136
+#, python-format
+msgid "密码长度不能少于%(length)s个字符"
+msgstr "Use at least %(length)s characters."
+
+#: utils/password_validator.py:139
+#, python-format
+msgid "密码长度不能超过%(length)s个字符"
+msgstr "Use no more than %(length)s characters."
+
+#: utils/password_validator.py:157
+#, python-format
+msgid "密码必须%(requirements)s"
+msgstr "Your password must include %(requirements)s."
+
+#: utils/password_validator.py:162
+msgid "密码包含禁用词汇，请重新设置"
+msgstr "The password contains a disallowed word. Choose a different one."
+
+#: utils/password_validator.py:171
+msgid "密码格式不符合安全要求，请重新设置"
+msgstr ""
+"The password format doesn't meet the security requirements. Choose a "
+"different one."
+
+#: utils/password_validator.py:157
+msgid " 、"
+msgstr ", "
+
+#: utils/sms/errors.py:94 utils/sms/errors.py:95 utils/sms/errors.py:96
+#: utils/sms/errors.py:97 utils/sms/errors.py:98 utils/sms/errors.py:118
+#: utils/sms/errors.py:119
+msgid "短信服务暂时不可用，请联系 IT 服务台。"
+msgstr "SMS is temporarily unavailable. Contact the IT help desk."
+
+#: apps/password_manager/factors.py apps/password_manager/factors.py
+#: apps/password_manager/factors.py apps/password_manager/factors.py
+#: apps/password_manager/factors.py apps/password_manager/factors.py
+#: apps/password_manager/factors.py
+msgid "邮件服务暂时不可用，请联系 IT 服务台。"
+msgstr "Email is temporarily unavailable. Contact the IT help desk."
+
+#: utils/sms/errors.py:101 utils/sms/errors.py:102
+msgid "手机号格式不正确。"
+msgstr "The mobile number format is invalid."
+
+#: utils/sms/errors.py:103
+msgid "未能确认已登记的手机号，请联系 IT 服务台。"
+msgstr ""
+"We couldn't confirm the mobile number on file. Contact the IT help desk."
+
+#: utils/sms/errors.py:104
+msgid "未能绑定手机号，请联系 IT 服务台。"
+msgstr ""
+"We couldn't associate the mobile number with your account. Contact the IT "
+"help desk."
+
+#: utils/sms/errors.py:107
+msgid "验证码生成失败"
+msgstr "We couldn't generate a verification code."
+
+#: utils/sms/errors.py:108
+msgid "验证码已过期，请重新获取"
+msgstr "The verification code has expired. Request a new one."
+
+#: utils/sms/errors.py:109
+msgid "验证码错误"
+msgstr "The verification code is incorrect."
+
+#: utils/sms/errors.py:110
+msgid "验证码不存在或已过期"
+msgstr "The verification code is missing or has expired."
+
+#: utils/sms/errors.py:111
+msgid "验证码已使用，请重新获取"
+msgstr "This verification code has already been used. Request a new one."
+
+#: utils/sms/errors.py:116
+msgid "今日发送次数已达上限"
+msgstr "You've reached today's send limit."
+
+#: utils/sms/errors.py:117
+msgid "网络连接失败，请稍后重试"
+msgstr "Network connection failed. Try again later."
+
+#: utils/sms/errors.py:122
+msgid "验证失败"
+msgstr "Verification failed."
+
+#: utils/sms/errors.py:123
+msgid "验证过于频繁，请稍后重试"
+msgstr "Too many verification attempts. Try again later."
+
+#: utils/sms/errors.py:124
+msgid "验证次数过多，请重新获取验证码"
+msgstr "Too many verification attempts. Request a new code."
+
+#: utils/sms/errors.py:127
+msgid "暂时无法完成短信验证，请联系 IT 服务台。"
+msgstr ""
+"SMS verification is temporarily unavailable. Contact the IT help desk."
+
+#: apps/password_manager/factors.py
+msgid "暂时无法完成邮件验证，请联系 IT 服务台。"
+msgstr ""
+"Email verification is temporarily unavailable. Contact the IT help desk."
+
+#: utils/ldap/errors.py:64
+msgid "新密码不符合公司安全要求，请重新设置。"
+msgstr ""
+"Your new password doesn't meet company security requirements. Choose a "
+"different one."
+
+#: utils/ldap/errors.py:65
+msgid "密码过短"
+msgstr "The password is too short."
+
+#: utils/ldap/errors.py:66
+msgid "密码过长"
+msgstr "The password is too long."
+
+#: utils/ldap/errors.py:67
+msgid "新密码过于简单，请换一个密码。"
+msgstr "The new password is too weak. Choose a different one."
+
+#: utils/ldap/errors.py:68
+msgid "请使用近期未用过的密码。"
+msgstr "Choose a password you haven't used recently."
+
+#: utils/ldap/errors.py:69
+msgid "新密码不能与当前密码相同。"
+msgstr "The new password must differ from your current password."
+
+#: utils/ldap/adapter.py:30
+msgid "账号当前未锁定"
+msgstr "Your account is already unlocked."
+
+#: apps/password_manager/factors.py:289
+msgid "请输入 6 至 12 位数字的一次性验证码。"
+msgstr "Enter a 6- to 12-digit one-time code."
+
+#: apps/password_manager/factors.py:302
+msgid "RADIUS 验证暂时不可用，请稍后重试。"
+msgstr "RADIUS verification is temporarily unavailable. Try again shortly."
+
+#: apps/password_manager/factors.py:304
+msgid "一次性验证码未通过验证。"
+msgstr "Could not verify the one-time code."
+
+#: apps/password_manager/factors.py:307
+msgid "企业令牌验证成功。"
+msgstr "Corporate token verified."

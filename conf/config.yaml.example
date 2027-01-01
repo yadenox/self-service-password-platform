@@ -1,7 +1,7 @@
-# 本文件提供填写示例。按需复制配置段，示例值不一定是省略该项时的默认值。
+# yaml-language-server: $schema=./config.schema.json
+# 本文件提供填写示例。按需复制配置段，示例值不一定是省略该项时的默认值。 英文注释版见 config.en.yaml.example。
 # 使用空格缩进。时间、数字形式的标识和含特殊符号的文本请加引号。环境变量引用在启动时展开。
 # 注释中的建议范围供运维参考。启用外部服务前请核对凭据和依赖，并实际验证连接。
-
 # ----------------------------------------------------------------------------
 # 应用基础配置
 # ----------------------------------------------------------------------------
@@ -48,9 +48,16 @@ auth:
   #   feishu  飞书
   #   ding    钉钉
   #   oidc    OpenID Connect
+  #   larksuite  Lark 国际版
+  #   entra     Microsoft Entra ID 公有云单租户员工登录
+  #   slack     Slack 员工登录，配置见 docs/workplace-signin.md。
+  #   lineworks LINE WORKS 员工登录，配置见 docs/workplace-signin.md。
+  #   saml      SAML 2.0 员工登录，配置见 docs/saml.md。
   #
   # 示例：[wework, feishu]，每个标识只填一次。
   # 空列表：未设置旧版 provider 时关闭外部入口，否则沿用 provider。
+  # Lark 国际版的应用权限、目录映射与回调配置见 docs/platform-feishu.md。
+  # 启用 Entra 时可在此列表加入 entra。应用分配、目录映射与回调配置见 docs/oidc.md。
   providers: []
   # provider: 'wework'  # 可选首选外部入口。只填旧 provider 时开启这一个入口。
   # directory_login: true  # 无外部入口时默认开启。有外部入口时，可显式开启目录账号登录。
@@ -144,6 +151,13 @@ oauth_providers:
   #   tenant_claim: ''  # 可选。与 tenant_value 一起指定租户声明及预期值。
   #   tenant_value: ''
   #   token_endpoint_auth_method: 'client_secret_basic'  # 也支持 client_secret_post。
+
+  # 启用 entra 时填写公有云单租户应用的凭据和专用目录属性，详见 docs/oidc.md。
+  # entra:
+  #   tenant_id: '${ENTRA_TENANT_ID}'
+  #   client_id: '${ENTRA_CLIENT_ID}'
+  #   client_secret: '${ENTRA_CLIENT_SECRET}'
+  #   directory_attribute: 'entraAccountKey'  # 由目录管理员维护，单值格式为小写 tenant-guid:object-guid。
 
 # ============================================================================
 # LDAP配置 (支持AD和OpenLDAP)
@@ -476,7 +490,7 @@ password_policy:
   require_lowercase: true  # 是否必须包含小写字母
   require_digits: true  # 是否必须包含数字
   require_special_chars: true  # 是否必须包含特殊字符
-  forbidden_patterns:  # 禁止使用的密码模式列表（精确匹配，不区分大小写）
+  forbidden_patterns:  # 密码含任一禁用词时会被拒绝。比对时忽略大小写。
     - '1qaz@WSX'  # 键盘序列密码
     - '1234@Abc'  # 简单组合密码
     - '123456'  # 纯数字序列
@@ -580,8 +594,8 @@ security:
 # 短信验证码配置
 # ----------------------------------------------------------------------------
 sms:
-  # 是否在 OAuth 重置密码或解锁账号时验证短信验证码
-  # 启用前请配置正式短信通道和审核通过的模板。
+  # 是否在外部登录后重置密码或解锁账号时验证短信验证码
+  # 启用前请配置正式短信通道。使用阿里云、腾讯云或华为云时，填写审核通过的模板。
   # 启用后会检查验证码类型、长度、有效期和限流参数。
   enabled: false
 
@@ -591,7 +605,14 @@ sms:
   #   aliyun   阿里云
   #   tencent  腾讯云
   #   huawei   华为云
+  #   twilio   Twilio Programmable Messaging，见 docs/recovery.md。
+  #   aws      AWS End User Messaging SMS，见 docs/cloud-sms.md。
+  #   azure    Azure Communication Services，见 docs/cloud-sms.md。
+  #   vonage、infobip、sinch、bird  海外短信服务，见 docs/sms-networks.md。
+  #   http     HTTP 短信网关，见 docs/http-sms.md。
+  # 以上海外和 HTTP 短信服务接收含国家码的 E.164 号码。
   # 生产环境请使用已配置的正式通道。
+  # Twilio 的 Messaging Service、API Key 及号码要求见 docs/recovery.md。
   provider: 'mock'
 
   # 验证码配置
@@ -600,7 +621,7 @@ sms:
     # 单位：位
     # 默认值：6
     # 建议范围：6～12，填写正整数。
-    # 长度须与审核通过的模板一致。
+    # 服务商要求审核模板时，验证码长度须符合模板要求。
     length: 6
 
     # 短信验证码字符类型
@@ -713,15 +734,19 @@ notifications:
 
     # priority 策略下的渠道优先顺序
     # 示例：[email, wework, feishu]
-    # 渠道不可重复，未列出的渠道按默认顺序排在最后。
-    channel_priority: [email, sms, wework, ding, feishu]
+    # 启用提醒后，请填写可用的渠道，每个渠道只填一次。留空时使用默认顺序。
+    # 未列出的渠道按默认顺序排在最后。
+    # Teams、Slack、Google Chat、Lark 的渠道标识为 teams、slack、googlechat、larksuite。
+    # LINE WORKS、Mattermost、Webex、WhatsApp 的渠道标识为 lineworks、mattermost、webex、whatsapp。
+    # 配置见 docs/global-channels.md 和 docs/regional-messaging.md。
+    channel_priority: []
     base_dn: ''  # 提醒运行时填写可读取的员工 OU DN
     sms:
-      enabled: false  # 开启短信到期提醒。先填写服务商、受信手机号属性和对应模板。
+      enabled: false  # 开启短信到期提醒。先填写支持到期提醒的服务商和受信手机号属性。
       mobile_attribute: ''  # 员工不能自行修改的目录手机号属性。
-      upcoming_template_id: ''  # 到期提醒的专用模板。
-      expired_template_id: ''  # 启用已过期提醒时填写专用模板。
-      test_template_id: ''  # 需要手工测试短信时填写独立模板。
+      upcoming_template_id: ''  # 使用服务商模板时填写到期提醒的专用模板。
+      expired_template_id: ''  # 使用服务商模板且启用过期提醒时填写。
+      test_template_id: ''  # 使用服务商模板进行手工测试时填写独立模板。
     schedule:
       # 是否每天自动执行到期提醒，默认关闭
       # 启用条件：使用共享 Redis，填写 realms 并启动调度进程。
@@ -744,6 +769,11 @@ notifications:
       # 单目录示例：[default]
       # 多目录示例：[east, west]
       realms: []
+  # 启用办公平台审批卡片时，按域配置渠道与审批员，见 docs/workplace-approvals.md。
+  # approvals:
+  #   channels: ['teams']
+  #   reviewers: ['approver-example']
+  # 以下为 SMTP 设置。使用 Microsoft Graph 时在部署环境配置，见 docs/graph-mail.md。
   email:
     host: 'localhost'  # SMTP 主机名或 IP，端口单独填写。
 
@@ -773,6 +803,16 @@ notifications:
 #     oauth_providers: {}  # 填写此域每个已启用提供商的凭据
 #     recovery: {}  # 可选。填写后使用本域的完整找回配置。
 #     notifications: {}  # 可选。设置此域的通知搜索范围、办公账号映射和 Webhook 订阅。
+
+# 外部登录后追加的 RADIUS OTP 通过 mfa.radius 配置，见 docs/radius.md。
+mfa:
+  radius:
+    enabled: false  # 为外部登录后的员工密码重置或解锁开启附加 RADIUS OTP 验证。
+    host: ''  # 启用时填写固定的 RFC 1918 私网 IPv4 或 IPv4 回环地址。
+    port: 1812  # RADIUS 认证服务的 UDP 端口。
+    secret: '${SSPP_RADIUS_SECRET}'  # 通过部署环境提供与 RADIUS 服务端一致的共享密钥。
+    nas_identifier: 'sspp'  # 向 RADIUS 服务端声明的 NAS-Identifier，应与服务端策略匹配。
+    timeout_seconds: 3  # 单次验证等待应答的时间，单位为秒。
 
 recovery:
   # 重置密码时的自助找回方式
@@ -865,9 +905,9 @@ branding:
 control:
   enabled: false  # 开启管理后台、TOTP 或审批前配置数据库并运行 Django migrate。
 
-  # 旧版数据库托管开关
-  # 启用 SSPP_FILE_CONFIG 时以原文件为准，不叠加数据库中的配置版本。
-  managed_config: true
+  # 启用控制台后，可在配置中心查看原文件中的配置字段。写入需要宿主机代理及 SSPP_FILE_CONFIG=1。
+  file_config: true
+  managed_config: false  # 旧版数据库托管模式开关。新部署使用原文件维护配置。
 
   # 审计记录保留时间
   # 单位：天

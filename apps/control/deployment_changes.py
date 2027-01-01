@@ -22,11 +22,12 @@ from ldap3.utils.dn import parse_dn
 from apps.control.config_yaml import ConfigYamlError, load_yaml_mapping
 from utils.config.config_manager import ConfigManager, ConfigurationError, _replace_env_vars
 from utils.config.django_runtime import build_runtime_settings, config_path
-from utils.config.extensions import managed_extension_fields, validate_extension_destination_changes
+from utils.config.extensions import _providers, managed_extension_fields, validate_extension_destination_changes
 from utils.config.login import validate_login_transition
 from utils.config.managed import _valid, deployment_fields
 from utils.ldap.factory import LDAPFactory
 from utils.oauth import OAuthFactory
+from utils.plugins import Plugin
 
 
 MAX_PATCH_BYTES = 512 * 1024
@@ -161,17 +162,9 @@ _OAUTH = {
     'home_url': _origin, 'redirect_url_prefix': _choices('/resetPassword', '/unlockAccount'),
     'user_identifier_mapping': _KEEP,
 }
-_OAUTH_PROVIDERS = {
-    'wework': {'corp_id': _identifier, 'agent_id': _identifier, 'agent_secret': _KEEP,
-               'scope': _choices('snsapi_base', 'snsapi_privateinfo')},
-    'ding': {'corp_id': _identifier, 'app_id': _identifier, 'app_key': _identifier, 'app_secret': _KEEP},
-    'feishu': {'app_id': _identifier, 'app_secret': _KEEP},
-    'oidc': {'issuer': _origin, 'client_id': _identifier, 'client_secret': _KEEP,
-             'ca_certs_file': _KEEP, 'backchannel_origin': _KEEP},
-}
 _REALM_SCHEMA = {'label': _display_name, 'ldap': _LDAP, 'oauth': _OAUTH,
                  'providers': _list(_auth_provider), 'directory_login': _boolean,
-                 'oauth_providers': _OAUTH_PROVIDERS, 'recovery': _KEEP, 'notifications': _KEEP}
+                 'recovery': _KEEP, 'notifications': _KEEP}
 _TARGET_SCHEMA = {'host': _host, 'port': _LDAP['port'], 'read_hosts': _LDAP['read_hosts']}
 def _sms_provider(value):
     from utils.config.sms_provider_contracts import sms_provider_extensions
@@ -184,20 +177,52 @@ _PUBLIC = {
             'allowed_hosts': _list(_allowed_host), 'trust_proxy_headers': _boolean,
             'landing_page': _choices('index', 'auth'), 'auto_redirect_in_office_clients': _boolean,
             'auto_redirect_in_mobile': _boolean},
-    'ldap': _LDAP, 'auth': _AUTH, 'oauth': _OAUTH, 'oauth_providers': _OAUTH_PROVIDERS, 'realms': _REALMS,
+    'ldap': _LDAP, 'auth': _AUTH, 'oauth': _OAUTH, 'realms': _REALMS,
     'branding': {'name': _display_name, 'title_mode': _choices('auto', 'service', 'domain', 'organization', 'custom')},
     'network': {'proxy': {'enabled': _boolean, 'http_proxy': _KEEP, 'https_proxy': _KEEP,
                           'proxy_username': _KEEP, 'proxy_password': _KEEP}},
     'cache': {'backend': _choices('memory', 'redis', 'file', 'database'), 'redis': {'url': _KEEP}},
     'control': {'enabled': _boolean, 'managed_config': _boolean, 'database': _KEEP},
-    'sms': {'enabled': _boolean, 'provider': _sms_provider,
-            'aliyun': _KEEP, 'tencent': _KEEP, 'huawei': _KEEP},
+    'sms': {'enabled': _boolean, 'provider': _sms_provider},
     'notifications': _KEEP, 'recovery': _KEEP, 'security': _KEEP, 'mfa': _KEEP,
 }
 
 
 def _copy_rules(rule):
     return {name: _copy_rules(child) for name, child in rule.items()} if isinstance(rule, dict) else rule
+
+
+def _plugin_deployment_rules(kind, providers):
+    public_checks = {'identifier': _identifier, 'origin': _origin}
+    rules = {}
+    for name, adapter in providers.items():
+        attributes = vars(adapter)
+        plugin = attributes.get('__plugin__')
+        if (not isinstance(plugin, Plugin) or (plugin.kind, plugin.id) != (kind, name)
+                or 'deploymentPatch' not in plugin.manifest):
+            continue
+        declaration = plugin.manifest['deploymentPatch']
+        if declaration is None:
+            rules[name] = _KEEP
+            continue
+        if type(declaration) is not dict:
+            continue
+        extension = attributes.get('config_extension')
+        fields = (*extension.fields, *extension.realm_fields) if extension else ()
+        protected = {field.path.split('.', 1)[0] for field in fields if field.secret}
+        section = {}
+        for field, policy in declaration.items():
+            if not isinstance(field, str) or not re.fullmatch(r'[a-z][a-z0-9_-]{0,62}', field):
+                continue
+            if policy is None or field in protected:
+                section[field] = _KEEP
+            elif type(policy) is str and policy in public_checks:
+                section[field] = public_checks[policy]
+            elif type(policy) is list and policy and all(map(_display_name, policy)):
+                section[field] = _choices(*policy)
+        if section:
+            rules[name] = section
+    return rules
 
 
 def _declared_rule(field):
@@ -216,6 +241,8 @@ def _declared_rule(field):
 
 
 def _deployment_rules(data):
+    from utils.sms.factory import _RESERVED_SECTIONS
+
     rules = _copy_rules(_PUBLIC)
     realm_rules = {}
     try:
@@ -224,19 +251,23 @@ def _deployment_rules(data):
         raise DeploymentChangeError('当前部署的配置结构无效。') from None
     for field in declared:
         parts = field.path.split('.')
+        scoped = parts[2:] if parts[0] == 'realms' else parts
+        # Provider deployment permissions come from the registered plugin manifest.
+        if scoped[0] == 'oauth_providers' or (len(scoped) >= 2 and scoped[0] == 'sms'
+                                             and scoped[1] not in _RESERVED_SECTIONS):
+            continue
         if parts[0] == 'realms':
             section = realm_rules.setdefault(parts[1], _copy_rules(_REALM_SCHEMA))
-            parts = parts[2:]
         else:
             section = rules
-        for name in parts[:-1]:
+        for name in scoped[:-1]:
             if section.get(name) is _KEEP:
                 section[name] = {}
             section = section.setdefault(name, {})
             if not isinstance(section, dict):
                 break
         else:
-            section.setdefault(parts[-1], _declared_rule(field))
+            section.setdefault(scoped[-1], _declared_rule(field))
     return rules, realm_rules
 
 
@@ -280,6 +311,10 @@ def _project(data, key, fingerprint, *, legacy=False):
     editable = {}
     containers = {}
     rules, realm_rules = (_PUBLIC, {}) if legacy else _deployment_rules(data)
+    authentication = _plugin_deployment_rules('authentication', _providers('oauth'))
+    sms = _plugin_deployment_rules('sms', _providers('sms'))
+    # Both wire formats retain the provider paths and preservation markers.
+    rules = {**rules, 'oauth_providers': authentication, 'sms': {**sms, **rules['sms']}}
 
     def marker(path):
         location = json.dumps(path, separators=(',', ':')).encode('ascii')
@@ -290,7 +325,8 @@ def _project(data, key, fingerprint, *, legacy=False):
             realms = {}
             for index, (name, item) in enumerate(value.items(), 1):
                 label = f'realm-{index}'
-                realms[label] = walk(item, realm_rules.get(name, _REALM_SCHEMA),
+                realm_rule = {**realm_rules.get(name, _REALM_SCHEMA), 'oauth_providers': authentication}
+                realms[label] = walk(item, realm_rule,
                                      (*display_path, label), (*source_path, name))
             return realms
         if isinstance(value, list) and rule is _TARGETS:

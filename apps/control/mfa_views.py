@@ -2,6 +2,7 @@ from django import forms
 from django.db import DatabaseError, transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods
@@ -11,11 +12,12 @@ from utils.audit_logger import AuditPersistenceError
 
 from . import mfa
 from .permissions import console_access, console_session
+from .presentation import error_message
 from .views import _credential_attempt_allowed
 
 
-_FAILED = '验证暂时不可用，请稍后再试。'
-_DENIED = '验证未通过，请核对后重试。'
+_FAILED = gettext_lazy('验证暂时不可用，请稍后再试。')
+_DENIED = gettext_lazy('验证未通过，请核对后重试。')
 
 
 class ActivationForm(forms.Form):
@@ -41,7 +43,7 @@ def _check_limit(request, template, user, **context):
         return _failure(request, template, user=user, status=503, error=_FAILED, **context)
     if not allowed:
         return _failure(request, template, user=user, status=429, wait=wait,
-                        error='验证次数过多，请稍后重试。', **context)
+                        error=gettext('验证次数过多，请稍后重试。'), **context)
     return None
 
 
@@ -75,20 +77,20 @@ def activate(request):
         if action == 'start' and not context['enrollment_pending']:
             form = ActivationForm(request.POST)
             if not form.is_valid():
-                raise mfa.ConsoleMFAError('请填写有效的激活码。')
+                raise mfa.ConsoleMFAError(gettext('请填写有效的激活码。'))
             provisioning = mfa.begin_console_enrollment(request, pending, form.cleaned_data['activation_code'])
             return render(request, template, {'enrollment_pending': True, 'provisioning': provisioning})
         if action != 'confirm':
-            raise mfa.ConsoleMFAError('请完成当前绑定步骤。')
+            raise mfa.ConsoleMFAError(gettext('请完成当前绑定步骤。'))
         form = VerificationForm(request.POST)
         if not form.is_valid():
             raise mfa.ConsoleMFAError(_DENIED)
         with transaction.atomic():
             codes = mfa.confirm_console_enrollment(request, pending, form.cleaned_data['code'])
             if not mfa.complete_pending_console_login(request, pending, method='activation'):
-                raise mfa.ConsoleMFAError('绑定请求已失效，请重新登录。')
+                raise mfa.ConsoleMFAError(gettext('绑定请求已失效，请重新登录。'))
     except mfa.ConsoleMFAError as error:
-        return _failure(request, template, user=pending.user, status=401, error=str(error), **context)
+        return _failure(request, template, user=pending.user, status=401, error=error_message(error), **context)
     except (AuditPersistenceError, DatabaseError, OSError, RedisError):
         return _failure(request, template, user=pending.user, status=503, error=_FAILED, **context)
     return render(request, 'control/mfa_recovery_codes.html', {'recovery_codes': codes})
@@ -176,4 +178,4 @@ def security(request):
             return redirect('console_login')
     except (mfa.ConsoleMFAError, AuditPersistenceError, DatabaseError):
         return render(request, template, {**context, 'error': _FAILED}, status=503)
-    return render(request, template, {**context, 'error': '请选择要执行的操作。'}, status=400)
+    return render(request, template, {**context, 'error': gettext('请选择要执行的操作。')}, status=400)

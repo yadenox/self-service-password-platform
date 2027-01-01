@@ -1,0 +1,13 @@
+{
+  "field.notifications.office.mattermost.bot_token.group": "Workplace messages · Mattermost (mattermost)",
+  "field.notifications.office.mattermost.bot_token.label": "Mattermost bot access token",
+  "field.notifications.office.mattermost.bot_user_id.group": "Workplace messages · Mattermost (mattermost)",
+  "field.notifications.office.mattermost.bot_user_id.label": "Mattermost bot user ID",
+  "field.notifications.office.mattermost.recipient_attribute.group": "Workplace messages · Mattermost (mattermost)",
+  "field.notifications.office.mattermost.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.mattermost.server_url.group": "Workplace messages · Mattermost (mattermost)",
+  "field.notifications.office.mattermost.server_url.label": "Mattermost HTTPS site URL",
+  "field.notifications.office.mattermost.team_id.group": "Workplace messages · Mattermost (mattermost)",
+  "field.notifications.office.mattermost.team_id.label": "Mattermost team ID",
+  "module.notifications.office.mattermost": "Mattermost"
+}

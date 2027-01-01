@@ -1,0 +1,7 @@
+notifications:
+  office:
+    mattermost:
+      recipient_attribute: ''
+      server_url: https://mattermost.example.invalid
+      team_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaa'
+      bot_user_id: 'bbbbbbbbbbbbbbbbbbbbbbbbbb'

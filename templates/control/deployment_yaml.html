@@ -1,68 +1,68 @@
 {% extends 'control/base.html' %}
-{% load l10n static %}
-{% block title %}部署 YAML{% endblock %}
+{% load i18n l10n static %}
+{% block title %}{% translate '部署 YAML' %}{% endblock %}
 {% block stylesheet %}<link rel="stylesheet" href="{% static 'css/yaml-editor.css' %}"><link rel="stylesheet" href="{% static 'css/deployment-yaml.css' %}?v=2">{% endblock %}
 {% block content %}
 <header class="page-heading deployment-yaml-heading">
-    {% if request.console_managed_config %}<a href="{% url 'console_settings' %}">返回配置中心</a>{% endif %}
-    <h1>部署变更工具</h1>
-    <p>用于导入文件或生成离线变更单。日常修改应用、目录和短信参数，请返回配置中心打开对应模块。</p>
+    {% if request.console_managed_config %}<a href="{% url 'console_settings' %}">{% translate '返回配置中心' %}</a>{% endif %}
+    <h1>{% translate '部署变更工具' %}</h1>
+    <p>{% translate '用于导入文件或生成离线变更单。日常修改应用、目录和短信参数，请返回配置中心打开对应模块。' %}</p>
 </header>
 
 <div class="deployment-yaml" data-deployment-yaml data-max-bytes="{{ max_yaml_bytes|unlocalize }}">
     <section class="panel deployment-yaml-editor" aria-labelledby="deployment-yaml-edit-heading">
-        <h2 id="deployment-yaml-edit-heading">编辑文件</h2>
-        <noscript><p>编辑器需要 JavaScript。可以下载官方样例，使用本地编辑器修改。</p></noscript>
+        <h2 id="deployment-yaml-edit-heading">{% translate '编辑文件' %}</h2>
+        <noscript><p>{% translate '编辑器需要 JavaScript。可以下载官方样例，使用本地编辑器修改。' %}</p></noscript>
         <div class="deployment-yaml-sources">
-            <button type="button" class="quiet" data-yaml-source="current" hidden>载入当前部署</button>
-            <button type="button" class="quiet" data-yaml-import hidden>导入本地 YAML</button>
-            <a class="button quiet" href="?source=example" data-yaml-example data-loading-skip>加载官方样例</a>
-            <input type="file" accept=".yaml,.yml,application/yaml,text/yaml,application/x-yaml" aria-label="选择本地 YAML 文件" data-yaml-file hidden>
+            <button type="button" class="quiet" data-yaml-source="current" hidden>{% translate '载入当前部署' %}</button>
+            <button type="button" class="quiet" data-yaml-import hidden>{% translate '导入本地 YAML' %}</button>
+            <a class="button quiet" href="?source=example" data-yaml-example data-loading-skip>{% translate '加载官方样例' %}</a>
+            <input type="file" accept=".yaml,.yml,application/yaml,text/yaml,application/x-yaml" aria-label="{% translate '选择本地 YAML 文件' %}" data-yaml-file hidden>
         </div>
-        <p class="field-hint">载入当前部署会生成变更文件，凭据及未公开字段以保留标记替代。需要直接编辑完整 YAML 时，请导入运维人员保管的源文件。</p>
+        <p class="field-hint">{% translate '载入当前部署会生成变更文件，凭据及未公开字段以保留标记替代。需要直接编辑完整 YAML 时，请导入运维人员保管的源文件。' %}</p>
         <div class="deployment-yaml-work" data-yaml-work hidden>
             {% csrf_token %}
             <div class="deployment-yaml-kind">
-                <p data-yaml-kind><strong>完整部署配置</strong></p>
-                <p data-yaml-kind-help class="field-hint">本地导入与官方样例可作为完整配置编辑。</p>
+                <p data-yaml-kind><strong>{% translate '完整部署配置' %}</strong></p>
+                <p data-yaml-kind-help class="field-hint">{% translate '本地导入与官方样例可作为完整配置编辑。' %}</p>
             </div>
             <div class="field deployment-yaml-content">
-                <label for="deployment-yaml-content">YAML 原文</label>
-                <p id="deployment-yaml-local-help" class="field-hint">编辑内容只保留在当前页面。离开前请下载。已有的 <code>${ENV}</code> 引用会保留。</p>
+                <label for="deployment-yaml-content">{% translate 'YAML 原文' %}</label>
+                <p id="deployment-yaml-local-help" class="field-hint">{% blocktranslate %}编辑内容只保留在当前页面。离开前请下载。已有的 <code>${ENV}</code> 引用会保留。{% endblocktranslate %}</p>
                 <textarea id="deployment-yaml-content" data-yaml-content rows="18" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-describedby="deployment-yaml-local-help"></textarea>
             </div>
             <div class="console-form-actions deployment-yaml-actions">
-                <button type="button" data-yaml-download disabled>下载完整 YAML</button>
-                <button type="button" class="quiet" data-yaml-validate disabled aria-describedby="deployment-yaml-validation-help">提交结构校验</button>
+                <button type="button" data-yaml-download disabled>{% translate '下载完整 YAML' %}</button>
+                <button type="button" class="quiet" data-yaml-validate disabled aria-describedby="deployment-yaml-validation-help">{% translate '提交结构校验' %}</button>
             </div>
-            <p class="field-hint" id="deployment-yaml-validation-help">点击校验会将原文发送给当前服务。校验不会展开环境变量，也不会使用配置值连接外部服务。含明文凭据的文件建议在目标环境本地预检。</p>
+            <p class="field-hint" id="deployment-yaml-validation-help">{% translate '点击校验会将原文发送给当前服务。校验不会展开环境变量，也不会使用配置值连接外部服务。含明文凭据的文件建议在目标环境本地预检。' %}</p>
             <p class="deployment-yaml-status" data-yaml-status role="status" aria-atomic="true" hidden></p>
-            <ul class="deployment-yaml-covered" data-yaml-covered aria-label="受托管覆盖的变更" hidden></ul>
-            <a href="{% url 'console_mfa_reauth' %}" target="_blank" rel="noopener" data-yaml-reauth hidden>在新标签页重新验证</a>
+            <ul class="deployment-yaml-covered" data-yaml-covered aria-label="{% translate '受托管覆盖的变更' %}" hidden></ul>
+            <a href="{% url 'console_mfa_reauth' %}" target="_blank" rel="noopener" data-yaml-reauth hidden>{% translate '在新标签页重新验证' %}</a>
         </div>
     </section>
 
     <section class="panel deployment-yaml-apply" aria-labelledby="deployment-yaml-apply-heading">
-        <h2 id="deployment-yaml-apply-heading">应用到部署环境</h2>
+        <h2 id="deployment-yaml-apply-heading">{% translate '应用到部署环境' %}</h2>
         <ol>
-            <li>备份当前 YAML 和相关部署文件。涉及数据库、应用密钥或目录的变更，还需核对迁移、凭据和恢复方案。</li>
-            <li>部署变更文件需在持有原 YAML 的主机上合并。使用此服务的 Python 环境，并让 <code>APP_CONFIG_FILE</code> 指向生成变更文件时使用的原件。完整 YAML 可直接进入下一步预检。
+            <li>{% translate '备份当前 YAML 和相关部署文件。涉及数据库、应用密钥或目录的变更，还需核对迁移、凭据和恢复方案。' %}</li>
+            <li>{% blocktranslate %}部署变更文件需在持有原 YAML 的主机上合并。使用此服务的 Python 环境，并让 <code>APP_CONFIG_FILE</code> 指向生成变更文件时使用的原件。完整 YAML 可直接进入下一步预检。{% endblocktranslate %}
                 <pre><code>python manage.py merge_deployment_changes --changes sspp-deployment-changes.yaml --output config.next.yaml</code></pre>
             </li>
-            <li>用目标环境的实际环境变量和文件运行 <code>python manage.py doctor</code>，通过后按部署方式更新服务。</li>
+            <li>{% blocktranslate %}用目标环境的实际环境变量和文件运行 <code>python manage.py doctor</code>，通过后按部署方式更新服务。{% endblocktranslate %}</li>
         </ol>
         <details>
-            <summary>Linux 安装器</summary>
-            <p>更新安装目录中的 <code>config/config.yaml</code>，运行 <code>sspp doctor</code>。检查通过后运行 <code>sspp restart</code>。</p>
+            <summary>{% translate 'Linux 安装器' %}</summary>
+            <p>{% blocktranslate %}更新安装目录中的 <code>config/config.yaml</code>，运行 <code>sspp doctor</code>。检查通过后运行 <code>sspp restart</code>。{% endblocktranslate %}</p>
         </details>
         <details>
             <summary>Docker Compose</summary>
-            <p>更新 <code>SSPP_CONFIG_FILE</code> 指定的宿主机文件，默认是 <code>conf/config.yaml</code>。在原 Compose 项目中预检，再重建应用及已启用的任务容器。</p>
+            <p>{% blocktranslate %}更新 <code>SSPP_CONFIG_FILE</code> 指定的宿主机文件，默认是 <code>conf/config.yaml</code>。在原 Compose 项目中预检，再重建应用及已启用的任务容器。{% endblocktranslate %}</p>
             <pre><code>docker compose run --rm --no-deps password-self-service python manage.py doctor
 docker compose up -d --force-recreate --wait</code></pre>
         </details>
-        <p>已启用托管配置时，已发布版本仍会覆盖相应的 YAML 配置项。应用完成后，请核对实际生效值。</p>
+        <p>{% translate '已启用托管配置时，已发布版本仍会覆盖相应的 YAML 配置项。应用完成后，请核对实际生效值。' %}</p>
     </section>
 </div>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/yaml-editor.js' %}?v=3"></script><script defer src="{% static 'js/deployment-yaml.js' %}?v=5"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/yaml-editor.js' %}?v=4"></script><script defer src="{% static 'js/deployment-yaml.js' %}?v=6"></script>{% endblock %}

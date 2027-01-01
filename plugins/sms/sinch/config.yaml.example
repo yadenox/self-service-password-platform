@@ -1,0 +1,9 @@
+sms:
+  provider: sinch
+  sinch:
+    region: us  # Match the Conversation app and SMS channel region. Select us, eu, or br.
+    project_id: ''
+    app_id: ''
+    sender: ''  # Registered sender ID or number.
+    key_id: '${SSPP_SMS_SINCH_KEY_ID}'
+    key_secret: '${SSPP_SMS_SINCH_KEY_SECRET}'

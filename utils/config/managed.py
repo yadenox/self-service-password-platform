@@ -3,47 +3,26 @@
 import re
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import KW_ONLY, dataclass, fields
+from dataclasses import KW_ONLY, dataclass, field as dataclass_field, fields
 from hashlib import blake2s
 
 from django.views.decorators.debug import sensitive_variables
 
-from utils.config.branding import (
-    DOMAIN_DISPLAY_MODES, EMPLOYEE_BORDER_RADIUS, TITLE_MODES, USERNAME_FORMATS,
-    normalize_border_radius, normalize_support_email, normalize_support_phone,
-)
+from utils.config.branding import normalize_border_radius, normalize_support_email, normalize_support_phone
 from utils.config.config_manager import ConfigManager, ConfigurationError
+from utils.config.provider_locale import field_messages
 from utils.config.realms import use_realm
+from utils.config.schema_catalog import (
+    apply_field_schema, catalog_paths, field_from_schema, validate_field as _valid,
+    validate_field_shape as _typed,
+)
+from utils.config.schema_manifest import module_metadata
 
 
 _MISSING = object()
 _COLOR = re.compile(r'#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?')
 _ASSET = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*')
 _IMAGE_TYPES = ('.avif', '.gif', '.ico', '.jpeg', '.jpg', '.png', '.webp')
-_MODULE_TOPICS = {
-    'app': ('appearance', 'site'),
-    'branding': ('appearance', 'site'),
-    'login': ('login', 'site'),
-    'password_policy': ('password-policy', 'policy'),
-    'security': ('session-rate-limiting', 'policy'),
-    'approvals': ('approvals', 'policy'),
-    'app.allowed_hosts': ('public-origin', 'site'),
-    'oauth.home_url': ('public-origin', 'site'),
-    'oauth.redirect_url_prefix': ('public-origin', 'site'),
-    'auth.session_timeout': ('session-rate-limiting', 'policy'),
-    'auth.session_expire_at_browser_close': ('session-rate-limiting', 'policy'),
-    'recovery.personal_contact_sms_notice_template': ('sms', 'notifications'),
-    'notifications.email': ('email', 'notifications'),
-    'notifications.expiry.sms.upcoming_template_id': ('sms', 'notifications'),
-    'notifications.expiry.sms.expired_template_id': ('sms', 'notifications'),
-    'notifications.expiry.sms.test_template_id': ('sms', 'notifications'),
-    'notifications.templates': ('notification-templates', 'notifications'),
-    'notifications': ('notifications', 'notifications'),
-    'sms.code': ('sms-verification', 'notifications'),
-    'sms.rate_limiting': ('sms-verification', 'notifications'),
-    'sms.provider': ('sms', 'notifications'),
-    'sms.enabled': ('sms', 'notifications'),
-}
 
 
 @dataclass(frozen=True)
@@ -71,6 +50,8 @@ class ManagedField:
     category: str = ''
     deployment_editable: bool = False
     yaml_first: bool = False
+    _data_schema: dict | None = dataclass_field(default=None, repr=False, compare=False)
+    _ui_schema: dict | None = dataclass_field(default=None, repr=False, compare=False)
 
 
 def _image_path(value):
@@ -79,129 +60,53 @@ def _image_path(value):
 
 
 def _brand_fields(prefix='branding', group='站点与品牌'):
-    yield ManagedField(
-        f'{prefix}.title_mode', '标题方式', 'choice', group,
-        choices=tuple(zip(TITLE_MODES, ('自动', '仅服务名称', '目录域和服务名称', '组织和服务名称', '自定义标题'))),
-    )
-    yield ManagedField(
-        f'{prefix}.name', '服务名称', group=group, max_length=120,
-        help_text='选择自定义标题时，在此填写完整标题。其他方式下，留空使用默认服务名称。',
-    )
-    yield ManagedField(f'{prefix}.organization', '组织名称', group=group, max_length=120)
-    yield ManagedField(f'{prefix}.support.name', '支持团队名称', group=group, max_length=120)
-    for path, label, maximum, normalize in (
-        ('email', '支持邮箱', 120, normalize_support_email), ('phone', '支持电话', 32, normalize_support_phone),
-    ):
-        yield ManagedField(
-            f'{prefix}.support.{path}', label, group=group, max_length=maximum,
-            validator=lambda value, normalize=normalize: not value or bool(normalize(value)),
-            help_text='填写可向员工公开的支持联系方式。',
-        )
-    yield ManagedField(f'{prefix}.footer.copyright', '页脚版权文字', group=group, max_length=120)
-    for key, label in (('logo', 'Logo'), ('favicon', '站点图标')):
-        yield ManagedField(
-            f'{prefix}.{key}', label, group=group, max_length=120, validator=_image_path,
-            help_text='填写部署在本站静态目录中的图片路径，例如 /static/img/company-logo.png。',
-        )
-    for key, label in (('primary_color', '主色'), ('background_color', '背景色')):
-        yield ManagedField(
-            f'{prefix}.theme.{key}', label, group=group, max_length=7,
-            validator=lambda value: not value or bool(_COLOR.fullmatch(value)),
-            help_text='使用十六进制颜色，例如 #1559cc。',
-        )
-    yield ManagedField(
-        f'{prefix}.theme.border_radius', '圆角像素', 'integer', group,
-        default=EMPLOYEE_BORDER_RADIUS, min_value=0, max_value=48,
-    )
-    yield ManagedField(
-        f'{prefix}.account.domain_display', '目录域显示', 'choice', group, default='auto',
-        choices=tuple(zip(DOMAIN_DISPLAY_MODES, ('自动', '总是显示', '隐藏'))),
-    )
-    yield ManagedField(
-        f'{prefix}.account.username_format', '用户名格式', 'choice', group, default='auto',
-        choices=tuple(zip(USERNAME_FORMATS, ('自动', '用户名', '域\\用户名', '用户名@域'))),
-    )
-    for path, label, default in (
-        ('account.display_name', '显示员工姓名', True),
-        ('account.show_login_method', '显示登录方式', True),
-        ('office_client.show_switch_account', '在办公客户端显示切换账号', False),
-        ('office_client.show_logout', '在办公客户端显示退出登录', True),
-    ):
-        yield ManagedField(f'{prefix}.{path}', label, 'boolean', group, default=default)
+    callbacks = {
+        'branding.support.email': lambda value: not value or bool(normalize_support_email(value)),
+        'branding.support.phone': lambda value: not value or bool(normalize_support_phone(value)),
+        'branding.logo': _image_path,
+        'branding.favicon': _image_path,
+        'branding.theme.primary_color': lambda value: not value or bool(_COLOR.fullmatch(value)),
+        'branding.theme.background_color': lambda value: not value or bool(_COLOR.fullmatch(value)),
+    }
+    for path in catalog_paths('appearance'):
+        if path.startswith('branding.'):
+            yield field_from_schema(path, instance_path=prefix + path.removeprefix('branding'), group=group,
+                                    validator=callbacks.get(path))
 
 
 def _common_fields(baseline):
-    site = '站点与品牌'
-    yield ManagedField('app.title', '站点标题', group=site, max_length=120, validator=lambda value: bool(value.strip()),
-                       help_text='沿用旧版标题方式时使用。')
-    yield ManagedField('app.landing_page', '首页入口', 'choice', site,
-                       choices=(('index', '站点首页'), ('auth', '登录入口')), default='index')
-    yield ManagedField('app.auto_redirect_in_office_clients', '办公客户端自动进入外部登录',
-                       'boolean', site, default=True)
-    yield ManagedField('app.auto_redirect_in_mobile', '移动端从首页进入外部登录', 'boolean', site, default=False)
-    yield from _brand_fields()
     from utils.config.login import login_fields
+
+    for path in catalog_paths('appearance'):
+        if path.startswith('app.'):
+            validator = (lambda value: bool(value.strip())) if path == 'app.title' else None
+            yield field_from_schema(path, validator=validator)
+    yield from _brand_fields()
     yield from login_fields()
     if baseline.has_realms:
         for realm in baseline.realm_names():
             yield from _brand_fields(f'realms.{realm}.branding', f'目录域 {realm} · 品牌')
 
-    password = '密码策略'
-    yield ManagedField('password_policy.min_length', '最短密码长度', 'integer', password,
-                       default=8, min_value=8, max_value=256, deployment_editable=True)
-    yield ManagedField('password_policy.max_length', '最长密码长度', 'integer', password,
-                       default=30, min_value=8, max_value=256, deployment_editable=True)
-    for key, label in (
-        ('require_uppercase', '要求大写字母'), ('require_lowercase', '要求小写字母'),
-        ('require_digits', '要求数字'), ('require_special_chars', '要求特殊字符'),
-    ):
-        yield ManagedField(f'password_policy.{key}', label, 'boolean', password,
-                           default=True, deployment_editable=True)
-    yield ManagedField(
-        'password_policy.forbidden_patterns', '密码禁用词', 'string_list', password, default=[], max_length=120,
-        validator=lambda values: len(values) <= 200 and all(value.strip() for value in values),
-        preserve_whitespace=True,
-        help_text='密码含任一禁用词时会被拒绝。比对时忽略大小写。',
-    )
-
-    session = '会话与限流'
-    yield ManagedField('auth.session_timeout', '账号会话上限（秒）', 'integer', session,
-                       default=300, min_value=1, max_value=86400)
-    yield ManagedField('auth.session_expire_at_browser_close', '关闭浏览器后结束会话', 'boolean', session, default=True)
-    for key, label, default in (('max_lifetime', '授权有效期上限（秒）', 300), ('absolute_timeout', '绝对会话时限（秒）', 1800)):
-        yield ManagedField(f'security.session.{key}', label, 'integer', session, default=default, min_value=1, max_value=86400)
+    for path in catalog_paths('password-policy'):
+        validator = (lambda values: len(values) <= 200 and all(value.strip() for value in values)
+                     ) if path == 'password_policy.forbidden_patterns' else None
+        yield field_from_schema(path, validator=validator)
 
     rate = 'security.rate_limiting'
-    yield ManagedField(f'{rate}.enabled', '启用业务限流', 'boolean', session, default=True, help_text='生产环境须启用。')
-    if isinstance(baseline.get(f'{rate}.default_max_attempts'), dict):
-        default_attempts = f'{rate}.default_max_attempts.max_attempts'
-        default_window = f'{rate}.default_max_attempts.window_seconds'
-    else:
-        default_attempts = f'{rate}.default_max_attempts'
-        default_window = f'{rate}.default_window_seconds'
-    yield ManagedField(default_attempts, '默认窗口最大尝试次数', 'integer', session, default=5, min_value=1, max_value=1000)
-    yield ManagedField(default_window, '默认限流窗口（秒）', 'integer', session, default=300, min_value=1, max_value=86400)
-    for key, label, attempts, window in (('ip', '来源 IP', 10, 600), ('user', '账号', 5, 300)):
-        yield ManagedField(f'{rate}.{key}.max_attempts', f'{label}最大尝试次数', 'integer', session,
-                           default=attempts, min_value=1, max_value=1000)
-        yield ManagedField(f'{rate}.{key}.window_seconds', f'{label}限流窗口（秒）', 'integer', session,
-                           default=window, min_value=1, max_value=86400)
-    yield ManagedField('security.oauth_code.code_ttl', '授权码使用记录保留时间（秒）', 'integer', session,
-                       default=600, min_value=1, deployment_editable=True)
+    legacy = isinstance(baseline.get(f'{rate}.default_max_attempts'), dict)
+    for path in catalog_paths('session-rate-limiting'):
+        if legacy and path == f'{rate}.default_max_attempts':
+            yield from (field_from_schema(name) for name in catalog_paths('session-rate-limiting-legacy'))
+        elif not (legacy and path == f'{rate}.default_window_seconds'):
+            yield field_from_schema(path)
 
-    approval = '审批'
-    yield ManagedField('approvals.enabled', '启用操作审批', 'boolean', approval, default=False,
-                       deployment_editable=True)
-    yield ManagedField('approvals.operations', '需要审批的操作', 'choices', approval,
-                       choices=(('reset', '重置密码'), ('unlock', '解锁账号')), default=['reset', 'unlock'],
-                       deployment_editable=True)
-    yield ManagedField(
-        'approvals.realms', '启用审批的目录域', 'choices', approval,
-        choices=tuple((realm, baseline.realm_label(realm)) for realm in baseline.realm_names()),
-        default=baseline.realm_names(), validator=bool,
-    )
-    yield ManagedField('approvals.ttl_seconds', '审批有效期（秒）', 'integer', approval,
-                       default=900, min_value=60, max_value=3600, deployment_editable=True)
+    for path in catalog_paths('approvals'):
+        if path == 'approvals.realms':
+            realms = baseline.realm_names()
+            yield field_from_schema(path, choices=tuple((realm, baseline.realm_label(realm)) for realm in realms),
+                                    default=realms, validator=bool)
+        else:
+            yield field_from_schema(path)
 
 
 def _config_copy(value):
@@ -222,14 +127,14 @@ def managed_fields(baseline):
 
     baseline = _config_copy(baseline)
     result = (*_common_fields(baseline), *identity_fields(baseline), *notification_fields(baseline),
-              *managed_extension_fields(baseline))
+              *managed_extension_fields(baseline, include_schema_sms=False))
     paths = set()
     for item in sorted(result, key=lambda field: field.path.count('.')):
         elements = item.path.split('.')
         if item.path in paths or any('.'.join(elements[:index]) in paths for index in range(1, len(elements))):
             raise ConfigurationError('managed.schema', '配置中心定义了重复或重叠字段')
         paths.add(item.path)
-    return result
+    return tuple(apply_field_schema(item) for item in result)
 
 
 def deployment_fields(raw):
@@ -238,51 +143,7 @@ def deployment_fields(raw):
     baseline = _config_copy(raw)
     for item in (*_common_fields(baseline), *managed_extension_fields(baseline)):
         if item.deployment_editable and not item.secret:
-            yield item
-
-
-def _string(field, value):
-    return (
-        isinstance(value, str)
-        and (field.max_length is None or len(value) <= field.max_length)
-        and all(character.isprintable() or field.kind == 'textarea' and character in '\n\r\t' for character in value)
-    )
-
-
-def _integer(field, value):
-    return (type(value) is int
-            and (field.min_value is None or value >= field.min_value)
-            and (field.max_value is None or value <= field.max_value))
-
-
-def _typed(field, value):
-    if field.kind in ('text', 'textarea'):
-        return _string(field, value) and (not field.secret or bool(value.strip()))
-    if field.kind == 'integer':
-        return _integer(field, value)
-    if field.kind == 'boolean':
-        return type(value) is bool
-    if field.kind == 'choice':
-        return _string(field, value) and value in {choice[0] for choice in field.choices}
-    if field.kind == 'integer_list':
-        return isinstance(value, list) and all(_integer(field, item) for item in value)
-    if field.kind in ('string_list', 'choices'):
-        if not isinstance(value, list) or not all(_string(field, item) for item in value):
-            return False
-        if field.kind == 'choices':
-            return len(value) == len(set(value)) and set(value) <= {choice[0] for choice in field.choices}
-        return True
-    return field.kind == 'json' and field.validator is not None
-
-
-def _valid(field, value):
-    if not _typed(field, value):
-        return False
-    try:
-        return field.validator is None or field.validator(value) is True
-    except Exception:
-        # A third-party validator may reject malformed input by raising. Never expose its arguments.
-        return False
+            yield apply_field_schema(item)
 
 
 def same_config_value(left, right):
@@ -459,33 +320,18 @@ def _public_value(field, value):
     return deepcopy(value) if _valid(field, value) else None
 
 
-def _module_topic(parts):
-    section = parts[0]
-    if (parts[:2] == ['notifications', 'office'] and len(parts) > 3
-            and parts[2] not in ('operations', 'expiry')):
-        return '.'.join(parts[:3]), 'notifications'
-    if section in ('extensions', 'oauth_providers'):
-        return '.'.join(parts[:2]), 'extensions' if section == 'extensions' else 'directory'
-    if parts[:2] == ['oauth', 'user_identifier_mapping']:
-        return '.'.join(('oauth_providers', *parts[2:3])), 'directory'
-    for length in range(len(parts), 0, -1):
-        topic = _MODULE_TOPICS.get('.'.join(parts[:length]))
-        if topic is not None:
-            return topic
-    if section == 'sms':
-        return '.'.join(parts[:2]), 'notifications'
-    if section in ('providers', 'directory_login'):
-        return 'auth', 'directory'
-    return section, 'directory'
-
-
 def _module_metadata(field):
     parts = field.path.split('.')
     realm = parts[1] if parts[0] == 'realms' else None
     scoped = parts[2:] if realm is not None else parts
-    topic, category = _module_topic(scoped)
-    category = field.category or category
-    if realm is None and category == 'directory':
+    entry = module_metadata(field.path) or {}
+    topic = entry.get('topic', scoped[0])
+    # Legacy settings routes and drafts continue to use the original IDs and categories.
+    category = field.category or entry.get('legacyCategory', 'directory')
+    default_realm = category == 'directory'
+    if not field.category:
+        default_realm = entry.get('defaultRealm', default_realm)
+    if realm is None and default_realm:
         realm = 'default'
     module_id = f'{realm}.{topic}' if realm is not None else topic
     if field.module:
@@ -497,6 +343,10 @@ def _module_metadata(field):
     return {
         'module_id': module_id, 'module_label': field.group, 'category': category,
         'realm': realm, 'topic': topic,
+        'module_category': entry.get('category', category),
+        'module_label_key': entry.get('labelKey') if not field.module else None,
+        'module_icon': entry.get('icon'), 'module_order': entry.get('order', 10000),
+        **field_messages(field),
     }
 
 
@@ -516,7 +366,7 @@ def describe_managed_fields(baseline, overrides=None):
         value = overrides[field.path] if field.path in secret_paths and field.path in overrides else _effective_value(config, field)
         row = {item.name: deepcopy(getattr(field, item.name)) for item in fields(ManagedField)
                if item.name not in ('default', 'validator', 'credential_targets', 'module', 'category',
-                                    'allow_default_target', 'required_on_target_change')}
+                                    'allow_default_target', 'required_on_target_change', '_data_schema', '_ui_schema')}
         configured = value is not _MISSING and value is not None and value != ''
         if field.secret:
             configured = isinstance(value, str) and bool(value.strip())

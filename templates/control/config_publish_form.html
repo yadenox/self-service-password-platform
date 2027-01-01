@@ -1,6 +1,7 @@
+{% load i18n %}
 <details class="config-confirmation ui-disclosure{% if restart_action %} config-restart-confirmation{% endif %}" data-ui-dialog-fallback{% if request.POST.action == operation and operation != 'rollback' %}{% if error or restart_error %} open{% endif %}{% endif %}>
     <summary>{{ disclosure }}</summary>
-    <form class="config-confirm-form console-form-step" method="post" action="{% url 'console_settings' %}" data-loading-message="{% if restart_action %}正在提交重启请求…{% else %}正在发布配置…{% endif %}" data-ui-dialog-content{% if restart_action %} data-config-restart-submit{% endif %}>
+    <form class="config-confirm-form console-form-step" method="post" action="{% url 'console_settings' %}" data-loading-message="{% if restart_action %}{% translate '正在提交重启请求…' %}{% else %}{% translate '正在发布配置…' %}{% endif %}" data-ui-dialog-content{% if restart_action %} data-config-restart-submit{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="group" value="{{ group }}">
         <input type="hidden" name="mode" value="{{ settings_mode|default:'form' }}">
@@ -12,19 +13,19 @@
             <p>{{ prompt }}</p>
             <div class="field">
                 {% if request.console_is_directory %}
-                <label for="{{ form_id }}">管理动态口令</label>
+                <label for="{{ form_id }}">{% translate '管理动态口令' %}</label>
                 <input type="password" id="{{ form_id }}" name="totp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
                        required autocomplete="one-time-code" aria-describedby="{{ form_id }}-help" data-ui-dialog-focus>
-                <p class="field-hint" id="{{ form_id }}-help">输入管理身份验证器上的新 6 位口令。</p>
+                <p class="field-hint" id="{{ form_id }}-help">{% translate '输入管理身份验证器上的新 6 位口令。' %}</p>
                 {% else %}
-                <label for="{{ form_id }}">当前管理密码</label>
+                <label for="{{ form_id }}">{% translate '当前管理密码' %}</label>
                 <input type="password" id="{{ form_id }}" name="password" required autocomplete="current-password" data-ui-dialog-focus>
                 {% endif %}
             </div>
         </div>
         <div class="console-form-actions">
             <button type="submit"{% if not restart_action %} name="action" value="{{ operation }}"{% endif %}>{{ submit_label }}</button>
-            <button type="button" class="quiet" data-ui-dialog-close hidden>取消</button>
+            <button type="button" class="quiet" data-ui-dialog-close hidden>{% translate '取消' %}</button>
         </div>
     </form>
 </details>

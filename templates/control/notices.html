@@ -1,36 +1,49 @@
 {% extends "control/notices_base.html" %}
+{% load i18n static %}
 
 {% block notice_content %}
 {% if realm %}
 <section class="panel stack" aria-labelledby="notice-policy-heading">
-    <h2 id="notice-policy-heading">通知策略</h2>
+    <h2 id="notice-policy-heading">{% translate '通知策略' %}</h2>
     <dl>
-        <dt>渠道选择</dt><dd>{{ config.strategy }}</dd>
-        <dt>渠道顺序</dt><dd>{{ config.priority|join:"、"|default:"—" }}</dd>
-        <dt>到期前提醒天数</dt><dd>{{ config.days|join:"、"|default:"—" }}</dd>
-        <dt>过期后提醒天数</dt><dd>{{ config.expired_days|join:"、"|default:"—" }}</dd>
+        {% if config.email_transport %}<dt>{% translate '邮件传输方式' %}</dt><dd>{{ config.email_transport }}</dd>{% endif %}
+        <dt>{% translate '渠道选择' %}</dt><dd>{{ config.strategy }}</dd>
+        <dt>{% translate '渠道顺序' %}</dt><dd>{{ config.priority|join:_("、")|default:"—" }}</dd>
+        <dt>{% translate '到期前提醒天数' %}</dt><dd>{{ config.days|join:_("、")|default:"—" }}</dd>
+        <dt>{% translate '过期后提醒天数' %}</dt><dd>{{ config.expired_days|join:_("、")|default:"—" }}</dd>
     </dl>
-    <div class="table-wrap" role="region" aria-label="通知渠道配置" tabindex="0">
-        <table>
-            <thead><tr><th scope="col">渠道</th><th scope="col">操作通知</th><th scope="col">到期和过期提醒</th></tr></thead>
+    {% if request.method == 'POST' %}<div class="data-table-panel">
+    {% else %}{% include 'control/table_start.html' with pagination_heading='notice-policy-heading' %}{% endif %}
+    <div class="table-wrap" role="region" aria-label="{% translate '通知渠道配置' %}" tabindex="0">
+        <table id="notice-policy-channels"{% if request.method == 'POST' %}
+               {% include 'control/local_pagination_attrs.html' %}{% endif %}>
+            <thead><tr>
+                <th scope="col">{% translate '渠道' %}</th>
+                <th scope="col" data-local-filter="operation">{% translate '操作通知' %}</th>
+                <th scope="col" data-local-filter="expiry">{% translate '到期和过期提醒' %}</th>
+            </tr></thead>
             <tbody>
-                {% for row in config.channels %}
-                <tr><td>{{ row.channel }}</td><td>{{ row.operation_status }}</td><td>{% if row.enabled %}已启用{% else %}未启用{% endif %}</td></tr>
+                {% for row in channels %}
+                <tr><td data-local-search>{{ row.channel }}</td><td data-local-filter="operation">{{ row.operation_status }}</td><td data-local-filter="expiry">{% if row.enabled %}{% translate '已启用' %}{% else %}{% translate '未启用' %}{% endif %}</td></tr>
+                {% empty %}
+                <tr><td colspan="3">{% translate '没有符合条件的记录。' %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-    <p><a href="{% url 'console_settings' %}">在配置中心编辑通知设置</a></p>
+    {% if request.method == 'POST' %}</div>
+    {% else %}{% include 'control/table_end.html' with pagination_heading='notice-policy-heading' %}{% endif %}
+    <p><a href="{% url 'console_settings' %}{% if request.console_file_config %}?mode=form{% endif %}">{% translate '在配置中心编辑通知设置' %}</a></p>
 </section>
 
 <details class="panel">
-    <summary>当前通知文案</summary>
+    <summary>{% translate '当前通知文案' %}</summary>
     {% for entry in config.templates %}
     <h3>{{ entry.subject }}</h3>
     <p>{{ entry.body|linebreaksbr }}</p>
     {% endfor %}
     {% if config.sms_templates %}
-    <h3>短信模板 ID</h3>
+    <h3>{% translate '短信模板 ID' %}</h3>
     <dl>
         {% for label, value in config.sms_templates %}<dt>{{ label }}</dt><dd><code>{{ value }}</code></dd>{% endfor %}
     </dl>
@@ -38,46 +51,46 @@
 </details>
 
 <section class="panel stack" aria-labelledby="notice-preview-heading">
-    <h2 id="notice-preview-heading">提醒预演</h2>
-    <p>读取当前目录域的账号状态，统计符合提醒条件的账号，以及各渠道覆盖的人数。</p>
+    <h2 id="notice-preview-heading">{% translate '提醒预演' %}</h2>
+    <p>{% translate '读取当前目录域的账号状态，统计符合提醒条件的账号，以及各渠道覆盖的人数。' %}</p>
     <form method="post" action="{% url 'console_notice_preview' %}">
         {% csrf_token %}
         <input type="hidden" name="realm" value="{{ realm }}">
-        <button type="submit">运行只读预演</button>
+        <button type="submit">{% translate '运行只读预演' %}</button>
     </form>
     {% if preview %}
-    <p role="status">已扫描 {{ preview.totals.scanned }} 个账号，{{ preview.totals.eligible }} 个符合条件，跳过 {{ preview.totals.skipped }} 个。</p>
+    <p role="status">{% blocktranslate with scanned=preview.totals.scanned eligible=preview.totals.eligible skipped=preview.totals.skipped %}已扫描 {{ scanned }} 个账号，{{ eligible }} 个符合条件，跳过 {{ skipped }} 个。{% endblocktranslate %}</p>
     {% if preview.totals.failed or preview.totals.unknown %}
-    <p>查询失败 {{ preview.totals.failed }} 个，结果未知 {{ preview.totals.unknown }} 个。</p>
+    <p>{% blocktranslate with failed=preview.totals.failed unknown=preview.totals.unknown %}查询失败 {{ failed }} 个，结果未知 {{ unknown }} 个。{% endblocktranslate %}</p>
     {% endif %}
-    <div class="table-wrap" role="region" aria-label="渠道覆盖情况" tabindex="0">
-        <table>
-            <thead><tr><th scope="col">渠道</th><th scope="col">有可用收件人</th><th scope="col">按策略选中</th></tr></thead>
+    <div class="data-table-panel"><div class="table-wrap" role="region" aria-label="{% translate '渠道覆盖情况' %}" tabindex="0">
+        <table id="notice-preview-channels" {% include 'control/local_pagination_attrs.html' %}>
+            <thead><tr><th scope="col" data-local-filter="channel">{% translate '渠道' %}</th><th scope="col">{% translate '有可用收件人' %}</th><th scope="col">{% translate '按策略选中' %}</th></tr></thead>
             <tbody>
                 {% for row in preview.channels %}
-                <tr><td>{{ row.channel }}</td><td>{{ row.candidates }}</td><td>{{ row.selected }}</td></tr>
+                <tr><td data-local-search data-local-filter="channel">{{ row.channel }}</td><td>{{ row.candidates }}</td><td>{{ row.selected }}</td></tr>
                 {% empty %}
-                <tr><td colspan="3">当前域没有启用到期提醒渠道。</td></tr>
+                <tr><td colspan="3">{% translate '当前域没有启用到期提醒渠道。' %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
-    </div>
-    {% if not config.expiry_enabled %}<p>当前目录域未启用提醒渠道。邮件覆盖数用于评估启用后的范围。</p>{% endif %}
+    </div></div>
+    {% if not config.expiry_enabled %}<p>{% translate '当前目录域未启用提醒渠道。邮件覆盖数用于评估启用后的范围。' %}</p>{% endif %}
     {% endif %}
 </section>
 
 <section class="panel stack" aria-labelledby="notice-test-heading">
-    <h2 id="notice-test-heading">测试通知</h2>
-    {% if test_outcome %}<p class="config-feedback" role="status">测试结果 {{ test_outcome }}。<a href="{{ deliveries_url }}">查看投递记录</a></p>{% endif %}
+    <h2 id="notice-test-heading">{% translate '测试通知' %}</h2>
+    {% if test_outcome %}<p class="config-feedback" role="status">{% blocktranslate %}测试结果 {{ test_outcome }}。{% endblocktranslate %}<a href="{{ deliveries_url }}">{% translate '查看投递记录' %}</a></p>{% endif %}
     {% if confirmation %}
-    <p>向 {{ confirmation.account }} 的{{ confirmation.channel }}渠道发送一条测试消息。</p>
-    <dl><dt>收件人</dt><dd>{{ confirmation.recipient }}</dd></dl>
+    <p>{% blocktranslate with account=confirmation.account channel=confirmation.channel %}向 {{ account }} 的{{ channel }}渠道发送一条测试消息。{% endblocktranslate %}</p>
+    <dl><dt>{% translate '收件人' %}</dt><dd>{{ confirmation.recipient }}</dd></dl>
     <form method="post" action="{% url 'console_notice_test' %}" class="stack">
         {% csrf_token %}
         <input type="hidden" name="realm" value="{{ realm }}">
         <input type="hidden" name="confirmation" value="{{ confirmation.token }}">
-        <label><input type="checkbox" name="confirmed" value="yes" required> 确认通过此渠道发送一次</label>
-        <div class="row-actions"><button type="submit">发送测试通知</button><a href="{{ overview_url }}">取消</a></div>
+        <label><input type="checkbox" name="confirmed" value="yes" required> {% translate '确认通过此渠道发送一次' %}</label>
+        <div class="row-actions"><button type="submit">{% translate '发送测试通知' %}</button><a href="{{ overview_url }}">{% translate '取消' %}</a></div>
     </form>
     {% elif test_targets %}
     <form method="post" action="{% url 'console_notice_test_prepare' %}" class="stack">
@@ -85,25 +98,29 @@
         <input type="hidden" name="realm" value="{{ realm }}">
         <div class="form-grid">
             <div class="field">
-                <label for="notice-test-account">测试账号</label>
+                <label for="notice-test-account">{% translate '测试账号' %}</label>
                 <select id="notice-test-account" name="account" required>
-                    <option value="" selected disabled>请选择</option>
+                    <option value="" selected disabled>{% translate '请选择' %}</option>
                     {% for alias, label in test_targets %}<option value="{{ alias }}">{{ label }}</option>{% endfor %}
                 </select>
             </div>
             <div class="field">
-                <label for="notice-test-channel">发送渠道</label>
+                <label for="notice-test-channel">{% translate '发送渠道' %}</label>
                 <select id="notice-test-channel" name="channel" required>
-                    <option value="" selected disabled>请选择</option>
+                    <option value="" selected disabled>{% translate '请选择' %}</option>
                     {% for name, label in test_channels %}<option value="{{ name }}">{{ label }}</option>{% endfor %}
                 </select>
             </div>
         </div>
-        <div class="row-actions"><button type="submit">核对测试收件人</button></div>
+        <div class="row-actions"><button type="submit">{% translate '核对测试收件人' %}</button></div>
     </form>
     {% else %}
-    <p>当前目录域未在部署配置中指定测试账号。</p>
+    <p>{% translate '当前目录域未在部署配置中指定测试账号。' %}</p>
     {% endif %}
 </section>
 {% endif %}
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+{% if request.method == 'POST' %}<script type="module" src="{% static 'js/table-pagination.js' %}?v=2"></script>{% endif %}
 {% endblock %}

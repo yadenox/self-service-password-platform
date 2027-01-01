@@ -54,7 +54,7 @@ class ConsoleBrandPreviewTests(TestCase):
         self.assertEqual(response.redirect_chain, [(f'{self.settings}?group=appearance&mode=form', 302)])
         for label in ('服务名称与组织', '标识与主题', '账号展示', '办公应用内设置', '帮助与页脚', '实时预览', '登录前', '登录后'):
             self.assertContains(response, label)
-        self.assertContains(response, 'src="/static/js/brand-preview.js"')
+        self.assertContains(response, 'src="/static/js/brand-preview.js?v=1"')
         self.assertContains(response, 'id="brand-preview-data" type="application/json"')
         preview = response.context['brand_editor']['preview']
         legacy = self.client.get(self.settings, {'group': '站点与品牌', 'mode': 'form'})

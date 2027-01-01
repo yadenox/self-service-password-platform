@@ -1,0 +1,47 @@
+{
+  "id": "ldap.ad",
+  "manifest": {
+    "id": "ldap.ad",
+    "order": 81,
+    "category": "directory",
+    "legacyCategory": "directory",
+    "topic": "ldap",
+    "labelKey": "module.ldap.ad",
+    "matches": []
+  },
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "ldap": {
+        "type": "object",
+        "properties": {
+          "ad": {
+            "type": "object",
+            "title": "Active Directory",
+            "properties": {
+              "channel_binding": {
+                "type": "string",
+                "default": "auto"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "ldap.ad.channel_binding": {
+        "label": "NTLM 通道绑定",
+        "kind": "text",
+        "group": "默认目录 · 连接设置",
+        "help_text": "auto、required 或 disabled。",
+        "visibleWhen": {
+          "path": "ldap.type",
+          "equals": "ad"
+        }
+      }
+    }
+  }
+}

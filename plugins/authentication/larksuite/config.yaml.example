@@ -1,0 +1,7 @@
+oauth_providers:
+  larksuite:
+    app_id: '${LARKSUITE_APP_ID}'
+    tenant_key: '${LARKSUITE_TENANT_KEY}'
+    app_secret: '${LARKSUITE_APP_SECRET}'
+    # Enable after confirming a one-to-one match between Contacts user_id values and directory login names.
+    trust_user_id_mapping: false

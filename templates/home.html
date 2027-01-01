@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block page_class %}home-page{% endblock %}
 {% block page_heading %}{% endblock %}
 {% block middleblock %}
 <div class="home-heading">
-    <h1 id="home-title">账号自助服务</h1>
+    <h1 id="home-title">{% translate '账号自助服务' %}</h1>
     {% if employee_authenticated or authenticated %}
-    <a href="{% url 'serviceCenter' %}">查看我的账号状态</a>
+    <a href="{% url 'serviceCenter' %}">{% translate '查看我的账号状态' %}</a>
     {% endif %}
 </div>
-<nav class="home-actions employee-list" aria-label="常用账号操作">
+<nav class="home-actions employee-list" aria-label="{% translate '常用账号操作' %}">
     {% if employee_links.reset.reauthorize_url and employee_links.unlock.reauthorize_url %}
         {% include 'home_task.html' with action=employee_links.reset icon='recovery' %}
         {% include 'home_task.html' with action=employee_links.unlock icon='unlock' %}
@@ -26,7 +27,7 @@
 </nav>
 {% if not employee_authenticated and not authenticated and has_external_providers and auth_options %}
 <section class="home-login-options" aria-labelledby="home-login-heading">
-    <h2 id="home-login-heading">其他登录方式</h2>
+    <h2 id="home-login-heading">{% translate '其他登录方式' %}</h2>
     {% include 'service_entry_options.html' with realm_options=auth_options only %}
 </section>
 {% endif %}

@@ -1,4 +1,6 @@
 (() => {
+    const t = globalThis.SSPPI18n?.t ?? (chinese => chinese);
+
     const copyFeedback = document.getElementById('integration-copy-feedback');
     document.querySelectorAll('[data-copy-field]').forEach(button => {
         const field = document.getElementById(button.dataset.copyField);
@@ -20,7 +22,7 @@
                 try { copied = document.execCommand('copy'); } catch { copied = false; }
                 if (copied) button.focus();
             }
-            window.SSPPUI.toast(copyFeedback, copied ? '已复制到剪贴板。' : '已选中内容，请手动复制。');
+            window.SSPPUI.toast(copyFeedback, copied ? t('已复制到剪贴板。', 'Copied to the clipboard.') : t('已选中内容，请手动复制。', 'Copy the selected text.'));
         });
     });
 
@@ -33,7 +35,7 @@
             if (submit.disabled) return;
             submit.disabled = true;
             delete feedback.dataset.success;
-            feedback.textContent = '正在检查应用令牌接口…';
+            feedback.textContent = t('正在检查应用令牌接口…', 'Checking the application token endpoint…');
             const controller = new AbortController();
             const finish = window.SSPPLoading?.begin(feedback.textContent);
             const timeout = window.setTimeout(() => controller.abort(), 15000);
@@ -51,7 +53,7 @@
                 feedback.textContent = result.message;
                 feedback.dataset.success = String(response.ok && result.success === true);
             } catch {
-                feedback.textContent = '暂时无法取得检测结果，请稍后重试。';
+                feedback.textContent = t('暂时无法取得检测结果，请稍后重试。', 'Could not retrieve the check result. Try again in a moment.');
                 feedback.dataset.success = 'false';
             } finally {
                 window.clearTimeout(timeout);

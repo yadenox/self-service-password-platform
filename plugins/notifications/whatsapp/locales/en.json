@@ -1,0 +1,16 @@
+{
+  "field.notifications.office.whatsapp.access_token.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.access_token.label": "WhatsApp Business system user token",
+  "field.notifications.office.whatsapp.api_version.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.api_version.label": "WhatsApp Graph API version",
+  "field.notifications.office.whatsapp.phone_number_id.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.phone_number_id.label": "WhatsApp Business phone number ID",
+  "field.notifications.office.whatsapp.recipient_attribute.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.recipient_attribute.label": "Directory recipient attribute",
+  "field.notifications.office.whatsapp.templates.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.templates.help": "Enter the approved utility template name and language for each notification type.",
+  "field.notifications.office.whatsapp.templates.label": "WhatsApp notification templates",
+  "field.notifications.office.whatsapp.waba_id.group": "Workplace messages · WhatsApp Business (whatsapp)",
+  "field.notifications.office.whatsapp.waba_id.label": "WhatsApp Business account ID",
+  "module.notifications.office.whatsapp": "WhatsApp Business"
+}

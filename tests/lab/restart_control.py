@@ -75,7 +75,8 @@ def prepare(folder, project, port, app_image, proxy_image, mount_worktree):
     data["ldap"]["security"].update(validate_permissions_on_startup=False, validation_mode="disabled")
     data["cache"]["backend"] = "memory"
     data["control"].update(
-        enabled=True, managed_config=True, database={"engine": "sqlite", "name": "/var/lib/sspp/control.sqlite3"},
+        enabled=True, file_config=False, managed_config=True,
+        database={"engine": "sqlite", "name": "/var/lib/sspp/control.sqlite3"},
     )
     write_yaml(folder / "application.yaml", data)
     state = folder / "state"
@@ -92,7 +93,8 @@ def prepare(folder, project, port, app_image, proxy_image, mount_worktree):
     if mount_worktree:
         paths = (
             "apps", "utils", "config", "templates", "static", "manage.py", "run/gunicorn_conf.py",
-            "run/healthcheck.py", "conf/config.yaml.example", "conf/logging_config.yaml",
+            "run/healthcheck.py", "conf/config.yaml.example", "conf/config.en.yaml.example", "conf/config.schema.json",
+            "conf/logging_config.yaml", "conf/schemas", "plugins",
         )
         app_mounts.extend(f"{ROOT / path}:/opt/project/{path}:ro" for path in paths)
     runtime = {"read_only": True, "pull_policy": "never", "tmpfs": ["/tmp:mode=1777"]}

@@ -1,0 +1,1083 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "%(count)s 份受影响"
+msgstr "%(count)s affected"
+
+#, python-format
+msgid "%(label)s将在站点配置通过检测后生成。"
+msgstr "%(label)s will be generated once the site configuration passes the check."
+
+#, python-format
+msgid "%(label)s预览"
+msgstr "Preview %(label)s"
+
+#, python-format
+msgid "%(name)s后台配置"
+msgstr "%(name)s administration settings"
+
+#, python-format
+msgid "%(name)s应用凭证"
+msgstr "%(name)s app credentials"
+
+#, python-format
+msgid "%(name)s接入链接"
+msgstr "%(name)s integration links"
+
+msgid "Linux 安装器"
+msgstr "Linux installer"
+
+msgid "Web 已生效"
+msgstr "Web version up to date"
+
+msgid "Web 运行版本"
+msgstr "Running web version"
+
+msgid "YAML 原文"
+msgstr "YAML source"
+
+msgid "YAML 基线"
+msgstr "YAML baseline"
+
+msgid "、"
+msgstr ", "
+
+msgid "。"
+msgstr "."
+
+#, python-format
+msgid "。无法核对 %(versions)s"
+msgstr ". Could not check %(versions)s"
+
+msgid "上次应用未完成，请在部署端核对文件及服务状态。"
+msgstr "The previous change did not complete. Check the file and service status on the deployment host."
+
+msgid "上次应用未通过检查，已恢复原文件并重启。"
+msgstr "The previous change failed its checks. The service restored the original file and restarted."
+
+msgid "下载完整 YAML"
+msgstr "Download full YAML"
+
+msgid "不可回滚"
+msgstr "Rollback unavailable"
+
+msgid "两个版本的配置一致。"
+msgstr "Both versions have the same configuration."
+
+msgid "两个版本的配置项一致。重启后会加载已发布版本。"
+msgstr "Both versions have the same settings. The service loads the published version after restart."
+
+msgid "中回滚。"
+msgstr "."
+
+msgid "为企业内部应用开通查询用户详情 <code>/topapi/v2/user/get</code>。通讯录权限范围和应用可见范围均需覆盖适用员工。"
+msgstr "Allow the internal enterprise app to query user details through <code>/topapi/v2/user/get</code>. Include relevant employees in both the contacts permission scope and the app visibility scope."
+
+msgid "为企业自建应用开通上述应用身份权限。应用按 <code>open_id</code> 查询同一员工的通讯录状态。"
+msgstr "Grant the app identity permissions listed above to the custom enterprise app. It uses <code>open_id</code> to look up the same employee's contacts status."
+
+msgid "主配置"
+msgstr "Main configuration"
+
+msgid "仅 YAML 注释或排版有变化，配置值相同。"
+msgstr "Only YAML comments or formatting changed. Configuration values are identical. "
+
+msgid "仍在使用此扩展的模块"
+msgstr "Modules still using this extension"
+
+#, python-format
+msgid "从同一应用取得凭证，填入 <code>%(config_key)s</code>。"
+msgstr "Get credentials from the same app and enter them under <code>%(config_key)s</code>."
+
+msgid "以下办公消息模块未加载，请修正后重新部署。"
+msgstr "The workplace messaging modules below failed to load. Fix the issues and redeploy."
+
+msgid "以下服务商未声明可托管字段。请联系部署人员维护。"
+msgstr "The providers below declare no manageable fields. Contact the deployment operator to update them."
+
+msgid "以下登录模块未加载，请修正声明后重新部署。"
+msgstr "The sign-in modules below failed to load. Fix their declarations and redeploy."
+
+msgid "以下短信模块未加载，请修正后重新部署。"
+msgstr "The SMS modules below failed to load. Fix the issues and redeploy."
+
+msgid "使用当前运行凭据。员工授权与回调请通过员工入口验证。"
+msgstr "This check uses the running credentials. Use the employee portal to verify employee authorization and callbacks."
+
+msgid "使用服务当前加载的配置检查连接。"
+msgstr "Check the connection using the configuration currently loaded by the service."
+
+msgid "使用模拟员工和目录。表单改动会即时显示，发布并重启后才会用于员工页面。"
+msgstr "The preview uses a sample employee and directory. Edits appear here immediately. Employee pages change after you publish and restart."
+
+msgid "保存并应用"
+msgstr "Save and apply"
+
+msgid "保存草稿"
+msgstr "Save draft"
+
+msgid "保留最近 20 份原文件，文件名使用 UTC 时间。回档前请先核对差异，环境变量不随文件回档。"
+msgstr "The last 20 originals are kept, with UTC timestamps in their filenames. Review the diff before restoring. Environment variables stay as they are."
+
+msgid "修改说明（可选）"
+msgstr "Change note (optional)"
+
+msgid "停用"
+msgstr "Disabled"
+
+msgid "允许已授权员工请求 <code>openid email</code>。身份提供商须返回已验证的企业邮箱，目录账号需使用相同的完整邮箱。"
+msgstr "Allow authorized employees to request <code>openid email</code>. The identity provider must return a verified company email address, and the directory account must use the same full address."
+
+msgid "全局设置"
+msgstr "Site-wide settings"
+
+msgid "全部目录"
+msgstr "All directories"
+
+msgid "全部配置"
+msgstr "All configuration"
+
+msgid "公开地址和回调路径通过配置检测后即可复制链接。"
+msgstr "You can copy the links after the public address and callback path pass the configuration check."
+
+msgid "内容与磁盘文件一致。若刚从命令行修改过文件，可以在此重新应用。"
+msgstr "The content matches the file on disk. If you just changed the file from the command line, you can apply it again here."
+
+msgid "创建机密 Web 客户端，启用授权码流程、PKCE S256 和 RS256，登记完整回调 URL。"
+msgstr "Create a confidential web client, enable the authorization code flow with PKCE S256 and RS256, and register the full callback URL."
+
+msgid "刷新状态"
+msgstr "Refresh status"
+
+msgid "刷新页面查看重启状态"
+msgstr "Refresh the page to check restart status"
+
+msgid "前往撤回草稿"
+msgstr "Go to draft removal"
+
+#, python-format
+msgid "办公平台登录 · %(providers)s"
+msgstr "Workplace sign-in · %(providers)s"
+
+msgid "办公应用内"
+msgstr "Workplace app"
+
+msgid "加载官方样例"
+msgstr "Load official example"
+
+msgid "勾选后保存草稿即可撤销该字段的覆盖。请保留原值或省略此行，预览差异后再发布。"
+msgstr "Select a field and save the draft to remove its override. Keep its original value or omit the line. Preview the diff before publishing."
+
+msgid "升级涉及字段改名时，可在同时声明新旧字段的过渡版本用 <code>managed_config_migrate</code> 迁移已发布配置。"
+msgstr "If an upgrade renames fields, use <code>managed_config_migrate</code> to migrate the published configuration in a transitional version that declares both names."
+
+msgid "单独验证草稿中的目录配置。检查结果不会发布或重启服务。"
+msgstr "Verify the directory configuration in this draft. This check leaves the draft unpublished and the service running."
+
+msgid "历史版本"
+msgstr "Historical version"
+
+msgid "历史版本对比"
+msgstr "Compare historical version"
+
+msgid "发布并重启"
+msgstr "Publish and restart"
+
+msgid "发布版本后，从钉钉客户端工作台打开应用核对免登。"
+msgstr "After publishing, open the app from the DingTalk workspace to verify single sign-on."
+
+msgid "发布版本后，从飞书工作台打开网页应用并完成 OAuth 授权。"
+msgstr "After publishing, open the web app from the Feishu workspace and complete OAuth authorization."
+
+msgid "发布版本已变化，请撤回草稿并基于当前版本重新编辑。"
+msgstr "The published version has changed. Discard the draft and start again from the current version."
+
+msgid "发布草稿"
+msgstr "Publish draft"
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "受影响的历史版本"
+msgstr "Affected historical versions"
+
+msgid "受托管覆盖的变更"
+msgstr "Changes affected by managed overrides"
+
+msgid "变更后"
+msgstr "After change"
+
+msgid "变更后回调"
+msgstr "Callback after change"
+
+msgid "只补入缺少的字段，已有配置保持原样。示例值不一定是默认值，请先核对开关、地址和凭据再保存。"
+msgstr "Insert missing fields while keeping existing settings. Example values may differ from defaults. Check switches, addresses, and credentials before saving."
+
+msgid "可以编辑注释，省略字段会保留原值。"
+msgstr "You can edit comments. Omitted fields keep their existing values."
+
+msgid "可以选择历史版本回滚，也可重新发布部署时的 YAML 基线。"
+msgstr "Choose a historical version to roll back to, or publish the deployment YAML baseline again."
+
+msgid "可信域名"
+msgstr "Trusted domain"
+
+msgid "可用目录连接组合"
+msgstr "Available directory connection sets"
+
+msgid "可直接编辑公开配置与注释。删除覆盖项会恢复启动值或默认值。启动文件中的原有项请直接修改，不能删行清除。"
+msgstr "Edit public settings and comments here. Removing an override restores its startup or default value. Change existing settings from the startup file in place."
+
+msgid "启动 YAML"
+msgstr "Startup YAML"
+
+msgid "启用 JavaScript 后可查看即时效果。"
+msgstr "Enable JavaScript to see the live preview."
+
+msgid "员工门户"
+msgstr "Employee portal"
+
+msgid "品牌与界面"
+msgstr "Branding and appearance"
+
+#, python-format
+msgid "回档预览 · %(backup)s"
+msgstr "Restore preview · %(backup)s"
+
+msgid "回滚会将此版本的设置发布，服务重启后生效。"
+msgstr "Rollback publishes this version's settings. They take effect after the service restarts."
+
+msgid "回滚此版本"
+msgstr "Roll back to this version"
+
+#, python-format
+msgid "回滚自 %(version)s"
+msgstr "Rolled back from %(version)s"
+
+msgid "回调按加入此入口后的配置计算。启用后请核对实际地址。"
+msgstr "This callback reflects the configuration with this option enabled. Verify the actual URL after enabling it."
+
+msgid "回调按当前目录域新增此平台计算。启用生效后，请核对实际地址。"
+msgstr "This callback reflects the configuration with this platform added to the current directory realm. Verify the actual URL after the change takes effect."
+
+msgid "图片路径 <code data-brand-slot=\"assetPaths\"></code>。实际图样可在发布后查看。"
+msgstr "Image paths <code data-brand-slot=\"assetPaths\"></code>. You can see the actual images after publishing."
+
+msgid "在员工入口发起一次登录，确认回调成功并进入所选页面。"
+msgstr "Sign in from the employee portal to verify that the callback succeeds and opens the selected page."
+
+msgid "在新标签页重新验证"
+msgstr "Verify again in a new tab"
+
+msgid "在新标签页重新验证身份"
+msgstr "Verify your identity in a new tab"
+
+msgid "在自建应用的可见范围内加入适用员工，确认应用能通过 <code>/cgi-bin/user/get</code> 读取成员状态。"
+msgstr "Include the relevant employees in the custom app's visibility scope. Verify that the app can read member status through <code>/cgi-bin/user/get</code>."
+
+msgid "在这里输入 YAML，示例不会自动保存。"
+msgstr "Enter YAML here. The example is never saved automatically."
+
+msgid "在部署环境设置 <code>SSPP_MANAGED_CONFIG=1</code> 后，系统管理员可在控制台管理配置。"
+msgstr "Set <code>SSPP_MANAGED_CONFIG=1</code> in the deployment environment to let system administrators manage configuration from the management console."
+
+msgid "备份与回档"
+msgstr "Backups and restores"
+
+msgid "备份当前 YAML 和相关部署文件。涉及数据库、应用密钥或目录的变更，还需核对迁移、凭据和恢复方案。"
+msgstr "Back up the current YAML and related deployment files. For database, application key, or directory changes, also check migrations, credentials, and the recovery plan."
+
+msgid "备份当前文件"
+msgstr "Back up current file"
+
+msgid "备份说明（可选）"
+msgstr "Backup note (optional)"
+
+msgid "复制"
+msgstr "Copy"
+
+#, python-format
+msgid "复制%(label)s"
+msgstr "Copy %(label)s"
+
+#, python-format
+msgid "复制%(platform_name)s%(label)s"
+msgstr "Copy %(label)s for %(platform_name)s"
+
+msgid "复制命令"
+msgstr "Copy command"
+
+msgid "如本次预览包含密码或密钥变更，保存时请重新填写。"
+msgstr "If this preview includes password or secret changes, re-enter them when saving."
+
+msgid "完整部署配置"
+msgstr "Full deployment configuration"
+
+msgid "实时预览"
+msgstr "Live preview"
+
+msgid "客户端"
+msgstr "Client"
+
+msgid "对比并回档"
+msgstr "Compare and restore"
+
+#, python-format
+msgid "对比当前发布版本与 <code>%(version)s</code>。"
+msgstr "Comparing the current published version with <code>%(version)s</code>."
+
+msgid "导入本地 YAML"
+msgstr "Import local YAML"
+
+msgid "将撤销以下覆盖项，恢复启动值或默认值。"
+msgstr "The overrides below will be removed to restore startup or default values."
+
+msgid "工作台快捷入口"
+msgstr "Workspace shortcuts"
+
+msgid "已保存"
+msgstr "Saved"
+
+msgid "已保存草稿"
+msgstr "Saved draft"
+
+msgid "已创建备份。正在重启服务并检查运行状态，完成后自动刷新。"
+msgstr "Backup created. The service is restarting and running health checks. This page refreshes when the checks finish."
+
+msgid "已发布"
+msgstr "Published"
+
+msgid "已发布版本"
+msgstr "Published version"
+
+msgid "已发布的托管覆盖"
+msgstr "Published managed overrides"
+
+msgid "已发布的配置会在服务重启后生效。"
+msgstr "The published configuration takes effect after the service restarts."
+
+msgid "已受理重启，正在等待服务停止。"
+msgstr "Restart accepted. Waiting for the service to stop."
+
+msgid "已启用"
+msgstr "Enabled"
+
+msgid "已启用托管配置时，已发布版本仍会覆盖相应的 YAML 配置项。应用完成后，请核对实际生效值。"
+msgstr "When managed configuration is enabled, published settings still override the corresponding YAML values. Check the effective settings after applying changes."
+
+msgid "已有重启任务，请等待完成。"
+msgstr "A restart is already in progress. Wait for it to finish."
+
+msgid "已载入公开配置。"
+msgstr "Public configuration loaded. "
+
+msgid "已配置"
+msgstr "Configured"
+
+msgid "帮助与支持"
+msgstr "Help and support"
+
+msgid "平台后台配置"
+msgstr "Platform administration settings"
+
+msgid "应用凭证"
+msgstr "App credentials"
+
+msgid "应用到部署环境"
+msgstr "Apply to the deployment"
+
+msgid "应用已发布配置"
+msgstr "Apply published configuration"
+
+msgid "应用配置格式通过检查。"
+msgstr "The app configuration passed the format check."
+
+msgid "应用配置由部署配置文件维护，修改后重启生效。"
+msgstr "Manage this app in the deployment configuration file. Changes take effect after restart."
+
+msgid "应用集成"
+msgstr "Application Integrations"
+
+msgid "当前发布"
+msgstr "Current published version"
+
+msgid "当前发布回调"
+msgstr "Current published callback"
+
+msgid "当前回调"
+msgstr "Current callback"
+
+msgid "当前地址使用 HTTP。正式接入办公平台前请配置公开的 HTTPS 地址。"
+msgstr "The current address uses HTTP. Configure a public HTTPS address before connecting workplace platforms in production."
+
+msgid "当前文件已通过上次重启检查。"
+msgstr "The current file passed the last restart check."
+
+msgid "当前显示已发布配置。<a href=\"#config-draft-discard\">撤回旧草稿</a>后可继续编辑。"
+msgstr "You are viewing the published configuration. To continue editing, <a href=\"#config-draft-discard\">discard the previous draft</a>."
+
+msgid "当前管理密码"
+msgstr "Current administrator password"
+
+msgid "当前运行"
+msgstr "Current running version"
+
+msgid "当前部署和已发布版本可以移除此扩展。请核对受影响的草稿和历史版本。"
+msgstr "The current deployment and published version support removing this extension. Review affected drafts and historical versions."
+
+msgid "待应用的修改"
+msgstr "Changes to apply"
+
+msgid "待撤回"
+msgstr "Discard required"
+
+msgid "待重启"
+msgstr "Restart required"
+
+msgid "恢复 YAML 基线"
+msgstr "Restore YAML baseline"
+
+msgid "恢复后，服务将在下次重启时使用部署配置文件中的设置。"
+msgstr "After restoring, the service uses settings from the deployment configuration file on the next restart."
+
+msgid "我的草稿"
+msgstr "My draft"
+
+msgid "或请部署人员手动恢复。服务可访问后，可在"
+msgstr " or ask the deployment operator to recover the service manually. Once it is available again, you can roll back in "
+
+msgid "打开"
+msgstr "Open"
+
+msgid "打开企业微信管理后台"
+msgstr "Open the WeCom admin console"
+
+msgid "打开员工入口验证"
+msgstr "Open employee portal to verify"
+
+msgid "打开此平台的设置"
+msgstr "Open platform settings"
+
+msgid "打开钉钉开发者后台"
+msgstr "Open the DingTalk developer console"
+
+msgid "打开飞书开发者后台"
+msgstr "Open the Feishu developer console"
+
+msgid "扩展状态"
+msgstr "Extension status"
+
+msgid "按 YAML 定位"
+msgstr "Navigate YAML"
+
+msgid "按字段沿用部署配置"
+msgstr "Restore selected deployment values"
+
+msgid "按目录映射核对接口返回字段。组织邮箱对应 <code>org_email</code> 或 <code>orgEmail</code>，员工标识对应 <code>userid</code>。"
+msgstr "Check the API response against your directory mapping. The organization email field is <code>org_email</code> or <code>orgEmail</code>, and the employee identifier is <code>userid</code>."
+
+msgid "授权回调变更"
+msgstr "Authorization callback changes"
+
+msgid "提交结构校验"
+msgstr "Validate YAML structure"
+
+msgid "搜索凭据"
+msgstr "Search credentials"
+
+msgid "搜索模块或字段"
+msgstr "Search modules or fields"
+
+msgid "搜索目录、应用或凭据名称"
+msgstr "Search by directory, app, or credential"
+
+msgid "搜索配置目录"
+msgstr "Search configuration index"
+
+msgid "搜索键名或中文名称"
+msgstr "Search keys or field names"
+
+msgid "撤回草稿"
+msgstr "Discard draft"
+
+msgid "敏感字段"
+msgstr "Sensitive field"
+
+msgid "新增参数可参考下方示例。"
+msgstr " See the example below when adding settings."
+
+msgid "无"
+msgstr "None"
+
+msgid "无引用"
+msgstr "No references"
+
+msgid "无需重启。"
+msgstr "You can apply this change without restarting."
+
+msgid "暂无"
+msgstr "None"
+
+msgid "暂无已发布的管理配置版本。"
+msgstr "No managed configuration versions have been published."
+
+msgid "暂无草稿改动。"
+msgstr "There are no draft changes."
+
+msgid "更新 <code>SSPP_CONFIG_FILE</code> 指定的宿主机文件，默认是 <code>conf/config.yaml</code>。在原 Compose 项目中预检，再重建应用及已启用的任务容器。"
+msgstr "Update the host file specified by <code>SSPP_CONFIG_FILE</code>, which defaults to <code>conf/config.yaml</code>. Run the preflight in the existing Compose project, then recreate the app container and any enabled task containers."
+
+msgid "更新凭据"
+msgstr "Update credentials"
+
+msgid "更新安装目录中的 <code>config/config.yaml</code>，运行 <code>sspp doctor</code>。检查通过后运行 <code>sspp restart</code>。"
+msgstr "Update <code>config/config.yaml</code> in the installation directory and run <code>sspp doctor</code>. After the check passes, run <code>sspp restart</code>."
+
+msgid "服务已恢复，正在运行已发布版本。"
+msgstr "The service is back and is running the published version."
+
+msgid "服务正在重启，访问可能短暂中断。"
+msgstr "The service is restarting and may be briefly unavailable."
+
+msgid "服务重启后会加载本页显示的已发布版本。重启期间，员工入口和管理台会短暂中断。"
+msgstr "The service loads the published version shown here after restart. The employee portal and management console will briefly be unavailable."
+
+msgid "未启用"
+msgstr "Disabled"
+
+msgid "未设置"
+msgstr "Not set"
+
+msgid "未配置"
+msgstr "Not configured"
+
+msgid "本地导入与官方样例可作为完整配置编辑。"
+msgstr "Edit a local file or the official example as a full configuration."
+
+msgid "本模块还没有显式填写的公开参数。"
+msgstr "This module has no explicitly configured public fields. "
+
+msgid "本次只更新 YAML 注释或排版，保留当前运行状态。"
+msgstr "Publishing updates only YAML comments or formatting. The running configuration remains in effect."
+
+msgid "本次没有需要发布的改动。"
+msgstr "There are no changes to publish."
+
+msgid "本次预览"
+msgstr "Preview"
+
+msgid "权限管理与可见范围"
+msgstr "Permissions and visibility"
+
+#, python-format
+msgid "查看 %(integration_realm_label)s 的外部认证配置，复制员工入口和授权回调。"
+msgstr "View external authentication settings for %(integration_realm_label)s and copy links to the employee portal and authorization callbacks."
+
+msgid "查看即时预览"
+msgstr "View live preview"
+
+msgid "查看差异"
+msgstr "View diff"
+
+msgid "查看已发布详情"
+msgstr "View published version details"
+
+msgid "查看扩展状态"
+msgstr "View extension status"
+
+msgid "查看站点与回调设置"
+msgstr "View site and callback settings"
+
+msgid "查看运行版本与已发布版本的差异"
+msgstr "Compare running and published versions"
+
+msgid "查看通知任务状态"
+msgstr "View notification job status"
+
+msgid "查看配置示例"
+msgstr "View configuration example"
+
+msgid "根据部署配置与已发布版本检查已交付的扩展。移除前可预演受影响的配置。"
+msgstr "Check installed extensions against the deployment configuration and published version. Preview affected settings before removing an extension."
+
+msgid "检查当前连接"
+msgstr "Check current connection"
+
+#, python-format
+msgid "检查版本 <code>%(version)s</code>。"
+msgstr "Checked version <code>%(version)s</code>."
+
+msgid "检查运行目录的连接、员工查询基准和服务账号组"
+msgstr "Check the running directory's connection, employee search base, and service account groups"
+
+msgid "检查配置"
+msgstr "Check configuration"
+
+msgid "检测应用令牌接口"
+msgstr "Checks the application token endpoint"
+
+msgid "检测配置"
+msgstr "Check configuration"
+
+msgid "正在保存草稿…"
+msgstr "Saving draft…"
+
+msgid "正在发布配置…"
+msgstr "Publishing configuration…"
+
+msgid "正在应用配置"
+msgstr "Applying configuration"
+
+msgid "正在提交配置…"
+msgstr "Submitting configuration…"
+
+msgid "正在提交重启请求…"
+msgstr "Submitting restart request…"
+
+msgid "正在检查服务健康和运行版本。"
+msgstr "Checking service health and the running version."
+
+msgid "正在比较配置…"
+msgstr "Comparing configuration…"
+
+msgid "正在等待重启状态。"
+msgstr "Waiting for restart status."
+
+msgid "正在编辑我的草稿。"
+msgstr "Editing my draft. "
+
+msgid "正在运行"
+msgstr "Running"
+
+msgid "正在预览修改。"
+msgstr "Previewing changes. "
+
+msgid "此前发布的配置仍待重启。"
+msgstr "An earlier published configuration still requires a restart."
+
+msgid "此应用缺少配置声明，请核对已安装的模块。"
+msgstr "This app has no configuration declaration. Check the installed modules."
+
+msgid "此模块由部署配置管理。"
+msgstr "This module is managed through the deployment configuration."
+
+msgid "此版本与当前部署不兼容，无法对比或回滚。"
+msgstr "This version is incompatible with the current deployment, so comparison and rollback are unavailable."
+
+msgid "此表单编辑托管覆盖。选择「沿用 YAML」可撤销相应字段的托管覆盖。"
+msgstr "Use this form to edit managed overrides. Select “Use YAML value” to remove the override for a field."
+
+msgid "没有匹配的凭据。"
+msgstr "No matching credentials."
+
+msgid "没有匹配的模块。"
+msgstr "No matching modules."
+
+msgid "沿用 YAML"
+msgstr "Use YAML value"
+
+msgid "测试连接"
+msgstr "Test connection"
+
+msgid "添加配置段"
+msgstr "Add configuration section"
+
+msgid "点击校验会将原文发送给当前服务。校验不会展开环境变量，也不会使用配置值连接外部服务。含明文凭据的文件建议在目标环境本地预检。"
+msgstr "Validation sends the YAML text to this service. It checks the file without expanding environment variables or using values to connect to external services. Run local preflight checks in the target environment for files containing plaintext credentials."
+
+#, python-format
+msgid "版本 %(version)s"
+msgstr "Version %(version)s"
+
+msgid "版本历史"
+msgstr "Version history"
+
+msgid "生效前请核对受影响平台登记的回调地址。"
+msgstr "Check the callback URLs registered with the affected platforms before applying the changes."
+
+msgid "用于导入文件或生成离线变更单。日常修改应用、目录和短信参数，请返回配置中心打开对应模块。"
+msgstr "Import a configuration file or prepare an offline change file here. For routine app, directory, or SMS changes, open the relevant module in Configuration Center."
+
+msgid "用目标环境的实际环境变量和文件运行 <code>python manage.py doctor</code>，通过后按部署方式更新服务。"
+msgstr "Run <code>python manage.py doctor</code> with the target environment's actual variables and files. If the check passes, update the service using the procedure for your deployment."
+
+msgid "留空保留当前值。"
+msgstr "Leave blank to keep the current value."
+
+msgid "留空保留现有值。若同时切换服务账号或应用，可在这里补填新密码或密钥。"
+msgstr "Leave blank to keep the current value. When switching service accounts or apps, enter the new password or secret here."
+
+msgid "登录前"
+msgstr "Signed out"
+
+msgid "登录后"
+msgstr "Signed in"
+
+msgid "登录状态"
+msgstr "Sign-in state"
+
+msgid "目录域"
+msgstr "Directory realm"
+
+msgid "目录范围"
+msgstr "Directory scope"
+
+#, python-format
+msgid "目录身份首选字段 <code>%(field)s</code>"
+msgstr "Primary directory identity field <code>%(field)s</code>"
+
+msgid "目录连接检查"
+msgstr "Directory connection check"
+
+msgid "直接编辑 <code>config.yaml</code>。文件中的明文凭据会原样显示，环境变量引用保持原文。"
+msgstr "Edit <code>config.yaml</code> directly. The editor shows plaintext credentials and environment variable references as written in the file."
+
+#, python-format
+msgid "短信 · %(providers)s"
+msgstr "SMS · %(providers)s"
+
+msgid "确认发布"
+msgstr "Confirm publication"
+
+msgid "确认后将备份当前文件，替换配置并重启服务。健康检查失败时自动恢复。"
+msgstr "Confirm to back up the current file, replace the configuration, and restart the service. The original file is restored automatically if health checks fail."
+
+msgid "确认回档并重启"
+msgstr "Confirm restore and restart"
+
+msgid "确认回滚"
+msgstr "Confirm rollback"
+
+msgid "确认恢复 YAML 基线"
+msgstr "Confirm YAML baseline restoration"
+
+msgid "确认撤回"
+msgstr "Confirm discard"
+
+msgid "确认重启"
+msgstr "Confirm restart"
+
+msgid "磁盘文件与当前进程加载的配置不同，请核对后重新应用。"
+msgstr "The file on disk differs from the configuration loaded by the running process. Review it before applying it again."
+
+msgid "私密授权由员工在客户端确认。应用通过 <code>/cgi-bin/auth/getuserdetail</code> 取得成员详情。按目录映射核对 <code>email</code>、<code>biz_mail</code> 或所选字段是否返回。"
+msgstr "Employees confirm private authorization in the client. The app retrieves member details from <code>/cgi-bin/auth/getuserdetail</code>. Check that the response includes <code>email</code>, <code>biz_mail</code>, or the field selected in your directory mapping."
+
+msgid "移除预演"
+msgstr "Removal preview"
+
+msgid "站点地址与回调"
+msgstr "Site URLs and callbacks"
+
+msgid "管理动态口令"
+msgstr "Administrator authentication code"
+
+#, python-format
+msgid "管理员 %(actor_id)s"
+msgstr "Administrator %(actor_id)s"
+
+msgid "系统会发布草稿中所有分组的改动并重启服务。员工入口和管理台会短暂中断，恢复后可在此核对 Web 运行版本。"
+msgstr "This publishes changes from every group in the draft and restarts the service. The employee portal and management console will briefly be unavailable. Check the running web version here afterward."
+
+msgid "编辑内容只保留在当前页面。离开前请下载。已有的 <code>${ENV}</code> 引用会保留。"
+msgstr "Edits stay on this page. Download them before leaving. Existing <code>${ENV}</code> references are preserved."
+
+msgid "编辑区保留了通过字段校验的配置。请修正错误后再提交。"
+msgstr "The editor kept the settings that passed field validation. Fix the errors before resubmitting."
+
+msgid "编辑区显示已保存的配置。请修正刚才提交的 YAML 后再试。"
+msgstr "The editor shows the saved configuration. Fix the YAML you submitted and try again."
+
+msgid "编辑员工界面，保存草稿后核对差异，确认发布并重启服务。"
+msgstr "Edit the employee interface, save a draft, and review the changes before publishing and restarting."
+
+msgid "编辑器需要 JavaScript。可以下载官方样例，使用本地编辑器修改。"
+msgstr "The editor requires JavaScript. You can also download the official example and edit it locally."
+
+msgid "编辑文件"
+msgstr "Edit file"
+
+msgid "编辑配置并保存草稿，核对差异后再发布。"
+msgstr "Edit the configuration, save a draft, and review the changes before publishing."
+
+msgid "网页"
+msgstr "Web browser"
+
+msgid "网页重启当前不可用。请联系部署人员按当前部署方式重启服务，恢复后回到此页核对运行版本。"
+msgstr "Restarting from this page is currently unavailable. Ask the deployment operator to restart the service, then return here to check the running version."
+
+msgid "草稿"
+msgstr "Drafts"
+
+msgid "草稿差异"
+msgstr "Draft diff"
+
+msgid "草稿已保存，刷新页面可查看差异。"
+msgstr "The draft was saved. Refresh the page to see the diff."
+
+msgid "获取单个用户信息"
+msgstr "Get a user's details"
+
+msgid "补入缺少的字段并定位"
+msgstr "Insert missing fields and jump to section"
+
+msgid "请先处理仍引用此扩展的配置或依赖。"
+msgstr "Resolve settings or dependencies that still reference this extension before removing it."
+
+msgid "请先核对服务和重启任务状态。任务结束后，可"
+msgstr "Check the service and restart job status. Once the job ends, select "
+
+msgid "请勿填写凭据"
+msgstr "Leave credentials out of this field"
+
+#, python-format
+msgid "请在 <code>%(config_key)s</code> 补齐 %(fields)s。"
+msgstr "Add %(fields)s under <code>%(config_key)s</code>."
+
+msgid "请在下方单独更新凭据。"
+msgstr " Update credentials separately below."
+
+msgid "请在部署配置中填写公开地址 <code>oauth.home_url</code>，重启后可复制接入链接。"
+msgstr "Set the public address in <code>oauth.home_url</code> in the deployment configuration. You can copy integration links after restarting."
+
+msgid "请将 <code>oauth.redirect_url_prefix</code> 设为 <code>/resetPassword</code> 或 <code>/unlockAccount</code>。"
+msgstr "Set <code>oauth.redirect_url_prefix</code> to <code>/resetPassword</code> or <code>/unlockAccount</code>."
+
+#, python-format
+msgid "请核对%(field)s。"
+msgstr "Check %(field)s."
+
+msgid "请核对目录身份首选字段及备用字段的格式。"
+msgstr "Check the format of the primary and fallback directory identity fields."
+
+msgid "请检查此项。"
+msgstr "Check this field."
+
+msgid "请由部署人员按当前部署方式手动重启。服务恢复后，请在此核对运行版本。"
+msgstr "Ask the deployment operator to restart the service using the deployment procedure. Check the running version here when the service is back."
+
+msgid "请由部署人员清理配置并用候选版本执行兼容性检查，再部署移除该扩展。"
+msgstr "Ask the deployment operator to clean up the configuration and check compatibility with the candidate version before deploying without the extension."
+
+msgid "调整目录域或认证入口后，请重新核对回调。"
+msgstr "Check the callbacks again after changing directory realms or sign-in options."
+
+msgid "载入当前部署"
+msgstr "Load current deployment"
+
+msgid "载入当前部署会生成变更文件，凭据及未公开字段以保留标记替代。需要直接编辑完整 YAML 时，请导入运维人员保管的源文件。"
+msgstr "Loading the current deployment generates a change file with preservation markers for credentials and private fields. To edit the full YAML, import the original file held by the deployment operator."
+
+msgid "输入管理身份验证器上的新 6 位口令。"
+msgstr "Enter a fresh six-digit code from your administrator authenticator."
+
+msgid "返回主配置"
+msgstr "Back to main configuration"
+
+msgid "返回草稿差异"
+msgstr "Back to draft diff"
+
+msgid "返回配置中心"
+msgstr "Back to Configuration Center"
+
+msgid "这次发布包含草稿中所有分组的改动。服务重启后会加载已发布版本。"
+msgstr "Publishing includes changes from every group in the draft. The service loads the published version after it restarts."
+
+msgid "选择本地 YAML 文件"
+msgstr "Select local YAML file"
+
+msgid "选择目录域"
+msgstr "Select directory realm"
+
+msgid "选择配置段"
+msgstr "Select configuration section"
+
+msgid "通讯录可见范围和发布范围都需覆盖适用员工。使用工号、企业邮箱等其他字段时，按接口的字段权限开通并核对返回值。"
+msgstr "Include the relevant employees in both the contacts visibility and release scopes. For fields such as employee ID or company email, enable the required API field permissions and verify the returned values."
+
+msgid "部署 YAML"
+msgstr "Deployment YAML"
+
+msgid "部署变更工具"
+msgstr "Deployment Change Tool"
+
+msgid "部署变更文件需在持有原 YAML 的主机上合并。使用此服务的 Python 环境，并让 <code>APP_CONFIG_FILE</code> 指向生成变更文件时使用的原件。完整 YAML 可直接进入下一步预检。"
+msgstr "Merge change files on the host that holds the original YAML. Use the service's Python environment and point <code>APP_CONFIG_FILE</code> to the file used to generate the change file. For a full YAML file, continue directly to the preflight step."
+
+msgid "配置 YAML"
+msgstr "Configuration YAML"
+
+msgid "配置中心"
+msgstr "Configuration Center"
+
+msgid "配置中心未启用"
+msgstr "Configuration Center is disabled"
+
+msgid "配置中心状态"
+msgstr "Configuration Center status"
+
+msgid "配置工具"
+msgstr "Configuration tools"
+
+msgid "配置文件原文"
+msgstr "Configuration file source"
+
+msgid "配置检测"
+msgstr "Configuration check"
+
+msgid "配置检测读取当前运行版本。完成平台后台登记后，请通过员工入口验证授权回调与目录账号映射。"
+msgstr "Checks use the running configuration. After registering the app on the platform, use the employee portal to verify the authorization callback and directory account mapping."
+
+msgid "配置模块"
+msgstr "Configuration modules"
+
+msgid "配置版本状态"
+msgstr "Configuration version status"
+
+msgid "配置目录"
+msgstr "Configuration index"
+
+msgid "重启并应用配置"
+msgstr "Restart and apply configuration"
+
+msgid "重启或配置验证失败。请核对服务状态和日志。"
+msgstr "Restart or configuration validation failed. Check the service status and logs."
+
+msgid "重新加载"
+msgstr "Reload"
+
+msgid "需要核对的配置"
+msgstr "Configuration to review"
+
+msgid "静默授权使用企业微信 UserID 匹配目录登录名。核对两端标识一一对应，目录映射保持 <code>userid</code> 且备用字段留空。"
+msgstr "Silent authorization matches the WeCom UserID to the directory username. Verify that the identifiers match one to one, keep the directory mapping set to <code>userid</code>, and leave the fallback field blank."
+
+msgid "预演移除"
+msgstr "Preview removal"
+
+#, python-format
+msgid "预演移除 %(label)s"
+msgstr "Preview removal of %(label)s"
+
+msgid "预览停用后的回调"
+msgstr "Preview callbacks after disabling"
+
+msgid "预览启用后的回调"
+msgstr "Preview callbacks after enabling"
+
+msgid "预览品牌与界面"
+msgstr "Preview branding and appearance"
+
+msgid "预览差异"
+msgstr "Preview diff"
+
+msgid "预览已生成。<a href=\"#config-diff\">查看差异</a>"
+msgstr "Preview ready. <a href=\"#config-diff\">View diff</a>"
+
+#, python-format
+msgid "首选字段缺失时依次尝试 %(fields)s。"
+msgstr "If the primary field is missing, try %(fields)s in order."
+
+msgid "验证草稿连接"
+msgstr "Verify draft connection"
+
+msgid "高级工具"
+msgstr "Advanced tools"
+
+#, python-format
+msgid "（%(directory_check_label)s）"
+msgstr " (%(directory_check_label)s)"
+
+msgid "（默认目录）"
+msgstr " (default directory)"
+
+#, python-format
+msgid "，%(count)s 份无法核对"
+msgstr ", %(count)s could not be checked"
+
+msgid "敏感明文会脱敏，单个环境变量引用只显示变量名。绑定目标不变时，凭据留空可保留原值。"
+msgstr "Sensitive plaintext is masked. Single references show only the variable name. Leave credentials blank to keep them for the same target."
+
+msgid "配置编辑方式"
+msgstr "Configuration editor mode"
+
+msgid "表单"
+msgstr "Form"
+
+msgid "配置来源"
+msgstr "Configuration source"
+
+msgid "当前配置"
+msgstr "Current configuration"
+
+msgid "此视图只读。配置由部署端维护。"
+msgstr "This view is read-only. Manage the configuration in the deployment environment."
+
+msgid "预览可核对改动。确认应用后将备份配置并重启服务。"
+msgstr "Review your changes in the preview. Applying them backs up the configuration and restarts the service."
+
+msgid "跳到配置字段"
+msgstr "Skip to configuration fields"
+
+msgid "搜索名称或配置键"
+msgstr "Search names or keys"
+
+msgid "配置字段"
+msgstr "Configuration fields"
+
+msgid "正在加载配置表单…"
+msgstr "Loading configuration form…"
+
+msgid "请启用 JavaScript 以使用配置表单。"
+msgstr "Enable JavaScript to use the configuration form."
+
+msgid "当前位置"
+msgstr "Current location"
+
+msgid "收起配置目录"
+msgstr "Collapse configuration navigation"
+
+msgid "全部目录域"
+msgstr "All directory realms"
+
+msgid "只显示已修改模块"
+msgstr "Show changed modules only"
+
+msgid "放弃本模块修改"
+msgstr "Discard changes in this module"
+
+msgid "放弃修改"
+msgstr "Discard changes"
+
+msgid "只读"
+msgstr "Read-only"
+
+msgid "待应用修改"
+msgstr "Pending changes"
+
+msgid "已应用"
+msgstr "Applied"
+
+msgid "已回档"
+msgstr "Rolled back"
+
+msgid "应用未完成"
+msgstr "Apply incomplete"
+
+msgid "正在应用"
+msgstr "Applying changes"
+
+msgid "正在回档"
+msgstr "Rolling back"
+
+msgid "已加载"
+msgstr "Loaded"
+
+msgid "查看插件诊断"
+msgstr "View plugin diagnostics"

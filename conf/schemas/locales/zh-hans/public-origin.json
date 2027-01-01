@@ -1,0 +1,11 @@
+{
+  "field.app.allowed_hosts.group": "站点地址与回调",
+  "field.app.allowed_hosts.help": "须包含公开来源的主机名，不含端口。",
+  "field.app.allowed_hosts.label": "允许的站点主机名",
+  "field.oauth.home_url.group": "站点地址与回调",
+  "field.oauth.home_url.label": "应用公开来源",
+  "field.oauth.redirect_url_prefix.choice.resetPassword": "重置密码",
+  "field.oauth.redirect_url_prefix.choice.unlockAccount": "解锁账号",
+  "field.oauth.redirect_url_prefix.group": "站点地址与回调",
+  "field.oauth.redirect_url_prefix.label": "外部认证回调路径"
+}

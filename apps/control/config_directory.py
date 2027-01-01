@@ -2,6 +2,7 @@ import re
 from uuid import UUID
 
 from django.http import Http404, JsonResponse
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
@@ -19,9 +20,9 @@ from utils.logger_factory import get_logger
 
 logger = get_logger(__name__)
 _FORM_TYPES = ('application/x-www-form-urlencoded', 'multipart/form-data')
-_FAILED = '目录连接、员工查询基准或服务账号组检查未通过，请核对运行配置。'
-_DRAFT_FAILED = '草稿的目录连接、员工查询基准或服务账号组检查未通过，请核对已保存的配置。'
-_DRAFT_CONFLICT = '草稿或发布版本已有变更，请刷新页面后检查已保存的草稿。'
+_FAILED = gettext_lazy('目录连接、员工查询基准或服务账号组检查未通过，请核对运行配置。')
+_DRAFT_FAILED = gettext_lazy('草稿的目录连接、员工查询基准或服务账号组检查未通过，请核对已保存的配置。')
+_DRAFT_CONFLICT = gettext_lazy('草稿或发布版本已有变更，请刷新页面后检查已保存的草稿。')
 _DRAFT_FIELDS = {'mode', 'realm', 'draft_token', 'expected_version'}
 
 
@@ -33,7 +34,7 @@ def _result(request, realm, outcome, message, *, status=200, wait=0, endpoint=No
         )
     except Exception:
         logger.warning('无法记录托管目录连接检查事件')
-    data = {'success': outcome == 'success', 'message': message, 'realm': realm}
+    data = {'success': outcome == 'success', 'message': str(message), 'realm': realm}
     if mode == 'draft':
         data['mode'] = mode
     if endpoint is not None:
@@ -89,23 +90,23 @@ def check_directory(request):
             or any(len(values) != 1 for _, values in request.POST.lists())
             or (mode == 'draft' and fields != _DRAFT_FIELDS)
             or (mode != 'draft' and fields - {'realm'})):
-        return _result(request, realm, 'denied', '请通过配置中心提交目录检查。', status=400, mode=mode)
+        return _result(request, realm, 'denied', gettext('请通过配置中心提交目录检查。'), status=400, mode=mode)
     selected = request.POST.get('realm', realm)
     if selected not in realms:
-        return _result(request, realm, 'denied', '请选择已部署的目录域。', status=400, mode=mode)
+        return _result(request, realm, 'denied', gettext('请选择已部署的目录域。'), status=400, mode=mode)
     realm = selected
     if mode == 'draft':
         try:
             expected_version, draft_token = _draft_inputs(request.POST)
         except ValueError:
-            return _result(request, realm, 'denied', '请刷新页面后检查已保存的草稿。', status=400, mode=mode)
+            return _result(request, realm, 'denied', gettext('请刷新页面后检查已保存的草稿。'), status=400, mode=mode)
 
     failed = _DRAFT_FAILED if mode == 'draft' else _FAILED
     with use_realm(realm):
         try:
             allowed, wait = _credential_attempt_allowed(request, f'directory-check:{realm}', request.user.pk)
             if not allowed:
-                return _result(request, realm, 'denied', '检查过于频繁，请稍后再试。', status=429, wait=wait,
+                return _result(request, realm, 'denied', gettext('检查过于频繁，请稍后再试。'), status=429, wait=wait,
                                mode=mode)
             if mode == 'draft':
                 try:
@@ -113,7 +114,7 @@ def check_directory(request):
                         request.user, expected_version=expected_version, draft_token=draft_token,
                     )
                 except config_store.ConfigStoreAccessError:
-                    return _result(request, realm, 'denied', '当前账号无法检查草稿。', status=403, mode=mode)
+                    return _result(request, realm, 'denied', gettext('当前账号无法检查草稿。'), status=403, mode=mode)
                 except (config_store.ConfigStoreConflict, config_store.ConfigStoreIntegrityError, ConfigurationError):
                     return _result(request, realm, 'denied', _DRAFT_CONFLICT, status=409, mode=mode)
                 if realm not in candidate.realm_names():
@@ -129,6 +130,6 @@ def check_directory(request):
 
     if endpoint not in ('primary', 'replica') or (mode == 'draft' and endpoint != 'primary'):
         return _result(request, realm, 'failure', failed, status=503, mode=mode)
-    source = '草稿主目录' if mode == 'draft' else '只读副本' if endpoint == 'replica' else '主目录'
-    message = f'{source}的连接、员工查询基准和服务账号组检查通过。'
+    source = gettext('草稿主目录') if mode == 'draft' else gettext('只读副本') if endpoint == 'replica' else gettext('主目录')
+    message = gettext('%(source)s的连接、员工查询基准和服务账号组检查通过。') % {'source': source}
     return _result(request, realm, 'success', message, endpoint=endpoint, mode=mode)

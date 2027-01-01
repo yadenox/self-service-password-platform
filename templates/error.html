@@ -1,0 +1,32 @@
+{% load i18n static %}
+{% translate '账号自助服务' as default_title %}
+{% firstof site_title default_title as service_title %}
+<!doctype html>
+<html lang="{{ language_code }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ error_title }} · {{ service_title }}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/employee-mark.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/error.css' %}?v=1">
+</head>
+<body class="employee-site error-page">
+    <header class="error-header">
+        <div class="error-brand">
+            <img src="{% static 'img/employee-mark.svg' %}" width="38" height="38" alt="">
+            <div>
+                <strong>{{ service_title }}</strong>
+                {% if is_console %}<small>{% translate '管理控制台' %}</small>{% endif %}
+            </div>
+        </div>
+    </header>
+    <main class="error-main">
+        <div class="error-card">
+            <h1>{{ error_title }}</h1>
+            <p>{{ error_message }}</p>
+            <a class="error-return" href="{{ return_url }}">{{ return_label }}</a>
+        </div>
+    </main>
+</body>
+</html>

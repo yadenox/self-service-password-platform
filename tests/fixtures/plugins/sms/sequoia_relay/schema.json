@@ -1,0 +1,71 @@
+{
+  "id": "sms.sequoia_relay",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "sms": {
+        "type": "object",
+        "properties": {
+          "sequoia_relay": {
+            "title": "Sequoia Relay",
+            "type": "object",
+            "properties": {
+              "route": {
+                "type": "string",
+                "enum": ["primary", "standby"]
+              },
+              "access_token": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 80,
+                "pattern": "^[!-~]+(?![\\s\\S])",
+                "writeOnly": true
+              }
+            },
+            "required": ["route", "access_token"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["sequoia_relay"]
+      }
+    },
+    "required": ["sms"]
+  },
+  "uiSchema": {
+    "fields": {
+      "sms.sequoia_relay.route": {
+        "label": "Relay route",
+        "help_text": "Select a relay route for synthetic verification messages.",
+        "kind": "choice",
+        "group": "Sequoia Relay (sms.sequoia_relay)",
+        "choices": [["primary", "Primary"], ["standby", "Standby"]],
+        "visibleWhen": {"path": "sms.provider", "equals": "sequoia_relay"}
+      },
+      "sms.sequoia_relay.access_token": {
+        "label": "Relay access token",
+        "help_text": "Enter a new token when you change the relay route.",
+        "kind": "text",
+        "group": "Sequoia Relay (sms.sequoia_relay)",
+        "secret": true,
+        "required_on_target_change": true,
+        "ui:widget": "password",
+        "visibleWhen": {"path": "sms.provider", "equals": "sequoia_relay"}
+      }
+    }
+  },
+  "provider": {
+    "credential_targets": ["route"],
+    "capabilities": ["verification", "recovery"],
+    "e164_numbers": true
+  },
+  "manifest": {
+    "id": "sms.sequoia_relay",
+    "category": "sms",
+    "legacyCategory": "notifications",
+    "topic": "sms.sequoia_relay",
+    "order": 499,
+    "matches": ["sms.sequoia_relay"],
+    "labelKey": "module.sms.sequoia_relay"
+  }
+}

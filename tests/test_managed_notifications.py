@@ -10,12 +10,14 @@ from apps.password_manager.notifications import Recipient, notify_operation, sen
 from tests.test_notifications import directory_adapter
 from utils.config import get_config
 from utils.config.config_manager import ConfigManager, ConfigurationError
-from utils.config.managed import describe_managed_fields, merge_overrides, safe_diff, validate_overrides
+from utils.config.managed import describe_managed_fields, managed_fields, merge_overrides, safe_diff, validate_overrides
 from utils.config.managed_notifications import (
+    expiry_policy,
     notification_fields,
     notification_message,
     validate_managed_notifications,
 )
+from utils.config.schema_catalog import field_schema, validate_field
 from utils.sms.code_manager import SMSCodeManager
 
 
@@ -29,6 +31,58 @@ class ManagedNotificationFieldsTests(SimpleTestCase):
     def setUp(self):
         self.fields = {field.path: field for field in notification_fields(_config())}
 
+    def test_catalog_fields_preserve_the_dynamic_smtp_default_and_legacy_sdk_id_type(self):
+        for email, sdk_id, port, sdk_type in (
+            ({}, '00123', 25, 'string'),
+            ({'use_tls': True}, 123, 587, 'integer'),
+            ({'use_ssl': True}, '00123', 465, 'string'),
+        ):
+            with self.subTest(email=email, sdk_id=sdk_id):
+                fields = {field.path: field for field in notification_fields(_config(
+                    notifications={'email': email}, sms={'tencent': {'sdk_app_id': sdk_id}},
+                ))}
+                smtp = fields['notifications.email.port']
+                self.assertEqual(smtp.default, port)
+                self.assertEqual((smtp.min_value, smtp.max_value), (1, 65535))
+                app_id = fields['sms.tencent.sdk_app_id']
+                self.assertEqual(field_schema(app_id)['type'], sdk_type)
+                self.assertTrue(validate_field(app_id, sdk_id))
+                self.assertFalse(validate_field(app_id, str(sdk_id) if sdk_type == 'integer' else int(sdk_id)))
+        days = self.fields['notifications.expiry.days']
+        self.assertEqual(field_schema(days)['maxItems'], 366)
+        self.assertEqual(days.default, [7, 3, 1])
+
+    def test_expiry_priority_keeps_explicit_order_and_skips_uninstalled_dormant_channels(self):
+        expiry = {'strategy': 'priority', 'channel_priority': ['uninstalled', 'sms', 'wework']}
+        config = _config(notifications={'expiry': expiry})
+        with patch('utils.config.managed_notifications.notice_channel_labels',
+                   return_value={'email': 'Email', 'sms': 'SMS', 'wework': 'WeCom'}):
+            self.assertEqual(expiry_policy(config)['channel_priority'], ('sms', 'wework', 'email'))
+            expiry.update(enabled=True, channel_priority=['sms', 'wework'])
+            self.assertEqual(expiry_policy(config)['channel_priority'], ('sms', 'wework', 'email'))
+
+    def test_realm_notice_fields_preserve_scopes_choices_and_validation(self):
+        fields = {field.path: field for field in notification_fields(_config(realms={'east': {}, 'west': {}}))}
+        for path in ('notifications.expiry.base_dn', 'notifications.approvals.channels', 'notifications.approvals.reviewers'):
+            self.assertNotIn(path, fields)
+        for realm in ('east', 'west'):
+            with self.subTest(realm=realm):
+                prefix = f'realms.{realm}.notifications'
+                base_dn = fields[f'{prefix}.expiry.base_dn']
+                self.assertEqual(base_dn.group, f'目录域 {realm} · 到期提醒')
+                self.assertTrue(validate_field(base_dn, 'ou=Employees,dc=example,dc=com'))
+                self.assertFalse(validate_field(base_dn, 'invalid dn'))
+                channels = fields[f'{prefix}.approvals.channels']
+                self.assertEqual(channels.group, f'目录域 {realm} · 审批通知')
+                self.assertEqual(channels.choices, (('slack', 'Slack'), ('teams', 'Microsoft Teams')))
+                self.assertFalse(validate_field(channels, ['slack', 'slack']))
+                reviewers = fields[f'{prefix}.approvals.reviewers']
+                self.assertTrue(validate_field(reviewers, ['reviewer-a', 'reviewer-b']))
+                self.assertFalse(validate_field(reviewers, ['reviewer-a', 'Reviewer-A']))
+        schedule = fields['notifications.expiry.schedule.realms']
+        self.assertTrue(validate_field(schedule, ['east', 'west']))
+        self.assertFalse(validate_field(schedule, ['unknown']))
+
     def test_transport_fields_editable_without_opening_mock_or_webhooks(self):
         for path in ('notifications.email.host', 'notifications.email.port', 'notifications.email.use_tls', 'notifications.email.use_ssl',
                      'sms.enabled', 'notifications.expiry.schedule.realms', 'notifications.expiry.base_dn',
@@ -41,7 +95,8 @@ class ManagedNotificationFieldsTests(SimpleTestCase):
             self.assertNotIn(path, self.fields)
         self.assertFalse(self.fields['notifications.email.timeout'].read_only)
         self.assertEqual(
-            {value for value, _ in self.fields['sms.provider'].choices}, {'aliyun', 'tencent', 'huawei'},
+            {value for value, _ in self.fields['sms.provider'].choices},
+            {'aliyun', 'tencent', 'huawei', 'twilio', 'aws', 'azure', 'vonage', 'infobip', 'sinch', 'bird', 'http'},
         )
         for path, value in (
             ('sms.mock.auto_pass', True), ('notifications.webhooks.subscriptions', []),
@@ -83,14 +138,18 @@ class ManagedNotificationFieldsTests(SimpleTestCase):
                 merge_overrides(get_config(), {path: value})
 
     def test_sms_credentials_use_declared_destinations_excluding_the_field_itself(self):
-        from utils.config.sms_provider_contracts import sms_provider_extensions
-
-        for name, extension in sms_provider_extensions().items():
-            prefix = f'sms.{name}.'
-            for key, _ in getattr(extension, 'secret_labels', ()):
-                with self.subTest(name=name, key=key):
-                    self.assertEqual(self.fields[prefix + key].credential_targets,
-                                     tuple(prefix + t for t in extension.credential_targets if t != key))
+        for identifier, targets in {
+            'aliyun.access_key_id': ('region_id',),
+            'aliyun.access_key_secret': ('region_id', 'access_key_id'),
+            'huawei.app_key': ('api_url', 'sender'),
+            'huawei.app_secret': ('api_url', 'app_key', 'sender'),
+            'tencent.secret_id': ('region', 'sdk_app_id'),
+            'tencent.secret_key': ('region', 'secret_id', 'sdk_app_id'),
+        }.items():
+            with self.subTest(field=identifier):
+                path = f'sms.{identifier}'
+                prefix = path.rpartition('.')[0]
+                self.assertEqual(self.fields[path].credential_targets, tuple(f'{prefix}.{target}' for target in targets))
 
     def test_smtp_and_vendor_credentials_only_accept_write_only_replacements(self):
         expected = {
@@ -98,22 +157,45 @@ class ManagedNotificationFieldsTests(SimpleTestCase):
             'sms.tencent.secret_id', 'sms.tencent.secret_key', 'sms.huawei.app_key', 'sms.huawei.app_secret',
         }
         actual = {path for path, field in self.fields.items() if field.secret}
-        self.assertEqual(actual, expected)
+        self.assertGreaterEqual(actual, expected)
         for path in expected:
             with self.subTest(path=path):
                 self.assertIsNone(self.fields[path].default)
-                self.assertTrue(self.fields[path].validator('demo credential'))
-                self.assertFalse(self.fields[path].validator(''))
-                self.assertFalse(self.fields[path].validator('demo\r\ncredential'))
+                self.assertTrue(validate_field(self.fields[path], 'demo credential'))
+                self.assertFalse(validate_field(self.fields[path], ''))
+                self.assertFalse(validate_field(self.fields[path], 'demo\r\ncredential'))
+
+    def test_shipped_sms_credentials_are_write_only_and_bound_to_their_targets(self):
+        targets = {
+            'aws.secret_access_key': ('region', 'origination_identity', 'access_key_id'),
+            'aws.session_token': ('region', 'origination_identity', 'access_key_id'),
+            'azure.access_key': ('resource_name', 'sender'),
+            'bird.api_key': ('region', 'sender'),
+            'http.auth_secret': ('endpoint', 'allow_private', 'auth_endpoint', 'auth_mode', 'auth_username'),
+            'infobip.api_key': ('api_host', 'sender'),
+            'sinch.key_secret': ('region', 'project_id', 'app_id', 'sender', 'key_id'),
+            'twilio.api_key_secret': ('account_sid', 'api_key_sid', 'messaging_service_sid'),
+            'vonage.api_secret': ('region', 'sender', 'api_key'),
+        }
+        fields = {field.path: field for field in managed_fields(_config())}
+        descriptions = {row['path']: row for row in describe_managed_fields(_config())}
+        for identifier, names in targets.items():
+            path = f'sms.{identifier}'
+            prefix = path.rpartition('.')[0]
+            with self.subTest(path=path):
+                self.assertTrue(fields[path].secret)
+                self.assertEqual(fields[path].read_only, identifier == 'http.auth_secret')
+                self.assertEqual(fields[path].credential_targets, tuple(f'{prefix}.{name}' for name in names))
+                self.assertIsNone(descriptions[path]['value'])
 
     def test_requires_single_from_address_and_known_template_id_shape(self):
         mailbox = self.fields['notifications.email.from_email'].validator
         self.assertTrue(mailbox('portal@example.invalid'))
         for malformed in ('portal@example.invalid\nBcc: outsider@example.invalid', 'x@example.invalid,y@example.invalid'):
             self.assertFalse(mailbox(malformed))
-        template = self.fields['sms.aliyun.template_code'].validator
-        self.assertTrue(template('SMS_123'))
-        self.assertFalse(template('https://external.example.invalid/template'))
+        template = self.fields['sms.aliyun.template_code']
+        self.assertTrue(validate_field(template, 'SMS_123'))
+        self.assertFalse(validate_field(template, 'https://external.example.invalid/template'))
 
     def test_validates_bounded_reminder_days_and_plain_text_templates(self):
         days = self.fields['notifications.expiry.days'].validator
@@ -137,6 +219,11 @@ class ManagedNotificationFieldsTests(SimpleTestCase):
         with patch('socket.create_connection') as connect:
             with self.assertRaisesMessage(ConfigurationError, 'sms.huawei.app_secret'):
                 validate_managed_notifications(incomplete, {'sms.provider'})
+            with self.assertRaisesMessage(ConfigurationError, 'sms.http.auth_endpoint'):
+                validate_managed_notifications(_config(sms={'provider': 'http', 'http': {
+                    'endpoint': 'https://gateway.example.invalid/send', 'auth_mode': 'bearer',
+                    'auth_endpoint': 'https://gateway.example.invalid/other',
+                }}), {'sms.provider'})
             with self.assertRaisesMessage(ConfigurationError, 'sms.provider'):
                 validate_managed_notifications(_config(sms={'provider': 'mock'}), {'sms.provider'})
             with self.assertRaisesMessage(ConfigurationError, 'notifications.email.host_user'):

@@ -1,0 +1,86 @@
+{
+  "id": "notifications.office.slack",
+  "dataSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "notifications": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "object",
+            "properties": {
+              "slack": {
+                "type": "object",
+                "properties": {
+                  "recipient_attribute": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "workspace_id": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "default": ""
+                  },
+                  "bot_token": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "writeOnly": true,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "workspace_id",
+                  "bot_token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "fields": {
+      "notifications.office.slack.recipient_attribute": {
+        "label": "目录收件人属性",
+        "kind": "text",
+        "group": "办公消息 · Slack (slack)",
+        "runtime_validation": true
+      },
+      "notifications.office.slack.workspace_id": {
+        "label": "Slack 工作区 ID",
+        "kind": "text",
+        "group": "办公消息 · Slack (slack)",
+        "yaml_first": true,
+        "runtime_validation": true
+      },
+      "notifications.office.slack.bot_token": {
+        "label": "Slack Bot Token",
+        "kind": "text",
+        "group": "办公消息 · Slack (slack)",
+        "secret": true,
+        "yaml_first": true,
+        "credential_targets": [
+          "notifications.office.slack.workspace_id"
+        ],
+        "required_on_target_change": true,
+        "runtime_validation": true,
+        "ui:widget": "password"
+      }
+    }
+  },
+  "manifest": {
+    "id": "notifications.office.slack",
+    "category": "notifications",
+    "legacyCategory": "notifications",
+    "topic": "notifications.office.slack",
+    "order": 160,
+    "matches": [
+      "notifications.office.slack"
+    ],
+    "labelKey": "module.notifications.office.slack"
+  }
+}

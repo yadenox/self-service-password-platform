@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from functools import wraps
 from uuid import UUID
 
+from django.utils.translation import gettext
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.http import Http404
@@ -22,6 +23,7 @@ from webauthn.helpers.exceptions import WebAuthnException
 from webauthn.helpers.structs import AuthenticatorSelectionCriteria, PublicKeyCredentialDescriptor
 from webauthn.helpers.structs import ResidentKeyRequirement, UserVerificationRequirement
 
+from apps.password_manager.branding import employee_site_title
 from apps.control.passkey_models import PasskeyChallenge, PasskeyCredential
 from apps.password_manager.identity_scope import authorization_in_directory_scope
 from apps.password_manager.response_handler import ResponseBuilder, SessionManager
@@ -79,7 +81,7 @@ def _owner(realm, stable_id, rp_id):
 def _challenge_key(request, kind, token, realm, stable_id, origin, scope):
     session_key = request.session.session_key
     if not session_key or not isinstance(token, str) or not TOKEN.fullmatch(token):
-        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', '验证请求无效或已过期，请重新开始')
+        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', gettext('验证请求无效或已过期，请重新开始'))
     return _digest('challenge', kind, token, session_key, realm, stable_id, origin, scope).hexdigest()
 
 
@@ -89,7 +91,7 @@ def _issue_challenge(key, deadline):
     if deadline is not None:
         expires_at = min(expires_at, datetime.fromtimestamp(deadline, tz=UTC))
     if expires_at <= now:
-        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', '验证请求已过期，请重新开始')
+        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', gettext('验证请求已过期，请重新开始'))
     PasskeyChallenge.objects.filter(expires_at__lte=now).delete()
     stored, _ = PasskeyChallenge.objects.get_or_create(
         pk=key, defaults={'challenge': secrets.token_bytes(32), 'expires_at': expires_at},
@@ -103,7 +105,7 @@ def _take_challenge(key):
     challenge = rows.values_list('challenge', flat=True).first()
     if challenge and rows.filter(challenge=challenge).delete()[0] == 1:
         return bytes(challenge)
-    raise PasskeyError('PASSKEY_CHALLENGE_INVALID', '验证请求无效或已过期，请重新开始')
+    raise PasskeyError('PASSKEY_CHALLENGE_INVALID', gettext('验证请求无效或已过期，请重新开始'))
 
 
 def _audit(status, realm, stable_id):
@@ -114,21 +116,21 @@ def _grant(request):
     grant = SessionManager.get_authorization(request)
     if (not SessionManager.can_operate(grant, 'manage_factors')
             or not authorization_in_directory_scope(grant['username'], grant['stable_id'])):
-        raise PasskeyError('PASSKEY_AUTH_REQUIRED', '请登录后在安全中心管理通行密钥。')
+        raise PasskeyError('PASSKEY_AUTH_REQUIRED', gettext('请登录后在安全中心管理通行密钥。'))
     return grant
 
 
 def _check_password(request, grant):
     password = request.POST.get('password', '')
     if not password or len(password) > 1024:
-        raise PasskeyError('PASSKEY_PASSWORD_REQUIRED', '请输入当前密码。')
+        raise PasskeyError('PASSKEY_PASSWORD_REQUIRED', gettext('请输入当前密码。'))
     limiter = RateLimiter()
     limiter.enabled = True
     allowed, _, _ = limiter.check_rate_limit(
         f"passkey-password:{grant['realm']}:{grant['stable_id']}", max_attempts=5, window_seconds=300,
     )
     if not allowed:
-        raise PasskeyError('PASSKEY_RATE_LIMITED', '验证尝试过多，请稍后重试')
+        raise PasskeyError('PASSKEY_RATE_LIMITED', gettext('验证尝试过多，请稍后重试'))
     try:
         with LDAPFactory.create_adapter() as adapter:
             identity = adapter.resolve_identity(grant['username'])
@@ -137,7 +139,7 @@ def _check_password(request, grant):
                 return
     except LDAPException:
         pass
-    raise PasskeyError('PASSKEY_PASSWORD_INVALID', '当前密码未通过验证。')
+    raise PasskeyError('PASSKEY_PASSWORD_INVALID', gettext('当前密码未通过验证。'))
 
 
 def _same_origin(credential):
@@ -156,7 +158,7 @@ def manage(request):
         return redirect('security')
     credentials = _owner(grant['realm'], grant['stable_id'], _rp()[0])
     return render(request, 'passkeys.html', {
-        'global_title': get_config().get('app.title', '账号自助服务'),
+        'global_title': employee_site_title(),
         'passkeys': credentials.only('id', 'created_at', 'last_used_at').order_by('-created_at'),
     })
 
@@ -176,7 +178,7 @@ def _manage_post(view):
             return ResponseBuilder.json_error(str(error), error.code)
         except Exception:
             logger.warning('处理 Passkey 管理请求失败')
-            return ResponseBuilder.json_error('暂时无法使用通行密钥，请稍后重试。', 'PASSKEY_UNAVAILABLE')
+            return ResponseBuilder.json_error(gettext('暂时无法使用通行密钥，请稍后重试。'), 'PASSKEY_UNAVAILABLE')
     return dispatch
 
 
@@ -230,9 +232,9 @@ def registration_finish(request, grant):
             expected_origin=origin, require_user_verification=True,
         )
     except (WebAuthnException, AttributeError, TypeError, ValueError):
-        raise PasskeyError('PASSKEY_REGISTRATION_FAILED', '未能添加通行密钥，请重新开始。') from None
+        raise PasskeyError('PASSKEY_REGISTRATION_FAILED', gettext('未能添加通行密钥，请重新开始。')) from None
     if _grant(request)['code'] != grant['code']:
-        raise PasskeyError('PASSKEY_AUTH_REQUIRED', '请重新登录安全中心')
+        raise PasskeyError('PASSKEY_AUTH_REQUIRED', gettext('请重新登录安全中心'))
     try:
         with transaction.atomic():
             PasskeyCredential.objects.create(
@@ -241,10 +243,10 @@ def registration_finish(request, grant):
                 user_handle=_digest('user', realm, stable_id, rp_id).digest(), sign_count=verified.sign_count,
             )
     except IntegrityError:
-        raise PasskeyError('PASSKEY_ALREADY_REGISTERED', '此通行密钥已添加。') from None
+        raise PasskeyError('PASSKEY_ALREADY_REGISTERED', gettext('此通行密钥已添加。')) from None
     _audit('enrolled', realm, stable_id)
     notify_security_change(grant, 'passkey_added')
-    return ResponseBuilder.json_success('通行密钥已添加。')
+    return ResponseBuilder.json_success(gettext('通行密钥已添加。'))
 
 
 @_manage_post
@@ -252,17 +254,17 @@ def remove(request, grant):
     try:
         identifier = UUID(request.POST.get('credential', ''))
     except ValueError:
-        raise PasskeyError('PASSKEY_NOT_FOUND', '找不到此通行密钥。') from None
+        raise PasskeyError('PASSKEY_NOT_FOUND', gettext('找不到此通行密钥。')) from None
     _check_password(request, grant)
     if _grant(request)['code'] != grant['code']:
-        raise PasskeyError('PASSKEY_AUTH_REQUIRED', '请重新登录安全中心')
+        raise PasskeyError('PASSKEY_AUTH_REQUIRED', gettext('请重新登录安全中心'))
     realm, stable_id = grant['realm'], grant['stable_id']
     removed, _ = _owner(realm, stable_id, _rp()[0]).filter(pk=identifier).delete()
     if not removed:
-        raise PasskeyError('PASSKEY_NOT_FOUND', '找不到此通行密钥。')
+        raise PasskeyError('PASSKEY_NOT_FOUND', gettext('找不到此通行密钥。'))
     _audit('disabled', realm, stable_id)
     notify_security_change(grant, 'passkey_removed')
-    return ResponseBuilder.json_success('通行密钥已移除。')
+    return ResponseBuilder.json_success(gettext('通行密钥已移除。'))
 
 
 def _recovery_scope(identity):
@@ -271,7 +273,7 @@ def _recovery_scope(identity):
         return realm, ''
     stable_id = identity.get('stable_id')
     if identity.get('realm') != realm or not isinstance(stable_id, str) or not stable_id:
-        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', '验证请求无效或已过期，请重新开始')
+        raise PasskeyError('PASSKEY_CHALLENGE_INVALID', gettext('验证请求无效或已过期，请重新开始'))
     return realm, stable_id
 
 

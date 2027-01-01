@@ -1,0 +1,16 @@
+{
+  "field.sms.aliyun.access_key_id.group": "SMS service · Alibaba Cloud",
+  "field.sms.aliyun.access_key_id.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.aliyun.access_key_id.label": "AccessKey ID",
+  "field.sms.aliyun.access_key_secret.group": "SMS service · Alibaba Cloud",
+  "field.sms.aliyun.access_key_secret.help": "Replaces the existing credential. After saving, only the configuration status is shown.",
+  "field.sms.aliyun.access_key_secret.label": "AccessKey Secret",
+  "field.sms.aliyun.region_id.group": "SMS service · Alibaba Cloud",
+  "field.sms.aliyun.region_id.help": "Update the existing credentials when changing the SMS target.",
+  "field.sms.aliyun.region_id.label": "SMS region ID",
+  "field.sms.aliyun.sign_name.group": "SMS service · Alibaba Cloud",
+  "field.sms.aliyun.sign_name.label": "SMS signature",
+  "field.sms.aliyun.template_code.group": "SMS service · Alibaba Cloud",
+  "field.sms.aliyun.template_code.label": "SMS template code",
+  "module.sms.aliyun": "Alibaba Cloud"
+}
