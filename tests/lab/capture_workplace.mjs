@@ -7,47 +7,24 @@ import {tmpdir} from 'node:os';
 import {basename, join, resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
+import {installShell, shellLabels, shellStyles, workbench} from './capture_workplace_shell.mjs';
 
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const {chromium} = require(process.env.SSPP_PLAYWRIGHT_MODULE || 'playwright');
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const ffmpeg = process.env.SSPP_FFMPEG || 'ffmpeg';
-const viewport = {width: 1120, height: 800};
+const viewport = {width: 1280, height: 900};
 const agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36';
 const providers = [
-    {id: 'wework', ua: 'wxwork/5.0.1', authorize: 'https://open.weixin.qq.com/connect/oauth2/authorize',
+    {id: 'wework', asset: 'wecom', ua: 'wxwork/5.0.1', authorize: 'https://open.weixin.qq.com/connect/oauth2/authorize',
         prefix: 'employee-preview-', form: '#resetPasswordForm', operation: '/resetPassword', api: '/api/password/reset',
         identity: 'upn', label: {en: 'WeCom', 'zh-hans': '企业微信'},
         heading: {en: 'Reset a password after signing in', 'zh-hans': '登录后重置密码'}},
-    {id: 'feishu', ua: 'Feishu/7.36.6', authorize: 'https://accounts.feishu.cn/open-apis/authen/v1/authorize',
+    {id: 'feishu', asset: 'feishu', ua: 'Feishu/7.36.6', authorize: 'https://accounts.feishu.cn/open-apis/authen/v1/authorize',
         prefix: 'feishu-preview-', form: '#unlockAccountForm', operation: '/unlockAccount', api: '/api/account/unlock',
         identity: 'feishuUpn', label: {en: 'Feishu', 'zh-hans': '飞书'},
         heading: {en: 'Unlock an account after signing in', 'zh-hans': '登录后解锁账号'}},
 ];
-
-function intro(origin, provider, language) {
-    const chinese = language === 'zh-hans';
-    const scenario = chinese ? '办公平台模拟演示' : 'Simulated workplace demo';
-    const note = chinese ? '使用虚构账号演示员工自助服务。' : 'This demo uses a fictional employee account.';
-    const start = chinese ? '开始模拟登录' : 'Start simulated sign-in';
-    const url = `${origin}/auth?provider=${provider.id}&amp;next=serviceCenter`;
-    return `<!doctype html>
-<html lang="${language}"><meta charset="utf-8">
-<style>
-body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-       background: #eff3f8; color: #142542; font: 22px system-ui, 'Noto Sans CJK SC', sans-serif; }
-main { width: 740px; box-sizing: border-box; padding: 58px 64px; border-radius: 20px; background: #fff;
-       box-shadow: 0 14px 50px #14254215; border-top: 8px solid #2c5dec; }
-h1 { margin: 14px 0 0; font-size: 64px; letter-spacing: -.025em; }
-h2 { margin: 10px 0 16px; font-size: 32px; font-weight: 560; }
-p { margin: 0 0 32px; color: #465876; }
-strong { color: #294bb4; font-size: 19px; }
-a { display: inline-block; padding: 12px 22px; border-radius: 8px; color: #fff; background: #2457df; text-decoration: none; }
-a:hover { background: #1743bf; }
-</style>
-<main><strong>${scenario}</strong><h1>${provider.label[language]}</h1><h2>${provider.heading[language]}</h2>
-<p>${note}</p><a href="${url}">${start}</a></main></html>`;
-}
 
 async function withFixture(run) {
     const child = spawn(process.env.SSPP_TEST_PYTHON || 'python3',
@@ -78,6 +55,7 @@ async function record(browser, fixture, provider, language, folder) {
         recordVideo: {dir: folder, size: viewport}});
     const errors = [];
     let oauthCalls = 0;
+    await context.addInitScript(installShell, {origin, labels: shellLabels(provider, language), styles: shellStyles});
     const page = await context.newPage();
     const video = page.video();
     page.setDefaultTimeout(8000);
@@ -91,6 +69,18 @@ async function record(browser, fixture, provider, language, folder) {
     try {
         await context.route('**/*', async route => {
             const url = new URL(route.request().url());
+            if (url.href === `${origin}/__capture/workbench`) {
+                return route.fulfill({contentType: 'text/html; charset=utf-8', body: workbench(provider, language)});
+            }
+            if (url.origin === origin && url.pathname === '/auth' && url.searchParams.get('provider') === provider.id) {
+                // Give the real sign-in page time to paint before its automatic redirect.
+                const response = await route.fetch();
+                const source = await response.text();
+                const redirect = 'redirect(config.authorization_url);';
+                assert.ok(source.includes(redirect), 'Expected the application OAuth redirect');
+                const body = source.replace(redirect, `window.setTimeout(() => ${redirect.slice(0, -1)}, 2700);`);
+                return route.fulfill({response, body});
+            }
             if (url.origin === origin) return route.continue();
             if (url.origin + url.pathname !== provider.authorize) return route.abort('blockedbyclient');
             const callback = new URL(url.searchParams.get('redirect_uri'));
@@ -103,12 +93,27 @@ async function record(browser, fixture, provider, language, folder) {
             return route.fulfill({status: 302, headers: {location: callback.href}});
         });
         const pause = time => page.waitForTimeout(time);
-        await page.setContent(intro(origin, provider, language));
-        await page.evaluate(() => document.fonts.ready);
-        await pause(2600);
-        await page.getByRole('link').hover();
+        const capture = async step => {
+            await page.locator('.capture-bar').waitFor();
+            await page.evaluate(() => document.fonts.ready);
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+            await page.screenshot({path: join(folder, `${provider.asset}-${step}.png`)});
+        };
+        await page.goto(`${origin}/__capture/workbench`);
+        await capture('workbench');
+        await pause(3100);
+        const app = page.getByRole('link', {name: /PasswordSelfService/});
+        await app.hover();
+        if (provider.id === 'wework') {
+            await page.screenshot({path: join(folder, 'workplace-demo-poster.png')});
+        }
         await pause(600);
-        await page.getByRole('link').click();
+        await app.click({noWaitAfter: true});
+        await page.getByRole('heading', {name: language === 'zh-hans' ? '正在验证身份' : 'Verifying your identity'}).waitFor();
+        const notice = page.locator('#auth-notice');
+        await notice.waitFor();
+        assert.equal(await notice.innerText(), language === 'zh-hans' ? '正在打开登录页面…' : 'Opening the sign-in page…');
+        await capture('redirect');
         await page.waitForURL(url => url.origin === origin && url.pathname === '/serviceCenter');
         await page.locator('#my-account-heading').waitFor();
         assert.equal(await page.locator('html').getAttribute('lang'), language);
@@ -117,6 +122,8 @@ async function record(browser, fixture, provider, language, folder) {
         if (provider.id === 'feishu') {
             await page.locator('.lock-state').filter({hasText: language === 'zh-hans' ? /^已锁定$/ : /^Locked$/}).waitFor();
         }
+        await page.getByText(language === 'zh-hans' ? `已通过${provider.label[language]}登录` : `Signed in with ${provider.label[language]}`, {exact: true}).waitFor();
+        await capture('center');
         await pause(2400);
         const action = page.locator(`.dashboard-primary a[href="${provider.operation}"]`);
         await action.hover();
@@ -176,17 +183,18 @@ try {
             return [reset, unlock];
         });
         const video = join(folder, 'workplace-demo.mp4');
-        // Preserve enough time to read the title at the start of the second browser recording.
-        const joinClips = '[1:v]tpad=start_mode=clone:start_duration=2[second];[0:v][second]concat=n=2:v=1:a=0[out]';
-        encode(['-i', wework, '-i', feishu, '-filter_complex', joinClips,
+        // Use the captured workbench as the transition frame instead of padding a potentially blank video frame.
+        const joinClips = '[1:v]format=yuv420p,setsar=1[workbench];[0:v][workbench][2:v]concat=n=3:v=1:a=0[out]';
+        encode(['-i', wework, '-loop', '1', '-framerate', '25', '-t', '1.6', '-i', join(folder, 'feishu-workbench.png'),
+            '-i', feishu, '-filter_complex', joinClips,
             '-map', '[out]', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
             '-movflags', '+faststart', video]);
         const poster = join(folder, 'workplace-demo-poster.png');
-        encode(['-ss', '1.5', '-i', video, '-frames:v', '1', poster]);
         const output = resolve(destination || join(repo, code === 'zh-hans' ? 'docs/screenshot' : 'docs/en/screenshot'));
         await mkdir(output, {recursive: true});
-        for (const file of [video, poster]) await copyFile(file, join(output, basename(file)));
-        console.log(`Saved ${code} workplace video and poster to ${output}`);
+        const stills = providers.flatMap(({asset}) => ['workbench', 'redirect', 'center'].map(step => `${asset}-${step}.png`));
+        for (const file of [basename(video), basename(poster), ...stills]) await copyFile(join(folder, file), join(output, file));
+        console.log(`Saved ${code} workplace video, poster and six screenshots to ${output}`);
     }
 } finally {
     try {

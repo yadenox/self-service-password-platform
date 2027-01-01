@@ -21,7 +21,13 @@ const directoryViewport = {width: 1440, height: 760};
 const mobile = {width: 390, height: 844};
 const phone = {viewport: mobile, isMobile: true, hasTouch: true};
 const bilingualStills = ['realms.png', 'unlock.png'];
-const separateStills = new Set(['workplace-mobile.png', 'feishu-mobile.png', 'workplace-demo-poster.png']);
+const separateStills = new Set([
+    'feishu-center.png', 'feishu-mobile.png', 'feishu-redirect.png', 'feishu-workbench.png',
+    'recovery-code.png', 'recovery-passkey.png', 'recovery-totp.png',
+    'sms-code.png', 'sms-request.png', 'sms-success.png',
+    'wecom-center.png', 'wecom-redirect.png', 'wecom-workbench.png',
+    'workplace-demo-poster.png', 'workplace-mobile.png',
+]);
 const newPassword = 'Demo!Updated29';
 const untranslatedPages = new Map();
 

@@ -35,6 +35,33 @@ All three employees start with `Demo!Employee48`. The local administrator userna
 
 To try another recovery method, select the backup code option and enter the account's `recoveryCode` from the `ready` record. You can also set up an authenticator from the security center while signed in and then use a code from it to recover the account.
 
+## Reset a password with simulated SMS
+
+SMS is off by default. Start a separate demo process from the project root to try SMS recovery.
+
+```bash
+# Enable simulated SMS on an available loopback port.
+python -m tests.lab.demo --port 0 --test-sms
+```
+
+1. Open the `origin` from the terminal's `ready` record. Choose **Forgot password**, select Headquarters, and enter `alex.morgan`.
+2. Select **SMS verification code** and choose **Continue**. The terminal shows an `sms_recovery_code` record. A local transport captures the request to a fictional number, so no text message leaves your machine.
+3. Enter the `code` from the terminal on the verification page. After verification, set a new password. When the reset succeeds, return to sign-in and use the new password to open the service center.
+
+Watch the [SMS password reset demo](screenshot/sms-recovery-demo.mp4). To recreate the Chinese and English recordings and screenshots, use Node.js and FFmpeg with `libx264` in a Python environment with the project dependencies. Run from the project root. Set `SSPP_TEST_PYTHON`, `SSPP_CHROMIUM_BIN`, and `SSPP_FFMPEG` if those executables are outside the default locations.
+
+```bash
+# Install the project's pinned browser recording dependencies if needed.
+npm --prefix frontend ci
+(cd frontend && npx playwright install chromium)
+
+# Record both languages and save them in their screenshot directories.
+node tests/lab/capture_sms.mjs
+
+# Record English only and write the files to a temporary directory.
+node tests/lab/capture_sms.mjs en /tmp/sspp-sms-en
+```
+
 ## Review an approval in the management console
 
 1. Open `/console/login/` and enter the local administrator username and password. At the second factor prompt, enter `admin.recoveryCode` from the `ready` record. For later sign-ins or verification prompts, add `admin.otpSecret` to a TOTP authenticator and enter its current code.
@@ -42,7 +69,7 @@ To try another recovery method, select the backup code option and enter the acco
 3. Switch the console to Research, open **Approvals**, and approve the pending unlock for `taylor.park`.
 4. Return to the employee portal and open `/recover?operation=unlock&realm=research`. Enter `taylor.park` and complete email verification. Once the page shows the approved request, submit the unlock. Select Research and sign in with the initial password.
 
-The demo listens only on `127.0.0.1`. It uses in-memory SQLite, an in-memory cache, and a synthetic directory adapter. Its configuration comes from the checked-in example. Email codes stay in the terminal, and SMS, external sign-in, and the service restart agent are unavailable. Password changes, approvals, and configuration drafts are discarded when the process exits. Stop the demo with `Ctrl+C` and start it again to restore the initial data.
+The demo listens only on `127.0.0.1`. It uses in-memory SQLite, an in-memory cache, and a synthetic directory adapter. Its configuration comes from the checked-in example. Email codes and any enabled simulated SMS codes stay in the terminal. The demo does not connect to external sign-in services or the service restart agent. Password changes, approvals, and configuration drafts are discarded when the process exits. Stop the demo with `Ctrl+C` and start it again to restore the initial data.
 
 ## Run the automated check
 
@@ -51,4 +78,4 @@ The demo listens only on `127.0.0.1`. It uses in-memory SQLite, an in-memory cac
 python -B -m unittest -v tests.test_local_demo
 ```
 
-The test starts a fresh demo on an available loopback port and exercises sign-in, password change, email recovery, SMS unlock, approval, and sign-in after recovery. It uses a randomly generated TOTP secret to submit an invalid code, a valid code, and a replay of the valid code in a new console sign-in. The Twilio adapter builds an SMS request for a fictional number, and a local transport stub captures it. The command prints test results and runs without a browser, external accounts, or provider credentials.
+The test starts a fresh demo on an available loopback port and exercises sign-in, password change, email recovery, SMS reset and unlock, approvals, and sign-in with the new password. It uses a randomly generated TOTP secret to submit an invalid code, a valid code, and a replay of the valid code in a new console sign-in. The Twilio adapter builds an SMS request for a fictional number, and a local transport stub captures it. The command prints test results and runs without a browser, external accounts, or provider credentials.

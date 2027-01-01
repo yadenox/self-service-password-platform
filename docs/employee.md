@@ -32,17 +32,43 @@
 
 如果所在目录域未开放自助恢复或无法完成任何一组验证，请使用 `/help` 获取支持。已启用的办公平台仍可作为该域的认证入口。[恢复渠道和策略](recovery.md)
 
+### 选择独立找回的验证方式
+
+从「忘记密码」或「账号解锁」发起，核对所属组织并输入目录账号。重置和解锁各自有一套策略。选用页面提供的一组验证方式，并完成组内每一项。管理员需先在当前目录域启用相应操作和渠道，员工也要提前登记需要绑定的方式。[恢复渠道和策略](recovery.md#配置恢复策略)
+
+| 验证方式 | 操作 |
+| --- | --- |
+| 短信验证码 | 请求向已登记的手机号发码，收到后填写六位验证码。 |
+| 邮件验证码 | 请求向已登记的邮箱发码，收到后填写六位验证码。[邮件找回演示](screenshot/recovery-demo.mp4) |
+| 验证器动态口令（TOTP） | 打开已绑定的验证器，填写当前六位动态口令。[查看验证界面](screenshot/recovery-totp.png) |
+| 个人恢复码 | 填写一枚提前保存且还未使用的个人恢复码。[查看验证界面](screenshot/recovery-code.png) |
+| 通行密钥（Passkey） | 在已登记通行密钥的浏览器或设备上，按系统提示确认身份。[查看验证界面](screenshot/recovery-passkey.png) |
+
+验证界面示例和录屏均使用本地测试账号。[观看动态口令、个人恢复码和通行密钥找回演示](screenshot/recovery-factors-demo.mp4)
+
+### 用短信验证码重置密码
+
+在「忘记密码」选择短信验证码并请求发送，填入收到的验证码，再按页面提示设置新密码。如果当前操作需要审批，先提交申请，获批后再完成重置。下方录屏使用测试账号，验证码来自本地模拟短信。[观看短信重置全过程](screenshot/sms-recovery-demo.mp4)
+
+| 1. 选择短信验证 | 2. 获取并填写验证码 | 3. 确认重置成功 |
+| --- | --- | --- |
+| <a href="screenshot/sms-request.png"><img src="screenshot/sms-request.png" alt="选择短信验证码作为找回方式" width="300"></a> | <a href="screenshot/sms-code.png"><img src="screenshot/sms-code.png" alt="收到并填写模拟短信验证码" width="300"></a> | <a href="screenshot/sms-success.png"><img src="screenshot/sms-success.png" alt="密码重置成功" width="300"></a> |
+
 ### 在办公应用中恢复账号
 
-以下截图和录屏使用本地模拟身份。[观看办公应用恢复演示](screenshot/workplace-demo.mp4)
+从已启用的企业微信或飞书入口登录后，服务中心会显示当前账号可用的操作。以下截图和录屏使用本地模拟工作台及身份。[观看企业微信重置与飞书解锁演示](screenshot/workplace-demo.mp4)
 
-**企业微信重置密码。** 在企业微信工作台打开应用，核对服务中心显示的账号。选择「重置密码」，按提示完成身份验证并设置新密码。
+**企业微信重置密码。** 在工作台打开应用，按跳转页面提示确认身份。进入服务中心后核对账号，点击「重置密码」，完成所需验证并设置新密码。[查看手机界面](screenshot/workplace-mobile.png)
 
-<a href="screenshot/workplace-mobile.png"><img src="screenshot/workplace-mobile.png" alt="企业微信本地模拟演示中的员工服务中心" width="300"></a>
+| 1. 在企业微信工作台打开 | 2. 跳转确认身份 | 3. 登录后进入服务中心 |
+| --- | --- | --- |
+| <a href="screenshot/wecom-workbench.png"><img src="screenshot/wecom-workbench.png" alt="本地模拟企业微信工作台的账号自助服务入口" width="300"></a> | <a href="screenshot/wecom-redirect.png"><img src="screenshot/wecom-redirect.png" alt="本地模拟企业微信身份确认页面" width="300"></a> | <a href="screenshot/wecom-center.png"><img src="screenshot/wecom-center.png" alt="企业微信认证后的服务中心" width="300"></a> |
 
-**飞书解锁账号。** 在飞书工作台打开应用。服务中心显示「已锁定」时，选择「解锁账号」并完成验证。解锁后继续使用原密码。
+**飞书解锁账号。** 在飞书工作台打开应用，按跳转页面提示确认身份。服务中心显示「已锁定」时，点击「解锁账号」并完成验证。解锁后继续使用原密码。[查看手机界面](screenshot/feishu-mobile.png)
 
-<a href="screenshot/feishu-mobile.png"><img src="screenshot/feishu-mobile.png" alt="飞书本地模拟演示中的账号锁定状态" width="300"></a>
+| 1. 在飞书工作台打开 | 2. 跳转确认身份 | 3. 登录后查看锁定状态 |
+| --- | --- | --- |
+| <a href="screenshot/feishu-workbench.png"><img src="screenshot/feishu-workbench.png" alt="本地模拟飞书工作台的账号自助服务入口" width="300"></a> | <a href="screenshot/feishu-redirect.png"><img src="screenshot/feishu-redirect.png" alt="本地模拟飞书身份确认页面" width="300"></a> | <a href="screenshot/feishu-center.png"><img src="screenshot/feishu-center.png" alt="飞书认证后的服务中心显示账号已锁定" width="300"></a> |
 
 ## 管理个人安全方式
 

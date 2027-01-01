@@ -9,15 +9,26 @@
 [![License][badge-license]][project-license]
 [![GitHub stars][badge-stars]][project-stars]
 
-A self-hosted portal for IT teams that manage Active Directory (AD) or OpenLDAP. Employees can change their password or verify their identity to reset a forgotten password or unlock an account where directory capabilities and policy allow. Self-service helps reduce routine help desk tickets. Configure employee scope, sign-in methods, and recovery policies per directory realm, with optional OpenID Connect (OIDC) sign-in.
+A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees can change their password, reset a forgotten password, or unlock their account where their organization's policy allows. With WeCom or Feishu enabled, they can sign in to the portal with their existing workplace account without re-entering their directory password. The provider may ask for authorization, and recovery can require additional verification or approval.
 
 [Project website][project-website] · [Try the local demo (source checkout required)](docs/en/demo.md) · [Deploy on Linux](docs/en/linux-install.md) · [Deploy with Docker Compose](docs/en/deployment.md) · [Security](SECURITY.en.md)
 
-For production, serve the portal over HTTPS and verify certificates and hostnames on LDAPS connections. Give directory service accounts only the permissions needed for the enabled operations. Set recovery policies and rate limits before opening access, require approval for operations that need review, and enable auditing so outcomes can be traced.
-
-[Watch the account recovery demo](docs/en/screenshot/recovery-demo.mp4) · [Workplace app recovery demo (local simulation)](docs/en/screenshot/workplace-demo.mp4) · [Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
+[Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
 
 [Product overview (HTML)](website/index.html?lang=en)
+
+## How employees recover access
+
+- **Forgotten password.** Employees start a reset from the recovery page and complete one set of checks offered by their directory realm. Administrators can configure SMS codes, email codes, authenticator codes (TOTP), personal recovery codes, and passkeys.
+- **Recovery from a workplace app.** Employees open the service from the WeCom or Feishu workbench, check their account in the service center, and choose an available reset or unlock operation.
+
+The screenshots and recordings use simulated identities in a local test environment. [Illustrated employee guide](docs/en/employee.md#choose-an-account-operation)
+
+[SMS demo](docs/en/screenshot/sms-recovery-demo.mp4) · [Email demo](docs/en/screenshot/recovery-demo.mp4) · [Authenticator, recovery code, and passkey demo](docs/en/screenshot/recovery-factors-demo.mp4) · [WeCom password reset and Feishu account unlock demo](docs/en/screenshot/workplace-demo.mp4)
+
+| SMS recovery | WeCom employee service center |
+| --- | --- |
+| <a href="docs/en/screenshot/sms-request.png"><img src="docs/en/screenshot/sms-request.png" alt="SMS verification step in password recovery" width="360"></a> | <a href="docs/en/screenshot/wecom-center.png"><img src="docs/en/screenshot/wecom-center.png" alt="Employee service center after simulated WeCom sign-in" width="360"></a> |
 
 ## Architecture
 
@@ -55,6 +66,8 @@ The employee portal and the management console run in the same Django applicatio
 | Upgrade an existing deployment | Back up deployment settings and management data. Check the target version before cutover. Deployments with database overrides can rehearse exporting their effective configuration to YAML. [Upgrade and rollback](docs/en/upgrade.md) · [Migrate database overrides](docs/en/file-config.md#switch-from-database-overlay-mode) |
 
 Before you start, prepare the HTTPS address and certificate employees will use, the directory's LDAPS address and trust chain, and a dedicated directory service account. If you use external authentication, prepare the corresponding enterprise application or OIDC client.
+
+For production, serve the portal over HTTPS and verify certificates and hostnames on LDAPS connections. Give directory service accounts only the permissions needed for the enabled operations. Set recovery policies and rate limits before opening access, require approval for operations that need review, and enable auditing so outcomes can be traced.
 
 ### First-time setup with the wizard
 

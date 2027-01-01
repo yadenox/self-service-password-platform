@@ -111,28 +111,78 @@
             </dl>
             <p data-en="Available actions depend on directory capabilities and your organization’s recovery policy. Password resets and account unlocks may require additional verification or approval.">可用操作取决于目录能力和组织的恢复策略。重置或解锁时，可能还需要二次验证或审批。</p>
           </div>
+          <nav class="workplace-guides" aria-label="手机截图" data-en-aria-label="Mobile screenshots">
+            <a class="text-link" href="../docs/screenshot/workplace-mobile.png" data-en-href="../docs/en/screenshot/workplace-mobile.png" data-en="WeCom mobile screenshot">企业微信手机截图</a>
+            <a class="text-link" href="../docs/screenshot/feishu-mobile.png" data-en-href="../docs/en/screenshot/feishu-mobile.png" data-en="Feishu mobile screenshot">飞书手机截图</a>
+          </nav>
         </div>
-        <figure class="workplace-previews">
-          <figure class="workplace-preview">
-            <a href="../docs/screenshot/workplace-mobile.png" data-en-href="../docs/en/screenshot/workplace-mobile.png">
-              <img loading="lazy" src="../docs/screenshot/workplace-mobile.png" data-en-src="../docs/en/screenshot/workplace-mobile.png"
-                   width="390" height="688" data-en-height="760"
-                   alt="企业微信登录后的员工服务中心，显示修改密码、重置密码和解锁账号入口"
-                   data-en-alt="Employee service center after WeCom sign-in, with options to change a password, reset it, or unlock the account">
-            </a>
-            <figcaption data-en="WeCom · Password reset">企业微信 · 重置密码</figcaption>
-          </figure>
-          <figure class="workplace-preview">
-            <a href="../docs/screenshot/feishu-mobile.png" data-en-href="../docs/en/screenshot/feishu-mobile.png">
-              <img loading="lazy" src="../docs/screenshot/feishu-mobile.png" data-en-src="../docs/en/screenshot/feishu-mobile.png"
-                   width="390" height="688" data-en-height="760"
-                   alt="飞书登录后的员工服务中心，显示账号已锁定和解锁入口"
-                   data-en-alt="Employee service center after Feishu sign-in, with a locked account and an unlock option">
-            </a>
-            <figcaption data-en="Feishu · Account unlock">飞书 · 解锁账号</figcaption>
-          </figure>
-          <figcaption class="workplace-previews-note" data-en="Simulated sign-ins · Sample accounts">模拟登录 · 示例账号</figcaption>
-        </figure>
+        <div class="demo-explorer" data-tabset>
+          <div class="demo-switch" data-tablist role="group" aria-label="选择办公平台" data-en-aria-label="Choose a work app">
+            <a href="#workplace-wecom" data-en="WeCom">企业微信</a>
+            <a href="#workplace-feishu" data-en="Feishu">飞书</a>
+          </div>
+          <p class="demo-note" data-en="Simulated workspaces and sign-in with sample accounts. Select an image to view it at full size.">工作台和登录均为模拟演示，使用示例账号。点击截图查看原图。</p>
+          <div id="workplace-wecom" data-tabpanel data-default>
+            <div data-tabset>
+              <div class="demo-switch demo-steps" data-tablist role="group" aria-label="企业微信登录步骤" data-en-aria-label="WeCom sign-in steps">
+                <a href="#wecom-workbench" data-en="1. Workspace">1. 工作台</a>
+                <a href="#wecom-redirect" data-en="2. Sign-in redirect">2. 认证跳转</a>
+                <a href="#wecom-center" data-en="3. Service center">3. 服务中心</a>
+              </div>
+              <figure class="demo-media" id="wecom-workbench" data-tabpanel data-default>
+                <a href="../docs/screenshot/wecom-workbench.png" data-en-href="../docs/en/screenshot/wecom-workbench.png">
+                  <img loading="lazy" src="../docs/screenshot/wecom-workbench.png" data-en-src="../docs/en/screenshot/wecom-workbench.png" width="1280" height="900"
+                       alt="模拟企业微信工作台中的账号自助服务应用" data-en-alt="Account self-service app in the simulated WeCom workspace">
+                </a>
+                <figcaption data-en="Open PasswordSelfService from the WeCom workspace. Your organization may use a different app name.">在企业微信工作台打开「PasswordSelfService」。实际应用名称由组织设置。</figcaption>
+              </figure>
+              <figure class="demo-media" id="wecom-redirect" data-tabpanel>
+                <a href="../docs/screenshot/wecom-redirect.png" data-en-href="../docs/en/screenshot/wecom-redirect.png">
+                  <img loading="lazy" src="../docs/screenshot/wecom-redirect.png" data-en-src="../docs/en/screenshot/wecom-redirect.png" width="1280" height="900"
+                       alt="从企业微信工作台进入员工服务中心前的认证跳转" data-en-alt="Sign-in redirect from the WeCom workspace to the employee service center">
+                </a>
+                <figcaption data-en="The app automatically redirects to WeCom for authorization. Confirm authorization if prompted.">打开应用后会自动跳转企业微信认证。若平台提示授权，按提示确认。</figcaption>
+              </figure>
+              <figure class="demo-media" id="wecom-center" data-tabpanel>
+                <a href="../docs/screenshot/wecom-center.png" data-en-href="../docs/en/screenshot/wecom-center.png">
+                  <img loading="lazy" src="../docs/screenshot/wecom-center.png" data-en-src="../docs/en/screenshot/wecom-center.png" width="1280" height="900"
+                       alt="企业微信登录后的员工服务中心，显示密码重置入口" data-en-alt="Employee service center after WeCom sign-in, showing the password reset option">
+                </a>
+                <figcaption data-en="The service center opens with your matched account. Choose Reset password to start the recovery shown in the video.">在服务中心核对当前账号，选择「重置密码」即可开始视频中的找回流程。</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div id="workplace-feishu" data-tabpanel>
+            <div data-tabset>
+              <div class="demo-switch demo-steps" data-tablist role="group" aria-label="飞书登录步骤" data-en-aria-label="Feishu sign-in steps">
+                <a href="#feishu-workbench" data-en="1. Workspace">1. 工作台</a>
+                <a href="#feishu-redirect" data-en="2. Sign-in redirect">2. 认证跳转</a>
+                <a href="#feishu-center" data-en="3. Service center">3. 服务中心</a>
+              </div>
+              <figure class="demo-media" id="feishu-workbench" data-tabpanel data-default>
+                <a href="../docs/screenshot/feishu-workbench.png" data-en-href="../docs/en/screenshot/feishu-workbench.png">
+                  <img loading="lazy" src="../docs/screenshot/feishu-workbench.png" data-en-src="../docs/en/screenshot/feishu-workbench.png" width="1280" height="900"
+                       alt="模拟飞书工作台中的账号自助服务应用" data-en-alt="Account self-service app in the simulated Feishu workspace">
+                </a>
+                <figcaption data-en="Open PasswordSelfService from the Feishu workspace. Your organization may use a different app name.">在飞书工作台打开「PasswordSelfService」。实际应用名称由组织设置。</figcaption>
+              </figure>
+              <figure class="demo-media" id="feishu-redirect" data-tabpanel>
+                <a href="../docs/screenshot/feishu-redirect.png" data-en-href="../docs/en/screenshot/feishu-redirect.png">
+                  <img loading="lazy" src="../docs/screenshot/feishu-redirect.png" data-en-src="../docs/en/screenshot/feishu-redirect.png" width="1280" height="900"
+                       alt="从飞书工作台进入员工服务中心前的认证跳转" data-en-alt="Sign-in redirect from the Feishu workspace to the employee service center">
+                </a>
+                <figcaption data-en="The app automatically redirects to Feishu for sign-in. If Feishu prompts for authorization, confirm it in the same session.">打开应用后会自动跳转飞书认证。若飞书要求确认授权，请在同一会话中完成。</figcaption>
+              </figure>
+              <figure class="demo-media" id="feishu-center" data-tabpanel>
+                <a href="../docs/screenshot/feishu-center.png" data-en-href="../docs/en/screenshot/feishu-center.png">
+                  <img loading="lazy" src="../docs/screenshot/feishu-center.png" data-en-src="../docs/en/screenshot/feishu-center.png" width="1280" height="900"
+                       alt="飞书登录后的员工服务中心，显示账号锁定状态和解锁入口" data-en-alt="Employee service center after Feishu sign-in, showing the locked account and the unlock option">
+                </a>
+                <figcaption data-en="The service center shows that the sample account is locked. Choose Unlock account to follow the second flow in the video.">服务中心显示示例账号已锁定。选择「解锁账号」即可开始视频中的第二段流程。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
         <div class="workplace-demo" id="workplace-demo">
           <div>
             <h3><span class="heading-phrase" data-en="Watch a WeCom reset ">企业微信重置密码</span><wbr><span class="heading-phrase" data-en="and a Feishu unlock">与飞书解锁演示</span></h3>
@@ -157,36 +207,148 @@
     </section>
 
     <section class="container section recovery" id="recovery" aria-labelledby="recovery-title">
-      <div>
-        <h2 id="recovery-title" data-en="Reset a password without signing in">未登录时如何重置密码</h2>
-        <ol class="steps" role="list">
-          <li>
-            <h3 data-en="Start a reset">发起找回</h3>
-            <p data-en="Open Forgot password, enter your work account, and choose a verification method available in your directory realm.">打开「忘记密码」，输入企业账号，选择所在目录域开放的验证方式。</p>
-          </li>
-          <li>
-            <h3 data-en="Verify your identity">验证身份</h3>
-            <p data-en="Complete the verification required by policy. If the reset requires approval, submit the request and wait for a decision.">完成策略要求的验证。如果重置需要审批，先提交申请并等待结果。</p>
-          </li>
-          <li>
-            <h3 data-en="Set a new password">设置新密码</h3>
-            <p data-en="Once authorized, set a password that meets directory policy. Account unlock uses a separate recovery policy.">获得授权后，设置符合目录密码策略的新密码。账号解锁使用独立的恢复策略。</p>
-          </li>
-        </ol>
-        <a class="text-link" href="../docs/recovery.md" data-en="Read about recovery policies" data-en-href="../docs/en/recovery.md">了解恢复策略</a>
+      <div class="recovery-intro">
+        <div>
+          <h2 id="recovery-title" data-en="Recover your account without signing in">未登录时如何恢复账号</h2>
+          <p data-en="Choose Forgot password or Unlock account on the portal and enter your work account. Complete your organization’s required verification, then set a new password or unlock the account.">从门户打开「忘记密码」或「解锁账号」，输入企业账号。按组织要求完成验证后，再设置新密码或解除锁定。</p>
+        </div>
+        <div class="recovery-policy">
+          <h3 data-en="What your directory policy requires">各目录域独立配置</h3>
+          <p data-en="Reset and unlock have separate policies. A policy may require several methods together, such as an email code and an authenticator code. If it offers multiple combinations, complete every method in one combination. Where approval is required, submit a request after verification and continue when it is approved.">重置和解锁分别配置策略。策略可以要求同时验证邮件和动态口令，也可以提供多组组合，任选一组并完成该组全部验证。启用审批时，验证后还需提交申请，获批后才能继续。</p>
+          <a class="text-link" href="../docs/recovery.md" data-en-href="../docs/en/recovery.md" data-en="Read about recovery policies">查看恢复策略</a>
+        </div>
       </div>
-      <figure class="demo-screen">
-        <video controls muted playsinline preload="metadata"
-               src="../docs/screenshot/recovery-demo.mp4" data-en-src="../docs/en/screenshot/recovery-demo.mp4"
-               poster="../docs/screenshot/home-desktop.png" data-en-poster="../docs/en/screenshot/home-desktop.png"
-               aria-label="中文界面的账号恢复演示，无声" data-en-aria-label="Silent account recovery demo with the English interface">
-          <a href="../docs/screenshot/recovery-demo.mp4" data-en-href="../docs/en/screenshot/recovery-demo.mp4" data-en="Open the demo video">打开演示视频</a>
-        </video>
-        <figcaption>
-          <span data-en="Account recovery demo · English interface · No audio">账号恢复演示 · 中文界面 · 无声</span>
-          <a href="../docs/screenshot/recovery-demo.mp4" data-en-href="../docs/en/screenshot/recovery-demo.mp4"><span data-en="Open video">打开视频</span> <span aria-hidden="true">↗</span></a>
-        </figcaption>
-      </figure>
+      <div class="demo-explorer recovery-explorer" data-tabset>
+        <div class="demo-switch" data-tablist role="group" aria-label="选择恢复验证方式" data-en-aria-label="Choose a recovery method">
+          <a href="#recovery-sms" data-en="SMS">短信</a>
+          <a href="#recovery-email" data-en="Email">邮件</a>
+          <a href="#recovery-totp" data-en="Authenticator code">动态口令</a>
+          <a href="#recovery-code" data-en="Recovery code">个人恢复码</a>
+          <a href="#recovery-passkey" data-en="Passkey">Passkey</a>
+        </div>
+        <div class="recovery-panel" id="recovery-sms" data-tabpanel data-default>
+          <div class="recovery-copy">
+            <h3 data-en="Verify with an SMS code">短信验证码</h3>
+            <p data-en="Request a code and enter the digits sent to your recovery phone. Your organization must configure an SMS provider and a trusted phone number for your account.">请求验证码后，将收到的数字填回恢复页。组织须配置短信服务，并为账号提供可信的恢复手机号。</p>
+            <p data-en="A simulated phone notification shows the incoming code while the recovery page stays in view.">演示用模拟手机通知展示收到的验证码，同时保留恢复页。</p>
+          </div>
+          <div data-tabset>
+            <div class="demo-switch demo-steps" data-tablist role="group" aria-label="短信找回步骤和视频" data-en-aria-label="SMS recovery steps and video">
+              <a href="#sms-request" data-en="1. Request a code">1. 请求验证码</a>
+              <a href="#sms-code" data-en="2. Receive the code">2. 收取验证码</a>
+              <a href="#sms-success" data-en="3. Confirm the reset">3. 重置完成</a>
+              <a href="#sms-video" data-en="Watch video">观看视频</a>
+            </div>
+            <figure class="demo-media" id="sms-request" data-tabpanel data-default>
+              <a href="../docs/screenshot/sms-request.png" data-en-href="../docs/en/screenshot/sms-request.png">
+                <img loading="lazy" src="../docs/screenshot/sms-request.png" data-en-src="../docs/en/screenshot/sms-request.png" width="1120" height="800"
+                     alt="账号恢复页已选择短信验证，可请求验证码" data-en-alt="SMS recovery page ready to request a verification code">
+              </a>
+              <figcaption data-en="Enter your work account, select SMS, and request a code.">输入企业账号，选择短信验证并发送验证码。</figcaption>
+            </figure>
+            <figure class="demo-media" id="sms-code" data-tabpanel>
+              <a href="../docs/screenshot/sms-code.png" data-en-href="../docs/en/screenshot/sms-code.png">
+                <img loading="lazy" src="../docs/screenshot/sms-code.png" data-en-src="../docs/en/screenshot/sms-code.png" width="1120" height="800"
+                     alt="短信验证页右上角的模拟手机通知显示本次验证码" data-en-alt="Simulated phone notification in the top right of the verification page showing the SMS code">
+              </a>
+              <figcaption data-en="Read the code from the SMS message and enter it on the recovery page.">查看收到的短信，将验证码填回恢复页。</figcaption>
+            </figure>
+            <figure class="demo-media" id="sms-success" data-tabpanel>
+              <a href="../docs/screenshot/sms-success.png" data-en-href="../docs/en/screenshot/sms-success.png">
+                <img loading="lazy" src="../docs/screenshot/sms-success.png" data-en-src="../docs/en/screenshot/sms-success.png" width="1120" height="800"
+                     alt="完成短信验证和密码重置后，页面显示操作成功" data-en-alt="The portal confirms a successful password reset after SMS verification">
+              </a>
+              <figcaption data-en="After verification and any required approval, set a new password and check the result.">验证通过并完成所需审批后，设置新密码并确认结果。</figcaption>
+            </figure>
+            <figure class="demo-screen" id="sms-video" data-tabpanel>
+              <video controls muted playsinline preload="none"
+                     src="../docs/screenshot/sms-recovery-demo.mp4" data-en-src="../docs/en/screenshot/sms-recovery-demo.mp4"
+                     poster="../docs/screenshot/sms-code.png" data-en-poster="../docs/en/screenshot/sms-code.png"
+                     aria-label="短信找回密码和模拟收码的中文无声演示"
+                     data-en-aria-label="Silent English-language demo of SMS password recovery with a simulated phone notification">
+                <a href="../docs/screenshot/sms-recovery-demo.mp4" data-en-href="../docs/en/screenshot/sms-recovery-demo.mp4" data-en="Open the demo video">打开演示视频</a>
+              </video>
+              <figcaption>
+                <span data-en="SMS recovery · English interface · No audio">短信找回 · 中文界面 · 无声</span>
+                <a href="../docs/screenshot/sms-recovery-demo.mp4" data-en-href="../docs/en/screenshot/sms-recovery-demo.mp4" data-en="Open video">打开视频</a>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="recovery-panel" id="recovery-email" data-tabpanel>
+          <div class="recovery-copy">
+            <h3 data-en="Verify with an email code">邮件验证码</h3>
+            <p data-en="Request a code and enter the digits from your recovery email. Your organization must configure SMTP and a trusted email address for your account.">请求验证码后，将收到的数字填回恢复页。组织须配置 SMTP，并为账号提供可信的恢复邮箱。</p>
+          </div>
+          <figure class="demo-screen">
+            <video controls muted playsinline preload="none"
+                   src="../docs/screenshot/recovery-demo.mp4" data-en-src="../docs/en/screenshot/recovery-demo.mp4"
+                   poster="../docs/screenshot/home-desktop.png" data-en-poster="../docs/en/screenshot/home-desktop.png"
+                   aria-label="邮件验证码找回密码的中文无声演示" data-en-aria-label="Silent English-language demo of password recovery with an email code">
+              <a href="../docs/screenshot/recovery-demo.mp4" data-en-href="../docs/en/screenshot/recovery-demo.mp4" data-en="Open the demo video">打开演示视频</a>
+            </video>
+            <figcaption>
+              <span data-en="Email recovery · English interface · No audio">邮件找回 · 中文界面 · 无声</span>
+              <a href="../docs/screenshot/recovery-demo.mp4" data-en-href="../docs/en/screenshot/recovery-demo.mp4" data-en="Open video">打开视频</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="recovery-panel" id="recovery-totp" data-tabpanel>
+          <div class="recovery-copy">
+            <h3 data-en="Use a code from your authenticator">验证器动态口令</h3>
+            <p data-en="Enter the current six-digit code from your authenticator. Your organization must enable the management database and configure TOTP. Bind your authenticator in the security center while you can still sign in.">输入验证器当前显示的六位动态口令。组织须启用管理数据库并配置动态口令。员工应在仍能登录时先到安全中心绑定验证器。</p>
+          </div>
+          <figure class="demo-media">
+            <a href="../docs/screenshot/recovery-totp.png" data-en-href="../docs/en/screenshot/recovery-totp.png">
+              <img loading="lazy" src="../docs/screenshot/recovery-totp.png" data-en-src="../docs/en/screenshot/recovery-totp.png" width="1120" height="800"
+                   alt="账号恢复页的验证器动态口令输入框" data-en-alt="Authenticator code field on the account recovery page">
+            </a>
+            <figcaption data-en="Enter the code currently shown in your authenticator.">输入验证器当前显示的动态口令。</figcaption>
+          </figure>
+        </div>
+        <div class="recovery-panel" id="recovery-code" data-tabpanel>
+          <div class="recovery-copy">
+            <h3 data-en="Use a saved recovery code">个人恢复码</h3>
+            <p data-en="Generate and save recovery codes in the security center before you need them. Enter an unused code on the recovery page. A code stops working after successful verification, and this method requires the management database.">先在安全中心生成并保存个人恢复码，再在恢复页填入一枚尚未使用的码。每枚码成功验证后即失效。此方式需要管理数据库。</p>
+          </div>
+          <figure class="demo-media">
+            <a href="../docs/screenshot/recovery-code.png" data-en-href="../docs/en/screenshot/recovery-code.png">
+              <img loading="lazy" src="../docs/screenshot/recovery-code.png" data-en-src="../docs/en/screenshot/recovery-code.png" width="1120" height="800"
+                   alt="账号恢复页的个人恢复码输入框" data-en-alt="Personal recovery code field on the account recovery page">
+            </a>
+            <figcaption data-en="Enter one unused recovery code that you saved earlier.">填入事先保存的一枚未使用的个人恢复码。</figcaption>
+          </figure>
+        </div>
+        <div class="recovery-panel" id="recovery-passkey" data-tabpanel>
+          <div class="recovery-copy">
+            <h3 data-en="Confirm with your Passkey">Passkey 验证</h3>
+            <p data-en="Select Passkey and confirm in your browser or on your device. You must have registered a Passkey for this site. Your organization must enable the management database and serve the portal over HTTPS using its configured domain.">选择 Passkey 后，按浏览器或设备提示确认。员工须已为本站登记 Passkey，组织须启用管理数据库，并通过配置好的域名提供 HTTPS 访问。</p>
+          </div>
+          <figure class="demo-media">
+            <a href="../docs/screenshot/recovery-passkey.png" data-en-href="../docs/en/screenshot/recovery-passkey.png">
+              <img loading="lazy" src="../docs/screenshot/recovery-passkey.png" data-en-src="../docs/en/screenshot/recovery-passkey.png" width="1120" height="800"
+                   alt="账号恢复页的 Passkey 验证按钮" data-en-alt="Passkey verification button on the account recovery page">
+            </a>
+            <figcaption data-en="Start Passkey verification and follow the prompt on your device.">发起 Passkey 验证，按设备提示继续。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <details class="recovery-recording" id="recovery-factors-demo">
+        <summary data-en="Watch authenticator, recovery code, and Passkey demos">观看动态口令、个人恢复码与 Passkey 演示</summary>
+        <figure class="demo-screen">
+          <video controls muted playsinline preload="none"
+                 src="../docs/screenshot/recovery-factors-demo.mp4" data-en-src="../docs/en/screenshot/recovery-factors-demo.mp4"
+                 poster="../docs/screenshot/recovery-passkey.png" data-en-poster="../docs/en/screenshot/recovery-passkey.png"
+                 aria-label="动态口令、个人恢复码与 Passkey 找回的中文无声演示"
+                 data-en-aria-label="Silent English-language demo of recovery with an authenticator code, a recovery code, and a Passkey">
+            <a href="../docs/screenshot/recovery-factors-demo.mp4" data-en-href="../docs/en/screenshot/recovery-factors-demo.mp4" data-en="Open the demo video">打开演示视频</a>
+          </video>
+          <figcaption>
+            <span data-en="Registered methods and sample accounts · English interface · No audio">预先登记的验证方式与示例账号 · 中文界面 · 无声</span>
+            <a href="../docs/screenshot/recovery-factors-demo.mp4" data-en-href="../docs/en/screenshot/recovery-factors-demo.mp4" data-en="Open video">打开视频</a>
+          </figcaption>
+        </figure>
+      </details>
     </section>
 
     <section class="management" aria-labelledby="management-title">

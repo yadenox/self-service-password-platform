@@ -32,17 +32,43 @@ If the operation requires approval, complete standalone recovery verification or
 
 If standalone recovery is unavailable in your directory realm or you cannot complete any verification combination, go to `/help` for support. You can still sign in to that realm through any enabled workplace platform. [Recovery Channels and Policy](recovery.md)
 
+### Choose a standalone recovery method
+
+Open **Forgot Password** or **Unlock Account**, confirm your organization, and enter your directory username. Password reset and account unlock have separate policies. Complete every check in one of the sets the page offers. Your administrator enables the operation and its recovery methods for your directory realm. Enroll in methods that require setup while you can still sign in. [Recovery channels and policies](recovery.md#configure-a-recovery-policy)
+
+| Method | What to do |
+| --- | --- |
+| SMS code | Request a code for your registered mobile number and enter the six digits you receive. |
+| Email code | Request a code for your registered email address and enter the six digits you receive. [Email recovery demo](screenshot/recovery-demo.mp4) |
+| Authenticator code (TOTP) | Open your enrolled authenticator and enter its current six-digit code. [View the verification screen](screenshot/recovery-totp.png) |
+| Personal recovery code | Enter one unused personal recovery code you saved in advance. [View the verification screen](screenshot/recovery-code.png) |
+| Passkey | Follow the system prompt to confirm your identity using an enrolled passkey. [View the verification screen](screenshot/recovery-passkey.png) |
+
+The example screens and recordings use local test accounts. [Watch recovery with an authenticator, a personal recovery code, and a passkey](screenshot/recovery-factors-demo.mp4)
+
+### Reset a password with an SMS code
+
+Choose SMS verification on the **Forgot Password** page, request a code, and enter it when it arrives. Follow the prompts to set a new password. If the reset requires approval, submit the request and wait for approval before completing the reset. The recording uses a test account and a simulated SMS inbox. [Watch the full SMS reset](screenshot/sms-recovery-demo.mp4)
+
+| 1. Choose SMS verification | 2. Get and enter the code | 3. Confirm the reset succeeded |
+| --- | --- | --- |
+| <a href="screenshot/sms-request.png"><img src="screenshot/sms-request.png" alt="Selecting SMS as a recovery method" width="300"></a> | <a href="screenshot/sms-code.png"><img src="screenshot/sms-code.png" alt="Receiving and entering a simulated SMS code" width="300"></a> | <a href="screenshot/sms-success.png"><img src="screenshot/sms-success.png" alt="Successful password reset" width="300"></a> |
+
 ### Recover your account in a workplace app
 
-The screenshots and recording use simulated identities in a local test environment. [Watch the workplace app recovery demo](screenshot/workplace-demo.mp4)
+After you sign in through WeCom or Feishu, the service center shows the operations available for your account. The screenshots and recording show local simulations of the workbenches and identities. [Watch the WeCom reset and Feishu unlock demo](screenshot/workplace-demo.mp4)
 
-**Reset a password in WeCom.** Open the app from the WeCom workspace and check the account shown in the service center. Select **Reset password**, verify your identity, and choose a new password.
+**Reset a password in WeCom.** Open the app from the WeCom workbench and follow the sign-in prompts. Check your account in the service center, select **Reset password**, and complete verification to set a new password. [View the mobile screen](screenshot/workplace-mobile.png)
 
-<a href="screenshot/workplace-mobile.png"><img src="screenshot/workplace-mobile.png" alt="Employee service center in the local WeCom simulation" width="300"></a>
+| 1. Open the app in WeCom | 2. Confirm your identity | 3. Arrive in the service center |
+| --- | --- | --- |
+| <a href="screenshot/wecom-workbench.png"><img src="screenshot/wecom-workbench.png" alt="Account Self-Service app in the simulated WeCom workbench" width="300"></a> | <a href="screenshot/wecom-redirect.png"><img src="screenshot/wecom-redirect.png" alt="Sign-in confirmation in the local WeCom simulation" width="300"></a> | <a href="screenshot/wecom-center.png"><img src="screenshot/wecom-center.png" alt="Employee service center after WeCom sign-in" width="300"></a> |
 
-**Unlock an account in Feishu.** Open the app from the Feishu workspace. If the service center shows **Locked**, select **Unlock account** and verify your identity. After unlocking the account, use your current password.
+**Unlock an account in Feishu.** Open the app from the Feishu workbench and follow the sign-in prompts. When the service center shows **Locked**, select **Unlock account** and complete verification. After unlocking the account, use your current password. [View the mobile screen](screenshot/feishu-mobile.png)
 
-<a href="screenshot/feishu-mobile.png"><img src="screenshot/feishu-mobile.png" alt="Locked account status in the local Feishu simulation" width="300"></a>
+| 1. Open the app in Feishu | 2. Confirm your identity | 3. Check the lock status in the service center |
+| --- | --- | --- |
+| <a href="screenshot/feishu-workbench.png"><img src="screenshot/feishu-workbench.png" alt="Account Self-Service app in the simulated Feishu workbench" width="300"></a> | <a href="screenshot/feishu-redirect.png"><img src="screenshot/feishu-redirect.png" alt="Sign-in confirmation in the local Feishu simulation" width="300"></a> | <a href="screenshot/feishu-center.png"><img src="screenshot/feishu-center.png" alt="Locked account in the service center after Feishu sign-in" width="300"></a> |
 
 ## Manage personal security methods
 

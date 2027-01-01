@@ -6,6 +6,30 @@
 
 在 [index.html](index.html) 中编辑中文文案，在对应的 `data-en` 属性中填写英文。英文链接用 `data-en-href`，截图和录屏路径用 `data-en-src`，视频封面用 `data-en-poster`。图片替代文本用 `data-en-alt`，无障碍标签用 `data-en-aria-label`。中文截图和录屏放在 `docs/screenshot/`，英文素材放在 `docs/en/screenshot/`。更新素材后，在本地打开两个语言版本，检查独立恢复和办公应用恢复录屏。
 
+## 重录演示
+
+在项目根目录执行以下命令。使用已安装项目 Python 依赖的环境，准备 Node.js、Playwright 的 Chromium，以及支持 `libx264` 的 FFmpeg。示例使用 `frontend/node_modules` 中的 Playwright。脚本启动本地隔离演示，使用模拟工作台、手机通知和示例账号。
+
+```bash
+# 使用前端目录中已安装的 Playwright。
+export SSPP_PLAYWRIGHT_MODULE="$PWD/frontend/node_modules/playwright"
+
+# 重录企业微信和飞书流程，生成两种语言的步骤截图、封面和视频。
+node tests/lab/capture_workplace.mjs
+
+# 重录短信找回，生成两种语言的步骤截图和视频。
+node tests/lab/capture_sms.mjs
+
+# 重录邮件找回视频。
+node tests/lab/capture_demo.mjs --video-only zh-hans
+node tests/lab/capture_demo.mjs --video-only en
+
+# 重录动态口令、个人恢复码和 Passkey，生成两种语言的截图和视频。
+node tests/lab/capture_factors.mjs
+```
+
+脚本默认把中文素材写入 `docs/screenshot/`，把英文素材写入 `docs/en/screenshot/`，会替换对应演示文件。邮件演示的 `--video-only` 命令只替换 `recovery-demo.mp4`。如果只更新动态口令、个人恢复码和 Passkey 截图，运行 `node tests/lab/capture_factors.mjs --stills-only`。需要指定可执行文件时，可以设置 `SSPP_TEST_PYTHON`、`SSPP_CHROMIUM_BIN` 或 `SSPP_FFMPEG`。
+
 ## 构建官网
 
 在项目根目录运行 `python3 website/build.py --output <空目录>`。本地验证时，可以先创建一个空的临时目录再执行构建。
