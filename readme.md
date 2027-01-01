@@ -2,15 +2,22 @@
 
 [简体中文](README.zh-CN.md) · **English**
 
+[![Latest release][badge-release]][project-release]
+[![Test][badge-test]][project-test]
+[![Integration labs][badge-lab]][project-lab]
+[![Website workflow][badge-website]][project-website-workflow]
+[![License][badge-license]][project-license]
+[![GitHub stars][badge-stars]][project-stars]
+
 A self-hosted portal for IT teams that manage Active Directory (AD) or OpenLDAP. Employees can change their password or verify their identity to reset a forgotten password or unlock an account where directory capabilities and policy allow. Self-service helps reduce routine help desk tickets. Configure employee scope, sign-in methods, and recovery policies per directory realm, with optional OpenID Connect (OIDC) sign-in.
 
-[Try the local demo (source checkout required)](docs/en/demo.md) · [Deploy on Linux](docs/en/linux-install.md) · [Deploy with Docker Compose](docs/en/deployment.md) · [Security](SECURITY.en.md)
+[Project website][project-website] · [Try the local demo (source checkout required)](docs/en/demo.md) · [Deploy on Linux](docs/en/linux-install.md) · [Deploy with Docker Compose](docs/en/deployment.md) · [Security](SECURITY.en.md)
 
 For production, serve the portal over HTTPS and verify certificates and hostnames on LDAPS connections. Give directory service accounts only the permissions needed for the enabled operations. Set recovery policies and rate limits before opening access, require approval for operations that need review, and enable auditing so outcomes can be traced.
 
-[Watch the account recovery demo](docs/en/screenshot/recovery-demo.mp4) · [Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
+[Watch the account recovery demo](docs/en/screenshot/recovery-demo.mp4) · [Workplace app recovery demo (local simulation)](docs/en/screenshot/workplace-demo.mp4) · [Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
 
-[Product overview (HTML)](website/index.html)
+[Product overview (HTML)](website/index.html?lang=en)
 
 ## Architecture
 
@@ -180,3 +187,17 @@ For plugin layout, configuration, translations, and installation, see the [plugi
 ## License
 
 This project is licensed under [Apache-2.0](LICENSE). Third-party components and assets distributed with the project are subject to their respective licenses and copyright notices.
+
+[badge-release]: https://img.shields.io/github/v/release/yadenox/self-service-password-platform
+[project-release]: https://github.com/yadenox/self-service-password-platform/releases/latest
+[badge-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml/badge.svg?branch=master&event=push
+[project-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml
+[badge-lab]: https://github.com/yadenox/self-service-password-platform/actions/workflows/lab.yaml/badge.svg?branch=master
+[project-lab]: https://github.com/yadenox/self-service-password-platform/actions/workflows/lab.yaml
+[badge-website]: https://github.com/yadenox/self-service-password-platform/actions/workflows/website.yaml/badge.svg?branch=master&event=workflow_dispatch
+[project-website-workflow]: https://github.com/yadenox/self-service-password-platform/actions/workflows/website.yaml
+[badge-license]: https://img.shields.io/github/license/yadenox/self-service-password-platform
+[project-license]: LICENSE
+[badge-stars]: https://img.shields.io/github/stars/yadenox/self-service-password-platform
+[project-stars]: https://github.com/yadenox/self-service-password-platform/stargazers
+[project-website]: https://yadenox.github.io/self-service-password-platform/?lang=en

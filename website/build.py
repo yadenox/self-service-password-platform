@@ -17,7 +17,8 @@ MANUAL_FOLDERS = {PurePosixPath('docs'), PurePosixPath('docs/en')}
 ROOT_DOCUMENTS = {PurePosixPath(name) for name in (
     'readme.md', 'README.zh-CN.md', 'LICENSE', 'SECURITY.en.md', 'SECURITY.md',
 )}
-URL_ATTRIBUTES = {'href', 'src', 'poster', 'data-zh-href', 'data-zh-src', 'data-zh-poster'}
+LINK_ATTRIBUTES = {'href', 'data-en-href'}
+URL_ATTRIBUTES = LINK_ATTRIBUTES | {'src', 'poster', 'data-en-src', 'data-en-poster'}
 
 
 def repository_file(root, relative):
@@ -49,7 +50,7 @@ class Page(HTMLParser):
             raise ValueError('expected a relative repository path')
         if url.scheme or url.netloc:
             return value
-        link = attribute in {'href', 'data-zh-href'}
+        link = attribute in LINK_ATTRIBUTES
         if not url.path and link:
             self.local_anchor(url.fragment)
             return value

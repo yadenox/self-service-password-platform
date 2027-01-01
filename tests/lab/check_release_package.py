@@ -48,12 +48,14 @@ PUBLIC_GUIDES = {"readme.md", "README.zh-CN.md", "SECURITY.md", "SECURITY.en.md"
         "upgrade", "workplace-approvals", "workplace-signin",
     )
 }
-PUBLIC_MEDIA = {"docs/en/screenshot/recovery-demo.mp4"} | {
-    f"{directory}/{name}.png"
+PUBLIC_MEDIA = {
+    f"{directory}/{name}"
     for directory in ("docs/screenshot", "docs/en/screenshot")
     for name in (
-        "account-menu", "approval", "change-password", "employee-desktop", "employee-mobile", "home-desktop",
-        "login", "login-mobile", "management", "realms", "recovery", "reset-password", "security", "unlock",
+        "account-menu.png", "approval.png", "change-password.png", "employee-desktop.png", "employee-mobile.png",
+        "feishu-mobile.png", "home-desktop.png", "login.png", "login-mobile.png", "management.png", "realms.png",
+        "recovery.png", "recovery-demo.mp4", "reset-password.png", "security.png", "unlock.png", "workplace-mobile.png",
+        "workplace-demo.mp4",
     )
 }
 

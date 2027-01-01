@@ -10,14 +10,18 @@ import {fileURLToPath} from 'node:url';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.SSPP_PLAYWRIGHT_MODULE || 'playwright');
 const repository = fileURLToPath(new URL('../../', import.meta.url));
-const output = resolve(process.argv[2] || join(repository, 'docs/en/screenshot'));
-const chineseOutput = resolve(process.argv[3] || join(repository, 'docs/screenshot'));
+const videoOnly = process.argv[2] === '--video-only';
+const videoLanguage = videoOnly ? process.argv[3] : 'en';
+assert.ok(['en', 'zh-hans'].includes(videoLanguage), 'Use --video-only en or --video-only zh-hans');
+const defaultOutput = join(repository, videoLanguage === 'zh-hans' ? 'docs/screenshot' : 'docs/en/screenshot');
+const output = resolve((videoOnly ? process.argv[4] : process.argv[2]) || defaultOutput);
 const ffmpeg = process.env.SSPP_FFMPEG || 'ffmpeg';
 const desktop = {width: 1440, height: 900};
 const directoryViewport = {width: 1440, height: 760};
 const mobile = {width: 390, height: 844};
 const phone = {viewport: mobile, isMobile: true, hasTouch: true};
 const bilingualStills = ['realms.png', 'unlock.png'];
+const separateStills = new Set(['workplace-mobile.png', 'feishu-mobile.png', 'workplace-demo-poster.png']);
 const newPassword = 'Demo!Updated29';
 const untranslatedPages = new Map();
 
@@ -179,7 +183,7 @@ async function showUnlock(page, {origin, lockedEmployee}) {
 async function beginRecovery(page, employee, type) {
     const selection = page.locator('#recovery-username');
     await type(selection, employee.username);
-    const email = page.getByRole('radio', {name: /e-?mail/i});
+    const email = page.getByRole('radio', {name: /e-?mail|邮件|邮箱/i});
     if (await email.count()) await email.check();
     await page.locator('form:has(#recovery-username) button[type="submit"]').click();
     await page.locator('#recovery-response').waitFor({state: 'visible'});
@@ -270,11 +274,18 @@ async function captureChineseStills(browser, demo, folder) {
     });
 }
 
-async function recordRecovery(browser, demo, receive, folder) {
+async function recordRecovery(browser, demo, receive, folder, language = 'en') {
     const {origin, employee} = demo;
     const viewport = {width: 1120, height: 800};
+    const locale = language === 'zh-hans' ? 'zh-CN' : 'en-US';
+    const checkPage = async page => {
+        if (language === 'en') return checkEnglish(page);
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await page.locator('html').getAttribute('lang'), language);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    };
     let recording;
-    await withPage(browser, origin, {viewport, recordVideo: {dir: folder, size: viewport}}, async page => {
+    await withPage(browser, origin, {viewport, locale, recordVideo: {dir: folder, size: viewport}}, async page => {
         const pause = milliseconds => page.waitForTimeout(milliseconds);
         const type = async (input, value) => {
             await input.click();
@@ -284,19 +295,22 @@ async function recordRecovery(browser, demo, receive, folder) {
         };
         recording = page.video();
         await visit(page, origin, loginPath(employee));
-        await checkEnglish(page);
+        await checkPage(page);
         const forgot = page.locator('.login-assistance a[href^="/forgotPassword"]:visible');
         await pause(2400);
         await forgot.hover();
         await pause(900);
         await forgot.click();
-        await checkEnglish(page);
+        await checkPage(page);
         await pause(2300);
         await beginRecovery(page, employee, type);
-        await checkEnglish(page);
+        await checkPage(page);
         await pause(2900);
-        await verifyRecovery(page, employee, receive, type);
-        await checkEnglish(page);
+        await verifyRecovery(page, employee, receive, async (input, value) => {
+            if (language === 'zh-hans') await input.evaluate(element => { element.style.webkitTextSecurity = 'disc'; });
+            await type(input, value);
+        });
+        await checkPage(page);
         await pause(2800);
         const reset = page.locator('#resetPasswordForm');
         await type(reset.locator('#new_password'), newPassword);
@@ -308,7 +322,7 @@ async function recordRecovery(browser, demo, receive, folder) {
         assert.equal(result.success, true);
         assert.equal(result.data.authorization_consumed, true);
         await reset.locator('.form-result').waitFor({state: 'visible'});
-        await checkEnglish(page);
+        await checkPage(page);
         await pause(3900);
 
         await page.locator('.header-nav .header-action:visible').click();
@@ -321,7 +335,7 @@ async function recordRecovery(browser, demo, receive, folder) {
         await page.locator('.login-page form button[type="submit"]').click();
         await page.waitForURL(`${origin}/serviceCenter`);
         await page.locator('#my-account-heading').waitFor({state: 'visible'});
-        await checkEnglish(page);
+        await checkPage(page);
         await pause(4100);
     });
     const source = await recording.path();
@@ -343,24 +357,30 @@ async function recordRecovery(browser, demo, receive, folder) {
 
 // Set SSPP_TEST_PYTHON to a Python with the project dependencies and install Playwright Chromium.
 // Set SSPP_FFMPEG if the H.264-capable FFmpeg executable is outside PATH.
+// Use --video-only <en|zh-hans> [output directory] to record one language without taking screenshots.
 const workspace = await mkdtemp(join(tmpdir(), 'sspp-capture-'));
 let browser;
 try {
     browser = await chromium.launch(process.env.SSPP_CHROMIUM_BIN ?
         {executablePath: process.env.SSPP_CHROMIUM_BIN} : {});
-    const chinese = join(workspace, 'zh-hans');
-    await mkdir(chinese);
-    await withDemo(demo => captureChineseStills(browser, demo, chinese));
-    await mkdir(chineseOutput, {recursive: true});
-    for (const name of bilingualStills) await copyFile(join(chinese, name), join(chineseOutput, name));
-    await withDemo((demo, receive) => captureStills(browser, demo, receive, workspace));
+    let images = [];
+    if (!videoOnly) {
+        const chineseOutput = resolve(process.argv[3] || join(repository, 'docs/screenshot'));
+        const chinese = join(workspace, 'zh-hans');
+        await mkdir(chinese);
+        await withDemo(demo => captureChineseStills(browser, demo, chinese));
+        await mkdir(chineseOutput, {recursive: true});
+        for (const name of bilingualStills) await copyFile(join(chinese, name), join(chineseOutput, name));
+        await withDemo((demo, receive) => captureStills(browser, demo, receive, workspace));
+        assert.equal(untranslatedPages.size, 0, 'Captured pages must be fully translated');
+        images = (await readdir(workspace)).filter(name => name.endsWith('.png')).sort();
+        const originals = (await readdir(join(repository, 'docs/screenshot')))
+            .filter(name => name.endsWith('.png') && !separateStills.has(name));
+        assert.deepEqual(images, [...new Set([...originals, ...bilingualStills])].sort());
+    }
+    console.log(`Recording account recovery (${videoLanguage})`);
+    await withDemo((demo, receive) => recordRecovery(browser, demo, receive, workspace, videoLanguage));
     assert.equal(untranslatedPages.size, 0, 'Captured pages must be fully translated');
-    console.log('Recording account recovery');
-    await withDemo((demo, receive) => recordRecovery(browser, demo, receive, workspace));
-    assert.equal(untranslatedPages.size, 0, 'Captured pages must be fully translated');
-    const images = (await readdir(workspace)).filter(name => name.endsWith('.png')).sort();
-    const originals = (await readdir(join(repository, 'docs/screenshot'))).filter(name => name.endsWith('.png'));
-    assert.deepEqual(images, [...new Set([...originals, ...bilingualStills])].sort());
     await mkdir(output, {recursive: true});
     for (const name of [...images, 'recovery-demo.mp4']) await copyFile(join(workspace, name), join(output, name));
 } finally {

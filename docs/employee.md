@@ -32,6 +32,18 @@
 
 如果所在目录域未开放自助恢复或无法完成任何一组验证，请使用 `/help` 获取支持。已启用的办公平台仍可作为该域的认证入口。[恢复渠道和策略](recovery.md)
 
+### 在办公应用中恢复账号
+
+以下截图和录屏使用本地模拟身份。[观看办公应用恢复演示](screenshot/workplace-demo.mp4)
+
+**企业微信重置密码。** 在企业微信工作台打开应用，核对服务中心显示的账号。选择「重置密码」，按提示完成身份验证并设置新密码。
+
+<a href="screenshot/workplace-mobile.png"><img src="screenshot/workplace-mobile.png" alt="企业微信本地模拟演示中的员工服务中心" width="300"></a>
+
+**飞书解锁账号。** 在飞书工作台打开应用。服务中心显示「已锁定」时，选择「解锁账号」并完成验证。解锁后继续使用原密码。
+
+<a href="screenshot/feishu-mobile.png"><img src="screenshot/feishu-mobile.png" alt="飞书本地模拟演示中的账号锁定状态" width="300"></a>
+
 ## 管理个人安全方式
 
 在 `/security` 查看部署已开放的安全方式。在仍能登录时完成需要的登记，便于以后验证身份。页面可按配置提供个人邮箱、手机号、动态口令、恢复码或 Passkey。

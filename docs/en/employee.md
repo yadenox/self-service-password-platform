@@ -32,6 +32,18 @@ If the operation requires approval, complete standalone recovery verification or
 
 If standalone recovery is unavailable in your directory realm or you cannot complete any verification combination, go to `/help` for support. You can still sign in to that realm through any enabled workplace platform. [Recovery Channels and Policy](recovery.md)
 
+### Recover your account in a workplace app
+
+The screenshots and recording use simulated identities in a local test environment. [Watch the workplace app recovery demo](screenshot/workplace-demo.mp4)
+
+**Reset a password in WeCom.** Open the app from the WeCom workspace and check the account shown in the service center. Select **Reset password**, verify your identity, and choose a new password.
+
+<a href="screenshot/workplace-mobile.png"><img src="screenshot/workplace-mobile.png" alt="Employee service center in the local WeCom simulation" width="300"></a>
+
+**Unlock an account in Feishu.** Open the app from the Feishu workspace. If the service center shows **Locked**, select **Unlock account** and verify your identity. After unlocking the account, use your current password.
+
+<a href="screenshot/feishu-mobile.png"><img src="screenshot/feishu-mobile.png" alt="Locked account status in the local Feishu simulation" width="300"></a>
+
 ## Manage personal security methods
 
 Open `/security` to see which security methods your deployment offers. Set up the methods you need while you can still sign in, so you can use them to verify your identity later. Depending on your configuration, the page can offer personal email, mobile phone, one-time authenticator codes, recovery codes, or passkeys.
