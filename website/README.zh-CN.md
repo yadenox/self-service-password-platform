@@ -2,9 +2,9 @@
 
 [English](README.md) · **简体中文**
 
-在源码目录中打开[官网](index.html)。页面默认显示英语，样式和媒体从源码目录加载。可在页面内切换语言，也可直接打开[简体中文版](index.html?lang=zh-CN)。演示入口指向本地隔离环境的运行指南。
+在源码目录中打开[官网](index.html)，页面默认显示简体中文。可在页面内切换语言，也可直接打开[英文版](index.html?lang=en)。演示入口指向本地隔离环境的运行指南。
 
-维护文案时，在 [index.html](index.html) 中编辑英文内容，在对应的 `data-zh` 属性中填写中文。`data-zh-href`、`data-zh-src` 和 `data-zh-alt` 分别用于切换链接、截图和图片替代文本。英文截图和录屏放在 `docs/en/screenshot/`，中文截图放在 `docs/screenshot/`。更新素材后，在本地检查两个语言版本，确认录屏可以播放。
+在 [index.html](index.html) 中编辑中文文案，在对应的 `data-en` 属性中填写英文。英文链接用 `data-en-href`，截图和录屏路径用 `data-en-src`，视频封面用 `data-en-poster`。图片替代文本用 `data-en-alt`，无障碍标签用 `data-en-aria-label`。中文截图和录屏放在 `docs/screenshot/`，英文素材放在 `docs/en/screenshot/`。更新素材后，在本地打开两个语言版本，检查独立恢复和办公应用恢复录屏。
 
 ## 构建官网
 

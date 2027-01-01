@@ -2,9 +2,12 @@
 
 [简体中文](../README.md) · **English**
 
+[![Latest release][badge-release]][project-release]
+[![Test][badge-test]][project-test]
+
 The platform lets employees change passwords, recover access after forgetting a password, and unlock Active Directory (AD) or OpenLDAP accounts according to their directory realm's policies. [Deployment and upgrades](#deployment-and-upgrades) · [Directories and employee access](#directories-and-employee-access) · [Console and day-to-day operations](#console-and-day-to-day-operations)
 
-[Try the local demo (source checkout required)](demo.md) · [Integration guides](#integration-guides) · [Interface languages](internationalization.md)
+[Project website][project-website] · [Try the local demo (source checkout required)](demo.md) · [Integration guides](#integration-guides) · [Interface languages](internationalization.md)
 
 ## Architecture
 
@@ -62,3 +65,9 @@ The dashed purple lines in the diagram show [native file mode](file-config.md). 
 - [Management console, permissions, and administrator sign-in](console.md) · [Legacy database configuration](managed-config.md) · [Migrate published overrides](file-config.md#switch-from-database-overlay-mode)
 - [Approvals](approvals.md) · [Audit](audit.md) · [Account lockout analysis](lockout.md)
 - [Activity notifications, password expiry reminders, and webhooks](notifications.md) · [Monitoring](monitoring.md) · [Provider extensions](providers.md)
+
+[badge-release]: https://img.shields.io/github/v/release/yadenox/self-service-password-platform
+[project-release]: https://github.com/yadenox/self-service-password-platform/releases/latest
+[badge-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml/badge.svg?branch=master&event=push
+[project-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml
+[project-website]: https://yadenox.github.io/self-service-password-platform/?lang=en

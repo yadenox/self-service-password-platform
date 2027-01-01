@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Open the [website](index.html) from a source checkout. It opens in English and loads styles and media from the checkout. Use the language selector or open the [Chinese view](index.html?lang=zh-CN) directly. The demo link opens the setup guide for an isolated local environment.
+Open the [website](index.html) from a source checkout. It defaults to Simplified Chinese. Use the language selector or open the [English view](index.html?lang=en) directly. The demo link opens the setup guide for an isolated local environment.
 
-Edit English copy in [index.html](index.html) and its Chinese counterpart in the adjacent `data-zh` attribute. The `data-zh-href`, `data-zh-src`, and `data-zh-alt` attributes switch links, screenshots, and alternative text. Keep the English screenshots and recording under `docs/en/screenshot/` and the Chinese screenshots under `docs/screenshot/`. After updating assets, check both languages locally and confirm the video plays.
+Edit the Chinese text in [index.html](index.html) and the English text in the corresponding `data-en` attributes. Use `data-en-href` for English links, `data-en-src` for images and video, and `data-en-poster` for video posters. Use `data-en-alt` and `data-en-aria-label` for accessible labels. Keep the Chinese screenshots and recordings under `docs/screenshot/` and the English assets under `docs/en/screenshot/`. After updating assets, open both language versions locally and check the standalone recovery and workplace app recordings.
 
 ## Build the website
 

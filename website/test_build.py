@@ -24,13 +24,15 @@ class BuildTests(unittest.TestCase):
         source = '''<!doctype html>
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/site.js" defer></script>
-<a href="./index.html#main" data-zh-href="#main">Jump</a>
+<a href="./index.html#main" data-en-href="#main">跳转</a>
 <main id="main">
-  <a href="../docs/en/guide.md?q=1&amp;lang=en#usage"
-     data-zh-href="../docs/guide.md#用法" data-zh="指南">Guide</a>
-  <img src="../docs/en/screenshot/employee.png" data-zh-src="../docs/screenshot/employee.png" />
-  <video src="../docs/en/screenshot/demo.mp4" poster="../docs/en/screenshot/employee.png"
-         data-zh-poster="../docs/screenshot/employee.png"></video>
+  <a href="../docs/guide.md#用法"
+     data-en-href="../docs/en/guide.md?q=1&amp;lang=en#usage" data-en="Guide">指南</a>
+  <img src="../docs/screenshot/employee.png" data-en-src="../docs/en/screenshot/employee.png" />
+  <video src="../docs/screenshot/demo.mp4" data-en-src="../docs/en/screenshot/demo.mp4"
+         poster="../docs/screenshot/employee.png" data-en-poster="../docs/en/screenshot/employee.png">
+    <a href="../docs/screenshot/demo.mp4" data-en-href="../docs/en/screenshot/demo.mp4">打开视频</a>
+  </video>
   <a href="../LICENSE">License</a><a href="../readme.md#start">Readme</a>
   <a href="https://example.org/docs">External docs</a>
 </main>
@@ -38,7 +40,7 @@ class BuildTests(unittest.TestCase):
         page = self.put('website/index.html', source)
         for path in ('docs/en/guide.md', 'docs/guide.md', 'LICENSE', 'readme.md',
                      'docs/en/screenshot/employee.png', 'docs/screenshot/employee.png',
-                     'docs/en/screenshot/demo.mp4', 'docs/en/screenshot/unused.png',
+                     'docs/screenshot/demo.mp4', 'docs/en/screenshot/demo.mp4', 'docs/en/screenshot/unused.png',
                      'docs/internal/draft.md', 'website/README.md'):
             self.put(path, path)
 
@@ -48,13 +50,15 @@ class BuildTests(unittest.TestCase):
         html = (self.output / 'index.html').read_text(encoding='utf-8')
         blob = 'https://github.com/example/widgets/blob/c0ffee/'
         for attribute in (
-            'href="index.html#main"', 'data-zh-href="#main"', 'href="assets/css/site.css"',
-            'src="assets/js/site.js"', f'href="{blob}docs/en/guide.md?q=1&amp;lang=en#usage"',
-            f'data-zh-href="{blob}docs/guide.md#用法"', f'href="{blob}LICENSE"',
+            'href="index.html#main"', 'data-en-href="#main"', 'href="assets/css/site.css"',
+            'src="assets/js/site.js"', f'data-en-href="{blob}docs/en/guide.md?q=1&amp;lang=en#usage"',
+            f'href="{blob}docs/guide.md#用法"', f'href="{blob}LICENSE"',
             f'href="{blob}readme.md#start"', 'href="https://example.org/docs"',
-            'src="docs/en/screenshot/employee.png"', 'data-zh-src="docs/screenshot/employee.png"',
-            'src="docs/en/screenshot/demo.mp4"', 'poster="docs/en/screenshot/employee.png"',
-            'data-zh-poster="docs/screenshot/employee.png"', 'data-zh="指南"',
+            'src="docs/screenshot/employee.png"', 'data-en-src="docs/en/screenshot/employee.png"',
+            'src="docs/screenshot/demo.mp4"', 'data-en-src="docs/en/screenshot/demo.mp4"',
+            'poster="docs/screenshot/employee.png"', 'data-en-poster="docs/en/screenshot/employee.png"',
+            'href="docs/screenshot/demo.mp4"', 'data-en-href="docs/en/screenshot/demo.mp4"',
+            'data-en="Guide"',
         ):
             with self.subTest(attribute=attribute):
                 self.assertIn(attribute, html)
@@ -63,6 +67,7 @@ class BuildTests(unittest.TestCase):
             'assets/js/site.js': 'website/assets/js/site.js',
             'docs/en/screenshot/employee.png': 'docs/en/screenshot/employee.png',
             'docs/screenshot/employee.png': 'docs/screenshot/employee.png',
+            'docs/screenshot/demo.mp4': 'docs/screenshot/demo.mp4',
             'docs/en/screenshot/demo.mp4': 'docs/en/screenshot/demo.mp4',
         }
         copied = {file.relative_to(self.output).as_posix() for file in self.output.rglob('*') if file.is_file()}
@@ -94,9 +99,9 @@ class BuildTests(unittest.TestCase):
         self.put('docs/private/draft.md', '# Draft')
         for markup, message in (
             ('<a href="../docs/missing.md">Missing manual</a>', 'docs/missing.md'),
-            ('<img data-zh-src="../docs/screenshot/missing.png">', 'data-zh-src=.*missing.png'),
-            ('<video data-zh-poster="../docs/screenshot/missing.png"></video>', 'data-zh-poster=.*missing.png'),
-            ('<a data-zh-href="index.html#missing">Missing anchor</a>', 'no target for #missing'),
+            ('<img data-en-src="../docs/en/screenshot/missing.png">', 'data-en-src=.*missing.png'),
+            ('<video data-en-poster="../docs/en/screenshot/missing.png"></video>', 'data-en-poster=.*missing.png'),
+            ('<a data-en-href="index.html#missing">Missing anchor</a>', 'no target for #missing'),
             ('<a href="../docs/private/draft.md">Private draft</a>', 'outside the website'),
             ('<img src="/docs/screenshot/example.png">', 'relative repository path'),
             ('<img src="file:///docs/screenshot/example.png">', 'relative repository path'),

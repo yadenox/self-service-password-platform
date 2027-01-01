@@ -2,13 +2,20 @@
 
 **简体中文** · [English](readme.md)
 
+[![最新版本][badge-release]][project-release]
+[![测试][badge-test]][project-test]
+[![集成测试][badge-lab]][project-lab]
+[![官网工作流][badge-website]][project-website-workflow]
+[![许可证][badge-license]][project-license]
+[![GitHub 星标][badge-stars]][project-stars]
+
 账号自助服务平台供企业 IT 团队自托管，可接入 Active Directory（AD）或 OpenLDAP。员工可凭原密码改密，忘记密码或账号锁定时，也可按企业要求验证身份，在目录能力和策略允许的范围内自助重置密码或解锁，减少常见的服务台工单。各目录域可分别设置员工范围、登录方式和恢复策略，支持目录登录，也可接入企业现有的 OpenID Connect（OIDC）身份提供方。
 
-[本地试用（需要检出源码）](docs/demo.md) · [Linux 安装](docs/linux-install.md) · [Docker Compose 部署](docs/deployment.md) · [安全说明](SECURITY.md)
+[项目官网][project-website] · [本地试用（需要检出源码）](docs/demo.md) · [Linux 安装](docs/linux-install.md) · [Docker Compose 部署](docs/deployment.md) · [安全说明](SECURITY.md)
 
 生产环境通过 HTTPS 提供服务，连接目录时使用 LDAPS 并校验证书及主机名。目录服务账号只授予已启用操作所需的权限。开放自助服务前，按目录域设置恢复策略和限流，对需要复核的操作启用审批，并开启审计以便追溯结果。
 
-[观看账号恢复演示（英文界面）](docs/en/screenshot/recovery-demo.mp4) · [文档首页](docs/README.md) · [集成指南](docs/README.md#集成指南) · [界面语言](docs/internationalization.md)
+[观看账号恢复演示](docs/screenshot/recovery-demo.mp4) · [办公应用恢复演示（本地模拟身份）](docs/screenshot/workplace-demo.mp4) · [文档首页](docs/README.md) · [集成指南](docs/README.md#集成指南) · [界面语言](docs/internationalization.md)
 
 [项目介绍（HTML）](website/index.html?lang=zh-CN)
 
@@ -180,3 +187,17 @@ auth:
 ## 许可证
 
 项目采用 [Apache-2.0](LICENSE) 许可。随项目分发的第三方组件和素材适用各自的许可与版权声明。
+
+[badge-release]: https://img.shields.io/github/v/release/yadenox/self-service-password-platform
+[project-release]: https://github.com/yadenox/self-service-password-platform/releases/latest
+[badge-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml/badge.svg?branch=master&event=push
+[project-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml
+[badge-lab]: https://github.com/yadenox/self-service-password-platform/actions/workflows/lab.yaml/badge.svg?branch=master
+[project-lab]: https://github.com/yadenox/self-service-password-platform/actions/workflows/lab.yaml
+[badge-website]: https://github.com/yadenox/self-service-password-platform/actions/workflows/website.yaml/badge.svg?branch=master&event=workflow_dispatch
+[project-website-workflow]: https://github.com/yadenox/self-service-password-platform/actions/workflows/website.yaml
+[badge-license]: https://img.shields.io/github/license/yadenox/self-service-password-platform
+[project-license]: LICENSE
+[badge-stars]: https://img.shields.io/github/stars/yadenox/self-service-password-platform
+[project-stars]: https://github.com/yadenox/self-service-password-platform/stargazers
+[project-website]: https://yadenox.github.io/self-service-password-platform/?lang=zh-CN

@@ -180,18 +180,18 @@ copy_public_guides() {
         docs/platform-wework.md docs/platform-ding.md docs/platform-feishu.md
         docs/radius.md docs/realms.md docs/recovery.md docs/regional-messaging.md docs/saml.md docs/setup.md
         docs/sms-networks.md docs/teams-app.md docs/upgrade.md docs/workplace-approvals.md docs/workplace-signin.md
-        docs/en/screenshot/recovery-demo.mp4
     )
-    local screenshots=(
+    local media=(
         account-menu.png approval.png change-password.png employee-desktop.png employee-mobile.png
-        home-desktop.png login.png login-mobile.png management.png realms.png recovery.png reset-password.png
-        security.png unlock.png
+        feishu-mobile.png home-desktop.png login.png login-mobile.png management.png realms.png
+        recovery.png recovery-demo.mp4 reset-password.png security.png unlock.png workplace-mobile.png
+        workplace-demo.mp4
     )
     for file in "${files[@]}"; do
         copy_file "$repo/$file" "$stage/$file" 0644
         if [[ "$file" == readme.md || "$file" == README.zh-CN.md ]]; then
             # 产品介绍页仅随源码提供。
-            sed -Ei '\@^\[[^]]+\]\(website/index\.html(\?lang=zh-CN)?\)[[:space:]]*$@d' "$stage/$file"
+            sed -Ei '\@^\[[^]]+\]\(website/index\.html(\?lang=(en|zh-CN))?\)[[:space:]]*$@d' "$stage/$file"
         fi
         if [[ "$file" == *.md ]]; then
             # 保留源码路径供查阅，安装包只携带公开手册。
@@ -206,7 +206,7 @@ copy_public_guides() {
         fi
     done
     for directory in docs/screenshot docs/en/screenshot; do
-        for file in "${screenshots[@]}"; do
+        for file in "${media[@]}"; do
             copy_file "$repo/$directory/$file" "$stage/$directory/$file" 0644
         done
     done

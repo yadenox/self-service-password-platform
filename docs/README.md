@@ -2,9 +2,12 @@
 
 **简体中文** · [English](en/README.md)
 
+[![最新版本][badge-release]][project-release]
+[![测试][badge-test]][project-test]
+
 账号自助服务平台接入 Active Directory（AD）或 OpenLDAP，员工可按目录域策略自助改密、找回密码和解锁。[部署与升级](#部署与升级) · [目录与员工入口](#目录与员工入口) · [控制台与日常运维](#控制台与日常运维)
 
-[本地试用（需要检出源码）](demo.md) · [集成指南](#集成指南) · [界面语言](internationalization.md)
+[项目官网][project-website] · [本地试用（需要检出源码）](demo.md) · [集成指南](#集成指南) · [界面语言](internationalization.md)
 
 ## 系统架构
 
@@ -62,3 +65,9 @@ Nginx 提供静态资源，将动态请求转给 Gunicorn。员工门户和管�
 - [管理控制台、权限和管理员登录](console.md) · [旧版数据库配置](managed-config.md) · [迁移已发布的覆盖项](file-config.md#从数据库覆盖模式切换)
 - [审批](approvals.md) · [审计](audit.md) · [账号锁定分析](lockout.md)
 - [操作通知、密码到期提醒和 Webhook](notifications.md) · [监控](monitoring.md) · [提供商扩展](providers.md)
+
+[badge-release]: https://img.shields.io/github/v/release/yadenox/self-service-password-platform
+[project-release]: https://github.com/yadenox/self-service-password-platform/releases/latest
+[badge-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml/badge.svg?branch=master&event=push
+[project-test]: https://github.com/yadenox/self-service-password-platform/actions/workflows/test.yaml
+[project-website]: https://yadenox.github.io/self-service-password-platform/?lang=zh-CN

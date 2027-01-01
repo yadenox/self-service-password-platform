@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from contextlib import ExitStack
 from datetime import timedelta
 from unittest.mock import patch
 from wsgiref.simple_server import WSGIRequestHandler, make_server
@@ -18,10 +19,16 @@ OTHER_USERNAME = 'chen.rui'
 OTHER_PASSWORD = 'Alternate!Employee51'
 OTHER_DISPLAY_NAME = '陈睿'
 OTHER_UPN = 'chen.rui@example.invalid'
+FEISHU_USERNAME = 'zhou.ning'
+FEISHU_PASSWORD = 'Preview!Feishu52'
+FEISHU_DISPLAY_NAME = '周宁'
+FEISHU_UPN = 'zhou.ning@example.invalid'
+FEISHU_OPEN_ID = 'ou_employee_preview'
 
 
 class DirectoryFixture:
-    def __init__(self):
+    def __init__(self, *, workplace_demo=False):
+        self.workplace_demo = workplace_demo
         self.employees = {
             USERNAME: {
                 'password': PASSWORD,
@@ -36,6 +43,14 @@ class DirectoryFixture:
                 'stable_id': '15c11ef4-7a51-43e3-8f45-e23060131dc9',
             },
         }
+        if workplace_demo:
+            self.employees[FEISHU_USERNAME] = {
+                'password': FEISHU_PASSWORD,
+                'display_name': FEISHU_DISPLAY_NAME,
+                'user_principal_name': FEISHU_UPN,
+                'stable_id': 'c934a7b1-5623-4871-971c-20fc847a4ede',
+                'locked': True,
+            }
 
     def __enter__(self):
         return self
@@ -57,7 +72,7 @@ class DirectoryFixture:
 
     def authenticate(self, username, password):
         record = self.employees.get(username)
-        return record is not None and password == record['password'], ''
+        return record is not None and not record.get('locked', False) and password == record['password'], ''
 
     def get_account_status(self, username, *, include_display_name=False, include_upn=False):
         from django.utils import timezone
@@ -65,7 +80,7 @@ class DirectoryFixture:
         self.resolve_identity(username)
         record = self.employees[username]
         info = {
-            'locked': False,
+            'locked': record.get('locked', False),
             'disabled': False,
             'expired': False,
             'password_expired': False,
@@ -93,6 +108,12 @@ class DirectoryFixture:
 
     def unlock_account(self, username):
         self.resolve_identity(username)
+        record = self.employees[username]
+        if self.workplace_demo and not record.get('locked', False):
+            from utils.ldap.adapter import ACCOUNT_NOT_LOCKED_MESSAGE
+
+            return True, ACCOUNT_NOT_LOCKED_MESSAGE
+        record['locked'] = False
         return True, ''
 
 
@@ -101,7 +122,37 @@ class QuietHandler(WSGIRequestHandler):
         pass
 
 
-def main(*, oidc=False):
+def feishu_request(method, path, **kwargs):
+    payload = kwargs.get('json', {})
+    headers = kwargs.get('headers', {})
+    if (
+        (method, path) == ('POST', '/authen/v2/oauth/token')
+        and payload.get('code', '').startswith('feishu-preview-')
+    ):
+        return {'code': 0, 'access_token': 'preview-feishu-user-token'}
+    if (
+        (method, path) == ('GET', '/authen/v1/user_info')
+        and headers.get('Authorization') == 'Bearer preview-feishu-user-token'
+    ):
+        return {'code': 0, 'data': {'open_id': FEISHU_OPEN_ID}}
+    if (method, path) == ('POST', '/auth/v3/tenant_access_token/internal'):
+        return {'code': 0, 'tenant_access_token': 'preview-feishu-tenant-token', 'expire': 7200}
+    if (
+        (method, path) == ('GET', f'/contact/v3/users/{FEISHU_OPEN_ID}')
+        and headers.get('Authorization') == 'Bearer preview-feishu-tenant-token'
+    ):
+        return {'code': 0, 'data': {'user': {
+            'open_id': FEISHU_OPEN_ID,
+            'email': FEISHU_UPN,
+            'status': {
+                'is_activated': True, 'is_frozen': False, 'is_resigned': False,
+                'is_exited': False, 'is_unjoin': False,
+            },
+        }}}
+    raise RuntimeError('Unexpected preview Feishu API request')
+
+
+def main(*, oidc=False, workplace_demo=False):
     install_network_guard()
     os.environ['DJANGO_SETTINGS_MODULE'] = 'tests.settings'
 
@@ -122,7 +173,7 @@ def main(*, oidc=False):
     from utils.ldap.factory import LDAPFactory
     from utils.oauth.providers.wework_provider import WeWorkProvider
 
-    directory = DirectoryFixture()
+    directory = DirectoryFixture(workplace_demo=workplace_demo)
     endpoints = WeWorkProvider.CORP_API_TYPE
 
     def wework_exchange(endpoint, payload):
@@ -150,6 +201,12 @@ def main(*, oidc=False):
                 'allowed_email_domains': ['example.invalid'],
             }
             config._config['login'] = {'labels': {'oidc': '公司统一登录'}}
+        if workplace_demo:
+            config.get_dict('auth')['providers'].append('feishu')
+            config.get_dict('oauth.user_identifier_mapping')['feishu'] = {'primary': 'email', 'fallback': []}
+            config.get_dict('oauth_providers')['feishu'] = {
+                'app_id': 'cli_employee_preview', 'app_secret': 'synthetic-only',
+            }
         config.get_dict('oauth_providers.wework')['scope'] = 'snsapi_base'
         config._config['branding'] = {'title_mode': 'auto', 'account': {'username_format': 'upn'}}
         config._config['recovery'] = {
@@ -163,14 +220,22 @@ def main(*, oidc=False):
             }),
             patch.object(LDAPFactory, 'create_adapter', return_value=directory),
             patch.object(WeWorkProvider, 'http_call', side_effect=wework_exchange),
+            ExitStack() as patches,
         ):
+            if workplace_demo:
+                from utils.oauth.providers.feishu_provider import FeishuAPIClient
+
+                patches.enter_context(patch.object(FeishuAPIClient, '_request', side_effect=feishu_request))
             call_command('migrate', verbosity=0)
-            print(json.dumps({
+            ready = {
                 'origin': origin, 'username': USERNAME, 'displayName': DISPLAY_NAME, 'upn': UPN,
                 'otherUsername': OTHER_USERNAME, 'otherDisplayName': OTHER_DISPLAY_NAME, 'otherUpn': OTHER_UPN,
-            }), flush=True)
+            }
+            if workplace_demo:
+                ready.update(feishuUsername=FEISHU_USERNAME, feishuDisplayName=FEISHU_DISPLAY_NAME, feishuUpn=FEISHU_UPN)
+            print(json.dumps(ready), flush=True)
             server.serve_forever()
 
 
 if __name__ == '__main__':
-    main(oidc='--oidc' in sys.argv[1:])
+    main(oidc='--oidc' in sys.argv[1:], workplace_demo='--workplace-demo' in sys.argv[1:])
