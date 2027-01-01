@@ -53,9 +53,12 @@ PUBLIC_MEDIA = {
     for directory in ("docs/screenshot", "docs/en/screenshot")
     for name in (
         "account-menu.png", "approval.png", "change-password.png", "employee-desktop.png", "employee-mobile.png",
-        "feishu-mobile.png", "home-desktop.png", "login.png", "login-mobile.png", "management.png", "realms.png",
-        "recovery.png", "recovery-demo.mp4", "reset-password.png", "security.png", "unlock.png", "workplace-mobile.png",
-        "workplace-demo.mp4",
+        "feishu-center.png", "feishu-mobile.png", "feishu-redirect.png", "feishu-workbench.png",
+        "home-desktop.png", "login.png", "login-mobile.png", "management.png", "realms.png",
+        "recovery.png", "recovery-code.png", "recovery-demo.mp4", "recovery-factors-demo.mp4", "recovery-passkey.png",
+        "recovery-totp.png", "reset-password.png", "security.png", "sms-code.png", "sms-recovery-demo.mp4",
+        "sms-request.png", "sms-success.png", "unlock.png", "wecom-center.png", "wecom-redirect.png",
+        "wecom-workbench.png", "workplace-demo.mp4", "workplace-mobile.png",
     )
 }
 

@@ -13,7 +13,7 @@ from time import time
 import pyotp
 import requests
 
-from tests.lab.demo import TEST_MOBILE
+from tests.lab.demo import TEST_MOBILE, TEST_RESET_MOBILE
 
 
 class LocalDemoTests(unittest.TestCase):
@@ -105,9 +105,11 @@ class LocalDemoTests(unittest.TestCase):
         if method == 'backup':
             code = employee['recoveryCode']
         else:
-            event, recipient = (
-                ('recovery_code', employee['email']) if method == 'email' else ('sms_recovery_code', TEST_MOBILE)
-            )
+            if method == 'email':
+                event, recipient = 'recovery_code', employee['email']
+            else:
+                event = 'sms_recovery_code'
+                recipient = TEST_RESET_MOBILE if operation == 'reset' else TEST_MOBILE
             message = self.read_event(event)
             self.assertEqual(message['recipient'], recipient)
             code = message['code']
@@ -151,6 +153,20 @@ class LocalDemoTests(unittest.TestCase):
         self.assertLessEqual(abs(int(time()) // totp.interval - step), 1, 'The replay must occur within the TOTP window')
         self.get(replay, '/console/', status=302)
         return admin
+
+    def test_reset_password_by_simulated_sms(self):
+        employee = self.ready['employee']
+        browser = self.new_browser()
+        recovery = self.recover(browser, employee, 'reset', method='sms')
+        password = 'Demo!SMSReset41'
+        reset = self.post(browser, '/api/password/reset', {
+            **recovery, 'new_password': password, 'confirm_password': password,
+        }, status=200).json()
+        self.assertTrue(reset['success'], reset.get('error_code'))
+        self.assertTrue(reset['data']['authorization_consumed'])
+        self.employee_login(browser, employee, status=401)
+        login = self.employee_login(browser, employee, password=password)
+        self.assertEqual(login.headers['Location'], '/serviceCenter')
 
     def test_employee_recovery_and_console_workflows(self):
         employee = self.ready['employee']

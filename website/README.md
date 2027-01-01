@@ -6,6 +6,30 @@ Open the [website](index.html) from a source checkout. It defaults to Simplified
 
 Edit the Chinese text in [index.html](index.html) and the English text in the corresponding `data-en` attributes. Use `data-en-href` for English links, `data-en-src` for images and video, and `data-en-poster` for video posters. Use `data-en-alt` and `data-en-aria-label` for accessible labels. Keep the Chinese screenshots and recordings under `docs/screenshot/` and the English assets under `docs/en/screenshot/`. After updating assets, open both language versions locally and check the standalone recovery and workplace app recordings.
 
+## Re-record the demos
+
+Run these commands from the repository root. Use an environment with the project’s Python dependencies, Node.js, Playwright with Chromium installed, and FFmpeg with `libx264` support. The example uses Playwright from `frontend/node_modules`. The scripts start an isolated local demo with simulated workspaces, a simulated phone notification, and sample accounts.
+
+```bash
+# Use the Playwright installation from the frontend directory.
+export SSPP_PLAYWRIGHT_MODULE="$PWD/frontend/node_modules/playwright"
+
+# Record the WeCom and Feishu steps, video poster, and video in both languages.
+node tests/lab/capture_workplace.mjs
+
+# Record the SMS recovery steps and video in both languages.
+node tests/lab/capture_sms.mjs
+
+# Record the email recovery video in each language.
+node tests/lab/capture_demo.mjs --video-only zh-hans
+node tests/lab/capture_demo.mjs --video-only en
+
+# Capture authenticator code, recovery code, and Passkey screenshots and video in both languages.
+node tests/lab/capture_factors.mjs
+```
+
+The scripts replace the corresponding demo files under `docs/screenshot/` for Chinese and `docs/en/screenshot/` for English. The `--video-only` email commands replace only `recovery-demo.mp4`. To update only the authenticator code, recovery code, and Passkey screenshots, run `node tests/lab/capture_factors.mjs --stills-only`. Set `SSPP_TEST_PYTHON`, `SSPP_CHROMIUM_BIN`, or `SSPP_FFMPEG` if you need to select a specific executable.
+
 ## Build the website
 
 From the repository root, run `python3 website/build.py --output <empty-directory>`. For a local build in a fresh temporary directory, run the following.

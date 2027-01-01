@@ -30,6 +30,7 @@ REALMS = {EMPLOYEE_REALM: ('Headquarters', 'hq'), APPROVAL_REALM: ('Research', '
 EMPLOYEE_PASSWORD = 'Demo!Employee48'
 ADMIN = {'username': 'demo-admin', 'password': 'Demo!Admin2026'}
 TEST_MOBILE = '+12025550123'
+TEST_RESET_MOBILE = '+12025550124'
 TEST_SMS = {
     'account_sid': 'AC' + 'a' * 32,
     'api_key_sid': 'SK' + 'b' * 32,
@@ -60,8 +61,9 @@ def _base_dn(realm):
 
 
 class DemoDirectory(DirectoryFixture):
-    def __init__(self, realm):
+    def __init__(self, realm, *, test_sms=False):
         self.realm = realm
+        self.test_sms = test_sms
         self.employees = {
             username: {
                 'password': EMPLOYEE_PASSWORD,
@@ -98,8 +100,11 @@ class DemoDirectory(DirectoryFixture):
 
     def get_unique_recovery_contact(self, username, attribute, canonicalize, *, phone=False):
         self.resolve_identity(username)
-        if phone and attribute == 'mobile' and self.realm == EMPLOYEE_REALM and username == 'jamie.lee':
-            return canonicalize('+1 202-555-0123')[0]
+        if phone and attribute == 'mobile' and self.realm == EMPLOYEE_REALM:
+            if username == 'jamie.lee':
+                return canonicalize('+1 202-555-0123')[0]
+            if self.test_sms and username == 'alex.morgan':
+                return canonicalize(TEST_RESET_MOBILE)[0]
         if attribute == 'mail':
             return canonicalize(self.employees[username]['user_principal_name'])[0]
         return None
@@ -161,6 +166,7 @@ def _configure(origin, state_dir, *, test_sms):
     alternatives = [['email'], ['recovery_code'], ['totp']]
     data['recovery'].update(reset=deepcopy(alternatives), unlock=alternatives, directory={'email_attribute': 'mail'})
     if test_sms:
+        data['recovery']['reset'].append(['sms'])
         data['recovery']['unlock'].append(['sms'])
         data['recovery']['directory']['sms_attribute'] = 'mobile'
         data['sms'].update(provider='twilio', twilio=TEST_SMS)
@@ -234,11 +240,13 @@ def _simulate_twilio(_session, request, **_kwargs):
     form = parse_qs(request.body or '')
     code = re.search(r'\b[0-9]{6}\b', ''.join(form.get('Body', ())))
     response = Response()
-    if (form.get('To') != [TEST_MOBILE] or form.get('MessagingServiceSid') != [TEST_SMS['messaging_service_sid']]
+    recipients = form.get('To', ())
+    if (len(recipients) != 1 or recipients[0] not in (TEST_MOBILE, TEST_RESET_MOBILE)
+            or form.get('MessagingServiceSid') != [TEST_SMS['messaging_service_sid']]
             or code is None):
         response.status_code = 400
         return response
-    _emit('sms_recovery_code', recipient=TEST_MOBILE, code=code[0])
+    _emit('sms_recovery_code', recipient=recipients[0], code=code[0])
     response.status_code = 201
     response._content = json.dumps({'sid': 'SM' + 'd' * 32, 'status': 'queued'}).encode('utf-8')
     return response
@@ -287,7 +295,7 @@ def main(argv=None):
             from utils.config.realms import current_realm
             from utils.ldap.factory import LDAPFactory
 
-            directories = {realm: DemoDirectory(realm) for realm in REALMS}
+            directories = {realm: DemoDirectory(realm, test_sms=args.test_sms) for realm in REALMS}
 
             def demo_adapter(ldap_type=None, *, read_only=False, config=None):
                 return directories[current_realm()]

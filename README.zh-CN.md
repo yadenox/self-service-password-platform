@@ -9,15 +9,26 @@
 [![许可证][badge-license]][project-license]
 [![GitHub 星标][badge-stars]][project-stars]
 
-账号自助服务平台供企业 IT 团队自托管，可接入 Active Directory（AD）或 OpenLDAP。员工可凭原密码改密，忘记密码或账号锁定时，也可按企业要求验证身份，在目录能力和策略允许的范围内自助重置密码或解锁，减少常见的服务台工单。各目录域可分别设置员工范围、登录方式和恢复策略，支持目录登录，也可接入企业现有的 OpenID Connect（OIDC）身份提供方。
+账号自助服务平台可自托管，支持 Active Directory（AD）和 OpenLDAP。员工可按组织策略修改密码、重置忘记的密码或解锁账号。启用企业微信或飞书后，员工可沿用当前办公账号登录门户，无需再次输入目录密码。办公平台可能要求确认授权，恢复操作也可能需要追加验证或审批。
 
 [项目官网][project-website] · [本地试用（需要检出源码）](docs/demo.md) · [Linux 安装](docs/linux-install.md) · [Docker Compose 部署](docs/deployment.md) · [安全说明](SECURITY.md)
 
-生产环境通过 HTTPS 提供服务，连接目录时使用 LDAPS 并校验证书及主机名。目录服务账号只授予已启用操作所需的权限。开放自助服务前，按目录域设置恢复策略和限流，对需要复核的操作启用审批，并开启审计以便追溯结果。
-
-[观看账号恢复演示](docs/screenshot/recovery-demo.mp4) · [办公应用恢复演示（本地模拟身份）](docs/screenshot/workplace-demo.mp4) · [文档首页](docs/README.md) · [集成指南](docs/README.md#集成指南) · [界面语言](docs/internationalization.md)
+[文档首页](docs/README.md) · [集成指南](docs/README.md#集成指南) · [界面语言](docs/internationalization.md)
 
 [项目介绍（HTML）](website/index.html?lang=zh-CN)
+
+## 员工怎样恢复账号
+
+- **忘记密码。** 员工从找回页面发起重置，完成所在目录域提供的一组验证。管理员可配置短信验证码、邮件验证码、验证器动态口令（TOTP）、个人恢复码和通行密钥（Passkey）。
+- **从办公应用恢复。** 员工在企业微信或飞书工作台打开服务，在服务中心核对账号，选择当前可用的重置密码或解锁操作。
+
+截图和录屏使用本地模拟身份。[员工操作图文指南](docs/employee.md#选择账号操作)
+
+[短信验证码演示](docs/screenshot/sms-recovery-demo.mp4) · [邮件验证码演示](docs/screenshot/recovery-demo.mp4) · [动态口令、恢复码和通行密钥演示](docs/screenshot/recovery-factors-demo.mp4) · [企业微信重置与飞书解锁演示](docs/screenshot/workplace-demo.mp4)
+
+| 短信找回 | 企业微信服务中心 |
+| --- | --- |
+| <a href="docs/screenshot/sms-request.png"><img src="docs/screenshot/sms-request.png" alt="短信验证码找回页面" width="360"></a> | <a href="docs/screenshot/wecom-center.png"><img src="docs/screenshot/wecom-center.png" alt="通过模拟企业微信身份进入员工服务中心" width="360"></a> |
 
 ## 系统架构
 
@@ -55,6 +66,8 @@
 | 升级已有部署 | 先备份部署配置和管理数据，再验证目标版本。使用数据库覆盖的部署可先演练导出当前生效配置。[升级与回退](docs/upgrade.md) · [迁移数据库覆盖](docs/file-config.md#从数据库覆盖模式切换) |
 
 开始前准备员工访问的 HTTPS 地址和证书、目录的 LDAPS 地址和信任链，以及专用目录服务账号。选用外部认证时，再准备相应的企业应用或 OIDC 客户端。
+
+生产环境通过 HTTPS 提供服务，连接目录时使用 LDAPS 并校验证书及主机名。目录服务账号只授予已启用操作所需的权限。开放自助服务前，按目录域设置恢复策略和限流，对需要复核的操作启用审批，并开启审计以便追溯结果。
 
 ### 用向导首次安装
 
