@@ -86,7 +86,63 @@ For a first-time setup in [native file mode](file-config.md) or a YAML-only depl
 
 ## Map employee accounts
 
-`oauth.user_identifier_mapping.<provider>.primary` defaults to `email`. Use enterprise-managed fields that uniquely identify a directory account. If the primary field is absent or empty, the application tries the fields in `fallback` in order. With email mapping, it looks up the login name by the email prefix and checks the full `mail` value on the same directory object. Authorization fails if the directory email address does not match. To use a different mapping in a realm, configure it in that realm's `oauth.user_identifier_mapping` section.
+### Match a Feishu email address to an AD or OpenLDAP account
+
+Suppose Feishu returns the company email address `lin.xia@example.com`. Make sure the Feishu app can read `email` and the employee's membership status, then merge this mapping into the existing configuration. For DingTalk, WeCom private authorization, and Feishu, use `oauth.user_identifier_mapping.<provider>` to choose the mapping fields. The primary field defaults to `email`. Choose fields your organization maintains and can map to a unique directory account. [Feishu app permissions](platform-feishu.md#app-permissions-and-employee-mapping)
+
+```yaml
+oauth:
+  user_identifier_mapping:
+    feishu:
+      primary: email
+      fallback: []
+```
+
+Feishu also has a setting named `oauth_providers.feishu.user_identifier_mapping`. It selects the Feishu-side user identifier and defaults to `open_id`. The example above uses `oauth.user_identifier_mapping.feishu` to select the field used to find the employee's directory account.
+
+The application takes `lin.xia` from before the `@`, looks up a unique login name in the current directory realm, and checks that the same directory entry has the full address `lin.xia@example.com` in `mail`. The email comparison ignores case.
+
+| Directory | Default login attribute | Example directory entry | Setting for a custom login attribute |
+| --- | --- | --- | --- |
+| Active Directory | `sAMAccountName` | `sAMAccountName = lin.xia`, `mail = lin.xia@example.com` | `ldap.ad.attributes.username` |
+| OpenLDAP | `uid` | `uid = lin.xia`, `mail = lin.xia@example.com` | `ldap.openldap.attributes.username` |
+
+If AD has `sAMAccountName = lxia`, a matching `mail` or `userPrincipalName` alone will not find `lin.xia`. If the login name matches but `mail` is `lin.xia@example.net`, is missing, or is unreadable by the service account, sign-in fails. Resolve duplicate matches before enabling sign-in. Use **Account diagnostics** in the sign-in realm to verify that `lin.xia` is unique and falls within the allowed OU and group scope. Then check the full address and read permissions in the directory. Finish by signing in from the Feishu workspace as a test employee and verifying the directory account shown in the service center. [Account diagnostics](console.md#account-diagnostics)
+
+If you use the Feishu employee number (`primary: employee_no`), the number must match the configured directory login attribute. For example, if LDAP has `employeeNumber = 10428` and `uid = lin.xia`, looking up `10428` with the default OpenLDAP settings will fail.
+
+### Set fallback fields and realm-specific mappings
+
+`fallback` tries fields in order when the preceding field is missing, `null`, or an empty string. A malformed primary value, such as `lin.xia` without the email domain, ends the attempt. So does a failed directory lookup or email check after the application has selected a value. Start with an empty list and add another field only when it provides a trusted identity.
+
+In this example, employees start Feishu sign-in with `realm=east`. If Feishu supplies no `email`, the application tries the organization-managed `biz_mail` (returned by Feishu as `enterprise_email`). The same login name and full `mail` checks apply. Merge this snippet into the existing `east` realm and confirm that the app can read both fields.
+
+```yaml
+realms:
+  east:
+    oauth:
+      user_identifier_mapping:
+        feishu:
+          primary: email
+          fallback: [biz_mail]
+```
+
+A realm's `user_identifier_mapping` replaces the entire top-level mapping for that realm. If the realm also uses DingTalk or WeCom, include any mappings they need in the same block. Omit the realm block for this setting to use the top-level mapping. The entry point and callback select the realm. [Multiple directory realms](realms.md)
+
+### Choose fields for the WeCom authorization scope
+
+- Private authorization (the default, `snsapi_privateinfo`) requires authorized profile details for the same employee and a status check in the WeCom address book. An organization-managed `email` or `biz_mail` still requires the full `mail` check. Legacy database-managed configuration allows `email`, `biz_mail`, and `userid` as mapping fields.
+- Silent authorization (`snsapi_base`) requires `primary: userid` and an empty `fallback`. The application checks that the same internal member is active in the address book (`status` is the integer `1`) and uses the entire `userid` as the directory login name. It accepts 1 to 64 ASCII letters, digits, periods, underscores, or hyphens. A response that supplies only an OpenID cannot authorize an employee through this flow.
+
+Before using `userid`, verify that it matches directory login names one-to-one in the realm. In deployment YAML, explicitly setting `primary: userid` with an empty `fallback` confirms the mapping. If you switch to `userid` in legacy database-managed mode and the deployment has no mapping confirmation, set `oauth_providers.wework.trust_userid_mapping: true` in the same draft. [WeCom authorization scopes and example](platform-wework.md#choose-a-wecom-authorization-scope)
+
+### Bind an identity to a dedicated directory attribute
+
+Microsoft Entra ID, Slack, LINE WORKS, and SAML each use `directory_attribute` to select the binding attribute. A directory administrator stores one external identifier per employee in that attribute, such as Entra's lowercase `tenant-guid:object-guid`. After verifying the external identity, the application looks for one exact match under `ldap.base_dn` in the realm's primary directory, then applies the employee access rules. Restrict writes to administrators or a controlled sync service and grant the application's service account read access. Missing, duplicate, or invalid bindings prevent sign-in. [Entra binding example](oidc.md#microsoft-entra-id) · [Slack and LINE WORKS binding examples](workplace-signin.md) · [SAML binding example](saml.md)
+
+General OIDC uses a company email address verified by the identity provider and allowed by the configured domain list, then checks the directory login name and full `mail`. Lark International checks the tenant and uses the complete address book `user_id` as the directory login name. Confirm that the values match one-to-one before enabling it. [General OIDC](oidc.md) · [Lark International](platform-feishu.md#set-up-lark-international)
+
+Sign-in mapping establishes the employee's directory identity. If trusted office links are enabled, successful WeCom, DingTalk, or Feishu sign-ins can establish links for password expiry reminders after the identity is rechecked. Configure notification permissions and recipient sources separately. [Link office platform accounts](notifications.md#link-office-platform-accounts)
 
 ## Troubleshooting
 

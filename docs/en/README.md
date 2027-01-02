@@ -43,7 +43,7 @@ The dashed purple lines in the diagram show [native file mode](file-config.md). 
 
 ## Directories and employee access
 
-- [LDAP connections and directory permissions](directory.md) · [Account unlock capabilities](directory.md#account-unlock-support) · [Multiple directory realms](realms.md)
+- [LDAP connections and directory permissions](directory.md) · [Account unlock capabilities](directory.md#account-unlock-support) · [Multiple directory realms](realms.md) · [Map employee accounts](platform-integration.md#map-employee-accounts)
 - [Workplace sign-in and callbacks](platform-integration.md) · [WeCom](platform-wework.md) · [DingTalk](platform-ding.md) · [Feishu](platform-feishu.md) · [Lark](platform-feishu.md#set-up-lark-international) · [OIDC and Dex](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
 - [Employee guide](employee.md) · [Standalone account recovery](recovery.md) · [Twilio SMS verification](recovery.md#send-sms-verification-codes-with-twilio) · [Additional verification and personal security methods](factors.md) · [Branding](branding.md)
 

@@ -93,6 +93,7 @@
             <a class="text-link" href="../docs/platform-wework.md" data-en-href="../docs/en/platform-wework.md" data-en="Set up WeCom">接入企业微信</a>
             <a class="text-link" href="../docs/platform-feishu.md" data-en-href="../docs/en/platform-feishu.md" data-en="Set up Feishu">接入飞书</a>
             <a class="text-link" href="../docs/platform-ding.md" data-en-href="../docs/en/platform-ding.md" data-en="Set up DingTalk">接入钉钉</a>
+            <a class="text-link" href="#account-mapping" data-en="See an account mapping example">查看账号映射示例</a>
           </nav>
           <div class="workplace-policy">
             <dl class="workplace-actions">
@@ -204,6 +205,52 @@
           </figure>
         </div>
       </div>
+    </section>
+
+    <section class="container section mapping" id="account-mapping" aria-labelledby="mapping-title">
+      <div class="mapping-copy">
+        <h2 id="mapping-title" data-en="How work accounts map to the directory">办公账号如何匹配目录账号</h2>
+        <p data-en="Each directory realm can choose its own organization-managed field as the account identifier. With Feishu’s default email mapping, the portal looks up a unique account in the selected realm and checks the full email address on that same account.">各目录域可选择不同的企业管理字段作为账号标识。以飞书默认的邮箱映射为例，平台先在所选目录域找到唯一账号，再核对同一个账号的完整邮箱。</p>
+        <a class="text-link" href="../docs/platform-integration.md#映射员工账号" data-en-href="../docs/en/platform-integration.md#map-employee-accounts" data-en="Configure account mapping">配置账号映射</a>
+      </div>
+      <figure class="mapping-example">
+        <figcaption data-en="Feishu email mapping · Sample account">飞书邮箱映射 · 示例账号</figcaption>
+        <ol class="mapping-flow" role="list">
+          <li class="mapping-step">
+            <h3 data-en="Read the Feishu email">读取飞书邮箱</h3>
+            <dl class="mapping-fields">
+              <div><dt><code>email</code></dt><dd><code>lin.xia@example.com</code></dd></div>
+            </dl>
+            <span class="mapping-arrow" aria-hidden="true">→</span>
+          </li>
+          <li class="mapping-step">
+            <h3 data-en="Look up the account">按邮箱前缀查找账号</h3>
+            <dl class="mapping-fields">
+              <div><dt>Active Directory</dt><dd><code>sAMAccountName=lin.xia</code></dd></div>
+              <div><dt>OpenLDAP</dt><dd><code>uid=lin.xia</code></dd></div>
+            </dl>
+            <p data-en="Default login attributes">示例使用默认登录字段</p>
+            <span class="mapping-arrow" aria-hidden="true">→</span>
+          </li>
+          <li class="mapping-step" data-tabset>
+            <h3 data-en="Check the full directory email">核对目录里的完整邮箱</h3>
+            <div class="demo-switch mapping-switch" data-tablist role="group" aria-label="选择邮箱核对结果" data-en-aria-label="Choose an email check result">
+              <a href="#mapping-match" data-en="Match">邮箱一致</a>
+              <a href="#mapping-mismatch" data-en="Mismatch">邮箱不符</a>
+            </div>
+            <div class="mapping-result mapping-accepted" id="mapping-match" data-tabpanel data-default>
+              <p class="mapping-address"><code>mail</code> <code>lin.xia@example.com</code></p>
+              <p><strong data-en="Account matched">映射通过</strong></p>
+              <p data-en="The full addresses match, so the portal can continue with authorization.">完整邮箱一致，可以继续授权。</p>
+            </div>
+            <div class="mapping-result mapping-rejected" id="mapping-mismatch" data-tabpanel>
+              <p class="mapping-address"><code>mail</code> <code>lin.xia@example.net</code></p>
+              <p><strong data-en="Authorization denied">拒绝授权</strong></p>
+              <p data-en="The directory email differs from the Feishu address, so authorization stops. Fallback fields are tried only when the primary field is missing or empty.">目录邮箱与飞书邮箱不同，本次授权失败。仅当首选字段缺失或为空时，才会尝试配置的备用字段。</p>
+            </div>
+          </li>
+        </ol>
+      </figure>
     </section>
 
     <section class="container section recovery" id="recovery" aria-labelledby="recovery-title">
@@ -358,7 +405,7 @@
           <dl class="capabilities">
             <div>
               <dt data-en="Multiple directory realms">多目录域</dt>
-              <dd data-en="Set a directory connection, employee scope, and recovery rules for each realm.">各域分别设置目录连接、员工范围和找回策略。</dd>
+              <dd data-en="Configure the directory connection and employee scope for each realm. Set separate verification policies for password resets and account unlocks.">每个目录域独立设置目录连接和员工范围，密码重置和账号解锁也可采用不同的验证策略。</dd>
             </div>
             <div>
               <dt data-en="Directory and federated sign-in">企业身份入口</dt>
@@ -366,7 +413,14 @@
             </div>
             <div>
               <dt data-en="Administration and audit">管理权限与操作记录</dt>
-              <dd data-en="Grant console roles by realm. With the management database enabled, configure approvals and audit records as needed.">按域授予控制台角色。启用管理数据库后，可按需配置审批和审计。</dd>
+              <dd data-en="Grant console roles by realm. With the management database enabled, route selected reset and unlock requests for approval and review outcomes in the audit log.">按域授予控制台角色。启用管理数据库后，可为重置和解锁设置审批，并在审计记录中查看处理结果。</dd>
+            </div>
+            <div>
+              <dt data-en="Account lockout analysis">账号锁定来源分析</dt>
+              <dd>
+                <span data-en="Import event 4740 records from AD domain controllers to track lockout trends and repeated lockouts. Accounts and sources are shown under realm-specific aliases.">导入 AD 域控的 4740 事件，按域查看锁定趋势和重复锁定次数。账号和来源以域内代号显示。</span>
+                <a class="management-link" href="../docs/lockout.md" data-en-href="../docs/en/lockout.md" data-en="Lockout analysis guide">查看锁定分析指南</a>
+              </dd>
             </div>
           </dl>
         </div>
@@ -424,6 +478,10 @@
             <p><span data-en="Install a prebuilt package on one host and manage services, backups, and upgrades with">在单台主机安装预构建包，使用</span> <code>sspp</code><span data-en=".">管理服务、备份和升级。</span></p>
           </a>
         </div>
+        <p class="deploy-note">
+          <span data-en="Ship your own SMS gateway as a plugin with the application. Plugins can define form fields and translations. In file configuration mode, the form and YAML editor both use">自有短信网关可作为插件随应用交付，插件可声明表单字段及其译文。使用文件配置模式时，表单和 YAML 编辑器共用</span> <code>config.yaml</code><span data-en=".">。</span>
+          <a class="text-link" href="../docs/plugins.md" data-en-href="../docs/en/plugins.md" data-en="Read the plugin specification">查看插件规范</a>
+        </p>
       </div>
     </section>
   </main>

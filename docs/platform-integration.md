@@ -86,7 +86,63 @@
 
 ## 映射员工账号
 
-`oauth.user_identifier_mapping.<提供商>.primary` 默认使用 `email`。只配置由企业管理、能唯一对应目录账号的字段。首选字段缺失或为空时，应用按 `fallback` 的顺序尝试。使用邮箱时，应用按邮箱前缀查找登录名，并核对同一对象的完整 `mail`。如果目录邮箱不匹配，本次授权失败。一个域需要不同映射时，在该域的 `oauth.user_identifier_mapping` 中配置。
+### 用飞书邮箱匹配 AD 或 OpenLDAP 账号
+
+假设飞书返回员工林晓的企业邮箱 `lin.xia@example.com`。确认飞书应用有权限读取 `email` 和成员状态，再将以下映射合并到现有配置。钉钉、企业微信私密授权和飞书可在 `oauth.user_identifier_mapping.<提供商>` 选择匹配字段，未指定首选字段则使用 `email`。请选择由企业维护、能唯一对应目录账号的字段。[飞书应用权限](platform-feishu.md#应用权限和员工映射)
+
+```yaml
+oauth:
+  user_identifier_mapping:
+    feishu:
+      primary: email
+      fallback: []
+```
+
+飞书配置中也可能出现 `oauth_providers.feishu.user_identifier_mapping`。它选择飞书侧的用户标识，默认是 `open_id`。上面示例中的 `oauth.user_identifier_mapping.feishu` 才决定用哪个字段查找员工的目录账号。
+
+应用取邮箱中 `@` 前的 `lin.xia`，在当前目录域按登录名查找一个账号，再核对同一条目录记录的 `mail` 是否包含完整的 `lin.xia@example.com`，比较时忽略大小写。
+
+| 目录 | 默认登录名属性 | 目录记录示例 | 自定义登录名属性的配置项 |
+| --- | --- | --- | --- |
+| Active Directory | `sAMAccountName` | `sAMAccountName = lin.xia`，`mail = lin.xia@example.com` | `ldap.ad.attributes.username` |
+| OpenLDAP | `uid` | `uid = lin.xia`，`mail = lin.xia@example.com` | `ldap.openldap.attributes.username` |
+
+如果 AD 的 `sAMAccountName` 是 `lxia`，单有匹配的 `mail` 或 `userPrincipalName` 仍找不到 `lin.xia`。如果找到了登录名为 `lin.xia` 的账号，但 `mail` 是 `lin.xia@example.net`、未填写或服务账号读不到，也会拒绝登录。有多个匹配账号时须先消除歧义。排查时，在登录所用的域用「账号诊断」检查 `lin.xia` 是否唯一并符合 OU 和组范围，再到目录核对完整邮箱和读取权限。最后从飞书工作台用测试员工完成授权，核对服务中心显示的目录账号。[账号诊断](console.md#账号诊断)
+
+改用飞书工号（`primary: employee_no`）时，返回的工号也要能按当前配置的目录登录名属性找到员工。例如，工号 `10428` 只存在于 LDAP 的 `employeeNumber`，而 `uid` 是 `lin.xia`，按默认 OpenLDAP 设置就查不到该员工。
+
+### 设置备用字段和域内映射
+
+`fallback` 只处理字段缺失、值为 `null` 或空字符串的情况，按列表顺序取值。首选字段存在但格式不对（例如邮箱只返回 `lin.xia`），或取到了首选值但目录查找、邮箱核对失败，本次认证即结束。建议先用空列表，确有第二个可信来源时再添加。
+
+下例中，员工从带 `realm=east` 的飞书入口登录。若飞书没有返回 `email`，则尝试同样由组织管理的企业邮箱 `biz_mail`（飞书返回字段为 `enterprise_email`），仍按登录名和完整 `mail` 核对。请将片段合并到已有的 `east` 域，并确认应用有权读取这两个字段。
+
+```yaml
+realms:
+  east:
+    oauth:
+      user_identifier_mapping:
+        feishu:
+          primary: email
+          fallback: [biz_mail]
+```
+
+域内的 `user_identifier_mapping` 会整组替代顶层映射。若本域还使用钉钉或企业微信，将这些平台需要的映射也写在域内。省略域内映射时沿用顶层配置。入口与回调决定使用哪个域，邮箱后缀不参与选域。[多目录域](realms.md)
+
+### 按企业微信授权范围选择字段
+
+- 私密授权（默认 `snsapi_privateinfo`）要求取得同一员工的授权详情并核对企业微信通讯录的成员状态。使用企业管理的 `email` 或 `biz_mail` 时，仍核对完整 `mail`。旧版数据库托管模式接受 `email`、`biz_mail` 和 `userid` 三种映射字段。
+- 静默授权（`snsapi_base`）要求 `primary: userid` 和空的 `fallback`。应用在通讯录中确认同一位已激活的内部成员（`status` 为整数 `1`），直接用完整 `userid` 查找登录名。它接受 1 至 64 位英文字母、数字、点、下划线和连字符。只有 OpenID 的授权无法用于这一路径。
+
+使用 `userid` 前，先确认它与本域目录登录名一一对应。部署 YAML 中显式配置 `primary: userid` 和空的 `fallback` 即可确认映射。如果在旧版数据库托管模式下改用 `userid`，且部署配置尚未确认映射，在同一份草稿中设置 `oauth_providers.wework.trust_userid_mapping: true`。[企业微信授权范围与配置示例](platform-wework.md#选择企业微信授权范围)
+
+### 使用目录专用属性绑定身份
+
+Microsoft Entra ID、Slack、LINE WORKS 和 SAML 通过各自的 `directory_attribute` 配置绑定。管理员在目录专用属性中为每名员工维护一个外部标识，例如 Entra 的小写 `tenant-guid:object-guid`。应用核验外部身份后，在本域主目录的 `ldap.base_dn` 下按完整标识查找唯一对象，再检查其员工准入范围。该属性应由管理员或受控同步服务写入，服务账号只需读取。缺少绑定、值重复或格式不符都会拒绝登录。[Entra 绑定示例](oidc.md#microsoft-entra-id) · [Slack 与 LINE WORKS 绑定示例](workplace-signin.md) · [SAML 绑定示例](saml.md)
+
+通用 OIDC 使用身份提供商已验证且符合域名限制的企业邮箱，按登录名和完整 `mail` 核对。Lark 国际版核对租户后，固定使用完整的通讯录 `user_id` 查找目录登录名，启用前应确认两者一一对应。[通用 OIDC](oidc.md) · [Lark 国际版](platform-feishu.md#接入-lark-国际版)
+
+账号映射用于登录时确认目录身份。启用办公账号关联后，企业微信、钉钉和飞书可在成功登录并复核身份后保存关联，供密码到期提醒查找收件人。通知另行配置消息权限和收件人来源。[关联办公平台账号](notifications.md#关联办公平台账号)
 
 ## 日常检查
 

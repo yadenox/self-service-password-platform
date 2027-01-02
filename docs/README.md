@@ -43,7 +43,7 @@ Nginx 提供静态资源，将动态请求转给 Gunicorn。员工门户和管�
 
 ## 目录与员工入口
 
-- [LDAP 连接与目录权限](directory.md) · [账号解锁能力](directory.md#账号解锁能力) · [多目录域](realms.md)
+- [LDAP 连接与目录权限](directory.md) · [账号解锁能力](directory.md#账号解锁能力) · [多目录域](realms.md) · [映射员工账号](platform-integration.md#映射员工账号)
 - [办公平台入口和回调](platform-integration.md) · [企业微信](platform-wework.md) · [钉钉](platform-ding.md) · [飞书](platform-feishu.md) · [Lark 国际版](platform-feishu.md#接入-lark-国际版) · [OIDC 与 Dex](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
 - [员工使用说明](employee.md) · [独立账号恢复](recovery.md) · [Twilio 短信验证](recovery.md#使用-twilio-发送短信验证码) · [二次验证与个人安全方式](factors.md) · [品牌配置](branding.md)
 

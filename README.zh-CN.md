@@ -22,6 +22,10 @@
 - **忘记密码。** 员工从找回页面发起重置，完成所在目录域提供的一组验证。管理员可配置短信验证码、邮件验证码、验证器动态口令（TOTP）、个人恢复码和通行密钥（Passkey）。
 - **从办公应用恢复。** 员工在企业微信或飞书工作台打开服务，在服务中心核对账号，选择当前可用的重置密码或解锁操作。
 
+**飞书如何匹配目录账号**
+
+员工授权后，飞书返回邮箱 `lin.xia@example.com`。如果当前目录域启用了邮箱映射，门户会用 `lin.xia` 查找账号，默认对应 AD 的 `sAMAccountName` 或 OpenLDAP 的 `uid`。候选账号须唯一、符合该域准入规则，且同一对象的 `mail` 包含完整邮箱。若 `mail` 只有 `lin.xia@example.net`，门户拒绝本次登录。[映射员工账号](docs/platform-integration.md#映射员工账号)
+
 截图和录屏使用本地模拟身份。[员工操作图文指南](docs/employee.md#选择账号操作)
 
 [短信验证码演示](docs/screenshot/sms-recovery-demo.mp4) · [邮件验证码演示](docs/screenshot/recovery-demo.mp4) · [动态口令、恢复码和通行密钥演示](docs/screenshot/recovery-factors-demo.mp4) · [企业微信重置与飞书解锁演示](docs/screenshot/workplace-demo.mp4)
@@ -36,9 +40,10 @@
 
 ![平台架构图。员工和管理员经 Nginx、Gunicorn 访问 Django，应用按目录域执行策略，通过适配器连接企业目录、身份提供方和消息服务。](docs/architecture.svg)
 
-- **按目录域划分账号范围。** 每个域可以连接不同的目录，分别设置员工搜索范围、认证入口和找回策略。员工登录成功后，进入管理台还需要明确授权和独立验证。
+- **总部与分支分别设定策略。** 可将总部 AD 与分支 OpenLDAP 放入不同目录域，分别设置员工 OU 和组范围、认证入口与找回策略。员工进入管理台还需要明确授权和独立验证。[配置目录域](docs/realms.md#配置目录域)
 - **按能力接入外部服务。** 应用启动时发现随镜像交付的适配器。字段声明用于生成表单说明和校验规则，模块示例也可在 YAML 编辑器中补入。
-- **用 YAML 维护配置。** 应用启动时读取 `config.yaml`，解析其中的环境变量引用。启用宿主机文件代理后，管理员可通过表单或 YAML 编辑器修改同一文件。代理负责备份、替换文件和重启服务，Web 容器无需访问 Docker 套接字。
+- **排查反复锁定。** 导入 AD 4740 事件后，按目录域查看锁定分析。有原始日志权限的运维人员可用控制台显示的账号或来源代号定位对应记录。[用原始事件核对来源](docs/lockout.md#用原始事件核对来源)
+- **预览配置变更后再应用。** 应用启动时读取 `config.yaml` 并解析环境变量引用。启用宿主机文件代理后，管理员可用表单或 YAML 编辑，核对差异后应用并重启。代理保存备份供回档，Web 容器无需访问 Docker 套接字。[配置中心日常操作](docs/file-config.md#日常使用)
 
 [查看架构大图](docs/architecture.svg) · [以密码重置为例了解处理流程](docs/README.md#一次密码重置如何完成) · [插件开发](docs/plugins.md)
 
@@ -141,7 +146,7 @@ auth:
 - 在 `oauth.home_url` 填写员工访问的 HTTPS 来源，`oauth.redirect_url_prefix` 选择 `/resetPassword` 或 `/unlockAccount`。平台后台登记的地址须与实际回调精确匹配。
 - 单目录只启用一种原有办公平台时，可登记 `https://pwd.example.com/resetPassword`。多目录、当前域开放多个入口或使用 OIDC、Lark、Entra 时，回调包含固定的 `entry`，例如 `https://pwd.example.com/resetPassword?entry=employees.wework`。未配置命名目录域时，通用 OIDC 使用 `entry=default.oidc`，Entra 使用 `entry=default.entra`。
 - 增减目录域或认证入口之前，核对受影响平台的新旧回调地址并完成登记。受信任的自有认证适配器可用通用员工入口，回调按域和提供商区分。[多目录域](docs/realms.md#登记并分发入口) · [提供商扩展](docs/providers.md)
-- 选择企业管理且唯一的身份字段。使用邮箱映射时，应用按前缀查找唯一登录名，再核对目录对象的完整 `mail`。将备用字段限制在已确认能唯一映射到员工账号的范围内。
+- 选择由组织管理且能唯一对应目录账号的身份字段。前一字段缺失或为空时，应用才尝试备用字段。[映射员工账号](docs/platform-integration.md#映射员工账号)
 
 ## 功能与启用条件
 
