@@ -90,8 +90,8 @@
   <text class="label" x="737" y="629">Optional</text>
   <rect class="external" x="48" y="652" width="238" height="104" rx="11"/>
   <text class="name compact" x="167" y="684">Identity providers</text>
-  <text class="detail" x="167" y="714">WeCom · Feishu · DingTalk</text>
-  <text class="detail" x="167" y="739">OIDC</text>
+  <text class="detail" x="167" y="714">Microsoft Entra ID · Slack</text>
+  <text class="detail" x="167" y="739">OIDC · SAML</text>
   <rect class="external" x="314" y="652" width="238" height="104" rx="11"/>
   <text class="name compact" x="433" y="696">Enterprise directory</text>
   <text x="433" y="728">AD / OpenLDAP</text>

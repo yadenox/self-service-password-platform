@@ -2,7 +2,7 @@
 
 [简体中文](../employee.md) · **English** · [Documentation](README.md)
 
-Open the Account Self-Service home page at `/` to change your password, reset a forgotten password, unlock your account, or open the security center. To sign in with your work account and current password, open `/login`. If your organization has enabled single sign-on (SSO), select the SSO button to continue. To use a password, select **Work Account Sign-in** (企业账号登录) under **Other Sign-in Methods** (其他登录方式). If that option is missing, use the sign-in method your organization provides. To sign in with WeCom, Feishu, or DingTalk, open the app from the workspace in that platform's client. If your organization has multiple directory realms, select your organization when prompted.
+Open the Account Self-Service home page at `/` to change your password, reset a forgotten password, unlock your account, or open the security center. To sign in with your work account and current password, open `/login`. If your organization has enabled single sign-on (SSO), select the SSO button to continue. To use a password, select **Work Account Sign-in** (企业账号登录) under **Other Sign-in Methods** (其他登录方式). If that option is missing, use the sign-in method your organization provides. From Teams, select **Open in browser** and continue with Microsoft Entra ID. For Slack, choose **Slack** on the sign-in page. [Workplace sign-in walkthroughs](#recover-your-account-in-a-workplace-app) If your organization has multiple directory realms, select your organization when prompted.
 
 After you sign in, the employee service center at `/serviceCenter` shows your account's lock status and password expiration time. Check the account shown before choosing an operation. If the directory cannot confirm the status, the page shows **Temporarily unavailable**. If the page indicates that it is using a read-only replica, the status may be slightly out of date.
 
@@ -20,7 +20,7 @@ If your organization grants your account an administrative role, the account men
 | You forgot your password | Open `/forgotPassword`. Follow the prompts to verify your identity, then reset your password. If the account is still locked after a standalone recovery reset, unlock it separately. |
 | Your account is locked after repeated incorrect passwords | Select **Unlock Account** (账号解锁), confirm the displayed organization, then verify your identity. Continue using your current password after unlocking the account. |
 
-If you signed in through WeCom, Feishu, DingTalk, or SSO and the page reports **Account unlocked** or **Account is not locked**, you can still view your account status and activity history until the original session expires. Unlocking your account and viewing pages leave that expiration time unchanged.
+If you signed in through a workplace app or SSO and the page reports **Account unlocked** or **Account is not locked**, you can still view your account status and activity history until the original session expires. Unlocking your account and viewing pages leave that expiration time unchanged.
 
 If you then select **Reset Password** (重置密码), the application verifies your identity again with the original sign-in provider. The provider may ask you to confirm. Use the same account and follow the reset page prompts to complete verification and any required approval. Use a fresh verification code for the reset. If the page tells you SMS requests are too frequent, wait for the countdown before trying again.
 
@@ -55,6 +55,26 @@ Choose SMS verification on the **Forgot Password** page, request a code, and ent
 | <a href="screenshot/sms-request.png"><img src="screenshot/sms-request.png" alt="Selecting SMS as a recovery method" width="300"></a> | <a href="screenshot/sms-code.png"><img src="screenshot/sms-code.png" alt="Receiving and entering a simulated SMS code" width="300"></a> | <a href="screenshot/sms-success.png"><img src="screenshot/sms-success.png" alt="Successful password reset" width="300"></a> |
 
 ### Recover your account in a workplace app
+
+[Watch both workflows](screenshot/global-workplace-demo.mp4). The recording and screenshots use the employee portal with simulated sign-ins and directory accounts. The recording follows the Teams handoff in one tab. In Teams, the portal opens in a browser.
+
+#### Reset your password from Microsoft Teams
+
+Open the Account Self-Service personal tab and select **Open in browser**. Complete Microsoft Entra ID sign-in in that browser. Check the account in the service center, select **Reset password**, complete any required checks and enter your new password twice. [Mobile view](screenshot/entra-mobile.png)
+
+| 1. Open the Teams tab | 2. Continue to Entra ID | 3. Select Reset password |
+| --- | --- | --- |
+| <a href="screenshot/entra-workbench.png"><img src="screenshot/entra-workbench.png" alt="1. Open the Teams tab" width="300"></a> | <a href="screenshot/entra-redirect.png"><img src="screenshot/entra-redirect.png" alt="2. Continue to Entra ID" width="300"></a> | <a href="screenshot/entra-center.png"><img src="screenshot/entra-center.png" alt="3. Select Reset password" width="300"></a> |
+
+#### Unlock your account with Slack
+
+Open the portal’s sign-in page and choose **Slack**. Sign in to the workspace your organization uses. If the service center shows **Locked**, select **Unlock account** and follow the prompts. Once the account is unlocked, keep using your current password. [Mobile view](screenshot/slack-mobile.png)
+
+| 1. Select Slack on the web | 2. Continue to Slack | 3. Check the locked account |
+| --- | --- | --- |
+| <a href="screenshot/slack-workbench.png"><img src="screenshot/slack-workbench.png" alt="1. Select Slack on the web" width="300"></a> | <a href="screenshot/slack-redirect.png"><img src="screenshot/slack-redirect.png" alt="2. Continue to Slack" width="300"></a> | <a href="screenshot/slack-center.png"><img src="screenshot/slack-center.png" alt="3. Check the locked account" width="300"></a> |
+
+#### WeCom and Feishu
 
 After you sign in through WeCom or Feishu, the service center shows the operations available for your account. The screenshots and recording show local simulations of the workbenches and identities. [Watch the WeCom reset and Feishu unlock demo](screenshot/workplace-demo.mp4)
 

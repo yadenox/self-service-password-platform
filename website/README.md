@@ -17,6 +17,9 @@ export SSPP_PLAYWRIGHT_MODULE="$PWD/frontend/node_modules/playwright"
 # Record the WeCom and Feishu steps, video poster, and video in both languages.
 node tests/lab/capture_workplace.mjs
 
+# Record the English Teams, Entra ID and Slack walkthrough with mobile screenshots. OpenSSL creates a temporary loopback certificate.
+node tests/lab/capture_workplace.mjs global
+
 # Record the SMS recovery steps and video in both languages.
 node tests/lab/capture_sms.mjs
 

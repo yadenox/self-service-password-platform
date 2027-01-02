@@ -1,8 +1,17 @@
-# Office platform integration
+# Workplace sign-in and directory integration
 
 [简体中文](../platform-integration.md) · **English** · [Documentation](README.md)
 
-DingTalk, WeCom, Feishu, and Lark are optional sign-in methods. When you set up a custom enterprise app, decide which employees can use the service, then grant the data permissions needed for sign-in, member status checks, and account mapping. The platform also supports directory sign-in, standalone recovery, enterprise OIDC, and Microsoft Entra ID. [Employee access](employee.md) · [Standalone account recovery](recovery.md) · [General OIDC](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
+Choose the sign-in method employees already use. Each method needs a way to identify exactly one eligible account in the selected directory realm.
+
+| Where employees start | What to configure |
+| --- | --- |
+| Microsoft Teams personal tab | Set up [Microsoft Entra ID](oidc.md#microsoft-entra-id) first. Install the [Teams app](teams-app.md) to launch the same browser sign-in. |
+| Portal sign-in page with Slack | Register [Sign in with Slack](workplace-signin.md#set-up-slack) for one workspace and provision the workspace and member binding. |
+| Organization’s SSO page | Configure [OIDC](oidc.md) with [Google Workspace](oidc.md#google-workspace), [Okta](oidc.md#okta) or [Keycloak](oidc.md#keycloak), or use [SAML 2.0](saml.md). |
+| Another workplace client | See [LINE WORKS](workplace-signin.md), [Lark](platform-feishu.md#set-up-lark-international), [WeCom](platform-wework.md), [Feishu](platform-feishu.md) or [DingTalk](platform-ding.md). |
+
+[Employee walkthroughs](employee.md#recover-your-account-in-a-workplace-app) · [Standalone recovery](recovery.md)
 
 ## Configure entry points and callbacks
 
@@ -14,19 +23,23 @@ For a single directory realm with one platform, select the provider in `auth.pro
 
 After configuring the application, run the deployment preflight check and verify the employee portal at its actual HTTPS address. Then register the workspace home pages and callbacks. [Deployment Preflight](doctor.md)
 
-Set `app.landing_page` to `index` and keep `app.auto_redirect_in_mobile: false`. Visiting `/` in a standard browser or the WeChat browser opens the employee portal. For a realm with directory sign-in enabled, you can share `/login` directly. Use the platform-specific home page in each office platform workspace. Employees go to the service center after signing in. Standard browsers hide the WeCom, Feishu, and DingTalk buttons and can still display enabled web single sign-on options. If the portal identifies exactly one office platform client, it shows only the corresponding office platform entry point. The client identifier affects display and navigation only. The application generates callbacks for every platform enabled in the directory realm, and authentication follows the same flow.
+Set `app.landing_page` to `index` and keep `app.auto_redirect_in_mobile: false` to show the portal at `/` in a standard browser. Share `/login` for browser sign-in. For example, with `auth.providers: [entra, slack]`, an employee can choose Microsoft Entra ID or Slack. The Teams tab opens the Entra flow in a browser. Use the Teams tab URL only as the launcher. Register the callback with Entra ID.
+
+WeCom, DingTalk and Feishu have client-specific entry points. Standard browsers hide these buttons. When the portal recognizes a single supported client, it shows that client’s entry point. Client detection affects navigation only.
 
 | Use | Home page to share or register |
 | --- | --- |
 | Standard web portal | `https://pwd.example.com/` |
+| Microsoft Entra ID employee sign-in | `https://pwd.example.com/auth?provider=entra&next=serviceCenter` |
+| Teams personal tab | `https://pwd.example.com/integrations/teams/` |
+| Slack employee sign-in | `https://pwd.example.com/auth?provider=slack&next=serviceCenter` |
 | WeCom custom app | `https://pwd.example.com/auth/wework?next=serviceCenter` |
 | DingTalk H5 micro-app | `https://pwd.example.com/auth/ding?next=serviceCenter` |
 | Feishu web app | `https://pwd.example.com/auth/feishu?next=serviceCenter` |
 | Lark International browser sign-in | `https://pwd.example.com/auth?provider=larksuite&next=serviceCenter` |
-| Microsoft Entra ID employee sign-in | `https://pwd.example.com/auth?provider=entra&next=serviceCenter` |
 | Custom OAuth entry point, using `fifth` as the adapter ID | `https://pwd.example.com/auth?provider=fifth&next=serviceCenter` |
 
-For multiple directory realms, include `realm` in the workspace URL, for example `https://pwd.example.com/auth/wework?realm=east&next=serviceCenter`. Enable the corresponding platform in that realm. Employees must complete the callback in the browser session in which they started authorization. [Multiple Directory Realms](realms.md)
+For multiple directory realms, include `realm` in the workspace URL, for example `https://pwd.example.com/auth?provider=entra&realm=east&next=serviceCenter`. Enable the corresponding platform in that realm. Employees must complete the callback in the browser session in which they started authorization. [Multiple Directory Realms](realms.md)
 
 The WeCom, DingTalk, and Feishu home pages open the employee service center by default when `next` is omitted. When someone opens the generic `/auth` URL directly without `next`, the callback path determines the default action as usual. You can explicitly include `next=serviceCenter` when sharing office platform entry points or custom OAuth URLs.
 
@@ -36,15 +49,19 @@ Set `app.auto_redirect_in_office_clients` to `false` to disable automatic routin
 
 ### Register trusted domains and callbacks
 
-Each platform uses different fields for domains and URLs. In WeCom, enter the trusted domain for web authorization. In DingTalk, enter the H5 JSAPI security domain. Feishu requires the full OAuth redirect URL. Enter an HTTPS origin only if you also need to configure an H5 trusted domain. See the instructions for [WeCom](platform-wework.md), [DingTalk](platform-ding.md), and [Feishu](platform-feishu.md).
+Entra ID and Slack each need the full HTTPS redirect URL, including `entry`. In the default realm, register one URL ending in `default.entra` and another ending in `default.slack`. For SAML, register the [assertion consumer service URL](saml.md).
 
-| Entry point type | URL with the default callback path |
+| Sign-in method and realm | URL with the default callback path |
 | --- | --- |
-| Single directory realm with only one of WeCom, DingTalk, or Feishu enabled | `https://pwd.example.com/resetPassword` |
-| Single directory realm with multiple external entry points | `https://pwd.example.com/resetPassword?entry=default.feishu` |
-| Multiple directory realms, with Feishu enabled in `east` | `https://pwd.example.com/resetPassword?entry=east.feishu` |
-| Microsoft Entra ID employee sign-in in a single directory realm | `https://pwd.example.com/resetPassword?entry=default.entra` |
+| Microsoft Entra ID in the default realm | `https://pwd.example.com/resetPassword?entry=default.entra` |
+| Slack in the default realm | `https://pwd.example.com/resetPassword?entry=default.slack` |
+| Microsoft Entra ID in the `east` realm | `https://pwd.example.com/resetPassword?entry=east.entra` |
+| Single realm with only one of WeCom, DingTalk or Feishu enabled | `https://pwd.example.com/resetPassword` |
+| Feishu alongside another provider in the default realm | `https://pwd.example.com/resetPassword?entry=default.feishu` |
+| Feishu in the `east` realm | `https://pwd.example.com/resetPassword?entry=east.feishu` |
 | Single directory realm with an adapter that requires `entry`, such as `fifth` | `https://pwd.example.com/resetPassword?entry=default.fifth` |
+
+For WeCom, enter the trusted domain for web authorization. For DingTalk, enter the H5 JSAPI security domain. Feishu requires the full OAuth redirect URL. Enter an HTTPS origin only if you also need an H5 trusted domain.
 
 The format of `entry` is `<realm>.<provider>`. Use `default` when `realms` is absent. You can set `oauth.redirect_url_prefix` to `/unlockAccount` and update the callbacks registered with the platforms. The callback scheme, hostname, port, path, and query parameters must match the URL the application uses to start authentication. The `realm` and `next` parameters in the home page URL specify the directory realm and the page that opens after sign-in.
 
@@ -85,6 +102,14 @@ For a first-time setup in [native file mode](file-config.md) or a YAML-only depl
 [Feishu Setup](platform-feishu.md)
 
 ## Map employee accounts
+
+### Bind an identity to a dedicated directory attribute
+
+Microsoft Entra ID, Slack, LINE WORKS, and SAML each use `directory_attribute` to select the binding attribute. A directory administrator stores one external identifier per employee in that attribute, such as Entra's lowercase `tenant-guid:object-guid`. After verifying the external identity, the application looks for one exact match under `ldap.base_dn` in the realm's primary directory, then applies the employee access rules. Restrict writes to administrators or a controlled sync service and grant the application's service account read access. Missing, duplicate, or invalid bindings prevent sign-in. [Entra binding example](oidc.md#microsoft-entra-id) · [Slack and LINE WORKS binding examples](workplace-signin.md) · [SAML binding example](saml.md)
+
+General OIDC uses a company email address verified by the identity provider and allowed by the configured domain list, then checks the directory login name and full `mail`. Lark International checks the tenant and uses the complete address book `user_id` as the directory login name. Confirm that the values match one-to-one before enabling it. [General OIDC](oidc.md) · [Lark International](platform-feishu.md#set-up-lark-international)
+
+Sign-in mapping establishes the employee's directory identity. If trusted office links are enabled, successful WeCom, DingTalk, or Feishu sign-ins can establish links for password expiry reminders after the identity is rechecked. Configure notification permissions and recipient sources separately. [Link office platform accounts](notifications.md#link-office-platform-accounts)
 
 ### Match a Feishu email address to an AD or OpenLDAP account
 
@@ -135,14 +160,6 @@ A realm's `user_identifier_mapping` replaces the entire top-level mapping for th
 - Silent authorization (`snsapi_base`) requires `primary: userid` and an empty `fallback`. The application checks that the same internal member is active in the address book (`status` is the integer `1`) and uses the entire `userid` as the directory login name. It accepts 1 to 64 ASCII letters, digits, periods, underscores, or hyphens. A response that supplies only an OpenID cannot authorize an employee through this flow.
 
 Before using `userid`, verify that it matches directory login names one-to-one in the realm. In deployment YAML, explicitly setting `primary: userid` with an empty `fallback` confirms the mapping. If you switch to `userid` in legacy database-managed mode and the deployment has no mapping confirmation, set `oauth_providers.wework.trust_userid_mapping: true` in the same draft. [WeCom authorization scopes and example](platform-wework.md#choose-a-wecom-authorization-scope)
-
-### Bind an identity to a dedicated directory attribute
-
-Microsoft Entra ID, Slack, LINE WORKS, and SAML each use `directory_attribute` to select the binding attribute. A directory administrator stores one external identifier per employee in that attribute, such as Entra's lowercase `tenant-guid:object-guid`. After verifying the external identity, the application looks for one exact match under `ldap.base_dn` in the realm's primary directory, then applies the employee access rules. Restrict writes to administrators or a controlled sync service and grant the application's service account read access. Missing, duplicate, or invalid bindings prevent sign-in. [Entra binding example](oidc.md#microsoft-entra-id) · [Slack and LINE WORKS binding examples](workplace-signin.md) · [SAML binding example](saml.md)
-
-General OIDC uses a company email address verified by the identity provider and allowed by the configured domain list, then checks the directory login name and full `mail`. Lark International checks the tenant and uses the complete address book `user_id` as the directory login name. Confirm that the values match one-to-one before enabling it. [General OIDC](oidc.md) · [Lark International](platform-feishu.md#set-up-lark-international)
-
-Sign-in mapping establishes the employee's directory identity. If trusted office links are enabled, successful WeCom, DingTalk, or Feishu sign-ins can establish links for password expiry reminders after the identity is rechecked. Configure notification permissions and recipient sources separately. [Link office platform accounts](notifications.md#link-office-platform-accounts)
 
 ## Troubleshooting
 

@@ -16,7 +16,7 @@ auth:
 
 realms:
   east:
-    label: 华东
+    label: East
     providers: []
     directory_login: true
     ldap:
@@ -27,7 +27,7 @@ realms:
       login_password: '${EAST_LDAP_PASSWORD}'
       base_dn: 'OU=Employees,DC=east,DC=example,DC=com'
   west:
-    label: 西部
+    label: West
     providers: [oidc]
     ldap:
       type: openldap

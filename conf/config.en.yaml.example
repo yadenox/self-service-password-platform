@@ -44,22 +44,22 @@ app:
 auth:
   # You can enable several external sign-in methods at once.
   # Built-in providers
-  #   wework  WeCom
-  #   feishu  Feishu
-  #   ding    DingTalk
-  #   oidc    OpenID Connect
-  #   larksuite  Lark International
   #   entra     Single-tenant employee sign-in with Microsoft Entra ID in the public cloud
   #   slack     Slack employee sign-in. See docs/en/workplace-signin.md.
-  #   lineworks LINE WORKS employee sign-in. See docs/en/workplace-signin.md.
+  #   oidc      OpenID Connect
   #   saml      SAML 2.0 employee sign-in. See docs/en/saml.md.
+  #   lineworks LINE WORKS employee sign-in. See docs/en/workplace-signin.md.
+  #   larksuite  Lark International
+  #   wework    WeCom
+  #   feishu    Feishu
+  #   ding      DingTalk
   #
-  # For example, [wework, feishu]. List each provider only once.
+  # For example, [entra, slack]. The Teams tab uses entra. List each provider only once.
   # An empty list disables external sign-in unless the legacy provider field is set, in which case that provider is used.
   # See docs/en/platform-feishu.md for Lark app permissions, directory mapping, and callback configuration.
   # Add entra to enable it. See docs/en/oidc.md for app assignments, directory mapping, and callbacks.
   providers: []
-  # provider: 'wework'  # Optionally set the preferred external provider. When only the legacy provider field is set, it enables that provider alone.
+  # provider: 'entra'  # Optionally set the preferred external provider. When only the legacy provider field is set, it enables that provider alone.
   # directory_login: true  # Defaults to true when no external providers are enabled. Set it explicitly to enable directory sign-in alongside external sign-in.
 
   # Maximum sign-in session lifetime
@@ -101,6 +101,33 @@ oauth:
 # OAuth provider settings
 # ----------------------------------------------------------------------------
 oauth_providers:
+  # When enabling entra, enter the public-cloud single-tenant app credentials and the dedicated directory attribute. See docs/en/oidc.md.
+  # entra:
+  #   tenant_id: '${ENTRA_TENANT_ID}'
+  #   client_id: '${ENTRA_CLIENT_ID}'
+  #   client_secret: '${ENTRA_CLIENT_SECRET}'
+  #   directory_attribute: 'entraAccountKey'  # Maintained by directory administrators. Use one lowercase tenant-guid:object-guid value.
+
+  # For Slack, enable PKCE and register the full callback. See docs/en/workplace-signin.md.
+  # slack:
+  #   workspace_id: '${SLACK_SIGNIN_WORKSPACE_ID}'
+  #   client_id: '${SLACK_SIGNIN_CLIENT_ID}'
+  #   client_secret: '${SLACK_SIGNIN_CLIENT_SECRET}'
+  #   directory_attribute: 'ssppSlackIdentity'  # One slack:<workspace ID>:<signed sub> value per employee.
+
+  # When enabling OIDC, fill in the settings below. See docs/en/oidc.md.
+  # oidc:
+  #   console_login: false  # Enabling this still requires a directory admin role and successful admin console MFA.
+  #   issuer: 'https://id.example.com/organization'  # Must exactly match the identity provider issuer and use HTTPS.
+  #   client_id: ''
+  #   client_secret: '${OIDC_CLIENT_SECRET}'
+  #   allowed_email_domains: ['example.com']  # List the trusted company email domains without @.
+  #   ca_certs_file: '/run/sspp/oidc-ca.pem'  # Optional PEM CA certificate file used for this realm's OIDC HTTPS back-channel requests.
+  #   backchannel_origin: 'https://sspp-proxy:8443'  # Optional HTTPS origin that same-origin back-channel requests can call directly.
+  #   tenant_claim: ''  # Optional. Set this and tenant_value to specify the tenant claim and its expected value.
+  #   tenant_value: ''
+  #   token_endpoint_auth_method: 'client_secret_basic'  # Also supports client_secret_post.
+
   # DingTalk settings
   ding:
     corp_id: ''     # DingTalk enterprise ID (CorpId)
@@ -139,25 +166,6 @@ oauth_providers:
     user_identifier_mapping: ''
     provider_name: '飞书'  # Legacy field. The application supplies the displayed name.
 
-  # When enabling OIDC, fill in the settings below. See docs/en/oidc.md.
-  # oidc:
-  #   console_login: false  # Enabling this still requires a directory admin role and successful admin console MFA.
-  #   issuer: 'https://id.example.com/organization'  # Must exactly match the identity provider issuer and use HTTPS.
-  #   client_id: ''
-  #   client_secret: '${OIDC_CLIENT_SECRET}'
-  #   allowed_email_domains: ['example.com']  # List the trusted company email domains without @.
-  #   ca_certs_file: '/run/sspp/oidc-ca.pem'  # Optional PEM CA certificate file used for this realm's OIDC HTTPS back-channel requests.
-  #   backchannel_origin: 'https://sspp-proxy:8443'  # Optional HTTPS origin that same-origin back-channel requests can call directly.
-  #   tenant_claim: ''  # Optional. Set this and tenant_value to specify the tenant claim and its expected value.
-  #   tenant_value: ''
-  #   token_endpoint_auth_method: 'client_secret_basic'  # Also supports client_secret_post.
-
-  # When enabling entra, enter the public-cloud single-tenant app credentials and the dedicated directory attribute. See docs/en/oidc.md.
-  # entra:
-  #   tenant_id: '${ENTRA_TENANT_ID}'
-  #   client_id: '${ENTRA_CLIENT_ID}'
-  #   client_secret: '${ENTRA_CLIENT_SECRET}'
-  #   directory_attribute: 'entraAccountKey'  # Maintained by directory administrators. Use one lowercase tenant-guid:object-guid value.
 
 # ============================================================================
 # LDAP settings for Active Directory and OpenLDAP
@@ -602,13 +610,13 @@ sms:
   # SMS provider
   # Choose from these built-in providers.
   #   mock     Simulate sending without delivering messages.
-  #   aliyun   Alibaba Cloud
-  #   tencent  Tencent Cloud
-  #   huawei   Huawei Cloud
   #   twilio   Twilio Programmable Messaging. See docs/en/recovery.md.
   #   aws      AWS End User Messaging SMS. See docs/en/cloud-sms.md.
   #   azure    Azure Communication Services. See docs/en/cloud-sms.md.
   #   vonage, infobip, sinch, bird  International SMS providers. See docs/en/sms-networks.md.
+  #   aliyun   Alibaba Cloud
+  #   tencent  Tencent Cloud
+  #   huawei   Huawei Cloud
   #   http     HTTP SMS gateway. See docs/en/http-sms.md.
   # The international providers and HTTP gateway accept E.164 numbers with a country code.
   # Use a configured live provider in production.
@@ -733,7 +741,7 @@ notifications:
     strategy: all
 
     # Channel order for the priority strategy
-    # For example, [email, wework, feishu].
+    # For example, [email, teams, slack].
     # When reminders are enabled, list each available channel only once. Leave empty to use the default order.
     # Unlisted channels follow in the default order.
     # The channel IDs for Teams, Slack, Google Chat, and Lark are teams, slack, googlechat, and larksuite.
@@ -796,8 +804,8 @@ notifications:
 # For multiple realms, configure each directory and its authentication credentials under realms. See docs/en/realms.md.
 # realms:
 #   east:
-#     label: 'East China'
-#     providers: ['wework']
+#     label: 'East'
+#     providers: ['entra']
 #     directory_login: true  # Enable directory sign-in for this realm.
 #     ldap: {}  # Provide the full LDAP configuration for this realm.
 #     oauth_providers: {}  # Provide credentials for each provider enabled in this realm.

@@ -212,6 +212,9 @@ copy_public_guides() {
             copy_file "$repo/$directory/$file" "$stage/$directory/$file" 0644
         done
     done
+    for file in entra-{workbench,redirect,center,mobile}.png slack-{workbench,redirect,center,mobile}.png global-workplace-demo.mp4; do
+        copy_file "$repo/docs/en/screenshot/$file" "$stage/docs/en/screenshot/$file" 0644
+    done
 }
 
 build_linux() {

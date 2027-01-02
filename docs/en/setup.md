@@ -16,16 +16,18 @@ For a first deployment, use the browser wizard to enter the site, LDAP directory
 - Initial setup requires a dedicated, empty management database. The wizard and the application must use the same persistent database. For SQLite, keep the same volume and file path. For PostgreSQL, use the same database and connection settings. For an existing deployment, use the standard migration and management console commands. [Management console](console.md)
 - The wizard generates a single-process in-memory cache configuration by default. If you run multiple workers or replicas, set `REDIS_URL` to a shared Redis instance before running the preflight checks.
 
+For [Microsoft Entra ID](oidc.md#microsoft-entra-id) or [Slack](workplace-signin.md#set-up-slack), follow the provider guide to configure the application and directory binding. For the [Teams personal tab](teams-app.md), verify Entra sign-in in a browser first.
+
 Add the variables for each feature to your restricted deployment environment file or Secret before enabling it in the wizard. Supply external authentication credentials through the same environment.
 
 | Feature | Deployment variables |
 | --- | --- |
+| OIDC | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_EMAIL_DOMAINS`. Enter complete email domains separated by commas. For a private CA, set `OIDC_CA_CERTS_FILE`. |
 | WeCom | `WEWORK_CORP_ID`, `WEWORK_AGENT_ID`, `WEWORK_AGENT_SECRET` |
 | DingTalk | `DING_CORP_ID`, `DING_AGENT_ID`, `DING_APP_KEY`, `DING_APP_SECRET` |
 | Feishu | `FEISHU_APP_ID`, `FEISHU_APP_SECRET` |
-| OIDC | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ALLOWED_EMAIL_DOMAINS`. Enter complete email domains separated by commas. For a private CA, set `OIDC_CA_CERTS_FILE`. |
 | Email recovery | `SSPP_RECOVERY_EMAIL_ATTRIBUTE`, `SMTP_HOST`, `SMTP_FROM_EMAIL`, and any required `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_USE_TLS`, and `SMTP_USE_SSL` settings. |
-| SMS recovery | `SSPP_RECOVERY_SMS_ATTRIBUTE`, `SSPP_SMS_PROVIDER`, and the `SSPP_SMS_<provider>_<field>` variables, named for the provider and field. For Alibaba Cloud, the variable for `sms.aliyun.access_key_id` is `SSPP_SMS_ALIYUN_ACCESS_KEY_ID`. [SMS provider fields](providers.md#sms-providers) |
+| SMS recovery | `SSPP_RECOVERY_SMS_ATTRIBUTE`, `SSPP_SMS_PROVIDER`, and the `SSPP_SMS_<provider>_<field>` variables, named for the provider and field. For [Twilio](recovery.md#send-sms-verification-codes-with-twilio), `sms.twilio.account_sid` uses `SSPP_SMS_TWILIO_ACCOUNT_SID`. [SMS provider fields](providers.md#sms-providers) |
 | TOTP recovery | `SSPP_TOTP_FERNET_KEY`, with a dedicated Fernet key. |
 
 For Huawei Cloud, set `SSPP_SMS_PROVIDER` to `huawei` and provide `SSPP_SMS_HUAWEI_APP_KEY`, `SSPP_SMS_HUAWEI_APP_SECRET`, `SSPP_SMS_HUAWEI_SENDER`, and `SSPP_SMS_HUAWEI_TEMPLATE_ID`. To specify the SMS application's HTTPS endpoint, set `SSPP_SMS_HUAWEI_API_URL`. The application appends the send path. If the variable is omitted, the address in the configuration template applies. If the SMS application requires a signature, set `SSPP_SMS_HUAWEI_SIGNATURE`. [SMS providers](providers.md#sms-providers)
