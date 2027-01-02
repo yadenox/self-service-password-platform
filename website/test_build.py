@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from hashlib import sha256
 from pathlib import Path
 
 from build import build
@@ -22,13 +23,14 @@ class BuildTests(unittest.TestCase):
 
     def test_builds_only_the_page_and_referenced_assets(self):
         source = '''<!doctype html>
-<link rel="stylesheet" href="assets/css/site.css">
-<script src="assets/js/site.js" defer></script>
+<link rel="stylesheet" href="assets/css/site.css?v=legacy&amp;theme=%2Bdark#style">
+<script src="assets/js/site.js?mode=full#script" defer></script>
+<link rel="stylesheet" href="https://example.org/site.css?v=external">
 <a href="./index.html#main" data-en-href="#main">跳转</a>
 <main id="main">
   <a href="../docs/guide.md#用法"
      data-en-href="../docs/en/guide.md?q=1&amp;lang=en#usage" data-en="Guide">指南</a>
-  <img src="../docs/screenshot/employee.png" data-en-src="../docs/en/screenshot/employee.png" />
+  <img src="../docs/screenshot/employee.png?view=large#image" data-en-src="../docs/en/screenshot/employee.png" />
   <video src="../docs/screenshot/demo.mp4" data-en-src="../docs/en/screenshot/demo.mp4"
          poster="../docs/screenshot/employee.png" data-en-poster="../docs/en/screenshot/employee.png">
     <a href="../docs/screenshot/demo.mp4" data-en-href="../docs/en/screenshot/demo.mp4">打开视频</a>
@@ -49,12 +51,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(page.read_text(encoding='utf-8'), source)
         html = (self.output / 'index.html').read_text(encoding='utf-8')
         blob = 'https://github.com/example/widgets/blob/c0ffee/'
+        css_version = sha256((self.output / 'assets/css/site.css').read_bytes()).hexdigest()[:12]
+        js_version = sha256((self.output / 'assets/js/site.js').read_bytes()).hexdigest()[:12]
         for attribute in (
-            'href="index.html#main"', 'data-en-href="#main"', 'href="assets/css/site.css"',
-            'src="assets/js/site.js"', f'data-en-href="{blob}docs/en/guide.md?q=1&amp;lang=en#usage"',
+            'href="index.html#main"', 'data-en-href="#main"',
+            f'href="assets/css/site.css?v=legacy&amp;theme=%2Bdark&amp;asset_version={css_version}#style"',
+            f'src="assets/js/site.js?mode=full&amp;asset_version={js_version}#script"',
+            'href="https://example.org/site.css?v=external"', f'data-en-href="{blob}docs/en/guide.md?q=1&amp;lang=en#usage"',
             f'href="{blob}docs/guide.md#用法"', f'href="{blob}LICENSE"',
             f'href="{blob}readme.md#start"', 'href="https://example.org/docs"',
-            'src="docs/screenshot/employee.png"', 'data-en-src="docs/en/screenshot/employee.png"',
+            'src="docs/screenshot/employee.png?view=large#image"', 'data-en-src="docs/en/screenshot/employee.png"',
             'src="docs/screenshot/demo.mp4"', 'data-en-src="docs/en/screenshot/demo.mp4"',
             'poster="docs/screenshot/employee.png"', 'data-en-poster="docs/en/screenshot/employee.png"',
             'href="docs/screenshot/demo.mp4"', 'data-en-href="docs/en/screenshot/demo.mp4"',
@@ -74,6 +80,36 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(copied, {'index.html', *assets})
         for target, original in assets.items():
             self.assertEqual((self.output / target).read_bytes(), (self.root / original).read_bytes())
+
+    def test_asset_versions_are_stable_and_change_only_with_their_content(self):
+        self.put('website/index.html', '<link href="assets/css/site.css"><script src="assets/js/site.js"></script>')
+        css = 'assets/css/site.css'
+        js = 'assets/js/site.js'
+
+        def build_page(name):
+            output = self.output.parent / name
+            build(self.root, output)
+            return (output / 'index.html').read_text(encoding='utf-8')
+
+        def versioned_url(asset):
+            version = sha256((self.root / 'website' / asset).read_bytes()).hexdigest()[:12]
+            return f'{asset}?asset_version={version}'
+
+        first = build_page('first')
+        self.assertEqual(build_page('unchanged'), first)
+        self.assertIn(versioned_url(css), first)
+        self.assertIn(versioned_url(js), first)
+
+        old_css = versioned_url(css)
+        self.put('website/' + css, 'body { color: white; }')
+        changed_css = build_page('changed-css')
+        self.assertNotEqual(versioned_url(css), old_css)
+        self.assertEqual(changed_css, first.replace(old_css, versioned_url(css)))
+
+        old_js = versioned_url(js)
+        self.put('website/' + js, '/* revised language switch */')
+        self.assertNotEqual(versioned_url(js), old_js)
+        self.assertEqual(build_page('changed-js'), changed_css.replace(old_js, versioned_url(js)))
 
     def test_uses_the_default_repository_and_accepts_an_empty_directory(self):
         self.output.mkdir()

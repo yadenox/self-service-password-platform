@@ -3,6 +3,7 @@
 import argparse
 import re
 import shutil
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -29,12 +30,13 @@ def repository_file(root, relative):
 
 
 class Page(HTMLParser):
-    def __init__(self, source, root, github_blob):
+    def __init__(self, source, root, github_blob, asset_contents):
         super().__init__()
         self.source = source
         self.root = root
         self.github_blob = github_blob
         self.files = {asset: PurePosixPath('website') / asset for asset in ASSETS}
+        self.asset_versions = {asset: sha256(contents).hexdigest()[:12] for asset, contents in asset_contents.items()}
         self.anchors = set()
         self.anchor_links = []
         self.replacements = []
@@ -72,7 +74,10 @@ class Page(HTMLParser):
         else:
             raise ValueError(f'{relative} is outside the website asset and document paths')
 
-        return urlunsplit(('', '', quote(public.as_posix()), url.query, url.fragment))
+        query = url.query
+        if version := self.asset_versions.get(public):
+            query = '&'.join(part for part in (query, f'asset_version={version}') if part)
+        return urlunsplit(('', '', quote(public.as_posix()), query, url.fragment))
 
     def handle_starttag(self, tag, attrs):
         self.start_tag(tag, attrs, '>')
@@ -126,7 +131,8 @@ def build(root, output, repository=DEFAULT_REPOSITORY, ref='HEAD'):
     root = root.resolve()
     blob = f'https://github.com/{repository}/blob/{quote(ref, safe="")}/'
     source = repository_file(root, PurePosixPath('website/index.html')).read_text(encoding='utf-8')
-    page = Page(source, root, blob)
+    asset_contents = {asset: repository_file(root, PurePosixPath('website') / asset).read_bytes() for asset in ASSETS}
+    page = Page(source, root, blob, asset_contents)
     rendered = page.render()
     files = {target: repository_file(root, relative) for target, relative in page.files.items()}
 
@@ -134,7 +140,10 @@ def build(root, output, repository=DEFAULT_REPOSITORY, ref='HEAD'):
     for target, source_file in files.items():
         destination = output / target
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source_file, destination)
+        if target in asset_contents:
+            destination.write_bytes(asset_contents[target])
+        else:
+            shutil.copyfile(source_file, destination)
     (output / 'index.html').write_bytes(rendered.encode('utf-8'))
 
 

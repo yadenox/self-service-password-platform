@@ -210,46 +210,93 @@
     <section class="container section mapping" id="account-mapping" aria-labelledby="mapping-title">
       <div class="mapping-copy">
         <h2 id="mapping-title" data-en="How work accounts map to the directory">办公账号如何匹配目录账号</h2>
-        <p data-en="Each directory realm can choose its own organization-managed field as the account identifier. With Feishu’s default email mapping, the portal looks up a unique account in the selected realm and checks the full email address on that same account.">各目录域可选择不同的企业管理字段作为账号标识。以飞书默认的邮箱映射为例，平台先在所选目录域找到唯一账号，再核对同一个账号的完整邮箱。</p>
-        <a class="text-link" href="../docs/platform-integration.md#映射员工账号" data-en-href="../docs/en/platform-integration.md#map-employee-accounts" data-en="Configure account mapping">配置账号映射</a>
+        <p data-en="Choose a directory and an email result to see how Feishu’s default mapping finds a single account and checks its full email address.">切换目录和邮箱结果，查看飞书默认映射如何找到唯一账号并核对完整邮箱。</p>
+        <a class="text-link" href="../docs/platform-integration.md#映射员工账号" data-en-href="../docs/en/platform-integration.md#map-employee-accounts">
+          <span data-en="Configure account mapping">配置账号映射</span> <span aria-hidden="true">↗</span>
+        </a>
       </div>
       <figure class="mapping-example">
-        <figcaption data-en="Feishu email mapping · Sample account">飞书邮箱映射 · 示例账号</figcaption>
-        <ol class="mapping-flow" role="list">
-          <li class="mapping-step">
-            <h3 data-en="Read the Feishu email">读取飞书邮箱</h3>
-            <dl class="mapping-fields">
-              <div><dt><code>email</code></dt><dd><code>lin.xia@example.com</code></dd></div>
-            </dl>
-            <span class="mapping-arrow" aria-hidden="true">→</span>
-          </li>
-          <li class="mapping-step">
-            <h3 data-en="Look up the account">按邮箱前缀查找账号</h3>
-            <dl class="mapping-fields">
-              <div><dt>Active Directory</dt><dd><code>sAMAccountName=lin.xia</code></dd></div>
-              <div><dt>OpenLDAP</dt><dd><code>uid=lin.xia</code></dd></div>
-            </dl>
-            <p data-en="Default login attributes">示例使用默认登录字段</p>
-            <span class="mapping-arrow" aria-hidden="true">→</span>
-          </li>
-          <li class="mapping-step" data-tabset>
-            <h3 data-en="Check the full directory email">核对目录里的完整邮箱</h3>
-            <div class="demo-switch mapping-switch" data-tablist role="group" aria-label="选择邮箱核对结果" data-en-aria-label="Choose an email check result">
-              <a href="#mapping-match" data-en="Match">邮箱一致</a>
-              <a href="#mapping-mismatch" data-en="Mismatch">邮箱不符</a>
+        <figcaption>
+          <span data-en="Feishu email mapping · Sample account">飞书邮箱映射 · 示例账号</span>
+          <span class="mapping-legend"><span aria-hidden="true"></span><span data-en="Select one directory path">选择一种目录路径</span></span>
+        </figcaption>
+        <div class="mapping-flow">
+          <div class="mapping-node mapping-source">
+            <svg class="mapping-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="m4.5 8 7.5 5 7.5-5"/></svg>
+            <h3 data-en="Feishu email">飞书邮箱</h3>
+            <code>email</code>
+            <code class="mapping-value"><b>lin.xia</b><wbr><span>@example.com</span></code>
+          </div>
+          <span class="mapping-direct-wire" aria-hidden="true"></span>
+          <div class="mapping-node mapping-key">
+            <svg class="mapping-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 5H8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5.5M10 10h3m-3 4h4m3-8v4m-2-2h4"/></svg>
+            <h3 data-en="Extract the login name">提取登录名</h3>
+            <code class="mapping-value"><b>lin.xia</b></code>
+          </div>
+          <svg class="mapping-connector mapping-fork" viewBox="0 0 48 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="mapping-shared-path" d="M0 80H12"/>
+            <path class="mapping-ad-path" d="M12 80Q24 80 24 68V52Q24 40 36 40H48"/>
+            <path class="mapping-ldap-path" d="M12 80Q24 80 24 92V108Q24 120 36 120H48"/>
+          </svg>
+          <svg class="mapping-connector mapping-fork-narrow" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="mapping-shared-path" d="M100 0V7"/>
+            <path class="mapping-ad-path" d="M100 7Q100 15 92 15H58Q49 15 49 24V36"/>
+            <path class="mapping-ldap-path" d="M100 7Q100 15 108 15H142Q151 15 151 24V36"/>
+          </svg>
+          <div class="mapping-directories" role="group" aria-label="选择目录类型示例" data-en-aria-label="Choose a sample directory type">
+            <div class="mapping-directory">
+              <input type="radio" name="mapping-directory" id="mapping-directory-ad" checked>
+              <label class="mapping-node" for="mapping-directory-ad">
+                <svg class="mapping-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="6" rx="1.5"/><rect x="4" y="13" width="16" height="6" rx="1.5"/><path d="M8 8h.1M8 16h.1m4-8h4m-4 8h4"/></svg>
+                <span class="mapping-node-title">Active Directory</span>
+                <code>sAMAccountName</code>
+                <code class="mapping-value">lin.xia</code>
+              </label>
             </div>
-            <div class="mapping-result mapping-accepted" id="mapping-match" data-tabpanel data-default>
-              <p class="mapping-address"><code>mail</code> <code>lin.xia@example.com</code></p>
-              <p><strong data-en="Account matched">映射通过</strong></p>
-              <p data-en="The full addresses match, so the portal can continue with authorization.">完整邮箱一致，可以继续授权。</p>
+            <div class="mapping-directory">
+              <input type="radio" name="mapping-directory" id="mapping-directory-ldap">
+              <label class="mapping-node" for="mapping-directory-ldap">
+                <svg class="mapping-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4 8 4.5-8 4.5-8-4.5L12 4Zm-8 8 8 4.5 8-4.5m-16 3.5 8 4.5 8-4.5"/></svg>
+                <span class="mapping-node-title">OpenLDAP</span>
+                <code>uid</code>
+                <code class="mapping-value">lin.xia</code>
+              </label>
             </div>
-            <div class="mapping-result mapping-rejected" id="mapping-mismatch" data-tabpanel>
-              <p class="mapping-address"><code>mail</code> <code>lin.xia@example.net</code></p>
-              <p><strong data-en="Authorization denied">拒绝授权</strong></p>
-              <p data-en="The directory email differs from the Feishu address, so authorization stops. Fallback fields are tried only when the primary field is missing or empty.">目录邮箱与飞书邮箱不同，本次授权失败。仅当首选字段缺失或为空时，才会尝试配置的备用字段。</p>
+          </div>
+          <svg class="mapping-connector mapping-merge" viewBox="0 0 48 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="mapping-shared-path" d="M0 80H12"/>
+            <path class="mapping-ad-path" d="M12 80Q24 80 24 68V52Q24 40 36 40H48"/>
+            <path class="mapping-ldap-path" d="M12 80Q24 80 24 92V108Q24 120 36 120H48"/>
+          </svg>
+          <svg class="mapping-connector mapping-merge-narrow" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="mapping-shared-path" d="M100 0V7"/>
+            <path class="mapping-ad-path" d="M100 7Q100 15 92 15H58Q49 15 49 24V36"/>
+            <path class="mapping-ldap-path" d="M100 7Q100 15 108 15H142Q151 15 151 24V36"/>
+          </svg>
+          <div class="mapping-verification">
+            <div class="mapping-node">
+              <svg class="mapping-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4 7 2.5v5c0 4-2.3 6.7-7 8.5-4.7-1.8-7-4.5-7-8.5v-5L12 4Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <h3 data-en="Check the full email">核对完整邮箱</h3>
+              <code>mail</code>
+              <p data-en="From the matched directory account">读取同一目录账号的邮箱</p>
             </div>
-          </li>
-        </ol>
+          </div>
+          <div class="mapping-results" data-tabset>
+            <div class="mapping-switch" data-tablist role="group" aria-label="比较邮箱核对结果" data-en-aria-label="Compare email check results">
+              <a href="#mapping-match" class="mapping-option mapping-accepted">
+                <span class="mapping-option-title"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><path d="m7 10 2 2 4-4"/></svg><span data-en="Matched">映射通过</span></span>
+                <code>lin.xia<wbr><span>@example.com</span></code>
+              </a>
+              <a href="#mapping-mismatch" class="mapping-option mapping-rejected">
+                <span class="mapping-option-title"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><path d="m8 8 4 4m0-4-4 4"/></svg><span data-en="Denied">拒绝授权</span></span>
+                <code>lin.xia<wbr><span>@example.net</span></code>
+              </a>
+            </div>
+            <p class="mapping-result" id="mapping-match" data-tabpanel data-default data-en="The full email addresses match. The portal can continue with authorization.">完整邮箱一致，平台可以继续授权。</p>
+            <p class="mapping-result" id="mapping-mismatch" data-tabpanel data-en="The directory email differs from the Feishu address. Authorization stops without trying a fallback field.">目录邮箱与飞书邮箱不同，本次授权失败，不会再尝试备用字段。</p>
+          </div>
+          <p class="mapping-note" data-en="The portal searches the directory configured for the selected realm. These paths show the default login attributes. Fallback fields apply only when the primary field is missing or empty.">平台只查询所选目录域配置的目录。图中使用两种目录的默认登录字段。仅当首选字段缺失或为空时，才会尝试配置的备用字段。</p>
+        </div>
       </figure>
     </section>
 
