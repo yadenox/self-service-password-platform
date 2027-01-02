@@ -2,12 +2,14 @@
 
 [简体中文](README.zh-CN.md) · **English**
 
+---
+
 [![Latest release][badge-release]][project-release]
 [![Test][badge-test]][project-test]
 [![Integration labs][badge-lab]][project-lab]
-[![Website workflow][badge-website]][project-website-workflow]
 [![License][badge-license]][project-license]
-[![GitHub stars][badge-stars]][project-stars]
+<a href="https://linux.do" alt="LINUX DO"><img src="https://shorturl.at/ggSqS" /></a>
+
 
 A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees can change their password, reset a forgotten password, or unlock their account where their organization's policy allows. With WeCom or Feishu enabled, they can sign in to the portal with their existing workplace account without re-entering their directory password. The provider may ask for authorization, and recovery can require additional verification or approval.
 
@@ -15,7 +17,6 @@ A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees c
 
 [Documentation](docs/en/README.md) · [Integration guides](docs/en/README.md#integration-guides) · [Interface languages](docs/en/internationalization.md)
 
-[Product overview (HTML)](website/index.html?lang=en)
 
 ## How employees recover access
 
