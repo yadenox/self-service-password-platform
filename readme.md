@@ -23,6 +23,10 @@ A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees c
 - **Forgotten password.** Employees start a reset from the recovery page and complete one set of checks offered by their directory realm. Administrators can configure SMS codes, email codes, authenticator codes (TOTP), personal recovery codes, and passkeys.
 - **Recovery from a workplace app.** Employees open the service from the WeCom or Feishu workbench, check their account in the service center, and choose an available reset or unlock operation.
 
+**How Feishu sign-in matches a directory account**
+
+With email mapping enabled, the portal takes `lin.xia` from Feishu's `lin.xia@example.com` and looks it up in the selected realm. By default, it uses `sAMAccountName` in AD or `uid` in OpenLDAP. Sign-in requires a unique, eligible account with the full address in `mail`. If `mail` contains only `lin.xia@example.net`, the portal rejects sign-in. [Map employee accounts](docs/en/platform-integration.md#map-employee-accounts)
+
 The screenshots and recordings use simulated identities in a local test environment. [Illustrated employee guide](docs/en/employee.md#choose-an-account-operation)
 
 [SMS demo](docs/en/screenshot/sms-recovery-demo.mp4) · [Email demo](docs/en/screenshot/recovery-demo.mp4) · [Authenticator, recovery code, and passkey demo](docs/en/screenshot/recovery-factors-demo.mp4) · [WeCom password reset and Feishu account unlock demo](docs/en/screenshot/workplace-demo.mp4)
@@ -37,9 +41,10 @@ The employee portal and the management console run in the same Django applicatio
 
 ![Platform architecture. Employees and administrators reach Django through Nginx and Gunicorn. The application enforces policy by directory realm and uses adapters to connect to enterprise directories, identity providers, and messaging services.](docs/en/architecture.svg)
 
-- **Scope accounts by directory realm.** Each realm can use a different directory and define its own employee search scope, sign-in methods, and recovery policies. Signed-in employees need an explicit role grant and separate verification to enter the management console.
+- **Separate headquarters and branch policies.** Put headquarters AD and a branch OpenLDAP directory in separate realms. Each realm can define its employee OU and group scope, sign-in methods, and recovery policies. Signed-in employees need an explicit role grant and separate verification to enter the management console. [Configure directory realms](docs/en/realms.md#configure-directory-realms)
 - **Connect external services as needed.** The application discovers adapters shipped with the image. Field declarations supply form labels and validation. Administrators can also insert a module's example in the YAML editor.
-- **Keep configuration in YAML.** The application loads `config.yaml` and resolves its environment variable references at startup. Where the host file agent is enabled, administrators can edit the same file through a form or the YAML editor. The agent backs up and replaces the file and restarts the service. The web container requires no Docker socket.
+- **Investigate repeat lockouts.** Import AD event 4740 and filter the lockout analysis by realm. Operators who have access to the original logs can use the account or source identifier shown in the console to find the corresponding records. [Match a source to its original event](docs/en/lockout.md#match-a-source-to-its-original-event)
+- **Review configuration before applying it.** The application loads `config.yaml` and resolves its environment variable references at startup. With the host file agent enabled, administrators can edit it through a form or the YAML editor, review a diff, then apply and restart. The agent keeps file backups for restores. The web container requires no Docker socket. [Configuration Center workflow](docs/en/file-config.md#daily-use)
 
 [Open the architecture diagram](docs/en/architecture.svg) · [Follow a password reset](docs/en/README.md#how-a-password-reset-works) · [Plugin development](docs/en/plugins.md)
 
@@ -142,7 +147,7 @@ Configure `slack` or `lineworks` with an authorized workspace or tenant for empl
 - Set `oauth.home_url` to the HTTPS origin that employees use. Set `oauth.redirect_url_prefix` to `/resetPassword` or `/unlockAccount`. The address registered in the provider's admin interface must exactly match the callback the application uses.
 - If a single directory uses one legacy workplace platform, you can register `https://pwd.example.com/resetPassword`. With multiple directories, multiple sign-in methods in one realm, or a provider such as OIDC, Lark, or Entra, the callback includes a fixed `entry`, for example `https://pwd.example.com/resetPassword?entry=employees.wework`. Without a named realm, OIDC uses `entry=default.oidc` and Entra uses `entry=default.entra`.
 - Before adding or removing a directory realm or sign-in method, check the old and new callback addresses for each affected platform and register the addresses as required. Trusted custom authentication adapters can use the generic employee entry point, with callbacks distinguished by realm and provider. [Multiple directory realms](docs/en/realms.md#register-and-share-entry-points) · [Provider extensions](docs/en/providers.md)
-- Choose a unique identity field controlled by the organization. For email mapping, the application looks up a unique login name using the email prefix, then verifies the directory object's full `mail` value. Use fallback fields only where they are known to map uniquely to employee accounts.
+- Choose identity fields controlled by the organization that map uniquely to directory accounts. The application tries a fallback field when the preceding field is absent or empty. [Map employee accounts](docs/en/platform-integration.md#map-employee-accounts)
 
 ## Features and requirements
 
