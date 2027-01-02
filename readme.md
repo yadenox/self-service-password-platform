@@ -11,7 +11,7 @@
 <a href="https://linux.do" alt="LINUX DO"><img src="https://shorturl.at/ggSqS" /></a>
 
 
-A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees can change their password, reset a forgotten password, or unlock their account where their organization's policy allows. With WeCom or Feishu enabled, they can sign in to the portal with their existing workplace account without re-entering their directory password. The provider may ask for authorization, and recovery can require additional verification or approval.
+A self-hosted portal for Active Directory (AD) and OpenLDAP. Employees can change a password, reset a forgotten password or unlock an account. They can start in Microsoft Teams and sign in with Microsoft Entra ID, choose Slack on the web, or use your organization's OIDC or SAML identity provider. Your policy controls which operations require additional verification or approval.
 
 [Project website][project-website] · [Try the local demo (source checkout required)](docs/en/demo.md) · [Deploy on Linux](docs/en/linux-install.md) · [Deploy with Docker Compose](docs/en/deployment.md) · [Security](SECURITY.en.md)
 
@@ -21,19 +21,19 @@ A self-hosted employee portal for Active Directory (AD) or OpenLDAP. Employees c
 ## How employees recover access
 
 - **Forgotten password.** Employees start a reset from the recovery page and complete one set of checks offered by their directory realm. Administrators can configure SMS codes, email codes, authenticator codes (TOTP), personal recovery codes, and passkeys.
-- **Recovery from a workplace app.** Employees open the service from the WeCom or Feishu workbench, check their account in the service center, and choose an available reset or unlock operation.
+- **Workplace sign-in.** Alex opens the Teams personal tab, selects **Open in browser** and signs in with Microsoft Entra ID to reset an AD password. Jamie chooses **Slack** on the portal sign-in page to unlock a linked AD account.
 
-**How Feishu sign-in matches a directory account**
+**How the portal finds the right account**
 
-With email mapping enabled, the portal takes `lin.xia` from Feishu's `lin.xia@example.com` and looks it up in the selected realm. By default, it uses `sAMAccountName` in AD or `uid` in OpenLDAP. Sign-in requires a unique, eligible account with the full address in `mail`. If `mail` contains only `lin.xia@example.net`, the portal rejects sign-in. [Map employee accounts](docs/en/platform-integration.md#map-employee-accounts)
+After verifying the Microsoft Entra ID token, the portal combines the tenant ID (`tid`) and user object ID (`oid`) as `tenant-guid:object-guid`. It looks up that value in a dedicated directory attribute in the selected realm. Sign-in stops if the binding is missing, ambiguous or outside the permitted employee scope. [Configure Entra ID](docs/en/oidc.md#microsoft-entra-id) · [Configure Slack](docs/en/workplace-signin.md#set-up-slack)
 
 The screenshots and recordings use simulated identities in a local test environment. [Illustrated employee guide](docs/en/employee.md#choose-an-account-operation)
 
-[SMS demo](docs/en/screenshot/sms-recovery-demo.mp4) · [Email demo](docs/en/screenshot/recovery-demo.mp4) · [Authenticator, recovery code, and passkey demo](docs/en/screenshot/recovery-factors-demo.mp4) · [WeCom password reset and Feishu account unlock demo](docs/en/screenshot/workplace-demo.mp4)
+[Teams and Entra ID password reset and Slack account unlock](docs/en/screenshot/global-workplace-demo.mp4) · [SMS demo](docs/en/screenshot/sms-recovery-demo.mp4) · [Email demo](docs/en/screenshot/recovery-demo.mp4) · [Authenticator, recovery code, and passkey demo](docs/en/screenshot/recovery-factors-demo.mp4)
 
-| SMS recovery | WeCom employee service center |
+| Reset a password after Entra ID sign-in | Unlock an account after Slack sign-in |
 | --- | --- |
-| <a href="docs/en/screenshot/sms-request.png"><img src="docs/en/screenshot/sms-request.png" alt="SMS verification step in password recovery" width="360"></a> | <a href="docs/en/screenshot/wecom-center.png"><img src="docs/en/screenshot/wecom-center.png" alt="Employee service center after simulated WeCom sign-in" width="360"></a> |
+| <a href="docs/en/screenshot/entra-center.png"><img src="docs/en/screenshot/entra-center.png" alt="Alex’s service center with Reset password available" width="360"></a> | <a href="docs/en/screenshot/slack-center.png"><img src="docs/en/screenshot/slack-center.png" alt="Jamie’s locked account with Unlock account suggested" width="360"></a> |
 
 ## Architecture
 
@@ -140,14 +140,14 @@ If the realm has no external sign-in methods, `directory_login` defaults to `tru
 
 ### Connect workplace platforms
 
-Enable `ding`, `wework`, `feishu`, `larksuite`, `oidc`, or `entra` under `auth.providers` and enter the corresponding configuration under `oauth_providers`. For multiple directories, use `realms` to configure a directory, credentials, and sign-in methods for each realm. Microsoft Entra ID requires app assignment and a dedicated directory attribute for employee sign-in. [Workplace sign-in and callbacks](docs/en/platform-integration.md) · [WeCom](docs/en/platform-wework.md) · [DingTalk](docs/en/platform-ding.md) · [Feishu](docs/en/platform-feishu.md) · [Lark](docs/en/platform-feishu.md#set-up-lark-international) · [OIDC and Dex](docs/en/oidc.md) · [Microsoft Entra ID](docs/en/oidc.md#microsoft-entra-id)
+List the sign-in methods in `auth.providers` and configure each one under `oauth_providers`. For example, use `[entra, slack]` for a Microsoft Entra tenant and a Slack workspace. Assign employees to the Entra app and provision a separate directory attribute for each provider. To launch the portal from Teams, install the [Teams personal app](docs/en/teams-app.md) after [Entra sign-in](docs/en/oidc.md#microsoft-entra-id) works in a browser. [Slack and LINE WORKS](docs/en/workplace-signin.md) · [OIDC and Dex](docs/en/oidc.md) · [SAML 2.0](docs/en/saml.md)
 
-Configure `slack` or `lineworks` with an authorized workspace or tenant for employee sign-in. To use a SAML 2.0 identity provider, enable `saml` and register the realm's dedicated callback. For Teams, configure Entra employee sign-in before installing the personal app package. [Slack and LINE WORKS sign-in](docs/en/workplace-signin.md) · [SAML 2.0](docs/en/saml.md) · [Teams app package](docs/en/teams-app.md)
+For multiple directories, set the credentials and sign-in methods in each [realm](docs/en/realms.md). The [integration guide](docs/en/platform-integration.md) also covers [Lark](docs/en/platform-feishu.md#set-up-lark-international), [WeCom](docs/en/platform-wework.md), [DingTalk](docs/en/platform-ding.md) and [Feishu](docs/en/platform-feishu.md).
 
 - Set `oauth.home_url` to the HTTPS origin that employees use. Set `oauth.redirect_url_prefix` to `/resetPassword` or `/unlockAccount`. The address registered in the provider's admin interface must exactly match the callback the application uses.
-- If a single directory uses one legacy workplace platform, you can register `https://pwd.example.com/resetPassword`. With multiple directories, multiple sign-in methods in one realm, or a provider such as OIDC, Lark, or Entra, the callback includes a fixed `entry`, for example `https://pwd.example.com/resetPassword?entry=employees.wework`. Without a named realm, OIDC uses `entry=default.oidc` and Entra uses `entry=default.entra`.
+- Register a callback for each provider. For the default realm, use `https://pwd.example.com/resetPassword?entry=default.entra` for Entra ID and `https://pwd.example.com/resetPassword?entry=default.slack` for Slack. Replace `default` with the realm name for a named realm. [Callback rules and exceptions](docs/en/platform-integration.md#register-trusted-domains-and-callbacks)
 - Before adding or removing a directory realm or sign-in method, check the old and new callback addresses for each affected platform and register the addresses as required. Trusted custom authentication adapters can use the generic employee entry point, with callbacks distinguished by realm and provider. [Multiple directory realms](docs/en/realms.md#register-and-share-entry-points) · [Provider extensions](docs/en/providers.md)
-- Choose identity fields controlled by the organization that map uniquely to directory accounts. The application tries a fallback field when the preceding field is absent or empty. [Map employee accounts](docs/en/platform-integration.md#map-employee-accounts)
+- Use a unique directory binding for Entra ID or Slack. For providers that support field mapping, the portal tries a fallback only if the previous field is missing or empty. [Map employee accounts](docs/en/platform-integration.md#map-employee-accounts)
 
 ## Features and requirements
 
@@ -156,7 +156,7 @@ A single instance with one worker process can use the `memory` cache. Deployment
 | Feature | Configuration and operation |
 | --- | --- |
 | Standalone recovery for forgotten passwords and locked accounts | Configure `recovery.reset` or `recovery.unlock`. Both are disabled by default. Choose one or more sets of verification methods for each operation. [Recovery channels and policies](docs/en/recovery.md) |
-| Additional employee verification | Enable SMS, email, or TOTP as needed. RADIUS OTP can add a check after external sign-in for password reset or account unlock. Employee TOTP requires a management database and a dedicated encryption key. [Verification methods](docs/en/factors.md) · [SMS providers](docs/en/providers.md#sms-providers) · [RADIUS OTP](docs/en/radius.md) |
+| Additional employee verification | Enable SMS, email, or TOTP as needed. RADIUS OTP can add a check after external sign-in for password reset or account unlock. Employee TOTP requires a management database and a dedicated encryption key. [Verification methods](docs/en/factors.md) · [Twilio](docs/en/recovery.md#send-sms-verification-codes-with-twilio) · [AWS and Azure](docs/en/cloud-sms.md) · [SMS providers](docs/en/providers.md#sms-providers) · [RADIUS OTP](docs/en/radius.md) |
 | Management console access | Enable the management database and explicitly grant roles to directory accounts or groups. Employee authentication alone grants no console privileges. Administrators must enroll a separate console authenticator using a one-time activation code. Keep a local emergency administrator account available. [Role grants and console sign-in](docs/en/console.md#grant-roles-to-directory-accounts-or-groups) |
 | Approvals for password resets or unlocks | Enable the management database and `approvals.enabled`, then choose the operations and directory realms that require approval. Approvers must hold the `approver` role in that realm and use their own verifiable directory identity. Teams and Slack can send approval cards that link to the management console. [Approvals](docs/en/approvals.md) · [Approval cards](docs/en/workplace-approvals.md) |
 | Activity records and lockout trends | Enable the console and management database, then assign roles by responsibility. Audit records can be filtered by directory realm and exported as CSV. Lockout analysis uses imported directory events. [Management console](docs/en/console.md) · [Audit](docs/en/audit.md) · [Lockout analysis](docs/en/lockout.md) |

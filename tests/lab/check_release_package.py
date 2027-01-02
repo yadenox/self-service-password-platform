@@ -60,7 +60,11 @@ PUBLIC_MEDIA = {
         "sms-request.png", "sms-success.png", "unlock.png", "wecom-center.png", "wecom-redirect.png",
         "wecom-workbench.png", "workplace-demo.mp4", "workplace-mobile.png",
     )
-}
+} | {
+    f"docs/en/screenshot/{provider}-{step}.png"
+    for provider in ("entra", "slack")
+    for step in ("workbench", "redirect", "center", "mobile")
+} | {"docs/en/screenshot/global-workplace-demo.mp4"}
 
 
 def read_manifest(content):

@@ -17,9 +17,9 @@ Nginx serves static assets and forwards dynamic requests to Gunicorn. The employ
 
 ### How a password reset works
 
-Consider an employee who opens the platform from Feishu Workplace and requests an AD password reset.
+Alex opens the [Teams personal tab](teams-app.md), selects **Open in browser** and requests an AD password reset. [Watch the simulated reset and Slack unlock](screenshot/global-workplace-demo.mp4)
 
-1. **Find the account.** The platform identifies the [directory realm](realms.md) from the entry point, handles the [Feishu authorization callback](platform-feishu.md), and uses the realm's identity mapping to look up the account within the permitted employee scope. The flow stops unless the account can be matched uniquely.
+1. **Find the account.** The browser starts [Microsoft Entra ID sign-in](oidc.md#microsoft-entra-id) for the selected [directory realm](realms.md). The portal verifies the token, combines the tenant and object IDs, and checks that the binding identifies exactly one eligible directory account.
 2. **Confirm reset permission.** The platform checks whether the realm allows password resets and requires any [additional verification](factors.md) specified by policy. If [approvals](approvals.md) are enabled, the employee submits a request and enters the new password once the request is approved. The approver never needs to handle the new password.
 3. **Write the change to the directory.** When the employee submits the new password, the platform checks the reset authorization, any applicable approval records, and the password policy. The directory adapter submits the change to AD, and the page reports the result returned by the directory. With [audit](audit.md) and [notifications](notifications.md) enabled, the activity record is available for review and the platform can notify the employee according to the configuration.
 
@@ -44,7 +44,8 @@ The dashed purple lines in the diagram show [native file mode](file-config.md). 
 ## Directories and employee access
 
 - [LDAP connections and directory permissions](directory.md) · [Account unlock capabilities](directory.md#account-unlock-support) · [Multiple directory realms](realms.md) · [Map employee accounts](platform-integration.md#map-employee-accounts)
-- [Workplace sign-in and callbacks](platform-integration.md) · [WeCom](platform-wework.md) · [DingTalk](platform-ding.md) · [Feishu](platform-feishu.md) · [Lark](platform-feishu.md#set-up-lark-international) · [OIDC and Dex](oidc.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id)
+- [Sign-in and callbacks](platform-integration.md) · [Microsoft Entra ID](oidc.md#microsoft-entra-id) · [Teams personal tab](teams-app.md) · [Slack](workplace-signin.md#set-up-slack) · [OIDC and Dex](oidc.md) · [SAML](saml.md)
+- [Lark](platform-feishu.md#set-up-lark-international) · [WeCom](platform-wework.md) · [DingTalk](platform-ding.md) · [Feishu](platform-feishu.md)
 - [Employee guide](employee.md) · [Standalone account recovery](recovery.md) · [Twilio SMS verification](recovery.md#send-sms-verification-codes-with-twilio) · [Additional verification and personal security methods](factors.md) · [Branding](branding.md)
 
 ## Integration guides
@@ -53,7 +54,7 @@ The dashed purple lines in the diagram show [native file mode](file-config.md). 
 | --- | --- |
 | Employee single sign-on | [SAML 2.0](saml.md) · [Slack and LINE WORKS employee sign-in](workplace-signin.md) |
 | Additional verification after external sign-in | [RADIUS OTP](radius.md) |
-| SMS verification and reminders | [AWS End User Messaging SMS and Azure Communication Services](cloud-sms.md) · [Vonage, Infobip, Sinch, and Bird](sms-networks.md) · [HTTP SMS gateway](http-sms.md) |
+| SMS verification and reminders | [Twilio](recovery.md#send-sms-verification-codes-with-twilio) · [AWS End User Messaging SMS and Azure Communication Services](cloud-sms.md) · [Vonage, Infobip, Sinch, and Bird](sms-networks.md) · [HTTP SMS gateway](http-sms.md) |
 | Email verification and notifications | [SMTP](notifications.md#email) · [Microsoft Graph mail](graph-mail.md) |
 | Personal workplace notifications | [Teams, Slack, Google Chat, and Lark](global-channels.md) · [LINE WORKS, Mattermost, Webex, and WhatsApp](regional-messaging.md) · [Teams app package](teams-app.md) |
 | Workplace approval notifications | [Teams and Slack approval cards](workplace-approvals.md) |

@@ -4,6 +4,8 @@
 
 Run the Django employee portal and management console with two simulated Active Directory realms, Headquarters and Research. The demo includes working sign-in, password change and reset, account unlock, and approvals. Email verification codes appear in the terminal that started the demo.
 
+For a walkthrough of workplace sign-in, [watch a password reset through Teams and Microsoft Entra ID and an account unlock through Slack](screenshot/global-workplace-demo.mp4). The recording uses a separate local fixture with simulated sign-ins and directory accounts. The hands-on demo below runs without workplace credentials.
+
 ## Start the demo
 
 From the source checkout, use Python 3.12 in a virtual environment. Install the project dependencies once. The demo runs offline after installation.

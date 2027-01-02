@@ -17,6 +17,9 @@ export SSPP_PLAYWRIGHT_MODULE="$PWD/frontend/node_modules/playwright"
 # 重录企业微信和飞书流程，生成两种语言的步骤截图、封面和视频。
 node tests/lab/capture_workplace.mjs
 
+# 录制 Teams、Entra ID 和 Slack 英文演示及手机截图。此步骤使用 OpenSSL 生成本地临时证书。
+node tests/lab/capture_workplace.mjs global
+
 # 重录短信找回，生成两种语言的步骤截图和视频。
 node tests/lab/capture_sms.mjs
 

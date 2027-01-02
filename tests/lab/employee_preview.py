@@ -152,7 +152,7 @@ def feishu_request(method, path, **kwargs):
     raise RuntimeError('Unexpected preview Feishu API request')
 
 
-def main(*, oidc=False, workplace_demo=False):
+def main(*, oidc=False, workplace_demo=False, global_demo=False):
     install_network_guard()
     os.environ['DJANGO_SETTINGS_MODULE'] = 'tests.settings'
 
@@ -186,6 +186,11 @@ def main(*, oidc=False, workplace_demo=False):
 
     with make_server('127.0.0.1', 0, application, handler_class=QuietHandler) as server:
         origin = f'http://127.0.0.1:{server.server_port}'
+        if global_demo:
+            from tests.lab.global_preview import configure_providers, enable_https
+
+            enable_https(server)
+            origin = f'https://127.0.0.1:{server.server_port}'
         settings.PUBLIC_ORIGIN = origin
         config = get_config()
         config.get_dict('ldap').update(type='ad', domain='SSPPLAB')
@@ -226,6 +231,8 @@ def main(*, oidc=False, workplace_demo=False):
                 from utils.oauth.providers.feishu_provider import FeishuAPIClient
 
                 patches.enter_context(patch.object(FeishuAPIClient, '_request', side_effect=feishu_request))
+            if global_demo:
+                configure_providers(config, directory, patches)
             call_command('migrate', verbosity=0)
             ready = {
                 'origin': origin, 'username': USERNAME, 'displayName': DISPLAY_NAME, 'upn': UPN,
@@ -233,9 +240,15 @@ def main(*, oidc=False, workplace_demo=False):
             }
             if workplace_demo:
                 ready.update(feishuUsername=FEISHU_USERNAME, feishuDisplayName=FEISHU_DISPLAY_NAME, feishuUpn=FEISHU_UPN)
+            if global_demo:
+                ready = {
+                    'origin': origin, 'upn': directory.employees['alex.morgan']['user_principal_name'],
+                    'slackUpn': directory.employees['jamie.chen']['user_principal_name'],
+                }
             print(json.dumps(ready), flush=True)
             server.serve_forever()
 
 
 if __name__ == '__main__':
-    main(oidc='--oidc' in sys.argv[1:], workplace_demo='--workplace-demo' in sys.argv[1:])
+    main(oidc='--oidc' in sys.argv[1:], workplace_demo='--workplace-demo' in sys.argv[1:],
+         global_demo='--global-demo' in sys.argv[1:])
